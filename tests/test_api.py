@@ -1,4 +1,3 @@
-import logging
 import sqlite3
 import threading
 import time
@@ -13,6 +12,7 @@ from resume_ab.cohort import MATCH_BUDGET, ROLE_IDS, suggested_focus
 from resume_ab.place import _select_category_anchor
 from resume_ab.rating import elo_after
 from resume_ab.store import Store
+from resume_ab.textlog import configure_text_log
 from tests.fakes import ScriptedJudge
 
 CATEGORIES = {"impact", "depth", "leadership", "fit", "trajectory", "clarity"}
@@ -73,10 +73,8 @@ def _signup(client: TestClient, email: str, company: str, industry: str = "softw
     assert response.status_code == 200, response.text
 
 
-def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_path: Path, caplog):
-    caplog.set_level("INFO", logger="resume_ab.text")
-    text_log = logging.getLogger("resume_ab.text")
-    text_log.addHandler(caplog.handler)
+def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_path: Path):
+    text_log = configure_text_log(tmp_path / "data")
     client, judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
 
@@ -111,13 +109,11 @@ def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_pa
     assert stored is not None
     assert stored.redacted_text is not None
     assert "ada.lovelace@example.test" not in stored.redacted_text
-    try:
-        assert "extracted" in caplog.text
-        redacted_log = caplog.text.split("redacted", 1)[1]
-        assert "ada.lovelace@example.test" not in redacted_log
-        assert "Northwind Labs" in redacted_log
-    finally:
-        text_log.removeHandler(caplog.handler)
+    logged = text_log.read_text(encoding="utf-8")
+    assert "extracted" in logged
+    redacted_log = logged.split(" redacted ", 1)[1]
+    assert "ada.lovelace@example.test" not in redacted_log
+    assert "Northwind Labs" in redacted_log
 
 
 def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Path):
@@ -970,3 +966,46 @@ def test_deleting_a_version_mid_placement_stops_its_text_reaching_the_judge(tmp_
     assert response.status_code == 200, response.text
     assert len(judge.calls) == 1
     assert store.incomplete_jobs() == []
+
+
+def test_the_version_list_reads_each_pool_once(tmp_path: Path, monkeypatch):
+    client, _judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    for index in range(3):
+        response = client.post(
+            "/versions",
+            files={"file": (f"v{index}.txt", text_for(index).encode(), "text/plain")},
+            data={"draft": "false"},
+        )
+        assert response.status_code == 200, response.text
+    reads: list[str] = []
+    original = store.pool_rows
+    monkeypatch.setattr(store, "pool_rows", lambda pool_id: reads.append(pool_id) or original(pool_id))
+    listed = client.get("/versions")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 3
+    assert reads == ["intern"]
+
+
+def test_unsupported_files_are_refused_before_anything_is_written(tmp_path: Path):
+    client, judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    for name in ("resume.exe", "resume", "resume.doc"):
+        response = client.post("/versions", files={"file": (name, RESUME.encode(), "application/octet-stream")})
+        assert response.status_code == 400
+        assert response.json()["detail"] == "Use a .pdf, .docx, .tex, or .txt résumé."
+    incoming = store.blob_dir / "incoming"
+    assert not incoming.exists() or list(incoming.iterdir()) == []
+    assert judge.calls == []
+
+
+def test_a_malformed_pdf_is_a_clean_400(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    response = client.post(
+        "/versions",
+        files={"file": ("resume.pdf", b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 9 0 R >>\ntrailer << /Root 1 0 R >>", "application/pdf")},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Could not read that résumé."
+    assert list((store.blob_dir / "incoming").iterdir()) == []

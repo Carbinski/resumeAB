@@ -159,6 +159,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const outgoing = new Headers({ "cache-control": "no-store" });
   const responseType = response.headers.get("content-type");
   if (responseType) outgoing.set("content-type", responseType);
+  const retryAfter = response.headers.get("retry-after");
+  if (retryAfter) outgoing.set("retry-after", retryAfter);
   const secure = requestIsSecure(request);
   for (const cookieHeader of response.headers.getSetCookie()) {
     const hardened = hardenSetCookie(cookieHeader, secure);
