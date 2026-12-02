@@ -493,6 +493,8 @@ export function Lab() {
 
   const keep = async () => {
     if (demo || !result || keeping) return;
+    // Publishing makes the draft the current version, which an unpinned A follows.
+    setAId(a.id);
     setKeeping(true);
     setKeepError(null);
     try {
@@ -694,13 +696,13 @@ export function Lab() {
               </div>
             </div>
 
-            {savedAs || (challenger && bIsDraft) || !storedResult ? (
+            {savedAs || keeping || keepError || (challenger && bIsDraft) || !storedResult ? (
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3 pb-1">
                 {savedAs ? (
                   <p role="status" className="rounded-full bg-peach px-5 py-3 text-[0.9rem] text-bark">
                     Saved as {savedAs}. It now counts toward your ELO history.
                   </p>
-                ) : challenger && bIsDraft ? (
+                ) : challenger && (bIsDraft || keeping) ? (
                   <Button variant="ink" disabled={keeping} onClick={() => void keep()} className="max-w-full">
                     <span className="max-w-[18rem] truncate">
                       {keeping ? `Placing ${challenger.label}…` : `Keep ${challenger.label}`}
