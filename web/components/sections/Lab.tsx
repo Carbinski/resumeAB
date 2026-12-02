@@ -340,6 +340,7 @@ function DraftDrop({
       <input
         ref={inputRef}
         type="file"
+        name="draft"
         hidden
         accept={ACCEPTED_FORMATS.join(",")}
         onChange={(e) => {

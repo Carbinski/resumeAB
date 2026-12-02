@@ -368,6 +368,7 @@ export function LadderProvider({
       <input
         ref={inputRef}
         type="file"
+        name="resume"
         hidden
         accept={ACCEPTED_FORMATS.join(",")}
         onChange={(e) => {
