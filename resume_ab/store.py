@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from resume_ab.anchors import all_anchors
-from resume_ab.load import content_sha256
+from resume_ab.load import SUPPORTED_SUFFIXES, content_sha256
 from resume_ab.rating import fit_elo
 from resume_ab.redact import redact
 from resume_ab.schedule import Candidate
@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS matches (
     p_left REAL NOT NULL,
     model TEXT,
     created_at TEXT NOT NULL,
-    UNIQUE (pool_id, left_sha, right_sha)
+    UNIQUE (pool_id, left_id, right_id)
 );
 
 CREATE TABLE IF NOT EXISTS category_scores (
@@ -107,6 +107,35 @@ CREATE TABLE IF NOT EXISTS comparisons (
 );
 """
 
+# Run after the migrations so every column and constraint they name exists.
+INDEXES = """
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id);
+CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions (expires_at);
+CREATE INDEX IF NOT EXISTS resumes_user ON resumes (user_id, content_sha256);
+CREATE INDEX IF NOT EXISTS memberships_pool ON memberships (pool_id);
+CREATE INDEX IF NOT EXISTS matches_left ON matches (pool_id, left_id);
+CREATE INDEX IF NOT EXISTS matches_right ON matches (pool_id, right_id);
+"""
+
+_MATCHES_BY_ID = """
+CREATE TABLE matches_by_id (
+    id TEXT PRIMARY KEY,
+    pool_id TEXT NOT NULL,
+    left_id TEXT NOT NULL,
+    right_id TEXT NOT NULL,
+    left_sha TEXT NOT NULL,
+    right_sha TEXT NOT NULL,
+    p_left REAL NOT NULL,
+    model TEXT,
+    created_at TEXT NOT NULL,
+    UNIQUE (pool_id, left_id, right_id)
+);
+INSERT INTO matches_by_id SELECT id, pool_id, left_id, right_id, left_sha, right_sha, p_left, model, created_at
+FROM matches;
+DROP TABLE matches;
+ALTER TABLE matches_by_id RENAME TO matches;
+"""
+
 
 _LABEL_LIMIT = 80
 _NOTE_LIMIT = 500
@@ -115,7 +144,7 @@ _MAX_PASSWORD_CHARS = 200
 _SCRYPT_N = 2**14
 _SCRYPT_R = 8
 _SCRYPT_P = 1
-_ALLOWED_SUFFIXES = {".txt", ".pdf", ".docx", ".tex"}
+_SESSIONS_PER_USER = 20
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _BLOB_NAME = re.compile(r"[A-Za-z0-9._-]{1,80}")
 _DUMMY_PASSWORD_HASH: str | None = None
@@ -144,7 +173,7 @@ def _clean_note(note: str | None) -> str:
     return strip_controls(note)[:_NOTE_LIMIT]
 
 
-def _clean_file_name(name: str | None) -> str:
+def clean_file_name(name: str | None) -> str:
     base = (name or "resume.txt").replace("\\", "/").split("/")[-1]
     base = strip_controls(base).strip().strip(".")
     if not base or base in {".", ".."}:
@@ -350,10 +379,14 @@ class Store:
         blob_dir.mkdir(parents=True, exist_ok=True)
         self.blob_dir = blob_dir
         self._lock = threading.RLock()
+        # One refit per pool at a time. The fit itself runs outside ``_lock``.
+        self._refit_locks: dict[str, threading.Lock] = {}
         self._conn = sqlite3.connect(path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
         self._ensure_focus_column()
+        self._ensure_matches_keyed_by_id()
+        self._conn.executescript(INDEXES)
 
     def close(self) -> None:
         with self._lock:
@@ -365,6 +398,18 @@ class Store:
             return
         self._conn.execute("ALTER TABLE users ADD COLUMN focus TEXT NOT NULL DEFAULT ''")
         self._conn.commit()
+
+    def _ensure_matches_keyed_by_id(self) -> None:
+        """Older databases made matches unique per content hash pair.
+
+        Two résumés with the same redacted text (a version deleted and uploaded
+        again, or two people on one template) then could never both record a
+        match with the same opponent, so the second one was rated on nothing.
+        """
+        row = self._conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'matches'").fetchone()
+        if row is None or "left_sha, right_sha)" not in row["sql"]:
+            return
+        self._conn.executescript(f"BEGIN;\n{_MATCHES_BY_ID}\nCOMMIT;")
 
     def seed_anchors(self) -> None:
         with self._lock:
@@ -427,6 +472,10 @@ class Store:
         company: str | None,
         focus: str = "",
     ) -> User:
+        """Raises ``sqlite3.IntegrityError`` when the email is taken."""
+        # scrypt takes tens of milliseconds. Holding the store lock for it would
+        # stall every other request while someone signs up.
+        password_hash = hash_password(password)
         with self._lock:
             user_id = uuid.uuid4().hex
             self._conn.execute(
@@ -438,7 +487,7 @@ class Store:
                 (
                     user_id,
                     email.lower(),
-                    hash_password(password),
+                    password_hash,
                     name_on_resume,
                     level,
                     industry,
@@ -460,10 +509,10 @@ class Store:
                 "SELECT * FROM users WHERE email = ? AND deleted_at IS NULL",
                 (email.strip().lower(),),
             ).fetchone()
-            stored = row["password_hash"] if row else _dummy_password_hash()
-            if row is None or not verify_password(password, stored):
-                return None
-            return _user(row)
+        stored = row["password_hash"] if row else _dummy_password_hash()
+        if row is None or not verify_password(password, stored):
+            return None
+        return _user(row)
 
     def get_user(self, user_id: str) -> User | None:
         with self._lock:
@@ -496,12 +545,24 @@ class Store:
             return self.get_user(user_id)  # type: ignore[return-value]
 
     def create_session(self, user_id: str, *, days: int = 30) -> str:
+        """A new sign-in token. Expired sessions go, and each user keeps the newest few."""
         raw = secrets.token_urlsafe(32)
         expires = (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
         with self._lock:
+            self._conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (_now(),))
             self._conn.execute(
                 "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
                 (hashlib.sha256(raw.encode()).hexdigest(), user_id, expires),
+            )
+            self._conn.execute(
+                """
+                DELETE FROM sessions
+                WHERE user_id = ? AND token_hash NOT IN (
+                    SELECT token_hash FROM sessions WHERE user_id = ?
+                    ORDER BY expires_at DESC LIMIT ?
+                )
+                """,
+                (user_id, user_id, _SESSIONS_PER_USER),
             )
             self._conn.commit()
         return raw
@@ -570,15 +631,17 @@ class Store:
         published: bool,
         label: str | None = None,
     ) -> tuple[Resume, bool]:
-        """Returns the résumé and whether this call created it.
+        """Returns the résumé and whether this call stored its text.
 
         ``label`` is the name the user typed. When it is missing, a published
         résumé is named ``vN`` and a draft is left unnamed (shown as Draft).
+        Uploading a version again whose text was purged by the per-user cap
+        restores that text instead of returning a version that cannot be scored.
         """
         digest = content_sha256(redacted_text)
         provided = _clean_label(label)
         note = _clean_note(note)
-        file_name = _clean_file_name(file_name)
+        file_name = clean_file_name(file_name)
         with self._lock:
             existing = self._conn.execute(
                 """
@@ -589,15 +652,30 @@ class Store:
             ).fetchone()
             if existing is not None:
                 resume = _resume(existing)
+                restored = resume.redacted_text is None
+                if restored:
+                    blob = self._blob_for(resume.id, suffix)
+                    self._unlink(str(blob))
+                    _write_private(blob, file_bytes)
+                    self._conn.execute(
+                        """
+                        UPDATE resumes
+                        SET redacted_text = ?, file_path = ?, purged = 0, file_name = ?, source_type = ?
+                        WHERE id = ?
+                        """,
+                        (redacted_text, str(blob), file_name, source_type, resume.id),
+                    )
+                    self._purge_overflow(user.id, keep=20, protect=resume.id)
                 if published and not resume.published:
                     stored_label = provided or self._label_or_next(user.id, resume.label)
                     self._conn.execute(
                         "UPDATE resumes SET published = 1, label = ?, note = ? WHERE id = ?",
                         (stored_label, note or resume.note, resume.id),
                     )
-                    self._conn.commit()
-                    return self._resume_by_id(resume.id), False
-                return resume, False
+                elif not restored:
+                    return resume, False
+                self._conn.commit()
+                return self._resume_by_id(resume.id), restored
 
             resume_id = uuid.uuid4().hex
             blob = self._blob_for(resume_id, suffix)
@@ -797,43 +875,51 @@ class Store:
                 """
                 INSERT INTO matches (id, pool_id, left_id, right_id, left_sha, right_sha, p_left, model, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (pool_id, left_sha, right_sha) DO NOTHING
+                ON CONFLICT (pool_id, left_id, right_id) DO NOTHING
                 """,
                 (uuid.uuid4().hex, pool_id, left_id, right_id, left_sha, right_sha, p_left, model, _now()),
             )
             self._conn.commit()
 
     def refit(self, pool_id: str) -> None:
+        """Refit every rating in ``pool_id`` from all of its matches.
+
+        Only reading the pool and writing the ratings hold the store lock. The
+        fit runs under a per-pool lock, so a large pool no longer stalls every
+        request, and two refits of one pool cannot write stale ratings over a
+        newer fit.
+        """
         with self._lock:
-            members = [
-                row["resume_id"]
-                for row in self._conn.execute(
-                    "SELECT resume_id FROM memberships WHERE pool_id = ? ORDER BY resume_id",
+            pool_lock = self._refit_locks.setdefault(pool_id, threading.Lock())
+        with pool_lock:
+            with self._lock:
+                members = self._conn.execute(
+                    "SELECT resume_id, elo FROM memberships WHERE pool_id = ? ORDER BY resume_id",
                     (pool_id,),
                 ).fetchall()
-            ]
+                rows = self._conn.execute(
+                    "SELECT left_id, right_id, p_left FROM matches WHERE pool_id = ?",
+                    (pool_id,),
+                ).fetchall()
             if not members:
                 return
-            index = {resume_id: position for position, resume_id in enumerate(members)}
+            ids = [row["resume_id"] for row in members]
+            index = {resume_id: position for position, resume_id in enumerate(ids)}
             observations = []
-            counts = {resume_id: 0 for resume_id in members}
-            rows = self._conn.execute(
-                "SELECT left_id, right_id, p_left FROM matches WHERE pool_id = ?",
-                (pool_id,),
-            ).fetchall()
+            counts = dict.fromkeys(ids, 0)
             for row in rows:
                 if row["left_id"] not in index or row["right_id"] not in index:
                     continue
                 observations.append((index[row["left_id"]], index[row["right_id"]], row["p_left"]))
                 counts[row["left_id"]] += 1
                 counts[row["right_id"]] += 1
-            ratings = fit_elo(len(members), observations)
-            for resume_id, elo in zip(members, ratings):
-                self._conn.execute(
+            ratings = fit_elo(len(ids), observations, start=[row["elo"] for row in members])
+            with self._lock:
+                self._conn.executemany(
                     "UPDATE memberships SET elo = ?, match_count = ? WHERE resume_id = ? AND pool_id = ?",
-                    (elo, counts[resume_id], resume_id, pool_id),
+                    [(elo, counts[resume_id], resume_id, pool_id) for resume_id, elo in zip(ids, ratings)],
                 )
-            self._conn.commit()
+                self._conn.commit()
 
     def category_scores(self, resume_id: str) -> dict[str, float]:
         with self._lock:
@@ -931,7 +1017,8 @@ class Store:
             return kept
         return self._next_label(user_id)
 
-    def _purge_overflow(self, user_id: str, *, keep: int) -> None:
+    def _purge_overflow(self, user_id: str, *, keep: int, protect: str | None = None) -> None:
+        """Keep the newest ``keep`` stored files. ``protect`` counts as one and is never purged."""
         rows = self._conn.execute(
             """
             SELECT id, file_path FROM resumes
@@ -940,6 +1027,9 @@ class Store:
             """,
             (user_id,),
         ).fetchall()
+        if protect is not None:
+            rows = [row for row in rows if row["id"] != protect]
+            keep -= 1
         for row in rows[keep:]:
             self._unlink(row["file_path"])
             self._conn.execute(
@@ -955,7 +1045,7 @@ class Store:
         if not re.fullmatch(r"[0-9a-f]{32}", resume_id):
             raise ValueError("resume id")
         normalized = (suffix or "").lower()
-        if normalized not in _ALLOWED_SUFFIXES:
+        if normalized not in SUPPORTED_SUFFIXES:
             raise ValueError("suffix")
         root = self.blob_dir.resolve()
         blob = (root / f"{resume_id}{normalized}").resolve()

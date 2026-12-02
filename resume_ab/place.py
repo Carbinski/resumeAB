@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import math
 
 from resume_ab.categories import ROLE_DESCRIPTIONS
 from resume_ab.cohort import MATCH_BUDGET, overall_pool
@@ -16,10 +15,13 @@ from resume_ab.compare import (
 )
 from resume_ab.judge import Judge
 from resume_ab.load import Document
+from resume_ab.rating import elo_after
 from resume_ab.schedule import Candidate, select_opponents
 from resume_ab.store import Resume, Store
 
 log = logging.getLogger(__name__)
+
+_TEXT_GONE = "This résumé's text is no longer stored."
 
 EARLY_STOP_GAP = 0.08
 EARLY_STOP_AFTER = 4
@@ -33,7 +35,7 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
     """Rate ``resume_id`` inside ``pool_id``. Safe to call again: finished pairs are skipped."""
     resume = store.get_resume(resume_id)
     if resume is None or resume.redacted_text is None or resume.level is None:
-        store.set_status(resume_id, pool_id, "error", "This résumé's text is no longer stored.")
+        store.set_status(resume_id, pool_id, "error", _TEXT_GONE)
         return
 
     role_description = None
@@ -43,10 +45,14 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
     store.ensure_membership(resume_id, pool_id)
 
     try:
-        _play(store, judge, resume_id, pool_id, role_description)
+        finished = _play(store, judge, resume_id, pool_id, role_description)
     except Exception as error:
         log.warning("placement failed for %s: %s", resume_id, type(error).__name__)
-        store.set_status(resume_id, pool_id, "error", _safe_message(error, resume.redacted_text))
+        # Client-visible placement errors stay generic so résumé text cannot leak.
+        store.set_status(resume_id, pool_id, "error", "The judge could not score this résumé.")
+        return
+    if not finished:
+        store.set_status(resume_id, pool_id, "error", _TEXT_GONE)
         return
 
     if ":" not in pool_id:
@@ -103,7 +109,7 @@ def _store_categories(
 ) -> None:
     scores = prior or {}
     for category_id, probability in aggregate_categories(result).items():
-        store.set_category(resume_id, category_id, _elo_after(scores.get(category_id, base), probability))
+        store.set_category(resume_id, category_id, elo_after(scores.get(category_id, base), probability))
 
 
 def _score_against_anchor(store: Store, judge: Judge, resume: Resume, pool_id: str) -> None:
@@ -185,13 +191,16 @@ def _play(
     resume_id: str,
     pool_id: str,
     role_description: str | None,
-) -> None:
-    resume = store.get_resume(resume_id)
-    assert resume is not None
+) -> bool:
+    """Play matchups until the budget or early stop. False when the résumé's text went away."""
     outcomes: list[float] = []
     attempted: set[str] = set()
 
     while True:
+        # Deleting a version mid-placement must stop its text reaching the judge.
+        resume = store.get_resume(resume_id)
+        if resume is None or resume.tombstoned or resume.redacted_text is None:
+            return False
         membership = store.memberships_for(resume_id)[pool_id]
         already = store.played_with(pool_id, resume_id)
         if len(already) >= MATCH_BUDGET:
@@ -243,16 +252,7 @@ def _play(
 
     store.refit(pool_id)
     store.set_status(resume_id, pool_id, "rated", None)
-
-
-def _elo_after(base: float, probability: float) -> float:
-    clipped = min(0.98, max(0.02, probability))
-    return base + 400 * math.log10(clipped / (1 - clipped))
-
-
-def _safe_message(_error: Exception, _text: str | None) -> str:
-    """Client-visible placement errors stay generic so résumé text cannot leak."""
-    return "The judge could not score this résumé."
+    return True
 
 
 def _dump_result(result: CompareResult) -> str:

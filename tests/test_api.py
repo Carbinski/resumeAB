@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 from resume_ab.api import create_app, placement_limit
 from resume_ab.categories import ROLE_DESCRIPTIONS
 from resume_ab.cohort import MATCH_BUDGET, ROLE_IDS, suggested_focus
-from resume_ab.place import _elo_after, _select_category_anchor
+from resume_ab.place import _select_category_anchor
+from resume_ab.rating import elo_after
 from resume_ab.store import Store
 from tests.fakes import ScriptedJudge
 
@@ -139,7 +140,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     scores = store.category_scores(resume_id)
     assert set(scores) == CATEGORIES
     for category_id, elo in scores.items():
-        assert elo == pytest.approx(_elo_after(membership.elo, judge.probability))
+        assert elo == pytest.approx(elo_after(membership.elo, judge.probability))
         assert body["categories"][category_id] == round(elo)
 
     category_calls = [call for call in judge.calls if call[2]]
@@ -173,7 +174,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     moved = store.category_scores(later["id"])
     assert set(moved) == CATEGORIES
     for category_id, elo in moved.items():
-        assert elo == pytest.approx(_elo_after(scores[category_id], judge.probability))
+        assert elo == pytest.approx(elo_after(scores[category_id], judge.probability))
         assert later["categories"][category_id] == round(elo)
         assert later["categories"][category_id] != body["categories"][category_id]
 
@@ -839,3 +840,133 @@ def test_a_burst_of_uploads_cannot_open_one_judge_thread_per_resume(tmp_path: Pa
         assert judge.entries > cap
     finally:
         judge.release()
+
+
+def _store_with_user(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    store.seed_anchors()
+    user = store.create_user(
+        email="ada@example.test",
+        password="correct-horse",
+        name_on_resume="Ada Lovelace",
+        level="intern",
+        industry="software",
+        company="Northwind",
+    )
+    return store, user
+
+
+def _add(store: Store, user, text: str, *, published: bool = False):
+    return store.add_resume(
+        user=user,
+        file_name="resume.txt",
+        source_type="plain",
+        redacted_text=text,
+        file_bytes=text.encode(),
+        suffix=".txt",
+        note="",
+        published=published,
+    )
+
+
+def test_uploading_a_purged_version_again_restores_its_text(tmp_path: Path):
+    store, user = _store_with_user(tmp_path)
+    first, created = _add(store, user, text_for(0))
+    assert created
+    for index in range(1, 21):
+        _add(store, user, text_for(index))
+    purged = store.get_resume(first.id)
+    assert purged is not None and purged.redacted_text is None and purged.file_path is None
+
+    again, stored = _add(store, user, text_for(0), published=True)
+    assert stored
+    assert again.id == first.id
+    assert again.redacted_text == text_for(0)
+    assert again.published and again.label == "v1"
+    assert again.file_path is not None and Path(again.file_path).read_bytes() == text_for(0).encode()
+    live = [row for row in store._conn.execute("SELECT id FROM resumes WHERE user_id = ? AND purged = 0", (user.id,))]
+    assert len(live) == 20
+
+    duplicate, stored = _add(store, user, text_for(0), published=True)
+    assert duplicate.id == first.id and not stored
+
+
+def test_two_resumes_with_the_same_text_each_keep_their_matches(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    for resume_id in ("first", "second"):
+        store.save_match(
+            pool_id="intern",
+            left_id=resume_id,
+            left_sha="a" * 64,
+            right_id="anchor",
+            right_sha="b" * 64,
+            p_left=0.7,
+            model="m",
+        )
+    assert store.played_with("intern", "first") == {"anchor"}
+    assert store.played_with("intern", "second") == {"anchor"}
+
+
+def test_matches_from_an_older_database_move_to_the_id_key(tmp_path: Path):
+    from resume_ab.store import SCHEMA
+
+    database = tmp_path / "ladder.db"
+    old_schema = SCHEMA.replace("UNIQUE (pool_id, left_id, right_id)", "UNIQUE (pool_id, left_sha, right_sha)")
+    assert old_schema != SCHEMA
+    connection = sqlite3.connect(database)
+    connection.executescript(old_schema)
+    connection.execute(
+        """
+        INSERT INTO matches (id, pool_id, left_id, right_id, left_sha, right_sha, p_left, model, created_at)
+        VALUES ('m1', 'intern', 'first', 'anchor', ?, ?, 0.7, 'm', '2026-01-01T00:00:00+00:00')
+        """,
+        ("a" * 64, "b" * 64),
+    )
+    connection.commit()
+    connection.close()
+
+    store = Store(database, tmp_path / "blobs")
+    sql = store._conn.execute("SELECT sql FROM sqlite_master WHERE name = 'matches'").fetchone()[0]
+    assert "left_id, right_id)" in sql
+    store.save_match(
+        pool_id="intern", left_id="second", left_sha="a" * 64, right_id="anchor", right_sha="b" * 64, p_left=0.6, model="m"
+    )
+    rows = store._conn.execute("SELECT id, left_id, p_left FROM matches ORDER BY left_id").fetchall()
+    assert [(row["id"], row["left_id"], row["p_left"]) for row in rows][0] == ("m1", "first", 0.7)
+    assert len(rows) == 2
+    store.close()
+    Store(database, tmp_path / "blobs").close()
+
+
+class _DeletingJudge(ScriptedJudge):
+    """Deletes the uploader's résumés during the first matchup."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.on_first_call = None
+
+    def compare(self, left, right, role_description, *, categories: bool = False):
+        result = super().compare(left, right, role_description, categories=categories)
+        if self.on_first_call is not None and len(self.calls) == 1:
+            self.on_first_call()
+        return result
+
+
+def test_deleting_a_version_mid_placement_stops_its_text_reaching_the_judge(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    store.seed_anchors()
+    judge = _DeletingJudge()
+    client = TestClient(create_app(store, judge, sync=True))
+    _signup(client, "ada@example.test", "Northwind")
+    user = store.authenticate("ada@example.test", "correct-horse")
+    assert user is not None
+    judge.on_first_call = lambda: [store.delete_resume(user.id, resume.id) for resume in store.list_published(user.id)]
+
+    response = client.post(
+        "/versions",
+        files={"file": ("resume.txt", RESUME.encode(), "text/plain")},
+        data={"draft": "false"},
+    )
+    assert response.status_code == 200, response.text
+    assert len(judge.calls) == 1
+    assert store.incomplete_jobs() == []
