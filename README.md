@@ -26,7 +26,14 @@ Production on one machine is `scripts/start.sh`. Build the site first (`cd web &
 
 Set `TYPESAFE_API_KEY` in `.env` before uploading. Each published résumé is compared with at most eight opponents in its intern or new-grad pool, in both reading orders. Synthetic calibration résumés are seeded automatically and never appear on the public board.
 
-Every upload appends the extracted text and the redacted text to `data/logs/resume-text.log`. That log rotates at 8 MiB, keeps three older files, stays on the API machine, and is not copied to the process output. The browser never receives it.
+Every upload appends the extracted text and the redacted text to `data/logs/resume-text.log`. That log rotates at 8 MiB, keeps three older files, stays on the API machine, and is not copied to the process output. The browser never receives it. Deleting a version or an account removes its records from the current and rotated files. Set `LADDER_TEXT_LOG=0` to stop writing the log.
+
+### Limits and the proxy in front
+
+- Files are capped at 5 MB, and the API refuses any request body over 6 MiB before reading it. PDFs over 20 pages, `.docx` archives that expand past 50 MB, and text sources over a million characters are rejected.
+- Rate limits are per process and reset on restart: 30 login attempts per IP every 5 minutes, 10 failed logins per email every 15 minutes, 10 signups per IP an hour, and, per account per hour, 30 uploads, 60 lab comparisons and 30 role ratings. A limited request gets `429` with `Retry-After`.
+- Per-IP limits read the client address from the last `X-Forwarded-For` entry that Next.js sees. The one HTTPS proxy in front of port 3000 must append the client address to that header (nginx `$proxy_add_x_forwarded_for`; Caddy does by default). Without it every visitor shares the proxy's address and one login budget. A second hop, such as a CDN in front of that proxy, needs the code in `web/app/api/ladder/[...path]/route.ts` changed to skip it.
+- The interactive API docs (`/docs`, `/redoc`, `/openapi.json`) are off. The site sends a nonce-based Content Security Policy from `web/proxy.ts` and the other security headers from `web/next.config.ts`.
 
 ## Caching
 
