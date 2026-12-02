@@ -215,11 +215,9 @@ function VersionChips({
 }
 
 function DraftDrop({
-  baseline,
   onDraft,
   onBusy,
 }: {
-  baseline: ResumeVersion;
   onDraft: (v: ResumeVersion) => void;
   onBusy: (busy: boolean) => void;
 }) {
@@ -262,7 +260,6 @@ function DraftDrop({
     try {
       onDraft(
         await uploadResume(pending.file, {
-          baseline,
           label: name.slice(0, LABEL_MAX),
           note: "Draft from the A/B lab.",
           draft: true,
@@ -384,6 +381,8 @@ export function Lab() {
   const [phase, setPhase] = useState<Phase>("setup");
   const [result, setResult] = useState<CompareResult | null>(null);
   const [savedAs, setSavedAs] = useState<string | null>(null);
+  const [keeping, setKeeping] = useState(false);
+  const [keepError, setKeepError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [strip, setStrip] = useState<TrackStripState | null>(null);
   const [stripBusy, setStripBusy] = useState(false);
@@ -416,6 +415,7 @@ export function Lab() {
     setPhase("setup");
     setResult(null);
     setSavedAs(null);
+    setKeepError(null);
     setError(null);
     setStripError(null);
   };
@@ -492,12 +492,20 @@ export function Lab() {
   };
 
   const keep = async () => {
-    if (demo || !result) return;
-    const published = await addVersion(result.b);
-    if (!published) return;
-    setDraftId(null);
-    setB(published);
-    setSavedAs(published.label);
+    if (demo || !result || keeping) return;
+    setKeeping(true);
+    setKeepError(null);
+    try {
+      const published = await addVersion(result.b);
+      if (!published) return;
+      setDraftId(null);
+      setB(published);
+      setSavedAs(published.label);
+    } catch (caught) {
+      setKeepError(caught instanceof Error ? caught.message : "Could not keep that version.");
+    } finally {
+      setKeeping(false);
+    }
   };
 
   const backToStage = () => {
@@ -537,7 +545,6 @@ export function Lab() {
             </p>
             <div className="space-y-3">
               <DraftDrop
-                baseline={a}
                 onBusy={setDrafting}
                 onDraft={(v) => {
                   setDraftId(v.id);
@@ -694,9 +701,16 @@ export function Lab() {
                     Saved as {savedAs}. It now counts toward your ELO history.
                   </p>
                 ) : challenger && bIsDraft ? (
-                  <Button variant="ink" onClick={() => void keep()} className="max-w-full">
-                    <span className="max-w-[18rem] truncate">Keep {challenger.label}</span>
+                  <Button variant="ink" disabled={keeping} onClick={() => void keep()} className="max-w-full">
+                    <span className="max-w-[18rem] truncate">
+                      {keeping ? `Placing ${challenger.label}…` : `Keep ${challenger.label}`}
+                    </span>
                   </Button>
+                ) : null}
+                {keepError ? (
+                  <p role="alert" className="w-full text-center text-[0.9rem] text-clay">
+                    {keepError}
+                  </p>
                 ) : null}
                 {storedResult ? null : (
                   <Button variant="outline" onClick={backToStage}>

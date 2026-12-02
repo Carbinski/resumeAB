@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useState } from "react";
 import { logout } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
 import { useLadder } from "./LadderProvider";
@@ -27,9 +28,21 @@ export function Wordmark({ className }: { className?: string }) {
 
 export function Nav() {
   const { user, signOut } = useLadder();
+  const [leaving, setLeaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const leave = async () => {
-    await logout();
-    signOut();
+    if (leaving) return;
+    setLeaving(true);
+    setFailed(false);
+    try {
+      await logout();
+      signOut();
+    } catch {
+      // The session cookie is HttpOnly, so it only ends when the server says so.
+      setFailed(true);
+    } finally {
+      setLeaving(false);
+    }
   };
 
   return (
@@ -51,8 +64,8 @@ export function Nav() {
           ))}
           <li className="flex min-w-0 flex-1">
             {user ? (
-              <button type="button" onClick={() => void leave()} className={itemClass}>
-                Log out
+              <button type="button" onClick={() => void leave()} disabled={leaving} className={itemClass}>
+                {failed ? "Try again" : "Log out"}
               </button>
             ) : (
               <a href="#account" className={itemClass}>

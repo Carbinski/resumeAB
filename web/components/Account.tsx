@@ -250,22 +250,34 @@ export function Account() {
               ))}
             </div>
             <div className="mt-4 grid gap-3">
-              <input
-                className={fieldClass}
-                type="email"
-                autoComplete="email"
-                placeholder="Email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              <input
-                className={fieldClass}
-                type="password"
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                placeholder="Password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
+              <label className="grid gap-1.5 text-[0.78rem] text-olive">
+                Email
+                <input
+                  className={fieldClass}
+                  type="email"
+                  name="email"
+                  required
+                  maxLength={254}
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-1.5 text-[0.78rem] text-olive">
+                Password
+                <input
+                  className={fieldClass}
+                  type="password"
+                  name="password"
+                  required
+                  minLength={8}
+                  maxLength={200}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  placeholder={mode === "signup" ? "At least 8 characters" : undefined}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
             </div>
             {mode === "signup" ? (
               <ProfileFields {...profileFields} />
@@ -288,9 +300,13 @@ export function Account() {
               <button
                 type="button"
                 className="text-[0.85rem] text-olive underline decoration-bark/25 underline-offset-4"
+                disabled={busy}
                 onClick={() => {
                   if (blockDemo("Leave sample history before logging out.")) return;
-                  void logout().then(() => signOut());
+                  void run(async () => {
+                    await logout();
+                    signOut();
+                  }, "Could not log out.");
                 }}
               >
                 Log out
