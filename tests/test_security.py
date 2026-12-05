@@ -203,42 +203,20 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
     assert store.get_resume(anchor_id).redacted_text == anchor.redacted_text
 
 
-def test_upload_paths_stay_inside_the_blob_directory(tmp_path: Path):
+def test_uploads_keep_no_file_and_names_stay_one_segment(tmp_path: Path):
     client, _judge, store = _client(tmp_path)
     _signup(client)
     uploaded = _upload(client, "../../outside.txt", RESUME, draft="true")
     assert uploaded["fileName"] == "outside.txt"
     assert ".." not in uploaded["fileName"]
-    stored = store.get_resume(uploaded["id"])
-    assert stored is not None and stored.file_path is not None
-    blob = Path(stored.file_path).resolve()
-    assert blob.parent == store.blob_dir.resolve()
-    assert blob.is_file()
-    assert (blob.stat().st_mode & 0o777) == 0o600
     assert not (tmp_path / "outside.txt").exists()
 
     windows = _upload(client, "..\\..\\secret.txt", SECOND, draft="true")
     assert windows["fileName"] == "secret.txt"
     assert "\\" not in windows["fileName"]
 
-    user = store.get_user(stored.user_id)
-    assert user is not None
-    try:
-        store.add_resume(
-            user=user,
-            file_name="pwned.txt",
-            source_type="plain",
-            redacted_text="Experience\n- Enough text to store for the path check.\n",
-            file_bytes=b"nope",
-            suffix="../../pwned.txt",
-            note="",
-            published=False,
-        )
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("a suffix with a path was stored")
-    assert list(tmp_path.rglob("pwned.txt")) == []
+    # Only the redacted text is stored. The upload itself is gone once it is read.
+    assert [path for path in tmp_path.rglob("*") if path.is_file() and path.parent != tmp_path] == []
 
     try:
         write_contained(store.blob_dir, "../escape.txt", b"nope")
@@ -247,6 +225,45 @@ def test_upload_paths_stay_inside_the_blob_directory(tmp_path: Path):
     else:
         raise AssertionError("write_contained left the blob directory")
     assert not (tmp_path / "escape.txt").exists()
+
+
+def test_opening_an_older_database_deletes_kept_uploads_and_nothing_else(tmp_path: Path):
+    blobs = tmp_path / "blobs"
+    store = Store(tmp_path / "ladder.db", blobs)
+    user = store.create_user(
+        email="ada@example.test",
+        password="correct-horse",
+        name_on_resume="Ada Lovelace",
+        level="intern",
+        industry="software",
+        company=None,
+    )
+    resume, _ = store.add_resume(
+        user=user, file_name="cv.pdf", source_type="pdf", redacted_text=RESUME, note="", published=False
+    )
+    kept = blobs / f"{resume.id}.pdf"
+    stray = blobs / f"{'b' * 32}.docx"
+    crashed = blobs / "incoming" / f"{'c' * 32}.txt"
+    outside = tmp_path / "outside.pdf"
+    unrelated = blobs / "README"
+    for path in (kept, stray, crashed, outside, unrelated):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"original")
+    store._conn.execute("UPDATE resumes SET file_path = ? WHERE id = ?", (str(kept), resume.id))
+    store._conn.execute(
+        "INSERT INTO resumes (id, user_id, content_sha256, file_path, created_at) VALUES ('x', ?, 'x', ?, 'now')",
+        (user.id, str(outside)),
+    )
+    store._conn.commit()
+    store.close()
+
+    reopened = Store(tmp_path / "ladder.db", blobs)
+    assert not kept.exists() and not stray.exists() and not crashed.exists()
+    assert outside.exists() and unrelated.exists()
+    remaining = reopened._conn.execute("SELECT COUNT(*) AS n FROM resumes WHERE file_path IS NOT NULL").fetchone()
+    assert remaining["n"] == 0
+    restored = reopened.get_resume(resume.id)
+    assert restored is not None and restored.redacted_text == RESUME
 
 
 def test_upload_rejects_a_file_over_the_size_cap(tmp_path: Path):

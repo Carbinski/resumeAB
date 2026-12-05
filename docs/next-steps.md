@@ -1,6 +1,6 @@
 # What to build next
 
-This is a proposal for the maintainer. It does not change how ratings work. The site is a Next.js app in `web/` that proxies to one FastAPI process in `resume_ab/`. Accounts, résumés, sessions, and Elo live in one SQLite file. Original files live in a directory next to that file.
+This is a proposal for the maintainer. It does not change how ratings work. The site is a Next.js app in `web/` that proxies to one FastAPI process in `resume_ab/`. Accounts, redacted résumé text, sessions, and Elo live in one SQLite file. Uploaded files are deleted once their text is extracted.
 
 ## 1. Deploying, and what a crowd would hit
 
@@ -30,7 +30,7 @@ One machine, two processes, one disk.
 
 - Terminate HTTPS in front of `next start`, in one proxy that appends the client address to `X-Forwarded-For`. The per-IP login and signup limits read the last entry of that header. Point `LADDER_API_ORIGIN` at `http://127.0.0.1:8000`.
 - Run the API as `python -m resume_ab.api` on `127.0.0.1` only. Leave it as one process. Set `LADDER_SECURE_COOKIES=1` and `TYPESAFE_API_KEY` in that process's environment.
-- Put `LADDER_DATA` on a persistent disk (`ladder.db`, `blobs/`, and `logs/`). Back up the database and `blobs/` together. The judge reads `redacted_text` in SQLite; the blob is the original upload (`{id}.pdf` and the other allowed suffixes, mode `0600`, at most 20 MB, at most 20 files kept per account, so up to 400 MB per account).
+- Put `LADDER_DATA` on a persistent disk (`ladder.db`, `blobs/`, and `logs/`). Back up `ladder.db`. The judge reads `redacted_text` in SQLite, and each account keeps the text of its newest 20 versions. The uploaded file (at most 20 MB) only exists in `blobs/incoming/` while it is being read, mode `0600`. Opening a database from before this change deletes the originals older versions kept in `blobs/`.
 - Keep `data/logs/resume-text.log` on that same disk and out of any shared log drain. `resume_ab/textlog.py` appends the extracted text and the redacted text on every upload. The file rotates at 8 MiB and keeps three older files, all mode 600. It is still the copy of someone's résumé. Do not ship that directory to a log service. Deleting a version or an account rewrites those files without its records. Records written before they carried `user=` and `id=` fields can only be removed by deleting the files. `LADDER_TEXT_LOG=0` stops new writes.
 - `spawn` in `create_app` skips a duplicate `(resume_id, pool_id)` and runs at most `LADDER_MAX_PLACEMENTS` placement threads (default 2, never more than 32). Further uploads stay `placing` and start in order when a slot frees. Raise the number on the box if the queue, not judge errors, is what people wait on. Restarting still picks up memberships left in `placing` or `provisional`, including ones that were only waiting in memory.
 
@@ -42,13 +42,13 @@ Restarting the API is safe for in-progress ratings: `resume_jobs=True` calls `in
 
 **The process-wide store lock is the next bottleneck, and it shows up as a slow site while ratings are running.** `Store` uses one SQLite connection and one `RLock`. Writes cannot corrupt each other. `refit` runs after every match. It copies the pool's Elo and matches under that lock, runs Bradley–Terry (`resume_ab/rating.py`) outside it under a per-pool lock, starting from the stored Elo, and takes the lock again to write the result. A 1,000-résumé pool refits in about half a second. Password hashing (scrypt, `n = 2**14`) runs outside the lock. The polls from every waiting browser still take the lock for each read. SQLite itself is not the first thing to fall over. This lock is.
 
-**One disk is the durability limit.** Accounts, session hashes, redacted text, Elo, and original files are all under `LADDER_DATA`. Losing the disk loses the product. Filling the disk is unlikely before the judge fan-out. The résumé text log is capped by rotation, and it stays off any shared log drain.
+**One disk is the durability limit.** Accounts, session hashes, redacted text, and Elo are all in `LADDER_DATA/ladder.db`. Losing the disk loses the product. Filling the disk is unlikely before the judge fan-out. The résumé text log is capped by rotation, and it stays off any shared log drain.
 
-**Session hosting breaks when a second API process appears.** The cookie is valid only for the database that stored its hash, and the blob paths are local. Two Next.js processes are fine: they are stateless and proxy to one origin. Two API processes are not, with the code as it stands.
+**Session hosting breaks when a second API process appears.** The cookie is valid only for the database that stored its hash. Two Next.js processes are fine: they are stateless and proxy to one origin. Two API processes are not, with the code as it stands.
 
 ### What to change only after real traffic
 
-Leave SQLite in place through the first production box. Leave blobs on the local directory. Leave sessions in the `sessions` table. A hosted Postgres, object storage, or a shared session store pays for itself when you intentionally run a second API process, because that is when one file and one directory stop being a store.
+Leave SQLite in place through the first production box. Leave sessions in the `sessions` table. A hosted Postgres or a shared session store pays for itself when you intentionally run a second API process, because that is when one file stops being a store.
 
 Measure three things on the first box: placement age (upload time to `rated`), Jev errors, and how long `/versions` takes while placements are in flight. If Jev errors or placement age dominate, the concurrency cap and the existing budget of 8 are the levers. Raising `MATCH_BUDGET` spends more judge calls to move the same Elo. If `/versions` gets slow in step with `refit`, refit once per placement instead of once per match, or open a second read-only SQLite connection for the polls. That is still SQLite. If a lab comparison and a later role rating are clearly double-charging the same pair, teach placement to read the `comparisons` row. Do that after the multi-track lab exists, because today the two caches use different keys on purpose: a pasted job description must not become a ladder match.
 

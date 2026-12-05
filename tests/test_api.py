@@ -250,9 +250,7 @@ def test_delete_removes_text_and_the_public_card(tmp_path: Path):
         data={"draft": "false"},
     )
     resume_id = uploaded.json()["id"]
-    stored = store.get_resume(resume_id)
-    assert stored is not None and stored.file_path is not None
-    file_path = Path(stored.file_path)
+    assert _kept_files(store) == []
 
     other = TestClient(client.app)
     _signup(other, "grace@example.test", "Harbor")
@@ -269,12 +267,15 @@ def test_delete_removes_text_and_the_public_card(tmp_path: Path):
     assert gone is not None
     assert gone.redacted_text is None
     assert gone.tombstoned
-    assert not file_path.exists()
 
     refreshed = other.get("/versions")
     assert refreshed.status_code == 200
     neighbors = refreshed.json()[0]["standing"]["neighbors"]
     assert all(card["company"] != "Northwind" for card in neighbors)
+
+
+def _kept_files(store: Store) -> list[Path]:
+    return [path for path in store.blob_dir.rglob("*") if path.is_file()]
 
 
 def test_login_and_private_versions(tmp_path: Path):
@@ -319,8 +320,7 @@ def test_named_upload_and_delete_one_resume(tmp_path: Path):
     assert body["label"] == "Summer intern"
     resume_id = body["id"]
     stored = store.get_resume(resume_id)
-    assert stored is not None and stored.file_path is not None
-    blob = Path(stored.file_path)
+    assert stored is not None
     digest = stored.content_sha256
     matches = store._conn.execute(
         "SELECT COUNT(*) AS n FROM matches WHERE left_sha = ? OR right_sha = ?",
@@ -348,9 +348,7 @@ def test_named_upload_and_delete_one_resume(tmp_path: Path):
     assert gone is not None
     assert gone.tombstoned
     assert gone.redacted_text is None
-    assert gone.file_path is None
     assert gone.content_sha256 == digest
-    assert not blob.exists()
     still = store._conn.execute(
         "SELECT COUNT(*) AS n FROM matches WHERE left_sha = ? OR right_sha = ?",
         (digest, digest),
@@ -432,7 +430,7 @@ def test_auto_labels_skip_names_still_on_the_ladder(tmp_path: Path):
     assert labels.count("v3") == 1
 
 
-def test_overflow_keeps_the_rating_and_drops_the_oldest_file(tmp_path: Path):
+def test_overflow_keeps_the_rating_and_drops_the_oldest_text(tmp_path: Path):
     store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
     user = store.create_user(
         email="ada@example.test",
@@ -449,8 +447,6 @@ def test_overflow_keeps_the_rating_and_drops_the_oldest_file(tmp_path: Path):
             file_name=f"v{index}.txt",
             source_type="plain",
             redacted_text=f"Experience\n- Version {index} at Northwind Labs with enough text to store.\n",
-            file_bytes=f"version {index}".encode(),
-            suffix=".txt",
             note="",
             published=True,
         )
@@ -858,8 +854,6 @@ def _add(store: Store, user, text: str, *, published: bool = False):
         file_name="resume.txt",
         source_type="plain",
         redacted_text=text,
-        file_bytes=text.encode(),
-        suffix=".txt",
         note="",
         published=published,
     )
@@ -872,14 +866,13 @@ def test_uploading_a_purged_version_again_restores_its_text(tmp_path: Path):
     for index in range(1, 21):
         _add(store, user, text_for(index))
     purged = store.get_resume(first.id)
-    assert purged is not None and purged.redacted_text is None and purged.file_path is None
+    assert purged is not None and purged.redacted_text is None and purged.purged
 
     again, stored = _add(store, user, text_for(0), published=True)
     assert stored
     assert again.id == first.id
     assert again.redacted_text == text_for(0)
     assert again.published and again.label == "v1"
-    assert again.file_path is not None and Path(again.file_path).read_bytes() == text_for(0).encode()
     live = [row for row in store._conn.execute("SELECT id FROM resumes WHERE user_id = ? AND purged = 0", (user.id,))]
     assert len(live) == 20
 

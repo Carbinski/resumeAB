@@ -15,7 +15,7 @@ Resumes and job descriptions can be `.txt`, `.pdf`, `.docx`, or `.tex`. Each is 
 
 ## Website
 
-The site in `web/` talks to a small API in this package. Accounts, résumé files, and ratings live in `data/` (gitignored). Redaction of name, email, phone, URL, and street address happens locally before a résumé is stored or sent to Jev.
+The site in `web/` talks to a small API in this package. Accounts, redacted résumé text, and ratings live in `data/` (gitignored). Redaction of name, email, phone, URL, and street address happens locally before a résumé is stored or sent to Jev. The uploaded file is deleted as soon as its text is extracted, and each account keeps the text of its newest 20 versions.
 
 ```bash
 python -m resume_ab.api          # http://127.0.0.1:8000

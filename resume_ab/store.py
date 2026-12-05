@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS resumes (
     source_type TEXT,
     content_sha256 TEXT NOT NULL,
     redacted_text TEXT,
+    -- Unused. Uploaded files are not kept; older databases are cleared on open.
     file_path TEXT,
     published INTEGER NOT NULL DEFAULT 0,
     purged INTEGER NOT NULL DEFAULT 0,
@@ -145,8 +146,12 @@ _SCRYPT_N = 2**14
 _SCRYPT_R = 8
 _SCRYPT_P = 1
 _SESSIONS_PER_USER = 20
+_TEXTS_PER_USER = 20
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _BLOB_NAME = re.compile(r"[A-Za-z0-9._-]{1,80}")
+_ORIGINAL_NAME = re.compile(
+    r"[0-9a-f]{32}(?:" + "|".join(re.escape(suffix) for suffix in sorted(SUPPORTED_SUFFIXES)) + ")"
+)
 _DUMMY_PASSWORD_HASH: str | None = None
 
 
@@ -309,7 +314,6 @@ class Resume:
     source_type: str | None
     content_sha256: str
     redacted_text: str | None
-    file_path: str | None
     published: bool
     purged: bool
     tombstoned: bool
@@ -354,7 +358,6 @@ def _resume(row: sqlite3.Row) -> Resume:
         source_type=row["source_type"],
         content_sha256=row["content_sha256"],
         redacted_text=row["redacted_text"],
-        file_path=row["file_path"],
         published=bool(row["published"]),
         purged=bool(row["purged"]),
         tombstoned=bool(row["tombstoned"]),
@@ -387,6 +390,7 @@ class Store:
         self._ensure_focus_column()
         self._ensure_matches_keyed_by_id()
         self._conn.executescript(INDEXES)
+        self._drop_original_files()
 
     def close(self) -> None:
         with self._lock:
@@ -410,6 +414,27 @@ class Store:
         if row is None or "left_sha, right_sha)" not in row["sql"]:
             return
         self._conn.executescript(f"BEGIN;\n{_MATCHES_BY_ID}\nCOMMIT;")
+
+    def _drop_original_files(self) -> None:
+        """Older versions kept every uploaded file, contact details and all.
+
+        Nothing reads them: the judge uses the redacted text in this database.
+        Runs before the API serves, so ``incoming/`` only holds files left by a
+        crash mid-upload.
+        """
+        rows = self._conn.execute("SELECT file_path FROM resumes WHERE file_path IS NOT NULL").fetchall()
+        for row in rows:
+            self._unlink(row["file_path"])
+        if rows:
+            self._conn.execute("UPDATE resumes SET file_path = NULL WHERE file_path IS NOT NULL")
+            self._conn.commit()
+        incoming = self.blob_dir / "incoming"
+        leftovers = [path for path in self.blob_dir.iterdir() if _ORIGINAL_NAME.fullmatch(path.name)]
+        if incoming.is_dir():
+            leftovers.extend(incoming.iterdir())
+        for path in leftovers:
+            if path.is_file() and not path.is_symlink():
+                path.unlink(missing_ok=True)
 
     def seed_anchors(self) -> None:
         with self._lock:
@@ -592,21 +617,15 @@ class Store:
 
     def delete_account(self, user_id: str) -> None:
         with self._lock:
-            rows = self._conn.execute(
-                "SELECT id, file_path FROM resumes WHERE user_id = ?",
+            self._conn.execute(
+                """
+                UPDATE resumes
+                SET redacted_text = NULL, purged = 1, tombstoned = 1,
+                    company = NULL, file_name = NULL, note = '', label = NULL
+                WHERE user_id = ?
+                """,
                 (user_id,),
-            ).fetchall()
-            for row in rows:
-                self._unlink(row["file_path"])
-                self._conn.execute(
-                    """
-                    UPDATE resumes
-                    SET redacted_text = NULL, file_path = NULL, purged = 1, tombstoned = 1,
-                        company = NULL, file_name = NULL, note = '', label = NULL
-                    WHERE id = ?
-                    """,
-                    (row["id"],),
-                )
+            )
             self._conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
             self._conn.execute(
                 """
@@ -625,18 +644,17 @@ class Store:
         file_name: str,
         source_type: str,
         redacted_text: str,
-        file_bytes: bytes,
-        suffix: str,
         note: str,
         published: bool,
         label: str | None = None,
     ) -> tuple[Resume, bool]:
         """Returns the résumé and whether this call stored its text.
 
-        ``label`` is the name the user typed. When it is missing, a published
-        résumé is named ``vN`` and a draft is left unnamed (shown as Draft).
-        Uploading a version again whose text was purged by the per-user cap
-        restores that text instead of returning a version that cannot be scored.
+        Only the redacted text is kept, never the uploaded file. ``label`` is the
+        name the user typed. When it is missing, a published résumé is named
+        ``vN`` and a draft is left unnamed (shown as Draft). Uploading a version
+        again whose text was purged by the per-user cap restores that text
+        instead of returning a version that cannot be scored.
         """
         digest = content_sha256(redacted_text)
         provided = _clean_label(label)
@@ -654,18 +672,15 @@ class Store:
                 resume = _resume(existing)
                 restored = resume.redacted_text is None
                 if restored:
-                    blob = self._blob_for(resume.id, suffix)
-                    self._unlink(str(blob))
-                    _write_private(blob, file_bytes)
                     self._conn.execute(
                         """
                         UPDATE resumes
-                        SET redacted_text = ?, file_path = ?, purged = 0, file_name = ?, source_type = ?
+                        SET redacted_text = ?, purged = 0, file_name = ?, source_type = ?
                         WHERE id = ?
                         """,
-                        (redacted_text, str(blob), file_name, source_type, resume.id),
+                        (redacted_text, file_name, source_type, resume.id),
                     )
-                    self._purge_overflow(user.id, keep=20, protect=resume.id)
+                    self._purge_overflow(user.id, protect=resume.id)
                 if published and not resume.published:
                     stored_label = provided or self._label_or_next(user.id, resume.label)
                     self._conn.execute(
@@ -678,15 +693,13 @@ class Store:
                 return self._resume_by_id(resume.id), restored
 
             resume_id = uuid.uuid4().hex
-            blob = self._blob_for(resume_id, suffix)
-            _write_private(blob, file_bytes)
             stored_label = provided or (self._next_label(user.id) if published else None)
             self._conn.execute(
                 """
                 INSERT INTO resumes (
                     id, user_id, is_synthetic, level, industry, company, file_name, label, note,
-                    source_type, content_sha256, redacted_text, file_path, published, created_at
-                ) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    source_type, content_sha256, redacted_text, published, created_at
+                ) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     resume_id,
@@ -700,12 +713,11 @@ class Store:
                     source_type,
                     digest,
                     redacted_text,
-                    str(blob),
                     1 if published else 0,
                     _now(),
                 ),
             )
-            self._purge_overflow(user.id, keep=20)
+            self._purge_overflow(user.id)
             self._conn.commit()
             return self._resume_by_id(resume_id), True
 
@@ -734,21 +746,20 @@ class Store:
     def delete_resume(self, user_id: str, resume_id: str) -> bool:
         """Tombstone one résumé owned by ``user_id``.
 
-        The file and extracted text go away. Match rows stay so other ratings
-        still stand. Synthetic anchors and other people's résumés are refused.
+        The extracted text goes away. Match rows stay so other ratings still
+        stand. Synthetic anchors and other people's résumés are refused.
         """
         with self._lock:
             row = self._conn.execute(
-                "SELECT user_id, is_synthetic, file_path, tombstoned FROM resumes WHERE id = ?",
+                "SELECT user_id, is_synthetic, tombstoned FROM resumes WHERE id = ?",
                 (resume_id,),
             ).fetchone()
             if row is None or row["is_synthetic"] or row["user_id"] != user_id or row["tombstoned"]:
                 return False
-            self._unlink(row["file_path"])
             self._conn.execute(
                 """
                 UPDATE resumes
-                SET redacted_text = NULL, file_path = NULL, purged = 1, tombstoned = 1,
+                SET redacted_text = NULL, purged = 1, tombstoned = 1,
                     company = NULL, file_name = NULL, note = '', label = NULL
                 WHERE id = ? AND user_id = ? AND is_synthetic = 0
                 """,
@@ -1017,12 +1028,13 @@ class Store:
             return kept
         return self._next_label(user_id)
 
-    def _purge_overflow(self, user_id: str, *, keep: int, protect: str | None = None) -> None:
-        """Keep the newest ``keep`` stored files. ``protect`` counts as one and is never purged."""
+    def _purge_overflow(self, user_id: str, *, protect: str | None = None) -> None:
+        """Keep the newest stored texts per user. ``protect`` counts as one and is never purged."""
+        keep = _TEXTS_PER_USER
         rows = self._conn.execute(
             """
-            SELECT id, file_path FROM resumes
-            WHERE user_id = ? AND purged = 0 AND file_path IS NOT NULL
+            SELECT id FROM resumes
+            WHERE user_id = ? AND purged = 0 AND redacted_text IS NOT NULL
             ORDER BY created_at DESC
             """,
             (user_id,),
@@ -1031,27 +1043,10 @@ class Store:
             rows = [row for row in rows if row["id"] != protect]
             keep -= 1
         for row in rows[keep:]:
-            self._unlink(row["file_path"])
             self._conn.execute(
-                """
-                UPDATE resumes
-                SET redacted_text = NULL, file_path = NULL, purged = 1
-                WHERE id = ?
-                """,
+                "UPDATE resumes SET redacted_text = NULL, purged = 1 WHERE id = ?",
                 (row["id"],),
             )
-
-    def _blob_for(self, resume_id: str, suffix: str) -> Path:
-        if not re.fullmatch(r"[0-9a-f]{32}", resume_id):
-            raise ValueError("resume id")
-        normalized = (suffix or "").lower()
-        if normalized not in SUPPORTED_SUFFIXES:
-            raise ValueError("suffix")
-        root = self.blob_dir.resolve()
-        blob = (root / f"{resume_id}{normalized}").resolve()
-        if blob.parent != root:
-            raise ValueError("path")
-        return blob
 
     def _unlink(self, path: str | None) -> None:
         if not path:

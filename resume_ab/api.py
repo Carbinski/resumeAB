@@ -396,8 +396,6 @@ def create_app(
                 file_name=filename,
                 source_type=document.source_type,
                 redacted_text=redacted,
-                file_bytes=data,
-                suffix=suffix,
                 note=note,
                 published=not is_draft,
                 label=label,
