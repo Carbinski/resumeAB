@@ -1,10 +1,12 @@
 import { type NextRequest } from "next/server";
+import { MAX_UPLOAD_BYTES as MAX_FILE_BYTES, TOO_BIG_MESSAGE } from "@/lib/brand";
 
 const ORIGIN = process.env.LADDER_API_ORIGIN ?? "http://127.0.0.1:8000";
 const SESSION_COOKIE = "ladder_session";
 const PATH_SEGMENT = /^[A-Za-z0-9._-]+$/;
-// A 5 MB résumé plus multipart framing. Everything else is a small JSON body.
-const MAX_UPLOAD_BYTES = 6 * 1024 * 1024;
+// The résumé cap plus multipart framing and form fields, as in resume_ab/api.py.
+// Everything else is a small JSON body.
+const MAX_UPLOAD_BYTES = MAX_FILE_BYTES + 1024 * 1024;
 const MAX_JSON_BYTES = 256 * 1024;
 // A lab comparison waits on two judge calls, each with its own retries.
 const UPSTREAM_TIMEOUT_MS = 180_000;
@@ -134,7 +136,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const upload = contentType?.toLowerCase().startsWith("multipart/form-data") ?? false;
     const read = await readCapped(request, upload ? MAX_UPLOAD_BYTES : MAX_JSON_BYTES);
     if (read === null) {
-      return reply(upload ? "Résumé files need to be under 5 MB." : "That request is too large.", 413);
+      return reply(upload ? TOO_BIG_MESSAGE : "That request is too large.", 413);
     }
     body = read;
   }

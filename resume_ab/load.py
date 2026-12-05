@@ -18,7 +18,7 @@ from pylatexenc.latexwalker import get_default_latex_context_db
 from pylatexenc.macrospec import MacroSpec
 from pypdf import PdfReader
 
-# Résumés are a page or two. These bounds stop a 5 MB upload from costing
+# Résumés are a page or two. These bounds stop a 20 MB upload from costing
 # minutes of parsing or gigabytes of memory.
 MAX_PDF_PAGES = 5
 _MAX_SOURCE_CHARS = 1_000_000

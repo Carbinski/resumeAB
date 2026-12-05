@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from resume_ab.api import create_app
+from resume_ab.api import _MAX_REQUEST_BYTES, create_app
 from resume_ab.store import Store, verify_password, write_contained
 from resume_ab.textlog import configure_text_log, log_resume_text
 from tests.fakes import ScriptedJudge
@@ -254,10 +254,10 @@ def test_upload_rejects_a_file_over_the_size_cap(tmp_path: Path):
     _signup(client)
     response = client.post(
         "/versions",
-        files={"file": ("big.txt", b"a" * 5_000_001, "text/plain")},
+        files={"file": ("big.txt", b"a" * 20_000_001, "text/plain")},
     )
     assert response.status_code == 400
-    assert "under 5 MB" in response.text
+    assert "under 20 MB" in response.text
     assert judge.calls == []
     assert list(store.blob_dir.glob("*")) == [] or all(
         path.name == "incoming" for path in store.blob_dir.iterdir()
@@ -265,6 +265,20 @@ def test_upload_rejects_a_file_over_the_size_cap(tmp_path: Path):
     incoming = store.blob_dir / "incoming"
     if incoming.exists():
         assert list(incoming.iterdir()) == []
+
+
+def test_a_file_just_under_the_size_cap_reaches_the_parser(tmp_path: Path):
+    client, judge, _store = _client(tmp_path)
+    _signup(client)
+    response = client.post(
+        "/versions",
+        files={"file": ("big.txt", b"a" * 19_999_000, "text/plain")},
+        data={"note": "n" * 2_000, "label": "l" * 2_000},
+    )
+    # Past the request and file caps, then refused by the text-length bound.
+    assert response.status_code == 400
+    assert response.json()["detail"] == "That résumé is too long to score."
+    assert judge.calls == []
 
 
 def test_a_pdf_over_five_pages_gets_a_page_message(tmp_path: Path):
@@ -404,13 +418,13 @@ def test_oversized_request_bodies_are_refused_before_parsing(tmp_path: Path):
     client, _judge, _store = _client(tmp_path)
     declared = client.post(
         "/auth/login",
-        content=b"x" * (6 * 1024 * 1024 + 1),
+        content=b"x" * (_MAX_REQUEST_BYTES + 1),
         headers={"content-type": "application/json"},
     )
     assert declared.status_code == 413
 
     def chunks():
-        for _ in range(7):
+        for _ in range(_MAX_REQUEST_BYTES // (1024 * 1024) + 1):
             yield b"x" * (1024 * 1024)
 
     _signup(client)

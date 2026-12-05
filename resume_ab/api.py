@@ -62,9 +62,10 @@ from resume_ab.textlog import configure_text_log, log_resume_text, purge_resume_
 status_log = logging.getLogger("resume_ab")
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-_MAX_BYTES = 5_000_000
-# The upload cap plus multipart framing. Nothing else comes close.
-_MAX_REQUEST_BYTES = 6 * 1024 * 1024
+MAX_UPLOAD_MB = 20
+_MAX_BYTES = MAX_UPLOAD_MB * 1_000_000
+# The upload cap plus multipart framing and the form fields. Nothing else comes close.
+_MAX_REQUEST_BYTES = _MAX_BYTES + 1024 * 1024
 _MAX_TEXT = 400_000
 _MAX_FIELD = 2_000
 _COOKIE = "ladder_session"
@@ -576,6 +577,7 @@ def _start_overall(store: Store, spawn, resume) -> None:
 
 _UNSUPPORTED = "Use a .pdf, .docx, .tex, or .txt résumé."
 _TOO_LONG = "That résumé is too long to score."
+_TOO_BIG = f"Résumé files need to be under {MAX_UPLOAD_MB} MB."
 _TOO_MANY_PAGES = f"PDF résumés can be at most {MAX_PDF_PAGES} pages."
 
 
@@ -605,7 +607,7 @@ def _read_limited(file: UploadFile, limit: int) -> bytes:
             break
         total += len(chunk)
         if total > limit:
-            raise HTTPException(status_code=400, detail="Résumé files need to be under 5 MB.")
+            raise HTTPException(status_code=400, detail=_TOO_BIG)
         chunks.append(chunk)
     return b"".join(chunks)
 

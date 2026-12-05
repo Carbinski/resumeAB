@@ -2,7 +2,7 @@
  * The seam between the UI and the rating service.
  * Calls go to `/api/ladder`, which proxies the Python service.
  */
-import { ACCEPTED_FORMATS } from "./brand";
+import { ACCEPTED_FORMATS, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "./brand";
 import { LABEL_MAX } from "./labels";
 import type { RoleId } from "./roles";
 import type { Account, CompareResult, ResumeVersion } from "./types";
@@ -111,6 +111,7 @@ export async function uploadResume(file: File, options: UploadOptions = {}): Pro
   if (!isSupportedResume(file.name)) {
     throw new Error(`Unsupported file type. Use ${ACCEPTED_FORMATS.join(", ")}.`);
   }
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error(TOO_BIG_MESSAGE);
   const body = new FormData();
   body.append("file", file);
   body.append("note", options.note ?? "");

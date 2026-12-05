@@ -39,7 +39,7 @@ The six quality categories (Impact, Technical depth, Leadership, Role fit, Traje
 
 [`proxy.ts`](proxy.ts) sets a per-request nonce Content Security Policy on every page: scripts must carry the nonce, and fetches, images and fonts stay on this origin. A third-party script, font or analytics endpoint needs its origin added there first. [`next.config.ts`](next.config.ts) sends the static headers (HSTS in production, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies) and turns off the image optimizer, which the page does not use.
 
-The `/api/ladder` route refuses cross-site writes, caps bodies at 6 MB, and passes the client address to the API from the last `X-Forwarded-For` entry. See the root README for what the HTTPS proxy in front must send.
+The `/api/ladder` route refuses cross-site writes, caps uploads just over the 20 MB file limit (`MAX_UPLOAD_MB` in [`lib/brand.ts`](lib/brand.ts), which must match `resume_ab/api.py`), and passes the client address to the API from the last `X-Forwarded-For` entry. See the root README for what the HTTPS proxy in front must send.
 
 ## Design notes
 
