@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 
+from resume_ab.budget import JudgeBudgetSpent
 from resume_ab.categories import ROLE_DESCRIPTIONS
 from resume_ab.cohort import MATCH_BUDGET, overall_pool
 from resume_ab.compare import (
@@ -46,6 +47,9 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
 
     try:
         finished = _play(store, judge, resume_id, pool_id, role_description)
+    except JudgeBudgetSpent as error:
+        store.set_status(resume_id, pool_id, "error", str(error))
+        return
     except Exception as error:
         log.warning("placement failed for %s: %s", resume_id, type(error).__name__)
         # Client-visible placement errors stay generic so résumé text cannot leak.

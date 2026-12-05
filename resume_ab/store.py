@@ -116,6 +116,7 @@ CREATE INDEX IF NOT EXISTS resumes_user ON resumes (user_id, content_sha256);
 CREATE INDEX IF NOT EXISTS memberships_pool ON memberships (pool_id);
 CREATE INDEX IF NOT EXISTS matches_left ON matches (pool_id, left_id);
 CREATE INDEX IF NOT EXISTS matches_right ON matches (pool_id, right_id);
+CREATE INDEX IF NOT EXISTS comparisons_created ON comparisons (created_at);
 """
 
 _MATCHES_BY_ID = """
@@ -974,6 +975,14 @@ class Store:
                 (pool_key, left_sha, right_sha, payload, _now()),
             )
             self._conn.commit()
+
+    def comparison_times(self, since: datetime) -> list[float]:
+        """When each judge result stored after ``since`` was saved, as Unix times."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT created_at FROM comparisons WHERE created_at > ?", (since.isoformat(),)
+            ).fetchall()
+        return [datetime.fromisoformat(row["created_at"]).timestamp() for row in rows]
 
     def pool_rows(self, pool_id: str) -> list[sqlite3.Row]:
         with self._lock:

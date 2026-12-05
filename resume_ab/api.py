@@ -13,6 +13,7 @@ import secrets
 import sqlite3
 import threading
 from collections import deque
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
@@ -21,6 +22,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from resume_ab.budget import DAY_SECONDS, BudgetedJudge, JudgeBudgetSpent, daily_comparisons
 from resume_ab.categories import ROLE_DESCRIPTIONS
 from resume_ab.cohort import (
     FOCUS_IDS,
@@ -494,6 +496,10 @@ def create_app(
                 pool_key=pool_key,
                 categories=True,
             )
+        except JudgeBudgetSpent as error:
+            raise HTTPException(
+                status_code=503, detail=str(error), headers={"Retry-After": str(error.retry_after)}
+            ) from error
         except Exception as error:
             raise HTTPException(status_code=502, detail=_public_judge_error(error)) from error
         return comparison_payload(store, left, right, result, role=response_role)
@@ -669,9 +675,19 @@ def build_default_app() -> FastAPI:
     secure_cookie = _env_flag("LADDER_SECURE_COOKIES", False)
     limit = placement_limit()
     status_log.warning("At most %s placements call the judge at once.", limit)
+    judge: Judge = JevJudge()
+    per_day = daily_comparisons()
+    if per_day:
+        since = datetime.now(timezone.utc) - timedelta(seconds=DAY_SECONDS)
+        judge = BudgetedJudge(judge, per_day, already=store.comparison_times(since))
+        status_log.warning(
+            "At most %s judge comparisons per 24 hours; %s used so far.", per_day, judge.used()
+        )
+    else:
+        status_log.warning("LADDER_DAILY_COMPARISONS=0: judge comparisons have no daily ceiling.")
     return create_app(
         store,
-        JevJudge(),
+        judge,
         sync=False,
         resume_jobs=True,
         secure_cookie=secure_cookie,
