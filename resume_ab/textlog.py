@@ -4,7 +4,7 @@ This stays on the API process and in ``data/logs/resume-text.log``. It is not
 returned to the browser. The file rotates at 8 MiB and keeps three older
 files, all mode 600, so the copy of someone's résumé cannot grow without a cap.
 Each record names its user and version, so deleting either one also removes
-its text from these files. ``LADDER_TEXT_LOG=0`` stops writing it.
+its text from these files. The API writes it only with ``LADDER_TEXT_LOG=1``.
 """
 
 from __future__ import annotations
@@ -152,6 +152,15 @@ def configure_text_log(
     log.addHandler(file_handler)
     path.chmod(0o600)
     return path
+
+
+def text_log_files() -> list[Path]:
+    """The log and rotations from the last configure that exist on disk, written or not."""
+    if _target is None:
+        return []
+    path, backups = _target
+    files = [path, *(path.with_name(f"{path.name}.{index}") for index in range(1, backups + 1))]
+    return [file for file in files if file.is_file()]
 
 
 def purge_resume_text(*, user_id: str | None = None, resume_id: str | None = None) -> int:

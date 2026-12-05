@@ -1,6 +1,7 @@
 """Guards for accounts, uploads, and résumé access."""
 
 import io
+import logging
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -626,6 +627,30 @@ def test_resume_text_cannot_forge_log_records(tmp_path: Path):
 
     assert purge_resume_text(user_id="attacker") == 1
     assert path.read_text(encoding="utf-8") == ""
+
+
+def test_the_default_app_keeps_no_text_log_and_flags_old_ones(tmp_path: Path, monkeypatch, caplog):
+    from resume_ab.api import build_default_app
+    from resume_ab.textlog import log as text_log
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("LADDER_DATA", str(tmp_path / "data"))
+    monkeypatch.delenv("LADDER_TEXT_LOG", raising=False)
+    build_default_app()
+    assert not any(isinstance(handler, logging.FileHandler) for handler in text_log.handlers)
+    assert not (tmp_path / "data" / "logs").exists()
+
+    old = tmp_path / "data" / "logs" / "resume-text.log.1"
+    old.parent.mkdir(parents=True)
+    old.write_text("unredacted text from an earlier run", encoding="utf-8")
+    with caplog.at_level(logging.WARNING, logger="resume_ab"):
+        build_default_app()
+    assert "1 older résumé text log file(s) remain" in caplog.text
+
+    monkeypatch.setenv("LADDER_TEXT_LOG", "1")
+    build_default_app()
+    assert any(isinstance(handler, logging.FileHandler) for handler in text_log.handlers)
+    configure_text_log(tmp_path, enabled=False)
 
 
 def test_purging_reaches_rotated_files_and_the_log_can_be_off(tmp_path: Path):

@@ -57,7 +57,7 @@ from resume_ab.place import place_resume, run_compare
 from resume_ab.present import comparison_payload, user_payload, version_payload, versions_payload
 from resume_ab.redact import redact
 from resume_ab.store import Store, User, clean_file_name, strip_controls, write_contained
-from resume_ab.textlog import configure_text_log, log_resume_text, purge_resume_text
+from resume_ab.textlog import configure_text_log, log_resume_text, purge_resume_text, text_log_files
 
 status_log = logging.getLogger("resume_ab")
 
@@ -632,9 +632,19 @@ def _env_flag(name: str, default: bool) -> bool:
 def build_default_app() -> FastAPI:
     _load_dotenv()
     data = Path(os.environ.get("LADDER_DATA", "data"))
-    text_log = _env_flag("LADDER_TEXT_LOG", True)
+    # The log holds résumé text before redaction, so it is opt-in.
+    text_log = _env_flag("LADDER_TEXT_LOG", False)
     log_path = configure_text_log(data, enabled=text_log)
-    log_note = f"Résumé text logs: {log_path}" if text_log else "Résumé text log is off (LADDER_TEXT_LOG=0)."
+    log_note = f"Résumé text logs: {log_path}" if text_log else "Résumé text log is off (LADDER_TEXT_LOG=1 turns it on)."
+    leftovers = [] if text_log else text_log_files()
+    if leftovers:
+        status_log.warning(
+            "%s older résumé text log file(s) remain in %s. They hold unredacted résumé text; "
+            "delete them unless you still need them: rm %s*",
+            len(leftovers),
+            log_path.parent,
+            log_path,
+        )
     if os.environ.get("TYPESAFE_API_KEY", "").strip():
         status_log.warning("TYPESAFE_API_KEY is set. %s", log_note)
     else:
