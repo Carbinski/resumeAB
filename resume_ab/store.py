@@ -143,9 +143,14 @@ _LABEL_LIMIT = 80
 _NOTE_LIMIT = 500
 _FILE_NAME_LIMIT = 120
 _MAX_PASSWORD_CHARS = 200
+# OWASP's p=5 equivalent of N=2^17: the same work in 16 MiB per hash instead of
+# 128 MiB, so a burst of logins across the thread pool cannot exhaust memory.
 _SCRYPT_N = 2**14
 _SCRYPT_R = 8
-_SCRYPT_P = 1
+_SCRYPT_P = 5
+# Stored hashes may use only these, so a tampered row cannot ask for an
+# enormous scrypt. Older ones are rewritten at the next successful login.
+_SCRYPT_ACCEPTED = {(_SCRYPT_N, _SCRYPT_R, _SCRYPT_P), (2**14, 8, 1)}
 _SESSIONS_PER_USER = 20
 _TEXTS_PER_USER = 20
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
@@ -237,7 +242,7 @@ def verify_password(password: str, stored: str) -> bool:
         if scheme != "scrypt":
             return False
         n_i, r_i, p_i = int(n), int(r), int(p)
-        if (n_i, r_i, p_i) != (_SCRYPT_N, _SCRYPT_R, _SCRYPT_P):
+        if (n_i, r_i, p_i) not in _SCRYPT_ACCEPTED:
             return False
         if len(salt) != 32 or len(digest) != 64:
             return False
@@ -252,6 +257,10 @@ def verify_password(password: str, stored: str) -> bool:
         return hmac.compare_digest(check, bytes.fromhex(digest))
     except (ValueError, TypeError):
         return False
+
+
+def needs_rehash(stored: str) -> bool:
+    return not stored.startswith(f"scrypt${_SCRYPT_N}${_SCRYPT_R}${_SCRYPT_P}$")
 
 
 def write_contained(root: Path, name: str, data: bytes) -> Path:
@@ -538,6 +547,15 @@ class Store:
         stored = row["password_hash"] if row else _dummy_password_hash()
         if row is None or not verify_password(password, stored):
             return None
+        if needs_rehash(stored):
+            upgraded = hash_password(password)
+            with self._lock:
+                # Only if nothing replaced the hash while this one was computed.
+                self._conn.execute(
+                    "UPDATE users SET password_hash = ? WHERE id = ? AND password_hash = ?",
+                    (upgraded, row["id"], stored),
+                )
+                self._conn.commit()
         return _user(row)
 
     def get_user(self, user_id: str) -> User | None:

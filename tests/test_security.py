@@ -1,5 +1,6 @@
 """Guards for accounts, uploads, and résumé access."""
 
+import hashlib
 import io
 import logging
 from pathlib import Path
@@ -128,6 +129,41 @@ def test_login_does_not_echo_a_long_password(tmp_path: Path):
     assert response.status_code == 422
     assert password not in response.text
     assert response.json()["detail"] == "Check the fields and try again."
+
+
+def _legacy_hash(password: str, n: int = 2**14, r: int = 8, p: int = 1) -> str:
+    salt = bytes(range(16))
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, dklen=32)
+    return f"scrypt${n}${r}${p}${salt.hex()}${digest.hex()}"
+
+
+def test_older_password_hashes_still_sign_in_and_are_upgraded(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client)
+    stored = store._conn.execute("SELECT password_hash FROM users").fetchone()["password_hash"]
+    assert stored.startswith("scrypt$16384$8$5$")
+
+    legacy = _legacy_hash("correct-horse")
+    store._conn.execute("UPDATE users SET password_hash = ?", (legacy,))
+    store._conn.commit()
+    login = {"email": "ada@example.test", "password": "correct-horse"}
+
+    wrong = client.post("/auth/login", json={**login, "password": "wrong-horse"})
+    assert wrong.status_code == 401
+    assert store._conn.execute("SELECT password_hash FROM users").fetchone()["password_hash"] == legacy
+
+    assert client.post("/auth/login", json=login).status_code == 200
+    upgraded = store._conn.execute("SELECT password_hash FROM users").fetchone()["password_hash"]
+    assert upgraded.startswith("scrypt$16384$8$5$")
+    assert verify_password("correct-horse", upgraded)
+    assert client.post("/auth/login", json=login).status_code == 200
+
+
+def test_stored_hashes_cannot_choose_their_own_cost():
+    assert verify_password("correct-horse", _legacy_hash("correct-horse"))
+    assert not verify_password("correct-horse", _legacy_hash("correct-horse", n=2**10))
+    assert not verify_password("correct-horse", _legacy_hash("correct-horse", p=2))
+    assert not verify_password("correct-horse", "scrypt$1073741824$8$1$" + "00" * 16 + "00" * 32)
 
 
 def test_deleted_account_cannot_be_recovered_and_drops_the_name(tmp_path: Path):
