@@ -3,11 +3,14 @@ Ranking resumes with AB testing via Jev!
 
 ## Install
 
+You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). `uv.lock` pins every Python dependency; install exactly those versions into `.venv`:
+
 ```bash
-python -m venv .venv
-.venv/bin/python -m pip install -e .
+uv sync --frozen               # add --no-dev on the server
 cp .env.example .env  # then set TYPESAFE_API_KEY
 ```
+
+After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`.
 
 ## Supported formats
 
@@ -18,7 +21,7 @@ Resumes and job descriptions can be `.txt`, `.pdf`, `.docx`, or `.tex`. Each is 
 The site in `web/` talks to a small API in this package. Accounts, redacted résumé text, and ratings live in `data/` (gitignored). Redaction of name, email, phone, URL, and street address happens locally before a résumé is stored or sent to Jev. The uploaded file is deleted as soon as its text is extracted, and each account keeps the text of its newest 20 versions.
 
 ```bash
-python -m resume_ab.api          # http://127.0.0.1:8000
+uv run python -m resume_ab.api   # http://127.0.0.1:8000
 cd web && npm install && npm run dev
 ```
 
