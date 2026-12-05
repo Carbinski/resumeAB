@@ -1,10 +1,14 @@
 """Guards for accounts, uploads, and résumé access."""
 
+import hashlib
+import io
+import logging
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from pypdf import PdfWriter
 
-from resume_ab.api import create_app
+from resume_ab.api import _MAX_REQUEST_BYTES, create_app
 from resume_ab.store import Store, verify_password, write_contained
 from resume_ab.textlog import configure_text_log, log_resume_text
 from tests.fakes import ScriptedJudge
@@ -127,6 +131,41 @@ def test_login_does_not_echo_a_long_password(tmp_path: Path):
     assert response.json()["detail"] == "Check the fields and try again."
 
 
+def _legacy_hash(password: str, n: int = 2**14, r: int = 8, p: int = 1) -> str:
+    salt = bytes(range(16))
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, dklen=32)
+    return f"scrypt${n}${r}${p}${salt.hex()}${digest.hex()}"
+
+
+def test_older_password_hashes_still_sign_in_and_are_upgraded(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client)
+    stored = store._conn.execute("SELECT password_hash FROM users").fetchone()["password_hash"]
+    assert stored.startswith("scrypt$16384$8$5$")
+
+    legacy = _legacy_hash("correct-horse")
+    store._conn.execute("UPDATE users SET password_hash = ?", (legacy,))
+    store._conn.commit()
+    login = {"email": "ada@example.test", "password": "correct-horse"}
+
+    wrong = client.post("/auth/login", json={**login, "password": "wrong-horse"})
+    assert wrong.status_code == 401
+    assert store._conn.execute("SELECT password_hash FROM users").fetchone()["password_hash"] == legacy
+
+    assert client.post("/auth/login", json=login).status_code == 200
+    upgraded = store._conn.execute("SELECT password_hash FROM users").fetchone()["password_hash"]
+    assert upgraded.startswith("scrypt$16384$8$5$")
+    assert verify_password("correct-horse", upgraded)
+    assert client.post("/auth/login", json=login).status_code == 200
+
+
+def test_stored_hashes_cannot_choose_their_own_cost():
+    assert verify_password("correct-horse", _legacy_hash("correct-horse"))
+    assert not verify_password("correct-horse", _legacy_hash("correct-horse", n=2**10))
+    assert not verify_password("correct-horse", _legacy_hash("correct-horse", p=2))
+    assert not verify_password("correct-horse", "scrypt$1073741824$8$1$" + "00" * 16 + "00" * 32)
+
+
 def test_deleted_account_cannot_be_recovered_and_drops_the_name(tmp_path: Path):
     client, _judge, store = _client(tmp_path)
     _signup(client)
@@ -201,42 +240,20 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
     assert store.get_resume(anchor_id).redacted_text == anchor.redacted_text
 
 
-def test_upload_paths_stay_inside_the_blob_directory(tmp_path: Path):
+def test_uploads_keep_no_file_and_names_stay_one_segment(tmp_path: Path):
     client, _judge, store = _client(tmp_path)
     _signup(client)
     uploaded = _upload(client, "../../outside.txt", RESUME, draft="true")
     assert uploaded["fileName"] == "outside.txt"
     assert ".." not in uploaded["fileName"]
-    stored = store.get_resume(uploaded["id"])
-    assert stored is not None and stored.file_path is not None
-    blob = Path(stored.file_path).resolve()
-    assert blob.parent == store.blob_dir.resolve()
-    assert blob.is_file()
-    assert (blob.stat().st_mode & 0o777) == 0o600
     assert not (tmp_path / "outside.txt").exists()
 
     windows = _upload(client, "..\\..\\secret.txt", SECOND, draft="true")
     assert windows["fileName"] == "secret.txt"
     assert "\\" not in windows["fileName"]
 
-    user = store.get_user(stored.user_id)
-    assert user is not None
-    try:
-        store.add_resume(
-            user=user,
-            file_name="pwned.txt",
-            source_type="plain",
-            redacted_text="Experience\n- Enough text to store for the path check.\n",
-            file_bytes=b"nope",
-            suffix="../../pwned.txt",
-            note="",
-            published=False,
-        )
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("a suffix with a path was stored")
-    assert list(tmp_path.rglob("pwned.txt")) == []
+    # Only the redacted text is stored. The upload itself is gone once it is read.
+    assert [path for path in tmp_path.rglob("*") if path.is_file() and path.parent != tmp_path] == []
 
     try:
         write_contained(store.blob_dir, "../escape.txt", b"nope")
@@ -247,15 +264,54 @@ def test_upload_paths_stay_inside_the_blob_directory(tmp_path: Path):
     assert not (tmp_path / "escape.txt").exists()
 
 
+def test_opening_an_older_database_deletes_kept_uploads_and_nothing_else(tmp_path: Path):
+    blobs = tmp_path / "blobs"
+    store = Store(tmp_path / "ladder.db", blobs)
+    user = store.create_user(
+        email="ada@example.test",
+        password="correct-horse",
+        name_on_resume="Ada Lovelace",
+        level="intern",
+        industry="software",
+        company=None,
+    )
+    resume, _ = store.add_resume(
+        user=user, file_name="cv.pdf", source_type="pdf", redacted_text=RESUME, note="", published=False
+    )
+    kept = blobs / f"{resume.id}.pdf"
+    stray = blobs / f"{'b' * 32}.docx"
+    crashed = blobs / "incoming" / f"{'c' * 32}.txt"
+    outside = tmp_path / "outside.pdf"
+    unrelated = blobs / "README"
+    for path in (kept, stray, crashed, outside, unrelated):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"original")
+    store._conn.execute("UPDATE resumes SET file_path = ? WHERE id = ?", (str(kept), resume.id))
+    store._conn.execute(
+        "INSERT INTO resumes (id, user_id, content_sha256, file_path, created_at) VALUES ('x', ?, 'x', ?, 'now')",
+        (user.id, str(outside)),
+    )
+    store._conn.commit()
+    store.close()
+
+    reopened = Store(tmp_path / "ladder.db", blobs)
+    assert not kept.exists() and not stray.exists() and not crashed.exists()
+    assert outside.exists() and unrelated.exists()
+    remaining = reopened._conn.execute("SELECT COUNT(*) AS n FROM resumes WHERE file_path IS NOT NULL").fetchone()
+    assert remaining["n"] == 0
+    restored = reopened.get_resume(resume.id)
+    assert restored is not None and restored.redacted_text == RESUME
+
+
 def test_upload_rejects_a_file_over_the_size_cap(tmp_path: Path):
     client, judge, store = _client(tmp_path)
     _signup(client)
     response = client.post(
         "/versions",
-        files={"file": ("big.txt", b"a" * 5_000_001, "text/plain")},
+        files={"file": ("big.txt", b"a" * 20_000_001, "text/plain")},
     )
     assert response.status_code == 400
-    assert "under 5 MB" in response.text
+    assert "under 20 MB" in response.text
     assert judge.calls == []
     assert list(store.blob_dir.glob("*")) == [] or all(
         path.name == "incoming" for path in store.blob_dir.iterdir()
@@ -263,6 +319,37 @@ def test_upload_rejects_a_file_over_the_size_cap(tmp_path: Path):
     incoming = store.blob_dir / "incoming"
     if incoming.exists():
         assert list(incoming.iterdir()) == []
+
+
+def test_a_file_just_under_the_size_cap_reaches_the_parser(tmp_path: Path):
+    client, judge, _store = _client(tmp_path)
+    _signup(client)
+    response = client.post(
+        "/versions",
+        files={"file": ("big.txt", b"a" * 19_999_000, "text/plain")},
+        data={"note": "n" * 2_000, "label": "l" * 2_000},
+    )
+    # Past the request and file caps, then refused by the text-length bound.
+    assert response.status_code == 400
+    assert response.json()["detail"] == "That résumé is too long to score."
+    assert judge.calls == []
+
+
+def test_a_pdf_over_five_pages_gets_a_page_message(tmp_path: Path):
+    writer = PdfWriter()
+    for _ in range(6):
+        writer.add_blank_page(width=612, height=792)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    client, judge, _store = _client(tmp_path)
+    _signup(client)
+    response = client.post(
+        "/versions",
+        files={"file": ("resume.pdf", buffer.getvalue(), "application/pdf")},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "PDF résumés can be at most 5 pages."
+    assert judge.calls == []
 
 
 def test_labels_and_notes_drop_control_characters(tmp_path: Path):
@@ -373,3 +460,264 @@ def test_resume_text_log_rotates_and_stays_private(tmp_path: Path, capsys):
     for item in files:
         assert (item.stat().st_mode & 0o777) == 0o600
     assert path.stat().st_size < 500 + 800
+
+
+def test_docs_and_schema_are_not_served(tmp_path: Path):
+    client, _judge, _store = _client(tmp_path)
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        assert client.get(path).status_code == 404
+
+
+def test_oversized_request_bodies_are_refused_before_parsing(tmp_path: Path):
+    client, _judge, _store = _client(tmp_path)
+    declared = client.post(
+        "/auth/login",
+        content=b"x" * (_MAX_REQUEST_BYTES + 1),
+        headers={"content-type": "application/json"},
+    )
+    assert declared.status_code == 413
+
+    def chunks():
+        for _ in range(_MAX_REQUEST_BYTES // (1024 * 1024) + 1):
+            yield b"x" * (1024 * 1024)
+
+    _signup(client)
+    streamed = client.post("/versions", content=chunks(), headers={"content-type": "multipart/form-data; boundary=x"})
+    assert streamed.status_code == 413
+
+
+def _limited_client(tmp_path: Path, now: list[float]) -> tuple[TestClient, Store]:
+    from resume_ab.limits import RateLimiter
+
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    store.seed_anchors()
+    app = create_app(store, ScriptedJudge(), sync=True, rate_limiter=RateLimiter(clock=lambda: now[0]))
+    return TestClient(app), store
+
+
+def test_repeated_wrong_passwords_lock_that_email_for_a_while(tmp_path: Path):
+    now = [1000.0]
+    client, _store = _limited_client(tmp_path, now)
+    _signup(client)
+    client.post("/auth/logout")
+    for _ in range(10):
+        wrong = client.post("/auth/login", json={"email": "ada@example.test", "password": "wrong-password"})
+        assert wrong.status_code == 401
+    locked = client.post("/auth/login", json={"email": "ADA@example.test ", "password": "correct-horse"})
+    assert locked.status_code == 429
+    assert int(locked.headers["retry-after"]) > 0
+    other = client.post("/auth/login", json={"email": "grace@example.test", "password": "wrong-password"})
+    assert other.status_code == 401
+
+    now[0] += 15 * 60 + 1
+    unlocked = client.post("/auth/login", json={"email": "ada@example.test", "password": "correct-horse"})
+    assert unlocked.status_code == 200
+
+
+def test_signups_and_judge_calls_are_capped(tmp_path: Path):
+    now = [1000.0]
+    client, _store = _limited_client(tmp_path, now)
+    for index in range(10):
+        response = client.post(
+            "/auth/signup",
+            json={
+                "email": f"user{index}@example.test",
+                "password": "correct-horse",
+                "nameOnResume": "Ada Lovelace",
+                "level": "intern",
+                "industry": "software",
+            },
+        )
+        assert response.status_code == 200, response.text
+    blocked = client.post(
+        "/auth/signup",
+        json={
+            "email": "one-more@example.test",
+            "password": "correct-horse",
+            "nameOnResume": "Ada Lovelace",
+            "level": "intern",
+            "industry": "software",
+        },
+    )
+    assert blocked.status_code == 429
+
+    first = _upload(client, "one.txt", RESUME, draft="true")
+    second = _upload(client, "two.txt", SECOND, draft="true")
+    body = {"aId": first["id"], "bId": second["id"], "role": "overall"}
+    for _ in range(60):
+        assert client.post("/compare", json=body).status_code == 200
+    assert client.post("/compare", json=body).status_code == 429
+
+
+def test_the_proxy_address_header_is_trusted_only_from_this_machine():
+    from starlette.requests import Request
+
+    from resume_ab.api import client_address
+
+    def request(peer: str, header: str | None) -> Request:
+        headers = [(b"x-ladder-client-ip", header.encode())] if header is not None else []
+        return Request({"type": "http", "client": (peer, 1234), "headers": headers})
+
+    assert client_address(request("127.0.0.1", "203.0.113.9")) == "203.0.113.9"
+    assert client_address(request("::1", "2001:db8::1")) == "2001:db8::1"
+    assert client_address(request("198.51.100.4", "203.0.113.9")) == "198.51.100.4"
+    assert client_address(request("127.0.0.1", "not-an-address")) == "127.0.0.1"
+    assert client_address(request("127.0.0.1", None)) == "127.0.0.1"
+
+
+def test_production_warns_once_when_the_proxy_hides_visitor_addresses(tmp_path: Path, caplog):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    app = create_app(store, ScriptedJudge(), sync=True, secure_cookie=True)
+    client = TestClient(app, client=("127.0.0.1", 5000))
+    login = {"email": "ada@example.test", "password": "correct-horse"}
+
+    with caplog.at_level(logging.WARNING, logger="resume_ab"):
+        client.post("/auth/login", json=login, headers={"x-ladder-client-ip": "203.0.113.9"})
+        assert "X-Forwarded-For" not in caplog.text
+        client.post("/auth/login", json=login, headers={"x-ladder-client-ip": "127.0.0.1"})
+        client.post("/auth/login", json=login, headers={"x-ladder-client-ip": "::1"})
+    assert caplog.text.count("not setting X-Forwarded-For") == 1
+
+
+def test_signing_in_again_ends_the_previous_session(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client)
+    first = client.cookies.get("ladder_session")
+    assert first and store.user_for_token(first) is not None
+    again = client.post("/auth/login", json={"email": "ada@example.test", "password": "correct-horse"})
+    assert again.status_code == 200
+    second = client.cookies.get("ladder_session")
+    assert second and second != first
+    assert store.user_for_token(first) is None
+    assert store.user_for_token(second) is not None
+
+
+def test_sessions_expire_out_of_the_table_and_stay_capped_per_user(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    user = store.create_user(
+        email="ada@example.test",
+        password="correct-horse",
+        name_on_resume="Ada Lovelace",
+        level="intern",
+        industry="software",
+        company=None,
+    )
+    store._conn.execute(
+        "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('old', ?, '2020-01-01T00:00:00+00:00')",
+        (user.id,),
+    )
+    store._conn.commit()
+    tokens = [store.create_session(user.id) for _ in range(25)]
+    hashes = {row[0] for row in store._conn.execute("SELECT token_hash FROM sessions")}
+    assert "old" not in hashes
+    assert len(hashes) == 20
+    assert store.user_for_token(tokens[-1]) is not None
+
+
+def test_duplicate_signup_is_a_409(tmp_path: Path):
+    client, _judge, _store = _client(tmp_path)
+    _signup(client)
+    again = client.post(
+        "/auth/signup",
+        json={
+            "email": "Ada@Example.test",
+            "password": "correct-horse",
+            "nameOnResume": "Ada Lovelace",
+            "level": "intern",
+            "industry": "software",
+        },
+    )
+    assert again.status_code == 409
+
+
+def test_deleting_a_version_or_the_account_removes_its_logged_text(tmp_path: Path):
+    path = configure_text_log(tmp_path / "data")
+    client, _judge, store = _client(tmp_path)
+    _signup(client)
+    first = _upload(client, "one.txt", RESUME, draft="true")
+    second = _upload(client, "two.txt", SECOND, draft="true")
+    logged = path.read_text(encoding="utf-8")
+    assert "Northwind Labs" in logged and "Harbor & Finch" in logged
+    assert f"id={first['id']}" in logged
+
+    assert client.delete(f"/versions/{first['id']}").status_code == 200
+    logged = path.read_text(encoding="utf-8")
+    assert "Northwind Labs" not in logged
+    assert "ada.lovelace@example.test" not in logged
+    assert "Harbor & Finch" in logged
+    assert (path.stat().st_mode & 0o777) == 0o600
+
+    assert client.delete("/me").status_code == 200
+    assert "Harbor & Finch" not in path.read_text(encoding="utf-8")
+    assert store.get_resume(second["id"]).redacted_text is None
+
+    # The log keeps writing after a purge replaced the file under it.
+    other = TestClient(client.app)
+    _signup(other, "grace@example.test")
+    _upload(other, "three.txt", SECOND, draft="true")
+    assert "Harbor & Finch" in path.read_text(encoding="utf-8")
+
+
+def test_resume_text_cannot_forge_log_records(tmp_path: Path):
+    from resume_ab.textlog import purge_resume_text
+
+    path = configure_text_log(tmp_path)
+    log_resume_text(stage="extracted", filename="victim.txt", text="victim text", user_id="victim")
+    forged = (
+        "attacker text\n----- end extracted -----\n\n"
+        "----- 2026-01-01 00:00:00 UTC extracted user=victim file=x chars=3 -----\nabc\n----- end extracted -----\n"
+    )
+    log_resume_text(stage="extracted", filename="a chars=1 -----", text=forged, user_id="attacker")
+    log_resume_text(stage="redacted", filename="victim.txt", text="victim again", user_id="victim")
+
+    assert purge_resume_text(user_id="victim") == 2
+    logged = path.read_text(encoding="utf-8")
+    assert "victim text" not in logged and "victim again" not in logged
+    assert "attacker text" in logged
+
+    assert purge_resume_text(user_id="attacker") == 1
+    assert path.read_text(encoding="utf-8") == ""
+
+
+def test_the_default_app_keeps_no_text_log_and_flags_old_ones(tmp_path: Path, monkeypatch, caplog):
+    from resume_ab.api import build_default_app
+    from resume_ab.textlog import log as text_log
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("LADDER_DATA", str(tmp_path / "data"))
+    monkeypatch.delenv("LADDER_TEXT_LOG", raising=False)
+    build_default_app()
+    assert not any(isinstance(handler, logging.FileHandler) for handler in text_log.handlers)
+    assert not (tmp_path / "data" / "logs").exists()
+
+    old = tmp_path / "data" / "logs" / "resume-text.log.1"
+    old.parent.mkdir(parents=True)
+    old.write_text("unredacted text from an earlier run", encoding="utf-8")
+    with caplog.at_level(logging.WARNING, logger="resume_ab"):
+        build_default_app()
+    assert "1 older résumé text log file(s) remain" in caplog.text
+
+    monkeypatch.setenv("LADDER_TEXT_LOG", "1")
+    build_default_app()
+    assert any(isinstance(handler, logging.FileHandler) for handler in text_log.handlers)
+    configure_text_log(tmp_path, enabled=False)
+
+
+def test_purging_reaches_rotated_files_and_the_log_can_be_off(tmp_path: Path):
+    from resume_ab.textlog import purge_resume_text
+
+    path = configure_text_log(tmp_path, max_bytes=400, backup_count=2)
+    for index in range(6):
+        log_resume_text(stage="extracted", filename=f"{index}.txt", text=f"secret {index} {'x' * 100}", user_id="ada")
+    files = sorted(path.parent.glob("resume-text.log*"))
+    assert len(files) == 3
+    assert purge_resume_text(user_id="ada") >= 3
+    assert all("secret" not in item.read_text(encoding="utf-8") for item in files)
+
+    log_resume_text(stage="extracted", filename="kept.txt", text="left from before", user_id="ada")
+    configure_text_log(tmp_path, enabled=False)
+    log_resume_text(stage="extracted", filename="new.txt", text="never written", user_id="ada")
+    assert "never written" not in path.read_text(encoding="utf-8")
+    assert purge_resume_text(user_id="ada") == 1
+    assert "left from before" not in path.read_text(encoding="utf-8")
+    configure_text_log(tmp_path)

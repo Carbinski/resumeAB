@@ -8,10 +8,6 @@ import { ELO_CENTER, formatDelta } from "@/lib/elo";
 import { formatDate, placedRoleScore } from "@/lib/ratings";
 import { ROLE_BY_ID, type RoleId } from "@/lib/roles";
 import type { ResumeVersion } from "@/lib/types";
-
-function scoreOf(version: ResumeVersion, role: RoleId): number | null {
-  return placedRoleScore(version, role);
-}
 import { useElementWidth } from "@/lib/useElementWidth";
 import { EASE } from "./ui/Reveal";
 
@@ -36,7 +32,7 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
   const m = { top: 24, right: compact ? 36 : 44, bottom: 52, left: compact ? 44 : 56 };
 
   const plotted = useMemo(
-    () => versions.filter((version) => scoreOf(version, role) != null),
+    () => versions.filter((version) => placedRoleScore(version, role) != null),
     [versions, role],
   );
 
@@ -50,14 +46,14 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
       .domain([t0 - spanPad, t1 + spanPad])
       .range([m.left + 12, width - m.right - 12]);
 
-    const values = plotted.flatMap((v) => [scoreOf(v, role) as number, v.ratings.overall]);
+    const values = plotted.flatMap((v) => [placedRoleScore(v, role) as number, v.ratings.overall]);
     const y = scaleLinear()
       .domain([Math.min(...values) - 28, Math.max(...values) + 28])
       .nice(4)
       .range([height - m.bottom, m.top]);
 
     const px = (v: ResumeVersion) => x(new Date(v.uploadedAt));
-    const yRole = (v: ResumeVersion) => y(scoreOf(v, role) as number);
+    const yRole = (v: ResumeVersion) => y(placedRoleScore(v, role) as number);
     const roleLine =
       line<ResumeVersion>()
         .x(px)
@@ -85,7 +81,7 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
   const { y, px, roleLine, overallLine, roleArea } = geometry;
   const showOverallRef = role !== "overall";
   const active = plotted.find((v) => v.id === activeId) ?? plotted[plotted.length - 1];
-  const activeScore = active ? scoreOf(active, role) : null;
+  const activeScore = active ? placedRoleScore(active, role) : null;
   if (!active || activeScore == null) {
     return <div ref={wrapRef} className="relative" style={{ height }} />;
   }
@@ -248,7 +244,7 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
 
         {plotted.map((v, i) => {
           const isActive = v.id === active.id;
-          const score = scoreOf(v, role) as number;
+          const score = placedRoleScore(v, role) as number;
           return (
             <g key={v.id}>
               <motion.circle

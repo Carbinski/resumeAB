@@ -5,19 +5,24 @@ Run with ``python -m resume_ab.api``. The site proxies ``/api/ladder`` here.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import os
 import re
 import secrets
+import sqlite3
 import threading
 from collections import deque
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from resume_ab.budget import DAY_SECONDS, BudgetedJudge, JudgeBudgetSpent, daily_comparisons
 from resume_ab.categories import ROLE_DESCRIPTIONS
 from resume_ab.cohort import (
     FOCUS_IDS,
@@ -29,21 +34,45 @@ from resume_ab.cohort import (
     suggested_focus,
 )
 from resume_ab.judge import JevJudge, Judge
-from resume_ab.load import LoadError, content_sha256, load_resume
+from resume_ab.limits import (
+    COMPARES_PER_USER,
+    LOGIN_FAILURES_PER_EMAIL,
+    LOGIN_PER_ADDRESS,
+    ROLE_RATINGS_PER_USER,
+    SIGNUP_PER_ADDRESS,
+    UPLOADS_PER_USER,
+    RateLimiter,
+    Rule,
+)
+from resume_ab.load import (
+    MAX_PDF_PAGES,
+    SUPPORTED_SUFFIXES,
+    DocumentTooLarge,
+    EmptyDocument,
+    LoadError,
+    TooManyPages,
+    UnsupportedInputType,
+    content_sha256,
+    load_resume,
+)
 from resume_ab.place import place_resume, run_compare
-from resume_ab.present import comparison_payload, user_payload, version_payload
+from resume_ab.present import comparison_payload, user_payload, version_payload, versions_payload
 from resume_ab.redact import redact
-from resume_ab.store import Store, User, strip_controls, write_contained
-from resume_ab.textlog import configure_text_log, log_resume_text
+from resume_ab.store import Store, User, clean_file_name, strip_controls, write_contained
+from resume_ab.textlog import configure_text_log, log_resume_text, purge_resume_text, text_log_files
 
 status_log = logging.getLogger("resume_ab")
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-_MAX_BYTES = 5_000_000
+MAX_UPLOAD_MB = 20
+_MAX_BYTES = MAX_UPLOAD_MB * 1_000_000
+# The upload cap plus multipart framing and the form fields. Nothing else comes close.
+_MAX_REQUEST_BYTES = _MAX_BYTES + 1024 * 1024
 _MAX_TEXT = 400_000
 _MAX_FIELD = 2_000
 _COOKIE = "ladder_session"
-_ALLOWED_SUFFIXES = {".txt", ".pdf", ".docx", ".tex"}
+# Set by the site's proxy. Trusted only on connections from this machine.
+_CLIENT_ADDRESS_HEADER = "x-ladder-client-ip"
 _DEFAULT_PLACEMENT_LIMIT = 2
 _MAX_PLACEMENT_LIMIT = 32
 
@@ -69,6 +98,42 @@ def placement_limit(explicit: int | None = None) -> int:
     if explicit > _MAX_PLACEMENT_LIMIT:
         return _MAX_PLACEMENT_LIMIT
     return explicit
+
+
+class _BodyTooLarge(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(status_code=413, detail="That request is too large.")
+
+
+class BodyLimit:
+    """Refuse request bodies over ``limit`` bytes before they are parsed or spooled to disk."""
+
+    def __init__(self, app: ASGIApp, limit: int = _MAX_REQUEST_BYTES):
+        self.app = app
+        self.limit = limit
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        declared = dict(scope["headers"]).get(b"content-length")
+        if declared is not None and (not declared.isdigit() or int(declared) > self.limit):
+            response = JSONResponse(status_code=413, content={"detail": "That request is too large."})
+            await response(scope, receive, send)
+            return
+        received = 0
+
+        async def limited() -> Message:
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > self.limit:
+                    # Raised inside body parsing, so the exception handlers turn it into a 413.
+                    raise _BodyTooLarge()
+            return message
+
+        await self.app(scope, limited, send)
 
 
 class SignupBody(BaseModel):
@@ -109,11 +174,16 @@ def create_app(
     resume_jobs: bool = False,
     secure_cookie: bool = False,
     max_placements: int | None = None,
+    rate_limiter: RateLimiter | None = None,
 ) -> FastAPI:
     judge = judge or JevJudge()
-    app = FastAPI(title="Ladder")
+    # The site proxies every path segment, so interactive docs and the schema would be public.
+    app = FastAPI(title="Ladder", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(BodyLimit)
     app.state.store = store
     app.state.judge = judge
+    limiter = rate_limiter or RateLimiter()
+    app.state.rate_limiter = limiter
     limit = placement_limit(max_placements)
     inflight: set[tuple[str, str]] = set()
     pending: deque[tuple[str, str]] = deque()
@@ -179,9 +249,33 @@ def create_app(
     def cookie_flags() -> dict:
         return {"httponly": True, "samesite": "lax", "secure": secure_cookie, "path": "/"}
 
-    def set_session(response: Response, user: User) -> None:
+    def set_session(request: Request, response: Response, user: User) -> None:
+        # Signing in replaces whatever session this browser held.
+        previous = request.cookies.get(_COOKIE)
+        if previous:
+            store.delete_session(previous)
         token = store.create_session(user.id)
         response.set_cookie(_COOKIE, token, max_age=30 * 24 * 3600, **cookie_flags())
+
+    def enforce(rule: Rule, key: str) -> None:
+        wait = limiter.hit(rule, key)
+        if wait is not None:
+            raise _too_many(wait)
+
+    proxy_warned = False
+
+    def visitor_address(request: Request) -> str:
+        nonlocal proxy_warned
+        address = client_address(request)
+        if secure_cookie and not proxy_warned and _is_loopback(address):
+            proxy_warned = True
+            status_log.warning(
+                "A sign-in arrived from %s. The HTTPS proxy in front of the site is not setting "
+                "X-Forwarded-For, so every visitor shares one set of per-address limits. "
+                "See deploy/ for working Caddy and nginx configs.",
+                address,
+            )
+        return address
 
     def clear_session(response: Response) -> None:
         response.delete_cookie(_COOKIE, **cookie_flags())
@@ -196,13 +290,14 @@ def create_app(
         return {"ok": True}
 
     @app.post("/auth/signup")
-    def signup(body: SignupBody, response: Response) -> dict:
+    def signup(body: SignupBody, request: Request, response: Response) -> dict:
         email = body.email.strip().lower()
         if strip_controls(email) != email or not _EMAIL.match(email):
             raise HTTPException(status_code=400, detail="Enter a valid email.")
         level, industry, company = _profile_fields(body.level, body.industry, body.company)
         name = _resume_name(body.nameOnResume)
         focus = suggested_focus(industry) if body.focus is None else _clean_focus(body.focus)
+        enforce(SIGNUP_PER_ADDRESS, visitor_address(request))
         try:
             user = store.create_user(
                 email=email,
@@ -213,19 +308,23 @@ def create_app(
                 company=company,
                 focus=focus,
             )
-        except Exception as error:
-            if "UNIQUE" in str(error).upper():
-                raise HTTPException(status_code=409, detail="An account with that email already exists.") from error
-            raise
-        set_session(response, user)
+        except sqlite3.IntegrityError as error:
+            raise HTTPException(status_code=409, detail="An account with that email already exists.") from error
+        set_session(request, response, user)
         return user_payload(user)
 
     @app.post("/auth/login")
-    def login(body: LoginBody, response: Response) -> dict:
-        user = store.authenticate(body.email.strip(), body.password)
+    def login(body: LoginBody, request: Request, response: Response) -> dict:
+        email = body.email.strip().lower()
+        enforce(LOGIN_PER_ADDRESS, visitor_address(request))
+        wait = limiter.retry_after(LOGIN_FAILURES_PER_EMAIL, email)
+        if wait is not None:
+            raise _too_many(wait)
+        user = store.authenticate(email, body.password)
         if user is None:
+            limiter.record(LOGIN_FAILURES_PER_EMAIL, email)
             raise HTTPException(status_code=401, detail="Email or password is wrong.")
-        set_session(response, user)
+        set_session(request, response, user)
         return user_payload(user)
 
     @app.post("/auth/logout")
@@ -255,11 +354,10 @@ def create_app(
         return user_payload(updated)
 
     @app.delete("/me")
-    def delete_me(request: Request, response: Response, user: User = Depends(current_user)) -> dict:
-        raw = request.cookies.get(_COOKIE)
+    def delete_me(response: Response, user: User = Depends(current_user)) -> dict:
+        # This also ends every session the account had.
         store.delete_account(user.id)
-        if raw:
-            store.delete_session(raw)
+        purge_resume_text(user_id=user.id)
         clear_session(response)
         return {"ok": True}
 
@@ -267,10 +365,12 @@ def create_app(
     def versions(user: User | None = Depends(optional_user)) -> list:
         if user is None:
             return []
-        return [version_payload(store, resume) for resume in store.list_published(user.id)]
+        return versions_payload(store, store.list_published(user.id))
 
+    # A plain ``def`` runs in the thread pool. Parsing a PDF or waiting on the
+    # store lock must not stall every other request on the event loop.
     @app.post("/versions")
-    async def upload(
+    def upload(
         file: UploadFile = File(...),
         note: str = Form(""),
         draft: str = Form("false"),
@@ -279,54 +379,47 @@ def create_app(
     ) -> dict:
         if len(note) > _MAX_FIELD or len(label) > _MAX_FIELD:
             raise HTTPException(status_code=400, detail="That name or note is too long.")
-        filename = _safe_filename(file.filename)
-        data = await _read_limited(file, _MAX_BYTES)
+        filename = clean_file_name(file.filename)
+        suffix = Path(filename).suffix.lower()
+        if suffix not in SUPPORTED_SUFFIXES:
+            raise HTTPException(status_code=400, detail=_UNSUPPORTED)
+        enforce(UPLOADS_PER_USER, user.id)
+        data = _read_limited(file, _MAX_BYTES)
         if not data:
             raise HTTPException(status_code=400, detail="That file is empty.")
-        suffix = Path(filename).suffix.lower()
-        storage_suffix = suffix if suffix in _ALLOWED_SUFFIXES else ".bin"
         try:
-            temporary = write_contained(
-                store.blob_dir / "incoming",
-                f"{secrets.token_hex(16)}{storage_suffix}",
-                data,
-            )
+            temporary = write_contained(store.blob_dir / "incoming", f"{secrets.token_hex(16)}{suffix}", data)
         except ValueError:
             raise HTTPException(status_code=400, detail="Could not read that résumé.") from None
         try:
-            try:
-                document = load_resume(temporary)
-            except LoadError as error:
-                raise HTTPException(status_code=400, detail=_public_load_error(error)) from error
-            except (OSError, UnicodeError):
-                raise HTTPException(status_code=400, detail="Could not read that résumé.") from None
+            document = load_resume(temporary)
+        except LoadError as error:
+            raise HTTPException(status_code=400, detail=_public_load_error(error)) from error
         finally:
             temporary.unlink(missing_ok=True)
         if len(document.text) > _MAX_TEXT:
-            raise HTTPException(status_code=400, detail="That résumé is too long to score.")
+            raise HTTPException(status_code=400, detail=_TOO_LONG)
         redacted = redact(document.text, name=user.name_on_resume)
-        log_resume_text(stage="extracted", filename=filename, text=document.text)
-        log_resume_text(stage="redacted", filename=filename, text=redacted)
         if len(redacted) < 40:
+            _log_text(user, filename, document.text, redacted)
             raise HTTPException(
                 status_code=400,
                 detail="No résumé text left after removing contact details.",
             )
         is_draft = draft.strip().lower() in {"1", "true", "yes"}
         try:
-            resume, _created = store.add_resume(
+            resume, _stored = store.add_resume(
                 user=user,
                 file_name=filename,
                 source_type=document.source_type,
                 redacted_text=redacted,
-                file_bytes=data,
-                suffix=suffix if suffix in _ALLOWED_SUFFIXES else ".txt",
                 note=note,
                 published=not is_draft,
                 label=label,
             )
         except ValueError:
             raise HTTPException(status_code=400, detail="Could not store that résumé.") from None
+        _log_text(user, filename, document.text, redacted, resume.id)
         if resume.published:
             _start_overall(store, spawn, resume)
         return version_payload(store, store.get_resume(resume.id) or resume)
@@ -335,6 +428,7 @@ def create_app(
     def delete_version(resume_id: str, user: User = Depends(current_user)) -> dict:
         if not store.delete_resume(user.id, resume_id):
             raise HTTPException(status_code=404, detail="Résumé not found.")
+        purge_resume_text(resume_id=resume_id)
         return {"ok": True}
 
     @app.post("/versions/{resume_id}/publish")
@@ -354,16 +448,16 @@ def create_app(
         if resume.redacted_text is None or resume.level is None:
             raise HTTPException(status_code=400, detail="That version's text has been removed.")
         pool_id = role_pool(resume.level, role)
-        store.ensure_pool_anchors(pool_id, resume.level)
         membership = store.memberships_for(resume.id).get(pool_id)
+        # Placing, provisional, and rated tracks are already running or done.
         if membership is None or membership.status == "error":
+            enforce(ROLE_RATINGS_PER_USER, user.id)
+            store.ensure_pool_anchors(pool_id, resume.level)
             if membership is not None:
                 store.set_status(resume.id, pool_id, "placing", None)
             else:
                 store.ensure_membership(resume.id, pool_id)
             spawn(resume.id, pool_id)
-        elif membership.status in {"placing", "provisional"}:
-            pass
         fresh = store.get_resume(resume.id) or resume
         return version_payload(store, fresh)
 
@@ -375,6 +469,7 @@ def create_app(
         right = _owned(store, user, body.bId)
         if left.redacted_text is None or right.redacted_text is None:
             raise HTTPException(status_code=400, detail="That version's text has been removed.")
+        enforce(COMPARES_PER_USER, user.id)
         role = body.role or "overall"
         description: str | None
         if body.jd and body.jd.strip():
@@ -401,11 +496,47 @@ def create_app(
                 pool_key=pool_key,
                 categories=True,
             )
+        except JudgeBudgetSpent as error:
+            raise HTTPException(
+                status_code=503, detail=str(error), headers={"Retry-After": str(error.retry_after)}
+            ) from error
         except Exception as error:
             raise HTTPException(status_code=502, detail=_public_judge_error(error)) from error
         return comparison_payload(store, left, right, result, role=response_role)
 
     return app
+
+
+def client_address(request: Request) -> str:
+    """Who to rate limit. The proxy's header counts only when the proxy is on this machine."""
+    peer = request.client.host if request.client else ""
+    forwarded = request.headers.get(_CLIENT_ADDRESS_HEADER, "").strip()
+    if forwarded and _is_loopback(peer):
+        try:
+            return str(ipaddress.ip_address(forwarded))
+        except ValueError:
+            pass
+    return peer or "unknown"
+
+
+def _is_loopback(host: str) -> bool:
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _too_many(wait: int) -> HTTPException:
+    return HTTPException(
+        status_code=429,
+        detail="Too many attempts. Wait a few minutes and try again.",
+        headers={"Retry-After": str(wait)},
+    )
+
+
+def _log_text(user: User, filename: str, extracted: str, redacted: str, resume_id: str | None = None) -> None:
+    for stage, text in (("extracted", extracted), ("redacted", redacted)):
+        log_resume_text(stage=stage, filename=filename, text=text, user_id=user.id, resume_id=resume_id)
 
 
 def _clean_focus(value: str) -> str:
@@ -463,12 +594,22 @@ def _start_overall(store: Store, spawn, resume) -> None:
         spawn(resume.id, pool_id)
 
 
+_UNSUPPORTED = "Use a .pdf, .docx, .tex, or .txt résumé."
+_TOO_LONG = "That résumé is too long to score."
+_TOO_BIG = f"Résumé files need to be under {MAX_UPLOAD_MB} MB."
+_TOO_MANY_PAGES = f"PDF résumés can be at most {MAX_PDF_PAGES} pages."
+
+
 def _public_load_error(error: LoadError) -> str:
-    message = str(error)
-    if "Unsupported" in message or "Legacy" in message:
-        return "Use a .pdf, .docx, .tex, or .txt résumé."
-    if "No text" in message or "Image-only" in message:
+    """Loader messages name server paths, so the client gets a fixed sentence per kind."""
+    if isinstance(error, UnsupportedInputType):
+        return _UNSUPPORTED
+    if isinstance(error, EmptyDocument):
         return "No text found in that file. Image-only PDFs need to be exported as text first."
+    if isinstance(error, TooManyPages):
+        return _TOO_MANY_PAGES
+    if isinstance(error, DocumentTooLarge):
+        return _TOO_LONG
     return "Could not read that résumé."
 
 
@@ -476,25 +617,16 @@ def _public_judge_error(_error: Exception) -> str:
     return "The judge could not compare those résumés."
 
 
-def _safe_filename(raw: str | None) -> str:
-    base = (raw or "resume.txt").replace("\\", "/").split("/")[-1]
-    base = strip_controls(base)
-    base = Path(base).name
-    if base in {"", ".", ".."}:
-        return "resume.txt"
-    return base[:120]
-
-
-async def _read_limited(file: UploadFile, limit: int) -> bytes:
+def _read_limited(file: UploadFile, limit: int) -> bytes:
     chunks: list[bytes] = []
     total = 0
     while True:
-        chunk = await file.read(min(65_536, limit - total + 1))
+        chunk = file.file.read(min(65_536, limit - total + 1))
         if not chunk:
             break
         total += len(chunk)
         if total > limit:
-            raise HTTPException(status_code=400, detail="Résumé files need to be under 5 MB.")
+            raise HTTPException(status_code=400, detail=_TOO_BIG)
         chunks.append(chunk)
     return b"".join(chunks)
 
@@ -511,22 +643,51 @@ def _load_dotenv(path: Path = Path(".env")) -> None:
         os.environ.setdefault(key.strip(), value.strip().strip("'\""))
 
 
+def _env_flag(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in {"1", "true", "yes", "on"}
+
+
 def build_default_app() -> FastAPI:
     _load_dotenv()
     data = Path(os.environ.get("LADDER_DATA", "data"))
-    log_path = configure_text_log(data)
+    # The log holds résumé text before redaction, so it is opt-in.
+    text_log = _env_flag("LADDER_TEXT_LOG", False)
+    log_path = configure_text_log(data, enabled=text_log)
+    log_note = f"Résumé text logs: {log_path}" if text_log else "Résumé text log is off (LADDER_TEXT_LOG=1 turns it on)."
+    leftovers = [] if text_log else text_log_files()
+    if leftovers:
+        status_log.warning(
+            "%s older résumé text log file(s) remain in %s. They hold unredacted résumé text; "
+            "delete them unless you still need them: rm %s*",
+            len(leftovers),
+            log_path.parent,
+            log_path,
+        )
     if os.environ.get("TYPESAFE_API_KEY", "").strip():
-        status_log.warning("TYPESAFE_API_KEY is set. Résumé text logs: %s", log_path)
+        status_log.warning("TYPESAFE_API_KEY is set. %s", log_note)
     else:
-        status_log.warning("TYPESAFE_API_KEY is not set. Matchups will fail. Résumé text logs: %s", log_path)
+        status_log.warning("TYPESAFE_API_KEY is not set. Matchups will fail. %s", log_note)
     store = Store(data / "ladder.db", data / "blobs")
     store.seed_anchors()
-    secure_cookie = os.environ.get("LADDER_SECURE_COOKIES", "").strip().lower() in {"1", "true", "yes"}
+    secure_cookie = _env_flag("LADDER_SECURE_COOKIES", False)
     limit = placement_limit()
     status_log.warning("At most %s placements call the judge at once.", limit)
+    judge: Judge = JevJudge()
+    per_day = daily_comparisons()
+    if per_day:
+        since = datetime.now(timezone.utc) - timedelta(seconds=DAY_SECONDS)
+        judge = BudgetedJudge(judge, per_day, already=store.comparison_times(since))
+        status_log.warning(
+            "At most %s judge comparisons per 24 hours; %s used so far.", per_day, judge.used()
+        )
+    else:
+        status_log.warning("LADDER_DAILY_COMPARISONS=0: judge comparisons have no daily ceiling.")
     return create_app(
         store,
-        JevJudge(),
+        judge,
         sync=False,
         resume_jobs=True,
         secure_cookie=secure_cookie,
@@ -534,14 +695,25 @@ def build_default_app() -> FastAPI:
     )
 
 
-app = build_default_app()
+_default_app: FastAPI | None = None
+
+
+def __getattr__(name: str) -> FastAPI:
+    # ``uvicorn resume_ab.api:app`` still works, and importing this module (as
+    # the tests do) no longer opens data/ladder.db or starts the text log there.
+    global _default_app
+    if name != "app":
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    if _default_app is None:
+        _default_app = build_default_app()
+    return _default_app
 
 
 def main() -> None:
     import uvicorn
 
     uvicorn.run(
-        app,
+        build_default_app(),
         host=os.environ.get("LADDER_HOST", "127.0.0.1"),
         port=int(os.environ.get("LADDER_PORT", "8000")),
         reload=False,

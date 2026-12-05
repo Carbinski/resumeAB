@@ -79,7 +79,7 @@ export function Anatomy({
                     {formatDelta(delta)}
                   </span>
                 ) : null}
-                <span className="text-ink">{value ?? "—"}</span>
+                <span className="text-ink">{value}</span>
               </span>
             </div>
             <div className="mt-2 h-[5px] overflow-hidden rounded-full bg-bark/10">
@@ -89,7 +89,7 @@ export function Anatomy({
                 initial={{ width: 0 }}
                 animate={{
                   width: inView
-                    ? `${Math.max(4, (((value ?? SCALE_MIN) - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100)}%`
+                    ? `${Math.max(4, ((value - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100)}%`
                     : 0,
                 }}
                 transition={{ duration: 1.1, ease: EASE, delay: inView ? i * 0.07 : 0 }}

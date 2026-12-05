@@ -37,6 +37,7 @@ interface LadderState {
   confirmName: (label: string) => Promise<ResumeVersion | null>;
   cancelNaming: () => void;
   removeVersion: (id: string) => Promise<void>;
+  /** Publishes a lab draft. Rejects with a message to show; null in sample history. */
   addVersion: (version: ResumeVersion) => Promise<ResumeVersion | null>;
   resetUpload: () => void;
   pickFile: () => void;
@@ -226,10 +227,7 @@ export function LadderProvider({
       setUpload({ phase: "processing", fileName: file.name, label: name });
       const baseline = current;
       try {
-        const version = await uploadResume(file, {
-          baseline: baseline ?? undefined,
-          label: name,
-        });
+        const version = await uploadResume(file, { label: name });
         pendingFile.current = null;
         setLiveHistory((items) => appendIfNew(items, version));
         setUpload({
@@ -271,14 +269,9 @@ export function LadderProvider({
 
   const addVersion = useCallback(async (version: ResumeVersion) => {
     if (rejectDemo("Leave sample history before saving a version.")) return null;
-    try {
-      const published = await publishVersion(version.id);
-      setLiveHistory((items) => upsertVersion(items, published));
-      return published;
-    } catch (error) {
-      setUpload({ phase: "error", message: messageFrom(error, "Could not keep that version.") });
-      return null;
-    }
+    const published = await publishVersion(version.id);
+    setLiveHistory((items) => upsertVersion(items, published));
+    return published;
   }, [rejectDemo]);
 
   const rateForRole = useCallback(
@@ -375,6 +368,7 @@ export function LadderProvider({
       <input
         ref={inputRef}
         type="file"
+        name="resume"
         hidden
         accept={ACCEPTED_FORMATS.join(",")}
         onChange={(e) => {

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import math
-
 from resume_ab.cohort import (
     LEVEL_LABELS,
     INDUSTRY_LABELS,
@@ -18,12 +16,20 @@ from resume_ab.cohort import (
     rounded_percentile,
 )
 from resume_ab.compare import CompareResult, aggregate_categories, aggregate_result
+from resume_ab.rating import elo_after
 from resume_ab.store import Membership, Resume, Store
 
 _PLACED = frozenset({"provisional", "rated"})
 
 
-def version_payload(store: Store, resume: Resume) -> dict:
+def versions_payload(store: Store, resumes: list[Resume]) -> list[dict]:
+    """Every version of one user. Each pool is read once, not once per version."""
+    pools: dict[str, list[Person]] = {}
+    return [version_payload(store, resume, pools) for resume in resumes]
+
+
+def version_payload(store: Store, resume: Resume, pools: dict[str, list[Person]] | None = None) -> dict:
+    """``pools`` caches pool members by pool id across calls in one response."""
     level = resume.level or "intern"
     memberships = store.memberships_for(resume.id)
     pool = overall_pool(level)
@@ -31,6 +37,10 @@ def version_payload(store: Store, resume: Resume) -> dict:
     elo = overall.elo if overall else 1000.0
     placed = (overall.status if overall else "placing") in _PLACED
     role_ratings, role_status = _roles(memberships, level)
+    if pools is None:
+        pools = {}
+    if pool not in pools:
+        pools[pool] = _people(store, pool)
     return {
         "id": resume.id,
         "level": level,
@@ -49,7 +59,7 @@ def version_payload(store: Store, resume: Resume) -> dict:
         "standing": _standing(
             resume,
             overall,
-            _people(store, pool),
+            pools[pool],
             level=level,
             elo=elo,
             placed=placed,
@@ -66,8 +76,7 @@ def comparison_payload(
     role: str,
 ) -> dict:
     """``left`` is résumé A and ``right`` is résumé B, matching the website."""
-    a = version_payload(store, left)
-    b = version_payload(store, right)
+    a, b = versions_payload(store, [left, right])
     left_overall = a["ratings"]["overall"]
     return {
         "a": a,
@@ -184,7 +193,7 @@ def _category_duel(category_id: str, p_left: float, left_overall: float) -> dict
         "id": category_id,
         "pB": p_b,
         "eloA": left_overall,
-        "eloB": round(_elo_from_base(left_overall, p_b)),
+        "eloB": round(elo_after(left_overall, p_b)),
     }
 
 
@@ -217,8 +226,3 @@ def _order_payload(left: str, order) -> dict:
         "noul": order.noul,
         "model": order.model,
     }
-
-
-def _elo_from_base(base: float, probability: float) -> float:
-    clipped = min(0.98, max(0.02, probability))
-    return base + 400 * math.log10(clipped / (1 - clipped))

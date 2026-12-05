@@ -3,11 +3,14 @@ Ranking resumes with AB testing via Jev!
 
 ## Install
 
+You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). `uv.lock` pins every Python dependency; install exactly those versions into `.venv`:
+
 ```bash
-python -m venv .venv
-.venv/bin/python -m pip install -e .
+uv sync --frozen               # add --no-dev on the server
 cp .env.example .env  # then set TYPESAFE_API_KEY
 ```
+
+After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. CI (`.github/workflows/ci.yml`) checks the lockfile, runs the tests on Python 3.11 and 3.12, lints, type-checks and builds the site, and audits both dependency trees.
 
 ## Supported formats
 
@@ -15,18 +18,26 @@ Resumes and job descriptions can be `.txt`, `.pdf`, `.docx`, or `.tex`. Each is 
 
 ## Website
 
-The site in `web/` talks to a small API in this package. Accounts, résumé files, and ratings live in `data/` (gitignored). Redaction of name, email, phone, URL, and street address happens locally before a résumé is stored or sent to Jev.
+The site in `web/` talks to a small API in this package. Accounts, redacted résumé text, and ratings live in `data/` (gitignored). Redaction of name, email, phone, URL, and street address happens locally before a résumé is stored or sent to Jev. The uploaded file is deleted as soon as its text is extracted, and each account keeps the text of its newest 20 versions.
 
 ```bash
-python -m resume_ab.api          # http://127.0.0.1:8000
+uv run python -m resume_ab.api   # http://127.0.0.1:8000
 cd web && npm install && npm run dev
 ```
 
-Production on one machine is `scripts/start.sh`. Build the site first (`cd web && npm run build`). The script binds the API to `127.0.0.1`, then starts the site on `127.0.0.1:3000`. Put HTTPS in front of that port. Copy `.env.example` to `.env` and set `TYPESAFE_API_KEY` there.
+Production on one machine is `scripts/start.sh`. Build the site first (`cd web && npm run build`). The script binds the API to `127.0.0.1`, then starts the site on `127.0.0.1:3000`. Put HTTPS in front of that port with `deploy/Caddyfile` (simplest; Caddy fetches the certificate) or `deploy/nginx.conf`, replacing `ladder.example.com` with your domain. Copy `.env.example` to `.env` and set `TYPESAFE_API_KEY` there.
 
 Set `TYPESAFE_API_KEY` in `.env` before uploading. Each published résumé is compared with at most eight opponents in its intern or new-grad pool, in both reading orders. Synthetic calibration résumés are seeded automatically and never appear on the public board.
 
-Every upload appends the extracted text and the redacted text to `data/logs/resume-text.log`. That log rotates at 8 MiB, keeps three older files, stays on the API machine, and is not copied to the process output. The browser never receives it.
+For debugging extraction and redaction, `LADDER_TEXT_LOG=1` appends each upload's extracted text (before redaction) and redacted text to `data/logs/resume-text.log`. It is off by default. That log rotates at 8 MiB, keeps three older files, stays on the API machine, and is not copied to the process output. The browser never receives it. Deleting a version or an account removes its records from the current and rotated files. With the log off, the API warns at startup if files from an earlier run are still there; delete them with `rm data/logs/resume-text.log*`.
+
+### Limits and the proxy in front
+
+- Files are capped at 20 MB, and the API refuses any request body more than 1 MiB over that before reading it. PDFs over 5 pages, `.docx` archives that expand past 50 MB, and text sources over a million characters are rejected. The size limit is `MAX_UPLOAD_MB` in `resume_ab/api.py` and in `web/lib/brand.ts`; change both together.
+- Rate limits are per process and reset on restart: 30 login attempts per IP every 5 minutes, 10 failed logins per email every 15 minutes, 10 signups per IP an hour, and, per account per hour, 30 uploads, 60 lab comparisons and 30 role ratings. A limited request gets `429` with `Retry-After`.
+- Across all accounts, the API runs at most `LADDER_DAILY_COMPARISONS` judge comparisons (two Jev requests each) in any 24 hours; the default is 2500, and a fully placed résumé uses up to 9. Comparisons stored in `ladder.db` count after a restart, and cached pairs are free. Past the ceiling, lab comparisons get `503` and placements stop with "Ladder has reached its scoring limit for today"; uploading the same résumé or rating the role again later picks up where they stopped. The startup log shows the ceiling and how much is used, and the API logs a warning at 80% and when it is reached. This caps runaway use; a spending limit on the Jev account is still what caps the bill.
+- Per-IP limits read the client address from the last `X-Forwarded-For` entry that Next.js sees, so exactly one HTTPS proxy belongs in front of port 3000, and it must put the address it saw there. Both files in `deploy/` do; nginx needs `proxy_set_header X-Forwarded-For $remote_addr;`, and also `Host`, `client_max_body_size` and a longer read timeout, or writes, uploads or lab comparisons fail. Without the address every visitor shares the proxy's address and one login budget; with `LADDER_SECURE_COOKIES=1` the API logs a warning the first time a sign-in arrives from a loopback address. To check a deployment, send 31 bad logins from one machine: the last should get `429`, and a login from another network should still get `401`. A second hop, such as a CDN in front of that proxy, needs `clientAddress` in `web/app/api/ladder/[...path]/route.ts` changed to skip it.
+- The interactive API docs (`/docs`, `/redoc`, `/openapi.json`) are off. The site sends a nonce-based Content Security Policy from `web/proxy.ts` and the other security headers from `web/next.config.ts`.
 
 ## Caching
 

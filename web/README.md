@@ -35,6 +35,12 @@ All data flows through [`lib/api.ts`](lib/api.ts). Shapes live in [`lib/types.ts
 
 The six quality categories (Impact, Technical depth, Leadership, Role fit, Trajectory, Signal clarity) live in [`lib/categories.ts`](lib/categories.ts). Personal comparisons ask each one in the same Jev request as the headline choice. Pool matchups stay headline-only.
 
+## Security headers
+
+[`proxy.ts`](proxy.ts) sets a per-request nonce Content Security Policy on every page: scripts must carry the nonce, and fetches, images and fonts stay on this origin. A third-party script, font or analytics endpoint needs its origin added there first. [`next.config.ts`](next.config.ts) sends the static headers (HSTS in production, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies) and turns off the image optimizer, which the page does not use.
+
+The `/api/ladder` route refuses cross-site writes, caps uploads just over the 20 MB file limit (`MAX_UPLOAD_MB` in [`lib/brand.ts`](lib/brand.ts), which must match `resume_ab/api.py`), and passes the client address to the API from the last `X-Forwarded-For` entry. See the root README for what the HTTPS proxy in front must send.
+
 ## Design notes
 
 - Palette sampled from the Decimals reference; tokens are in [`app/globals.css`](app/globals.css). `clay` is the only derived color.

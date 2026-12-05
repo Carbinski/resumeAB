@@ -2,7 +2,7 @@
  * The seam between the UI and the rating service.
  * Calls go to `/api/ladder`, which proxies the Python service.
  */
-import { ACCEPTED_FORMATS } from "./brand";
+import { ACCEPTED_FORMATS, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "./brand";
 import { LABEL_MAX } from "./labels";
 import type { RoleId } from "./roles";
 import type { Account, CompareResult, ResumeVersion } from "./types";
@@ -25,14 +25,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (method !== "GET" && method !== "HEAD" && sampleHistoryIsOpen()) {
     throw new Error("Leave sample history before changing anything.");
   }
-  const response = await fetch(`/api/ladder${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-      ...init?.headers,
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`/api/ladder${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+        ...init?.headers,
+      },
+    });
+  } catch {
+    throw new Error("Could not reach Ladder. Check your connection and try again.");
+  }
   if (!response.ok) {
     let detail = "Something went wrong.";
     try {
@@ -95,8 +100,6 @@ export function deleteVersion(id: string): Promise<{ ok: boolean }> {
 }
 
 export interface UploadOptions {
-  /** The version the new one is rated against. Unused by the service; kept for the lab call site. */
-  baseline?: ResumeVersion;
   label?: string;
   note?: string;
   /** A lab draft is stored but not placed on the ladder until it is kept. */
@@ -108,6 +111,7 @@ export async function uploadResume(file: File, options: UploadOptions = {}): Pro
   if (!isSupportedResume(file.name)) {
     throw new Error(`Unsupported file type. Use ${ACCEPTED_FORMATS.join(", ")}.`);
   }
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error(TOO_BIG_MESSAGE);
   const body = new FormData();
   body.append("file", file);
   body.append("note", options.note ?? "");
@@ -158,7 +162,9 @@ async function waitForVersion(
   for (;;) {
     const history = await getHistory();
     const version = history.find((item) => item.id === id);
-    if (version && ready(version)) {
+    // Every caller waits on a published version, so a missing one was removed.
+    if (!version) throw new Error("That version was removed.");
+    if (ready(version)) {
       if (version.standing.status === "error") {
         throw new Error(version.standing.message || "The judge could not rate this resume.");
       }

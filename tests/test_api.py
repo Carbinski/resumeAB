@@ -1,4 +1,3 @@
-import logging
 import sqlite3
 import threading
 import time
@@ -10,8 +9,10 @@ from fastapi.testclient import TestClient
 from resume_ab.api import create_app, placement_limit
 from resume_ab.categories import ROLE_DESCRIPTIONS
 from resume_ab.cohort import MATCH_BUDGET, ROLE_IDS, suggested_focus
-from resume_ab.place import _elo_after, _select_category_anchor
+from resume_ab.place import _select_category_anchor
+from resume_ab.rating import elo_after
 from resume_ab.store import Store
+from resume_ab.textlog import configure_text_log
 from tests.fakes import ScriptedJudge
 
 CATEGORIES = {"impact", "depth", "leadership", "fit", "trajectory", "clarity"}
@@ -72,10 +73,8 @@ def _signup(client: TestClient, email: str, company: str, industry: str = "softw
     assert response.status_code == 200, response.text
 
 
-def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_path: Path, caplog):
-    caplog.set_level("INFO", logger="resume_ab.text")
-    text_log = logging.getLogger("resume_ab.text")
-    text_log.addHandler(caplog.handler)
+def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_path: Path):
+    text_log = configure_text_log(tmp_path / "data")
     client, judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
 
@@ -110,13 +109,11 @@ def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_pa
     assert stored is not None
     assert stored.redacted_text is not None
     assert "ada.lovelace@example.test" not in stored.redacted_text
-    try:
-        assert "extracted" in caplog.text
-        redacted_log = caplog.text.split("redacted", 1)[1]
-        assert "ada.lovelace@example.test" not in redacted_log
-        assert "Northwind Labs" in redacted_log
-    finally:
-        text_log.removeHandler(caplog.handler)
+    logged = text_log.read_text(encoding="utf-8")
+    assert "extracted" in logged
+    redacted_log = logged.split(" redacted ", 1)[1]
+    assert "ada.lovelace@example.test" not in redacted_log
+    assert "Northwind Labs" in redacted_log
 
 
 def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Path):
@@ -139,7 +136,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     scores = store.category_scores(resume_id)
     assert set(scores) == CATEGORIES
     for category_id, elo in scores.items():
-        assert elo == pytest.approx(_elo_after(membership.elo, judge.probability))
+        assert elo == pytest.approx(elo_after(membership.elo, judge.probability))
         assert body["categories"][category_id] == round(elo)
 
     category_calls = [call for call in judge.calls if call[2]]
@@ -173,7 +170,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     moved = store.category_scores(later["id"])
     assert set(moved) == CATEGORIES
     for category_id, elo in moved.items():
-        assert elo == pytest.approx(_elo_after(scores[category_id], judge.probability))
+        assert elo == pytest.approx(elo_after(scores[category_id], judge.probability))
         assert later["categories"][category_id] == round(elo)
         assert later["categories"][category_id] != body["categories"][category_id]
 
@@ -253,9 +250,7 @@ def test_delete_removes_text_and_the_public_card(tmp_path: Path):
         data={"draft": "false"},
     )
     resume_id = uploaded.json()["id"]
-    stored = store.get_resume(resume_id)
-    assert stored is not None and stored.file_path is not None
-    file_path = Path(stored.file_path)
+    assert _kept_files(store) == []
 
     other = TestClient(client.app)
     _signup(other, "grace@example.test", "Harbor")
@@ -272,12 +267,15 @@ def test_delete_removes_text_and_the_public_card(tmp_path: Path):
     assert gone is not None
     assert gone.redacted_text is None
     assert gone.tombstoned
-    assert not file_path.exists()
 
     refreshed = other.get("/versions")
     assert refreshed.status_code == 200
     neighbors = refreshed.json()[0]["standing"]["neighbors"]
     assert all(card["company"] != "Northwind" for card in neighbors)
+
+
+def _kept_files(store: Store) -> list[Path]:
+    return [path for path in store.blob_dir.rglob("*") if path.is_file()]
 
 
 def test_login_and_private_versions(tmp_path: Path):
@@ -322,8 +320,7 @@ def test_named_upload_and_delete_one_resume(tmp_path: Path):
     assert body["label"] == "Summer intern"
     resume_id = body["id"]
     stored = store.get_resume(resume_id)
-    assert stored is not None and stored.file_path is not None
-    blob = Path(stored.file_path)
+    assert stored is not None
     digest = stored.content_sha256
     matches = store._conn.execute(
         "SELECT COUNT(*) AS n FROM matches WHERE left_sha = ? OR right_sha = ?",
@@ -351,9 +348,7 @@ def test_named_upload_and_delete_one_resume(tmp_path: Path):
     assert gone is not None
     assert gone.tombstoned
     assert gone.redacted_text is None
-    assert gone.file_path is None
     assert gone.content_sha256 == digest
-    assert not blob.exists()
     still = store._conn.execute(
         "SELECT COUNT(*) AS n FROM matches WHERE left_sha = ? OR right_sha = ?",
         (digest, digest),
@@ -435,7 +430,7 @@ def test_auto_labels_skip_names_still_on_the_ladder(tmp_path: Path):
     assert labels.count("v3") == 1
 
 
-def test_overflow_keeps_the_rating_and_drops_the_oldest_file(tmp_path: Path):
+def test_overflow_keeps_the_rating_and_drops_the_oldest_text(tmp_path: Path):
     store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
     user = store.create_user(
         email="ada@example.test",
@@ -452,8 +447,6 @@ def test_overflow_keeps_the_rating_and_drops_the_oldest_file(tmp_path: Path):
             file_name=f"v{index}.txt",
             source_type="plain",
             redacted_text=f"Experience\n- Version {index} at Northwind Labs with enough text to store.\n",
-            file_bytes=f"version {index}".encode(),
-            suffix=".txt",
             note="",
             published=True,
         )
@@ -839,3 +832,173 @@ def test_a_burst_of_uploads_cannot_open_one_judge_thread_per_resume(tmp_path: Pa
         assert judge.entries > cap
     finally:
         judge.release()
+
+
+def _store_with_user(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    store.seed_anchors()
+    user = store.create_user(
+        email="ada@example.test",
+        password="correct-horse",
+        name_on_resume="Ada Lovelace",
+        level="intern",
+        industry="software",
+        company="Northwind",
+    )
+    return store, user
+
+
+def _add(store: Store, user, text: str, *, published: bool = False):
+    return store.add_resume(
+        user=user,
+        file_name="resume.txt",
+        source_type="plain",
+        redacted_text=text,
+        note="",
+        published=published,
+    )
+
+
+def test_uploading_a_purged_version_again_restores_its_text(tmp_path: Path):
+    store, user = _store_with_user(tmp_path)
+    first, created = _add(store, user, text_for(0))
+    assert created
+    for index in range(1, 21):
+        _add(store, user, text_for(index))
+    purged = store.get_resume(first.id)
+    assert purged is not None and purged.redacted_text is None and purged.purged
+
+    again, stored = _add(store, user, text_for(0), published=True)
+    assert stored
+    assert again.id == first.id
+    assert again.redacted_text == text_for(0)
+    assert again.published and again.label == "v1"
+    live = [row for row in store._conn.execute("SELECT id FROM resumes WHERE user_id = ? AND purged = 0", (user.id,))]
+    assert len(live) == 20
+
+    duplicate, stored = _add(store, user, text_for(0), published=True)
+    assert duplicate.id == first.id and not stored
+
+
+def test_two_resumes_with_the_same_text_each_keep_their_matches(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    for resume_id in ("first", "second"):
+        store.save_match(
+            pool_id="intern",
+            left_id=resume_id,
+            left_sha="a" * 64,
+            right_id="anchor",
+            right_sha="b" * 64,
+            p_left=0.7,
+            model="m",
+        )
+    assert store.played_with("intern", "first") == {"anchor"}
+    assert store.played_with("intern", "second") == {"anchor"}
+
+
+def test_matches_from_an_older_database_move_to_the_id_key(tmp_path: Path):
+    from resume_ab.store import SCHEMA
+
+    database = tmp_path / "ladder.db"
+    old_schema = SCHEMA.replace("UNIQUE (pool_id, left_id, right_id)", "UNIQUE (pool_id, left_sha, right_sha)")
+    assert old_schema != SCHEMA
+    connection = sqlite3.connect(database)
+    connection.executescript(old_schema)
+    connection.execute(
+        """
+        INSERT INTO matches (id, pool_id, left_id, right_id, left_sha, right_sha, p_left, model, created_at)
+        VALUES ('m1', 'intern', 'first', 'anchor', ?, ?, 0.7, 'm', '2026-01-01T00:00:00+00:00')
+        """,
+        ("a" * 64, "b" * 64),
+    )
+    connection.commit()
+    connection.close()
+
+    store = Store(database, tmp_path / "blobs")
+    sql = store._conn.execute("SELECT sql FROM sqlite_master WHERE name = 'matches'").fetchone()[0]
+    assert "left_id, right_id)" in sql
+    store.save_match(
+        pool_id="intern", left_id="second", left_sha="a" * 64, right_id="anchor", right_sha="b" * 64, p_left=0.6, model="m"
+    )
+    rows = store._conn.execute("SELECT id, left_id, p_left FROM matches ORDER BY left_id").fetchall()
+    assert [(row["id"], row["left_id"], row["p_left"]) for row in rows][0] == ("m1", "first", 0.7)
+    assert len(rows) == 2
+    store.close()
+    Store(database, tmp_path / "blobs").close()
+
+
+class _DeletingJudge(ScriptedJudge):
+    """Deletes the uploader's résumés during the first matchup."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.on_first_call = None
+
+    def compare(self, left, right, role_description, *, categories: bool = False):
+        result = super().compare(left, right, role_description, categories=categories)
+        if self.on_first_call is not None and len(self.calls) == 1:
+            self.on_first_call()
+        return result
+
+
+def test_deleting_a_version_mid_placement_stops_its_text_reaching_the_judge(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    store.seed_anchors()
+    judge = _DeletingJudge()
+    client = TestClient(create_app(store, judge, sync=True))
+    _signup(client, "ada@example.test", "Northwind")
+    user = store.authenticate("ada@example.test", "correct-horse")
+    assert user is not None
+    judge.on_first_call = lambda: [store.delete_resume(user.id, resume.id) for resume in store.list_published(user.id)]
+
+    response = client.post(
+        "/versions",
+        files={"file": ("resume.txt", RESUME.encode(), "text/plain")},
+        data={"draft": "false"},
+    )
+    assert response.status_code == 200, response.text
+    assert len(judge.calls) == 1
+    assert store.incomplete_jobs() == []
+
+
+def test_the_version_list_reads_each_pool_once(tmp_path: Path, monkeypatch):
+    client, _judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    for index in range(3):
+        response = client.post(
+            "/versions",
+            files={"file": (f"v{index}.txt", text_for(index).encode(), "text/plain")},
+            data={"draft": "false"},
+        )
+        assert response.status_code == 200, response.text
+    reads: list[str] = []
+    original = store.pool_rows
+    monkeypatch.setattr(store, "pool_rows", lambda pool_id: reads.append(pool_id) or original(pool_id))
+    listed = client.get("/versions")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 3
+    assert reads == ["intern"]
+
+
+def test_unsupported_files_are_refused_before_anything_is_written(tmp_path: Path):
+    client, judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    for name in ("resume.exe", "resume", "resume.doc"):
+        response = client.post("/versions", files={"file": (name, RESUME.encode(), "application/octet-stream")})
+        assert response.status_code == 400
+        assert response.json()["detail"] == "Use a .pdf, .docx, .tex, or .txt résumé."
+    incoming = store.blob_dir / "incoming"
+    assert not incoming.exists() or list(incoming.iterdir()) == []
+    assert judge.calls == []
+
+
+def test_a_malformed_pdf_is_a_clean_400(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    response = client.post(
+        "/versions",
+        files={"file": ("resume.pdf", b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 9 0 R >>\ntrailer << /Root 1 0 R >>", "application/pdf")},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Could not read that résumé."
+    assert list((store.blob_dir / "incoming").iterdir()) == []

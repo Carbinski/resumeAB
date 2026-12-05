@@ -37,6 +37,8 @@ export function ResumeNameForm({
             Name this resume
           </span>
           <input
+            name="label"
+            autoComplete="off"
             value={name}
             maxLength={LABEL_MAX}
             autoFocus

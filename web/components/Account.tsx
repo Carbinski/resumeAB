@@ -56,12 +56,14 @@ function Chevron() {
 
 function SelectField({
   label,
+  name,
   hint,
   value,
   onChange,
   children,
 }: {
   label: string;
+  name: string;
   hint?: string;
   value: string;
   onChange: (value: string) => void;
@@ -72,7 +74,7 @@ function SelectField({
       {label}
       {hint ? <span className="text-[0.86rem] leading-relaxed">{hint}</span> : null}
       <span className="relative block">
-        <select className={selectClass} value={value} onChange={(event) => onChange(event.target.value)}>
+        <select name={name} className={selectClass} value={value} onChange={(event) => onChange(event.target.value)}>
           {children}
         </select>
         <Chevron />
@@ -250,22 +252,34 @@ export function Account() {
               ))}
             </div>
             <div className="mt-4 grid gap-3">
-              <input
-                className={fieldClass}
-                type="email"
-                autoComplete="email"
-                placeholder="Email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              <input
-                className={fieldClass}
-                type="password"
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                placeholder="Password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
+              <label className="grid gap-1.5 text-[0.78rem] text-olive">
+                Email
+                <input
+                  className={fieldClass}
+                  type="email"
+                  name="email"
+                  required
+                  maxLength={254}
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              <label className="grid gap-1.5 text-[0.78rem] text-olive">
+                Password
+                <input
+                  className={fieldClass}
+                  type="password"
+                  name="password"
+                  required
+                  minLength={8}
+                  maxLength={200}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  placeholder={mode === "signup" ? "At least 8 characters" : undefined}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
             </div>
             {mode === "signup" ? (
               <ProfileFields {...profileFields} />
@@ -288,9 +302,13 @@ export function Account() {
               <button
                 type="button"
                 className="text-[0.85rem] text-olive underline decoration-bark/25 underline-offset-4"
+                disabled={busy}
                 onClick={() => {
                   if (blockDemo("Leave sample history before logging out.")) return;
-                  void logout().then(() => signOut());
+                  void run(async () => {
+                    await logout();
+                    signOut();
+                  }, "Could not log out.");
                 }}
               >
                 Log out
@@ -360,6 +378,7 @@ function ProfileFields({
         </p>
         <input
           id="name-on-resume"
+          name="nameOnResume"
           className={fieldClass}
           value={nameOnResume}
           onChange={(event) => setNameOnResume(event.target.value)}
@@ -372,6 +391,7 @@ function ProfileFields({
           <button
             key={item.id}
             type="button"
+            aria-pressed={level === item.id}
             onClick={() => setLevel(item.id)}
             className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[0.85rem] ${
               level === item.id ? "border-ink bg-ink text-cream" : "border-bark/20 text-olive"
@@ -383,6 +403,7 @@ function ProfileFields({
       </div>
       <SelectField
         label="Industry"
+        name="industry"
         value={industry}
         onChange={(next) => {
           setIndustry(next);
@@ -402,6 +423,7 @@ function ProfileFields({
       </SelectField>
       <SelectField
         label="Focus"
+        name="focus"
         hint="Degree family. It chooses the tracks and can differ from the industry."
         value={focus}
         onChange={(value) => chooseFocus(value as FocusId | "")}
@@ -419,6 +441,8 @@ function ProfileFields({
         Most recent company
         <input
           className={fieldClass}
+          name="company"
+          autoComplete="organization"
           value={company}
           placeholder="Optional"
           onChange={(event) => setCompany(event.target.value)}

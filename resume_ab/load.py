@@ -2,22 +2,28 @@
 
 from __future__ import annotations
 
+import codecs
 import hashlib
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from zipfile import BadZipFile
+from zipfile import ZipFile
 
 import docx
-from docx.opc.exceptions import OpcError
 from docx.table import Table
 from pylatexenc.latex2text import LatexNodes2Text, MacroTextSpec
 from pylatexenc.latex2text import get_default_latex_context_db as get_default_text_context_db
-from pylatexenc.latexwalker import LatexWalkerError, get_default_latex_context_db
+from pylatexenc.latexwalker import get_default_latex_context_db
 from pylatexenc.macrospec import MacroSpec
 from pypdf import PdfReader
-from pypdf.errors import PyPdfError
+
+# Résumés are a page or two. These bounds stop a 20 MB upload from costing
+# minutes of parsing or gigabytes of memory.
+MAX_PDF_PAGES = 5
+_MAX_SOURCE_CHARS = 1_000_000
+_MAX_DOCX_UNPACKED_BYTES = 50 * 1024 * 1024
+_MAX_DOCX_ENTRIES = 2_000
 
 
 @dataclass(frozen=True)
@@ -42,21 +48,49 @@ class EmptyDocument(LoadError):
     pass
 
 
+class DocumentTooLarge(LoadError):
+    pass
+
+
+class TooManyPages(DocumentTooLarge):
+    pass
+
+
 def _normalize(text: str) -> str:
     lines = [re.sub(r"[^\S\n]+", " ", line).strip() for line in text.splitlines()]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
+def _decode(data: bytes) -> str:
+    """Text files arrive as UTF-8, UTF-16 with a BOM, or Windows-1252, whatever the server locale."""
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16")
+    for encoding in ("utf-8-sig", "cp1252"):
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return data.decode("latin-1")
+
+
+def _read_source(path: Path) -> str:
+    text = _decode(path.read_bytes())
+    if "\x00" in text:
+        raise UnreadableDocument(f"Binary data in text file {path}")
+    if len(text) > _MAX_SOURCE_CHARS:
+        raise DocumentTooLarge(f"Text file {path} is longer than {_MAX_SOURCE_CHARS} characters")
+    return text
+
+
 def _read_plain(path: Path) -> str:
-    return path.read_text()
+    return _read_source(path)
 
 
 def _read_pdf(path: Path) -> str:
-    try:
-        pages = [page.extract_text() for page in PdfReader(path).pages]
-    except PyPdfError as error:
-        raise UnreadableDocument(f"Could not read PDF {path}: {error}") from error
-    return _normalize("\n".join(pages))
+    pages = PdfReader(path).pages
+    if len(pages) > MAX_PDF_PAGES:
+        raise TooManyPages(f"PDF {path} has more than {MAX_PDF_PAGES} pages")
+    return _normalize("\n".join(page.extract_text() for page in pages))
 
 
 def _docx_table_rows(table: Table) -> Iterator[str]:
@@ -80,10 +114,13 @@ def _docx_blocks(container) -> Iterator[str]:
 
 
 def _read_docx(path: Path) -> str:
-    try:
-        document = docx.Document(str(path))
-    except (OpcError, BadZipFile) as error:
-        raise UnreadableDocument(f"Could not read Word document {path}: {error}") from error
+    # zipfile stops each member at its declared size, so the declared sizes bound
+    # how much a crafted archive can inflate.
+    with ZipFile(path) as archive:
+        entries = archive.infolist()
+    if len(entries) > _MAX_DOCX_ENTRIES or sum(entry.file_size for entry in entries) > _MAX_DOCX_UNPACKED_BYTES:
+        raise DocumentTooLarge(f"Word document {path} unpacks too large")
+    document = docx.Document(str(path))
     # Word resume templates often put the name and contact line in the page header.
     headers = [
         text
@@ -120,16 +157,13 @@ class _SpacedLatexToText(LatexNodes2Text):
 
 
 def _read_latex(path: Path) -> str:
-    source = path.read_text()
+    source = _read_source(path)
     begin, end = r"\begin{document}", r"\end{document}"
     if begin in source:
         source = source.split(begin, 1)[1].split(end, 1)[0]
-    try:
-        text = _SpacedLatexToText(latex_context=_LATEX_TEXT_CONTEXT).latex_to_text(
-            source, latex_context=_LATEX_PARSE_CONTEXT
-        )
-    except LatexWalkerError as error:
-        raise UnreadableDocument(f"Could not parse LaTeX {path}: {error}") from error
+    text = _SpacedLatexToText(latex_context=_LATEX_TEXT_CONTEXT).latex_to_text(
+        source, latex_context=_LATEX_PARSE_CONTEXT
+    )
     return _normalize(text)
 
 
@@ -139,6 +173,7 @@ _FORMATS: dict[str, tuple[str, Callable[[Path], str]]] = {
     ".docx": ("docx", _read_docx),
     ".tex": ("latex", _read_latex),
 }
+SUPPORTED_SUFFIXES = frozenset(_FORMATS)
 
 
 def _load_document(path: Path, kind: str) -> Document:
@@ -153,7 +188,14 @@ def _load_document(path: Path, kind: str) -> Document:
         raise FileNotFoundError(f"{kind.capitalize()} file not found: {path}")
 
     source_type, extract = _FORMATS[suffix]
-    text = extract(path)
+    try:
+        text = extract(path)
+    except LoadError:
+        raise
+    except Exception as error:
+        # Parsers raise far more than their documented errors on crafted files
+        # (KeyError, RecursionError, zlib.error, ...). Every one means unreadable.
+        raise UnreadableDocument(f"Could not read {kind} {path}: {type(error).__name__}") from error
     if not text.strip():
         hint = " Image-only (scanned) PDFs need OCR first." if source_type == "pdf" else ""
         raise EmptyDocument(f"No text found in {kind} {path}.{hint}")
