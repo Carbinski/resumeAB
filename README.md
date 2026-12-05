@@ -22,7 +22,7 @@ python -m resume_ab.api          # http://127.0.0.1:8000
 cd web && npm install && npm run dev
 ```
 
-Production on one machine is `scripts/start.sh`. Build the site first (`cd web && npm run build`). The script binds the API to `127.0.0.1`, then starts the site on `127.0.0.1:3000`. Put HTTPS in front of that port. Copy `.env.example` to `.env` and set `TYPESAFE_API_KEY` there.
+Production on one machine is `scripts/start.sh`. Build the site first (`cd web && npm run build`). The script binds the API to `127.0.0.1`, then starts the site on `127.0.0.1:3000`. Put HTTPS in front of that port with `deploy/Caddyfile` (simplest; Caddy fetches the certificate) or `deploy/nginx.conf`, replacing `ladder.example.com` with your domain. Copy `.env.example` to `.env` and set `TYPESAFE_API_KEY` there.
 
 Set `TYPESAFE_API_KEY` in `.env` before uploading. Each published résumé is compared with at most eight opponents in its intern or new-grad pool, in both reading orders. Synthetic calibration résumés are seeded automatically and never appear on the public board.
 
@@ -32,7 +32,7 @@ For debugging extraction and redaction, `LADDER_TEXT_LOG=1` appends each upload'
 
 - Files are capped at 20 MB, and the API refuses any request body more than 1 MiB over that before reading it. PDFs over 5 pages, `.docx` archives that expand past 50 MB, and text sources over a million characters are rejected. The size limit is `MAX_UPLOAD_MB` in `resume_ab/api.py` and in `web/lib/brand.ts`; change both together.
 - Rate limits are per process and reset on restart: 30 login attempts per IP every 5 minutes, 10 failed logins per email every 15 minutes, 10 signups per IP an hour, and, per account per hour, 30 uploads, 60 lab comparisons and 30 role ratings. A limited request gets `429` with `Retry-After`.
-- Per-IP limits read the client address from the last `X-Forwarded-For` entry that Next.js sees. The one HTTPS proxy in front of port 3000 must append the client address to that header (nginx `$proxy_add_x_forwarded_for`; Caddy does by default). Without it every visitor shares the proxy's address and one login budget. A second hop, such as a CDN in front of that proxy, needs the code in `web/app/api/ladder/[...path]/route.ts` changed to skip it.
+- Per-IP limits read the client address from the last `X-Forwarded-For` entry that Next.js sees, so exactly one HTTPS proxy belongs in front of port 3000, and it must put the address it saw there. Both files in `deploy/` do; nginx needs `proxy_set_header X-Forwarded-For $remote_addr;`, and also `Host`, `client_max_body_size` and a longer read timeout, or writes, uploads or lab comparisons fail. Without the address every visitor shares the proxy's address and one login budget; with `LADDER_SECURE_COOKIES=1` the API logs a warning the first time a sign-in arrives from a loopback address. To check a deployment, send 31 bad logins from one machine: the last should get `429`, and a login from another network should still get `401`. A second hop, such as a CDN in front of that proxy, needs `clientAddress` in `web/app/api/ladder/[...path]/route.ts` changed to skip it.
 - The interactive API docs (`/docs`, `/redoc`, `/openapi.json`) are off. The site sends a nonce-based Content Security Policy from `web/proxy.ts` and the other security headers from `web/next.config.ts`.
 
 ## Caching

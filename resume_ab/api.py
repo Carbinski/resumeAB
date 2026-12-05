@@ -260,6 +260,21 @@ def create_app(
         if wait is not None:
             raise _too_many(wait)
 
+    proxy_warned = False
+
+    def visitor_address(request: Request) -> str:
+        nonlocal proxy_warned
+        address = client_address(request)
+        if secure_cookie and not proxy_warned and _is_loopback(address):
+            proxy_warned = True
+            status_log.warning(
+                "A sign-in arrived from %s. The HTTPS proxy in front of the site is not setting "
+                "X-Forwarded-For, so every visitor shares one set of per-address limits. "
+                "See deploy/ for working Caddy and nginx configs.",
+                address,
+            )
+        return address
+
     def clear_session(response: Response) -> None:
         response.delete_cookie(_COOKIE, **cookie_flags())
 
@@ -280,7 +295,7 @@ def create_app(
         level, industry, company = _profile_fields(body.level, body.industry, body.company)
         name = _resume_name(body.nameOnResume)
         focus = suggested_focus(industry) if body.focus is None else _clean_focus(body.focus)
-        enforce(SIGNUP_PER_ADDRESS, client_address(request))
+        enforce(SIGNUP_PER_ADDRESS, visitor_address(request))
         try:
             user = store.create_user(
                 email=email,
@@ -299,7 +314,7 @@ def create_app(
     @app.post("/auth/login")
     def login(body: LoginBody, request: Request, response: Response) -> dict:
         email = body.email.strip().lower()
-        enforce(LOGIN_PER_ADDRESS, client_address(request))
+        enforce(LOGIN_PER_ADDRESS, visitor_address(request))
         wait = limiter.retry_after(LOGIN_FAILURES_PER_EMAIL, email)
         if wait is not None:
             raise _too_many(wait)

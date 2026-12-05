@@ -529,6 +529,20 @@ def test_the_proxy_address_header_is_trusted_only_from_this_machine():
     assert client_address(request("127.0.0.1", None)) == "127.0.0.1"
 
 
+def test_production_warns_once_when_the_proxy_hides_visitor_addresses(tmp_path: Path, caplog):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    app = create_app(store, ScriptedJudge(), sync=True, secure_cookie=True)
+    client = TestClient(app, client=("127.0.0.1", 5000))
+    login = {"email": "ada@example.test", "password": "correct-horse"}
+
+    with caplog.at_level(logging.WARNING, logger="resume_ab"):
+        client.post("/auth/login", json=login, headers={"x-ladder-client-ip": "203.0.113.9"})
+        assert "X-Forwarded-For" not in caplog.text
+        client.post("/auth/login", json=login, headers={"x-ladder-client-ip": "127.0.0.1"})
+        client.post("/auth/login", json=login, headers={"x-ladder-client-ip": "::1"})
+    assert caplog.text.count("not setting X-Forwarded-For") == 1
+
+
 def test_signing_in_again_ends_the_previous_session(tmp_path: Path):
     client, _judge, store = _client(tmp_path)
     _signup(client)
