@@ -10,7 +10,7 @@ uv sync --frozen               # add --no-dev on the server
 cp .env.example .env  # then set TYPESAFE_API_KEY
 ```
 
-After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`.
+After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. CI (`.github/workflows/ci.yml`) checks the lockfile, runs the tests on Python 3.11 and 3.12, lints, type-checks and builds the site, and audits both dependency trees.
 
 ## Supported formats
 
