@@ -20,7 +20,7 @@ from pypdf import PdfReader
 
 # Résumés are a page or two. These bounds stop a 5 MB upload from costing
 # minutes of parsing or gigabytes of memory.
-_MAX_PDF_PAGES = 20
+MAX_PDF_PAGES = 5
 _MAX_SOURCE_CHARS = 1_000_000
 _MAX_DOCX_UNPACKED_BYTES = 50 * 1024 * 1024
 _MAX_DOCX_ENTRIES = 2_000
@@ -49,6 +49,10 @@ class EmptyDocument(LoadError):
 
 
 class DocumentTooLarge(LoadError):
+    pass
+
+
+class TooManyPages(DocumentTooLarge):
     pass
 
 
@@ -84,8 +88,8 @@ def _read_plain(path: Path) -> str:
 
 def _read_pdf(path: Path) -> str:
     pages = PdfReader(path).pages
-    if len(pages) > _MAX_PDF_PAGES:
-        raise DocumentTooLarge(f"PDF {path} has more than {_MAX_PDF_PAGES} pages")
+    if len(pages) > MAX_PDF_PAGES:
+        raise TooManyPages(f"PDF {path} has more than {MAX_PDF_PAGES} pages")
     return _normalize("\n".join(page.extract_text() for page in pages))
 
 

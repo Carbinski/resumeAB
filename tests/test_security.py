@@ -1,8 +1,10 @@
 """Guards for accounts, uploads, and résumé access."""
 
+import io
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from pypdf import PdfWriter
 
 from resume_ab.api import create_app
 from resume_ab.store import Store, verify_password, write_contained
@@ -263,6 +265,23 @@ def test_upload_rejects_a_file_over_the_size_cap(tmp_path: Path):
     incoming = store.blob_dir / "incoming"
     if incoming.exists():
         assert list(incoming.iterdir()) == []
+
+
+def test_a_pdf_over_five_pages_gets_a_page_message(tmp_path: Path):
+    writer = PdfWriter()
+    for _ in range(6):
+        writer.add_blank_page(width=612, height=792)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    client, judge, _store = _client(tmp_path)
+    _signup(client)
+    response = client.post(
+        "/versions",
+        files={"file": ("resume.pdf", buffer.getvalue(), "application/pdf")},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "PDF résumés can be at most 5 pages."
+    assert judge.calls == []
 
 
 def test_labels_and_notes_drop_control_characters(tmp_path: Path):

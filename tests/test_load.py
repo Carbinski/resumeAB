@@ -7,7 +7,14 @@ from pathlib import Path
 import pytest
 from pypdf import PdfWriter
 
-from resume_ab.load import DocumentTooLarge, UnreadableDocument, load_resume
+from resume_ab.load import (
+    MAX_PDF_PAGES,
+    DocumentTooLarge,
+    EmptyDocument,
+    TooManyPages,
+    UnreadableDocument,
+    load_resume,
+)
 
 TEXT = "Ada Lovelace\nRésumé — café owner at Crème Brûlée, 2024–2026\n"
 
@@ -48,15 +55,24 @@ def test_huge_latex_source_is_refused_before_parsing(tmp_path: Path):
         load_resume(path)
 
 
-def test_a_long_pdf_is_refused(tmp_path: Path):
+def _blank_pdf(path: Path, pages: int) -> Path:
     writer = PdfWriter()
-    for _ in range(21):
+    for _ in range(pages):
         writer.add_blank_page(width=612, height=792)
-    path = tmp_path / "resume.pdf"
     with path.open("wb") as stream:
         writer.write(stream)
-    with pytest.raises(DocumentTooLarge):
-        load_resume(path)
+    return path
+
+
+def test_a_pdf_over_five_pages_is_refused(tmp_path: Path):
+    with pytest.raises(TooManyPages):
+        load_resume(_blank_pdf(tmp_path / "resume.pdf", MAX_PDF_PAGES + 1))
+
+
+def test_a_five_page_pdf_gets_past_the_page_check(tmp_path: Path):
+    # Blank pages have no text, so reaching EmptyDocument means the page count was accepted.
+    with pytest.raises(EmptyDocument):
+        load_resume(_blank_pdf(tmp_path / "resume.pdf", MAX_PDF_PAGES))
 
 
 @pytest.mark.parametrize(

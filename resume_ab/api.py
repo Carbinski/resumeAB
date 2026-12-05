@@ -43,10 +43,12 @@ from resume_ab.limits import (
     Rule,
 )
 from resume_ab.load import (
+    MAX_PDF_PAGES,
     SUPPORTED_SUFFIXES,
     DocumentTooLarge,
     EmptyDocument,
     LoadError,
+    TooManyPages,
     UnsupportedInputType,
     content_sha256,
     load_resume,
@@ -574,6 +576,7 @@ def _start_overall(store: Store, spawn, resume) -> None:
 
 _UNSUPPORTED = "Use a .pdf, .docx, .tex, or .txt résumé."
 _TOO_LONG = "That résumé is too long to score."
+_TOO_MANY_PAGES = f"PDF résumés can be at most {MAX_PDF_PAGES} pages."
 
 
 def _public_load_error(error: LoadError) -> str:
@@ -582,6 +585,8 @@ def _public_load_error(error: LoadError) -> str:
         return _UNSUPPORTED
     if isinstance(error, EmptyDocument):
         return "No text found in that file. Image-only PDFs need to be exported as text first."
+    if isinstance(error, TooManyPages):
+        return _TOO_MANY_PAGES
     if isinstance(error, DocumentTooLarge):
         return _TOO_LONG
     return "Could not read that résumé."
