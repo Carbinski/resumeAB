@@ -1,36 +1,8 @@
-"""Levels, industries, Elo bands, and who is allowed to appear around a person."""
+"""Elo bands and who is allowed to appear around a person."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-
-LEVELS = ("intern", "newgrad")
-LEVEL_LABELS = {"intern": "Intern", "newgrad": "New grad"}
-
-INDUSTRIES = (
-    "aerospace",
-    "defense",
-    "software",
-    "robotics",
-    "consulting",
-    "finance",
-    "biotech",
-    "healthcare",
-    "manufacturing",
-    "automation",
-)
-INDUSTRY_LABELS = {
-    "aerospace": "Aerospace",
-    "defense": "Defense",
-    "software": "Software",
-    "robotics": "Robotics",
-    "consulting": "Consulting",
-    "finance": "Finance",
-    "biotech": "Biotech",
-    "healthcare": "Healthcare",
-    "manufacturing": "Manufacturing",
-    "automation": "Automation",
-}
 
 # (inclusive lower bound, exclusive upper bound, label). The last band is open.
 BANDS: tuple[tuple[float, float, str], ...] = (
@@ -42,42 +14,32 @@ BANDS: tuple[tuple[float, float, str], ...] = (
 )
 
 MATCH_BUDGET = 8
-INDUSTRY_COHORT = 3
 NEIGHBOR_LIMIT = 5
-ROLE_IDS = (
-    "ai",
-    "cloud",
-    "fullstack",
-    "embedded",
+# One ladder per broad discipline. Interns and new grads share it.
+FIELD_IDS = (
+    "software",
+    "aerospace",
+    "biomedical",
     "mechanical",
-    "flight",
-    "devices",
-    "biodata",
+    "electrical",
+    "civil",
+    "chemical",
+    "computer",
 )
-FOCUS_IDS = ("cs", "mee", "bme")
-# Industry is the kind of company. Focus is the degree family, suggested once
-# and then left to the person. These industries hire across the three groups.
-_FOCUS_FOR_INDUSTRY = {
-    "software": "cs",
-    "aerospace": "mee",
-    "manufacturing": "mee",
-    "automation": "mee",
-    "biotech": "bme",
-    "healthcare": "bme",
+FIELD_LABELS = {
+    "software": "Software engineering",
+    "aerospace": "Aerospace engineering",
+    "biomedical": "Biomedical engineering",
+    "mechanical": "Mechanical engineering",
+    "electrical": "Electrical engineering",
+    "civil": "Civil engineering",
+    "chemical": "Chemical engineering",
+    "computer": "Computer engineering",
 }
 
 
-def suggested_focus(industry: str) -> str:
-    """A starting focus for an industry, or empty when they should pick."""
-    return _FOCUS_FOR_INDUSTRY.get(industry, "")
-
-
-def overall_pool(level: str) -> str:
-    return level
-
-
-def role_pool(level: str, role: str) -> str:
-    return f"{level}:{role}"
+def field_pool(field: str) -> str:
+    return f"field:{field}"
 
 
 def band_index(elo: float) -> int:
@@ -104,7 +66,6 @@ class Person:
     id: str
     elo: float
     level: str
-    industry: str
     company: str | None = None
     synthetic: bool = False
     tombstoned: bool = False
@@ -115,16 +76,16 @@ class Person:
 class Neighbor:
     company: str | None
     level: str
-    industry: str
     relation: str  # same | above | below
 
 
-def neighbors_for(person: Person, people: list[Person]) -> tuple[list[Neighbor], bool]:
-    """Anonymous cards at the same level.
+# TODO: Have a model auto-classify the résumé into an industry so we know what
+# to compare it to. Neighbors are the whole discipline until that exists.
+def neighbors_for(person: Person, people: list[Person]) -> list[Neighbor]:
+    """Anonymous cards in this discipline pool.
 
-    Industry is an exact match. When fewer than three other real résumés share
-    that industry, the row widens to the whole level. Company is shown whenever
-    the person typed one.
+    The caller passes one discipline ladder. Company is shown whenever the
+    person typed one.
     """
     others = [
         candidate
@@ -133,15 +94,11 @@ def neighbors_for(person: Person, people: list[Person]) -> tuple[list[Neighbor],
         and not candidate.synthetic
         and not candidate.tombstoned
         and candidate.placed
-        and candidate.level == person.level
     ]
-    industry_peers = [candidate for candidate in others if candidate.industry == person.industry]
-    widened = len(industry_peers) < INDUSTRY_COHORT
-    pool = others if widened else industry_peers
     own_band = band_index(person.elo)
     nearby = [
         candidate
-        for candidate in pool
+        for candidate in others
         if abs(band_index(candidate.elo) - own_band) <= 1
     ]
     nearby.sort(
@@ -150,16 +107,14 @@ def neighbors_for(person: Person, people: list[Person]) -> tuple[list[Neighbor],
             abs(candidate.elo - person.elo),
         )
     )
-    cards = [
+    return [
         Neighbor(
             company=candidate.company or None,
             level=candidate.level,
-            industry=candidate.industry,
             relation=_relation(band_index(candidate.elo) - own_band),
         )
         for candidate in nearby[:NEIGHBOR_LIMIT]
     ]
-    return cards, widened
 
 
 def _relation(band_delta: int) -> str:
@@ -170,10 +125,10 @@ def _relation(band_delta: int) -> str:
     return "same"
 
 
-def histogram(people: list[Person], level: str) -> list[dict]:
+def histogram(people: list[Person]) -> list[dict]:
     counts = [0] * len(BANDS)
     for person in people:
-        if person.synthetic or person.tombstoned or not person.placed or person.level != level:
+        if person.synthetic or person.tombstoned or not person.placed:
             continue
         counts[band_index(person.elo)] += 1
     return [

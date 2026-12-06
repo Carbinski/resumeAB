@@ -1,10 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { industryLabel, levelLabel } from "@/lib/cohort";
-import { placedRoleScore } from "@/lib/ratings";
-import { ROLE_BY_ID, visibleRoleIds } from "@/lib/roles";
+import { FIELD_BY_ID, FIELDS, fieldLabel } from "@/lib/fields";
+import { placedFieldScore } from "@/lib/ratings";
 import { Anatomy } from "../Anatomy";
 import { EloChart } from "../EloChart";
 import { ResumeLibrary } from "../ResumeLibrary";
@@ -25,13 +23,51 @@ const RANGES = [
   { id: "all", label: "All" },
 ] as const;
 
+function FieldLadders() {
+  const { current, rateForField, fieldRun, user, demo } = useLadder();
+  if (!user || demo) return null;
+  return (
+    <div className="mt-10 rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-7">
+      <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
+        Your ladders
+      </p>
+      <ul className="mt-4 grid gap-3">
+        {FIELDS.map((item) => {
+          const entry = current?.fields[item.id];
+          const status = entry?.status;
+          const placed = status === "rated" || status === "provisional";
+          const running = status === "placing" || fieldRun === item.id;
+          const line = !current
+            ? "Upload a résumé to rate this ladder."
+            : running
+              ? "Rating…"
+              : placed && entry?.elo != null
+                ? `${entry.elo}${status === "provisional" ? " · provisional" : ""}`
+                : status === "error"
+                  ? entry?.message || "Could not rate this discipline."
+                  : "Not rated";
+          return (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[1.05rem] text-ink">{item.label}</p>
+                <p className="text-[0.82rem] text-olive">{line}</p>
+              </div>
+              {current && !placed && !running ? (
+                <Button type="button" disabled={fieldRun != null} onClick={() => void rateForField(item.id)}>
+                  Rate latest
+                </Button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function Rating() {
-  const { history, role, setRole, rateForRole, roleRun, removeVersion, demo, exitDemo, user } =
-    useLadder();
-  const roleOptions = visibleRoleIds(demo, user?.focus).map((id) => ({
-    id,
-    label: ROLE_BY_ID[id].label,
-  }));
+  const { history, field, setField, rateForField, fieldRun, removeVersion, demo, exitDemo } = useLadder();
+  const fieldOptions = FIELDS.map((item) => ({ id: item.id, label: item.label }));
   const [range, setRange] = useState<Range>("all");
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -45,7 +81,7 @@ export function Rating() {
     return inRange.length >= 2 ? inRange : history.slice(-2);
   }, [history, range]);
 
-  const chartVersions = versions.filter((version) => placedRoleScore(version, role) != null);
+  const chartVersions = versions.filter((version) => placedFieldScore(version, field) != null);
   if (history.length === 0) {
     return (
       <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
@@ -58,34 +94,31 @@ export function Rating() {
             </>
           }
         >
-          Upload a resume and it is rated against other interns or new grads, eight
-          matchups at a time.
+          Upload a resume and it is rated on your discipline, eight matchups at a time.
         </SectionHeader>
+        <FieldLadders />
       </section>
     );
   }
 
   const active = versions.find((v) => v.id === activeId) ?? versions[versions.length - 1];
-  const poolLevel = active.level === "newgrad" ? "new-grad" : "intern";
   const index = history.findIndex((v) => v.id === active.id);
   const before = index > 0 ? history[index - 1] : undefined;
-  const overallDelta = before ? active.ratings.overall - before.ratings.overall : 0;
-  const first = history[0];
-  const totalGain = active.ratings.overall - first.ratings.overall;
+  const activeScore = placedFieldScore(active, field);
+  const beforeScore = before ? placedFieldScore(before, field) : null;
+  const firstScore = placedFieldScore(history[0], field);
+  const fieldDelta = activeScore != null && beforeScore != null ? activeScore - beforeScore : null;
+  const totalGain = activeScore != null && firstScore != null ? activeScore - firstScore : null;
 
   return (
     <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
       <SectionHeader
         index="02"
         label="Your rating"
-        title={
-          <>
-            {levelLabel(active.level)} · <em className="text-clay">{industryLabel(active.industry)}</em>
-          </>
-        }
+        title={<em className="text-clay">{fieldLabel(field)}</em>}
       >
-        This score is the {poolLevel} ladder, shared across industries. Slide
-        across the line to see what changed, and what it did to your score.
+        This score is the {fieldLabel(field).toLowerCase()} ladder, shared by
+        everyone in that discipline. Slide across the line to see what changed.
       </SectionHeader>
 
       {demo ? (
@@ -108,43 +141,37 @@ export function Rating() {
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
-                Overall ELO · {active.label}
+                {FIELD_BY_ID[field].label} · {active.label}
+                {demo ? (
+                  <span className="ml-2 font-normal normal-case tracking-normal text-taupe">Sample</span>
+                ) : null}
               </p>
               <div className="mt-1 flex max-w-full flex-wrap items-end gap-x-4 gap-y-2">
-                <Odometer
-                  value={active.ratings.overall}
-                  className="font-display text-[clamp(4rem,9vw,6.4rem)] leading-none text-ink"
-                />
+                {activeScore == null ? (
+                  <p className="font-display text-[clamp(4rem,9vw,6.4rem)] leading-none text-ink">—</p>
+                ) : (
+                  <Odometer
+                    value={activeScore}
+                    className="font-display text-[clamp(4rem,9vw,6.4rem)] leading-none text-ink"
+                  />
+                )}
                 <div className="mb-2 flex items-center gap-2">
-                  <DeltaChip delta={overallDelta} suffix={before ? `vs ${before.label}` : undefined} />
+                  {fieldDelta != null ? (
+                    <DeltaChip delta={fieldDelta} suffix={before ? `vs ${before.label}` : undefined} />
+                  ) : null}
                 </div>
               </div>
-              <AnimatePresence initial={false} mode="wait">
-                {role !== "overall" ? (
-                  <motion.p
-                    key={role}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    className="mt-2 flex items-center gap-2 text-[0.9rem] text-olive"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-clay" />
-                    {ROLE_BY_ID[role].label}:{" "}
-                    <span className="font-mono text-ink">{placedRoleScore(active, role) ?? "—"}</span>
-                  </motion.p>
+              <p className="mt-2 text-[0.9rem] text-olive">
+                {totalGain == null ? (
+                  "Not rated on this ladder yet."
                 ) : (
-                  <motion.p
-                    key="all"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    className="mt-2 text-[0.9rem] text-olive"
-                  >
+                  <>
                     {totalGain >= 0 ? "Up" : "Down"}{" "}
-                    <span className="font-mono text-ink">{Math.abs(totalGain)}</span> since your first upload.
-                  </motion.p>
-                )}
-              </AnimatePresence>
+                    <span className="font-mono text-ink">{Math.abs(totalGain)}</span> since your first rated upload.
+                  </>
+                )}{" "}
+                The ladder includes the calibration résumés.
+              </p>
             </div>
 
             <div className="max-w-full overflow-x-auto">
@@ -164,10 +191,10 @@ export function Rating() {
           <div className="mt-6 min-w-0 max-w-full">
             <Segmented
               className="w-full"
-              label="Role"
-              options={roleOptions}
-              value={role}
-              onChange={setRole}
+              label="Discipline"
+              options={fieldOptions}
+              value={field}
+              onChange={setField}
             />
           </div>
 
@@ -177,14 +204,14 @@ export function Rating() {
                 key={range}
                 versions={chartVersions}
                 history={history}
-                role={role}
+                field={field}
                 activeId={chartVersions.some((version) => version.id === active.id) ? active.id : chartVersions[chartVersions.length - 1].id}
                 onActive={setActiveId}
               />
             ) : (
               <div className="rounded-3xl border border-dashed border-bark/20 px-5 py-8">
                 <p className="text-[0.95rem] text-olive">
-                  {ROLE_BY_ID[role].label} has not been rated yet.
+                  {FIELD_BY_ID[field].label} has not been rated yet.
                   {demo
                     ? " Sample history leaves it that way."
                     : " It uses the same eight-matchup budget, only when you ask for it."}
@@ -192,12 +219,10 @@ export function Rating() {
                 {demo ? null : (
                   <Button
                     className="mt-4"
-                    disabled={roleRun != null || role === "overall"}
-                    onClick={() => {
-                      if (role !== "overall") void rateForRole(role);
-                    }}
+                    disabled={fieldRun != null}
+                    onClick={() => void rateForField(field)}
                   >
-                    {roleRun === role ? "Rating…" : `Rate latest for ${ROLE_BY_ID[role].label}`}
+                    {fieldRun === field ? "Rating…" : `Rate latest for ${FIELD_BY_ID[field].label}`}
                   </Button>
                 )}
               </div>
@@ -206,9 +231,10 @@ export function Rating() {
         </Reveal>
 
         <Reveal delay={0.1} className="min-w-0 rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-8 lg:col-span-4">
-          <Anatomy version={active} before={before} role={role} />
+          <Anatomy version={active} before={before} />
         </Reveal>
       </div>
+      <FieldLadders />
       {demo ? null : (
         <ResumeLibrary
           versions={history}

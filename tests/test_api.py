@@ -7,8 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from resume_ab.api import create_app, placement_limit
-from resume_ab.categories import ROLE_DESCRIPTIONS
-from resume_ab.cohort import MATCH_BUDGET, ROLE_IDS, suggested_focus
+from resume_ab.categories import FIELD_DESCRIPTIONS
+from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, field_pool
 from resume_ab.place import _select_category_anchor
 from resume_ab.rating import elo_after
 from resume_ab.store import Store
@@ -58,16 +58,15 @@ def _client(tmp_path: Path) -> tuple[TestClient, ScriptedJudge, Store]:
     return TestClient(app), judge, store
 
 
-def _signup(client: TestClient, email: str, company: str, industry: str = "software") -> None:
+def _signup(client: TestClient, email: str, company: str, discipline: str = "software") -> None:
     response = client.post(
         "/auth/signup",
         json={
             "email": email,
             "password": "correct-horse",
             "nameOnResume": "Ada Lovelace" if "ada" in email else "Grace Hopper",
-            "level": "intern",
-            "industry": industry,
             "company": company,
+            "discipline": discipline,
         },
     )
     assert response.status_code == 200, response.text
@@ -132,7 +131,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     assert store.previous_published(stored.user_id, stored.created_at) is None
     assert set(body["categories"]) == CATEGORIES
 
-    membership = store.memberships_for(resume_id)["intern"]
+    membership = store.memberships_for(resume_id)[field_pool("software")]
     scores = store.category_scores(resume_id)
     assert set(scores) == CATEGORIES
     for category_id, elo in scores.items():
@@ -145,7 +144,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     assert left == stored.redacted_text
     anchors = [
         candidate
-        for candidate in store.candidates("intern")
+        for candidate in store.candidates(field_pool("software"))
         if candidate.anchor_slot is not None
     ]
     expected = _select_category_anchor(anchors, membership.elo)
@@ -206,7 +205,7 @@ def test_category_failure_leaves_a_rated_version_without_scores(tmp_path: Path):
 
 def test_second_version_learns_categories_and_a_unique_company_is_visible(tmp_path: Path):
     client, judge, _store = _client(tmp_path)
-    _signup(client, "ada@example.test", "Only Clinic", industry="healthcare")
+    _signup(client, "ada@example.test", "Only Clinic")
     first = client.post(
         "/versions",
         files={"file": ("one.txt", RESUME.encode(), "text/plain")},
@@ -229,7 +228,7 @@ def test_second_version_learns_categories_and_a_unique_company_is_visible(tmp_pa
     assert len(judge.calls) - calls_after_first <= MATCH_BUDGET + 1
 
     other = TestClient(client.app)
-    _signup(other, "grace@example.test", "Tiny Bank", industry="finance")
+    _signup(other, "grace@example.test", "Tiny Bank")
     peer = other.post(
         "/versions",
         files={"file": ("peer.txt", SECOND.encode(), "text/plain")},
@@ -237,7 +236,7 @@ def test_second_version_learns_categories_and_a_unique_company_is_visible(tmp_pa
     )
     assert peer.status_code == 200, peer.text
     standing = peer.json()["standing"]
-    assert standing["widened"] is True
+    assert "widened" not in standing
     assert any(card["company"] == "Only Clinic" for card in standing["neighbors"])
 
 
@@ -292,7 +291,7 @@ def test_login_and_private_versions(tmp_path: Path):
     assert wrong.status_code == 401
     ok = client.post("/auth/login", json={"email": "ada@example.test", "password": "correct-horse"})
     assert ok.status_code == 200
-    assert ok.json()["level"] == "intern"
+    assert ok.json()["discipline"] == "software"
 
     other = TestClient(client.app)
     _signup(other, "grace@example.test", "Harbor")
@@ -462,34 +461,43 @@ def test_overflow_keeps_the_rating_and_drops_the_oldest_text(tmp_path: Path):
     assert newest.label == "v21"
 
 
-def _profile(industry: str, company: str, focus: str | None, level: str = "intern") -> dict:
-    body = {
+def _profile(company: str, discipline: str = "software") -> dict:
+    return {
         "nameOnResume": "Ada Lovelace",
-        "level": level,
-        "industry": industry,
         "company": company,
+        "discipline": discipline,
     }
-    if focus is not None:
-        body["focus"] = focus
-    return body
 
 
-def test_focus_signup_profile_and_version_snapshot(tmp_path: Path):
+def test_discipline_is_required_and_copied_onto_the_resume(tmp_path: Path):
     client, _judge, _store = _client(tmp_path)
+    missing = client.post(
+        "/auth/signup",
+        json={
+            "email": "ada@example.test",
+            "password": "correct-horse",
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+        },
+    )
+    assert missing.status_code == 422
+
     created = client.post(
         "/auth/signup",
         json={
             "email": "ada@example.test",
             "password": "correct-horse",
             "nameOnResume": "Ada Lovelace",
-            "level": "intern",
-            "industry": "software",
             "company": "Northwind",
-            "focus": "cs",
+            "discipline": "software",
         },
     )
     assert created.status_code == 200, created.text
-    assert created.json()["focus"] == "cs"
+    assert created.json()["discipline"] == "software"
+    assert created.json()["scoresPublic"] is False
+    assert "industry" not in created.json()
+    assert "level" not in created.json()
+    assert "focus" not in created.json()
 
     uploaded = client.post(
         "/versions",
@@ -498,30 +506,21 @@ def test_focus_signup_profile_and_version_snapshot(tmp_path: Path):
     )
     assert uploaded.status_code == 200, uploaded.text
     body = uploaded.json()
-    assert body["industry"] == "software"
+    assert "industry" not in body
     assert body["company"] == "Northwind"
-    assert body["ratings"]["embedded"] is None
-    assert body["roleStatus"]["embedded"] is None
-    assert body["ratings"]["flight"] is None
+    assert body["discipline"] == "software"
+    assert body["fields"]["software"]["status"] == "rated"
+    assert body["ratings"]["overall"] == body["fields"]["software"]["elo"]
+    assert body["fields"]["aerospace"]["elo"] is None
+    assert "roleStatus" not in body
 
-    moved = client.patch("/me", json=_profile("aerospace", "Other Co", "cs"))
+    moved = client.patch("/me", json=_profile("Other Co", "aerospace"))
     assert moved.status_code == 200, moved.text
-    assert moved.json()["industry"] == "aerospace"
-    assert moved.json()["company"] == "Other Co"
-    assert moved.json()["focus"] == "cs"
+    assert moved.json()["discipline"] == "aerospace"
 
-    kept = client.patch("/me", json=_profile("defense", "Other Co", None, level="newgrad"))
-    assert kept.status_code == 200, kept.text
-    assert kept.json()["focus"] == "cs"
-    assert kept.json()["level"] == "newgrad"
-
-    cleared = client.patch("/me", json=_profile("defense", "Other Co", "", level="newgrad"))
-    assert cleared.status_code == 200, cleared.text
-    assert cleared.json()["focus"] == ""
-
-    rejected = client.patch("/me", json=_profile("defense", "Other Co", "flight", level="newgrad"))
+    rejected = client.patch("/me", json=_profile("Other Co", "flight"))
     assert rejected.status_code == 400
-    assert client.get("/me").json()["focus"] == ""
+    assert client.get("/me").json()["discipline"] == "aerospace"
 
     uploaded_next = client.post(
         "/versions",
@@ -530,58 +529,19 @@ def test_focus_signup_profile_and_version_snapshot(tmp_path: Path):
     )
     assert uploaded_next.status_code == 200, uploaded_next.text
     fresh = uploaded_next.json()
-    assert fresh["industry"] == "defense"
     assert fresh["company"] == "Other Co"
-    assert fresh["level"] == "newgrad"
+    assert fresh["discipline"] == "aerospace"
+    assert fresh["fields"]["aerospace"]["status"] == "rated"
 
     versions = client.get("/versions").json()
-    assert versions[0]["industry"] == "software"
+    assert versions[0]["discipline"] == "software"
     assert versions[0]["company"] == "Northwind"
-    assert versions[0]["level"] == "intern"
     assert versions[1]["id"] == fresh["id"]
-    assert versions[1]["industry"] == "defense"
-    assert versions[1]["level"] == "newgrad"
-
-    healthcare = TestClient(client.app)
-    suggested = healthcare.post(
-        "/auth/signup",
-        json={
-            "email": "grace@example.test",
-            "password": "correct-horse",
-            "nameOnResume": "Grace Hopper",
-            "level": "intern",
-            "industry": "healthcare",
-            "company": "Clinic",
-        },
-    )
-    assert suggested.status_code == 200, suggested.text
-    assert suggested.json()["focus"] == "bme"
-
-    defense = TestClient(client.app)
-    unset = defense.post(
-        "/auth/signup",
-        json={
-            "email": "lin@example.test",
-            "password": "correct-horse",
-            "nameOnResume": "Lin Type",
-            "level": "newgrad",
-            "industry": "defense",
-            "company": "",
-            "focus": "",
-        },
-    )
-    assert unset.status_code == 200, unset.text
-    assert unset.json()["focus"] == ""
-    assert unset.json()["company"] is None
-    assert suggested_focus("software") == "cs"
-    assert suggested_focus("manufacturing") == "mee"
-    assert suggested_focus("consulting") == ""
-    assert suggested_focus("robotics") == ""
-    assert suggested_focus("finance") == ""
+    assert versions[1]["discipline"] == "aerospace"
 
 
-def test_unrated_role_compare_does_not_borrow_overall_elo(tmp_path: Path):
-    client, _judge, _store = _client(tmp_path)
+def test_unrated_discipline_does_not_borrow_the_headline_elo(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
     first = client.post(
         "/versions",
@@ -597,53 +557,51 @@ def test_unrated_role_compare_does_not_borrow_overall_elo(tmp_path: Path):
     assert second.status_code == 200, second.text
     left = first.json()
     right = second.json()
-    assert left["ratings"]["embedded"] is None
-    assert right["ratings"]["embedded"] is None
-    assert isinstance(left["ratings"]["overall"], int)
-    assert isinstance(right["ratings"]["overall"], int)
+    assert left["fields"]["aerospace"]["elo"] is None
+    assert right["fields"]["aerospace"]["elo"] is None
+    assert left["ratings"]["overall"] == left["fields"]["software"]["elo"]
+    assert store.memberships_for(left["id"])[field_pool("software")].status == "rated"
+    assert "intern" not in store.memberships_for(left["id"])
+    assert "newgrad" not in store.memberships_for(left["id"])
 
     compared = client.post(
         "/compare",
-        json={"aId": left["id"], "bId": right["id"], "role": "embedded"},
+        json={"aId": left["id"], "bId": right["id"], "role": "aerospace"},
     )
     assert compared.status_code == 200, compared.text
     body = compared.json()
-    assert body["role"] == "embedded"
+    assert body["role"] == "aerospace"
     assert body["eloA"] is None
     assert body["eloB"] is None
     assert isinstance(body["pB"], float)
 
-    overall = client.post(
+    headline = client.post(
         "/compare",
-        json={"aId": left["id"], "bId": right["id"], "role": "overall"},
+        json={"aId": left["id"], "bId": right["id"], "role": "software"},
     )
-    assert overall.status_code == 200, overall.text
-    overall_body = overall.json()
-    assert overall_body["eloA"] == overall_body["a"]["ratings"]["overall"]
-    assert overall_body["eloB"] == overall_body["b"]["ratings"]["overall"]
-    assert overall_body["eloA"] is not None
-    assert overall_body["eloB"] is not None
+    assert headline.status_code == 200, headline.text
+    headline_body = headline.json()
+    assert headline_body["eloA"] == headline_body["a"]["fields"]["software"]["elo"]
+    assert headline_body["eloB"] == headline_body["b"]["fields"]["software"]["elo"]
 
-    rated_left = client.post(f"/versions/{left['id']}/roles/embedded")
-    rated_right = client.post(f"/versions/{right['id']}/roles/embedded")
+    rated_left = client.post(f"/versions/{left['id']}/fields/aerospace")
+    rated_right = client.post(f"/versions/{right['id']}/fields/aerospace")
     assert rated_left.status_code == 200, rated_left.text
     assert rated_right.status_code == 200, rated_right.text
     placed = client.post(
         "/compare",
-        json={"aId": left["id"], "bId": right["id"], "role": "embedded"},
+        json={"aId": left["id"], "bId": right["id"], "role": "aerospace"},
     )
     assert placed.status_code == 200, placed.text
     placed_body = placed.json()
-    assert placed_body["a"]["roleStatus"]["embedded"]["status"] == "rated"
-    assert placed_body["b"]["roleStatus"]["embedded"]["status"] == "rated"
-    assert placed_body["eloA"] == placed_body["a"]["ratings"]["embedded"]
-    assert placed_body["eloB"] == placed_body["b"]["ratings"]["embedded"]
+    assert placed_body["a"]["fields"]["aerospace"]["status"] == "rated"
+    assert placed_body["eloA"] == placed_body["a"]["fields"]["aerospace"]["elo"]
+    assert placed_body["eloB"] == placed_body["b"]["fields"]["aerospace"]["elo"]
     assert isinstance(placed_body["eloA"], int)
-    assert isinstance(placed_body["eloB"], int)
 
 
-def test_new_track_is_accepted_and_unknown_role_is_rejected(tmp_path: Path):
-    client, judge, _store = _client(tmp_path)
+def test_unknown_discipline_is_rejected_and_a_second_rate_does_not_call_the_judge(tmp_path: Path):
+    client, judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
     uploaded = client.post(
         "/versions",
@@ -652,28 +610,27 @@ def test_new_track_is_accepted_and_unknown_role_is_rejected(tmp_path: Path):
     )
     assert uploaded.status_code == 200, uploaded.text
     resume_id = uploaded.json()["id"]
-    assert "embedded" in ROLE_IDS
-    assert "flight" in ROLE_IDS
-    assert "aerospace" not in ROLE_IDS
-    assert ROLE_DESCRIPTIONS["embedded"] == (
-        "Embedded and electronics engineer, internship or new grad. "
-        "Firmware, circuits, boards, and test equipment."
-    )
-    assert ROLE_DESCRIPTIONS["flight"].startswith("Aerospace engineer, internship or new grad.")
+    assert "software" in FIELD_IDS
+    assert "mechanical" in FIELD_IDS
+    assert "ai" not in FIELD_IDS
+    assert FIELD_DESCRIPTIONS["software"].startswith("Software engineer.")
+    categories_before = set(store.category_scores(resume_id))
 
     before = len(judge.calls)
-    rated = client.post(f"/versions/{resume_id}/roles/embedded")
+    rated = client.post(f"/versions/{resume_id}/fields/mechanical")
     assert rated.status_code == 200, rated.text
     payload = rated.json()
-    assert payload["roleStatus"]["embedded"]["status"] == "rated"
-    assert isinstance(payload["ratings"]["embedded"], int)
+    assert payload["fields"]["mechanical"]["status"] == "rated"
+    assert isinstance(payload["fields"]["mechanical"]["elo"], int)
     assert len(judge.calls) > before
+    assert all(not call[2] for call in judge.calls[before:])
+    assert set(store.category_scores(resume_id)) == categories_before
 
     after = len(judge.calls)
-    unknown = client.post(f"/versions/{resume_id}/roles/nope")
+    unknown = client.post(f"/versions/{resume_id}/fields/nope")
     assert unknown.status_code == 404
-    collided = client.post(f"/versions/{resume_id}/roles/aerospace")
-    assert collided.status_code == 404
+    again = client.post(f"/versions/{resume_id}/fields/mechanical")
+    assert again.status_code == 200
     assert len(judge.calls) == after
 
 
@@ -711,6 +668,8 @@ def test_focus_column_migration_is_safe_to_repeat(tmp_path: Path):
     existing = store.get_user("user-1")
     assert existing is not None
     assert existing.focus == ""
+    assert existing.discipline == ""
+    assert existing.scores_public is False
     created = store.create_user(
         email="grace@example.test",
         password="correct-horse",
@@ -719,9 +678,126 @@ def test_focus_column_migration_is_safe_to_repeat(tmp_path: Path):
         industry="biotech",
         company=None,
         focus="bme",
+        discipline="biomedical",
     )
     assert created.focus == "bme"
+    assert created.discipline == "biomedical"
     store.close()
+
+
+def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_public(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    uploaded = client.post(
+        "/versions",
+        files={"file": ("resume.txt", RESUME.encode(), "text/plain")},
+        data={"draft": "false"},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    headline = uploaded.json()["fields"]["software"]["elo"]
+    assert isinstance(headline, int)
+
+    grace = TestClient(client.app)
+    _signup(grace, "grace@example.test", "Harbor")
+    found = client.get("/people", params={"q": "Grace"})
+    assert found.status_code == 200, found.text
+    matches = found.json()
+    assert len(matches) == 1
+    assert matches[0]["name"] == "Grace Hopper"
+    assert "email" not in matches[0]
+    assert "scores" not in matches[0]
+    grace_id = matches[0]["id"]
+
+    stranger = TestClient(client.app)
+    assert stranger.get("/people", params={"q": "Ada"}).status_code == 401
+
+    hidden = grace.get(f"/people/{_me_id(store, 'ada@example.test')}")
+    assert hidden.status_code == 200, hidden.text
+    assert "scores" not in hidden.json()
+    assert "email" not in hidden.json()
+
+    ada_id = hidden.json()["id"]
+    requested = grace.post(f"/people/{ada_id}/request")
+    assert requested.status_code == 200, requested.text
+    assert requested.json()["connection"] == "outgoing"
+    assert "scores" not in grace.get(f"/people/{ada_id}").json()
+
+    incoming = client.get("/people/connections").json()["incoming"]
+    assert [person["id"] for person in incoming] == [grace_id]
+    accepted = client.post(f"/people/{grace_id}/accept")
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["connection"] == "connected"
+    visible = grace.get(f"/people/{ada_id}").json()
+    software = next(score for score in visible["scores"] if score["id"] == "software")
+    aerospace = next(score for score in visible["scores"] if score["id"] == "aerospace")
+    assert software["elo"] == headline
+    assert software["status"] == "rated"
+    assert aerospace["status"] == "not_rated"
+    assert "categories" not in visible
+    friend = grace.get("/people", params={"q": "Ada"}).json()[0]
+    assert next(score["elo"] for score in friend["scores"] if score["id"] == "software") == headline
+
+    withdrawn = client.delete(f"/people/{grace_id}")
+    assert withdrawn.status_code == 200
+    assert "scores" not in grace.get(f"/people/{ada_id}").json()
+    private = grace.get("/people", params={"q": "Ada"}).json()[0]
+    assert private["name"] == "Ada Lovelace"
+    assert private["id"] == ada_id
+    assert "scores" not in private
+
+    grace.patch("/me/scores", json={"public": True})
+    public = client.get(f"/people/{grace_id}").json()
+    assert public["scoresPublic"] is True
+    assert "scores" in public
+    public_search = client.get("/people", params={"q": "Grace"}).json()[0]
+    assert public_search["name"] == "Grace Hopper"
+    assert "scores" in public_search
+
+    client.delete("/me")
+    assert grace.get("/people/connections").json() == {"incoming": [], "outgoing": [], "connected": []}
+    assert grace.get("/people", params={"q": "Ada"}).json() == []
+
+
+def test_crossed_connection_requests_end_as_one_accepted_pair(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    grace = TestClient(client.app)
+    _signup(grace, "grace@example.test", "Harbor")
+    other = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    store._conn.execute("PRAGMA busy_timeout = 3000")
+    other._conn.execute("PRAGMA busy_timeout = 3000")
+    ada_id = _me_id(store, "ada@example.test")
+    grace_id = _me_id(store, "grace@example.test")
+    barrier = threading.Barrier(2)
+    errors: list[BaseException] = []
+
+    def ask(source: Store, left: str, right: str) -> None:
+        barrier.wait()
+        try:
+            source.request_connection(left, right)
+        except BaseException as exc:
+            errors.append(exc)
+
+    threads = [
+        threading.Thread(target=ask, args=(store, ada_id, grace_id)),
+        threading.Thread(target=ask, args=(other, grace_id, ada_id)),
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=5)
+        assert not thread.is_alive()
+    other.close()
+    assert errors == []
+    row = store.connection_row(ada_id, grace_id)
+    assert row is not None
+    assert row["status"] == "accepted"
+
+
+def _me_id(store: Store, email: str) -> str:
+    row = store._conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+    assert row is not None
+    return row["id"]
 
 
 def test_placement_limit_rejects_a_bad_env_and_keeps_the_default(monkeypatch: pytest.MonkeyPatch):
@@ -977,7 +1053,7 @@ def test_the_version_list_reads_each_pool_once(tmp_path: Path, monkeypatch):
     listed = client.get("/versions")
     assert listed.status_code == 200
     assert len(listed.json()) == 3
-    assert reads == ["intern"]
+    assert reads == [field_pool("software")]
 
 
 def test_unsupported_files_are_refused_before_anything_is_written(tmp_path: Path):

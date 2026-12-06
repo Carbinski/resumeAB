@@ -5,8 +5,8 @@ import { area, curveMonotoneX, line } from "d3-shape";
 import { motion, useInView } from "motion/react";
 import { useId, useMemo, useRef } from "react";
 import { ELO_CENTER, formatDelta } from "@/lib/elo";
-import { formatDate, placedRoleScore } from "@/lib/ratings";
-import { ROLE_BY_ID, type RoleId } from "@/lib/roles";
+import { FIELD_BY_ID, type FieldId } from "@/lib/fields";
+import { formatDate, placedFieldScore } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
 import { useElementWidth } from "@/lib/useElementWidth";
 import { EASE } from "./ui/Reveal";
@@ -16,12 +16,12 @@ const SPRING = { type: "spring", stiffness: 140, damping: 22 } as const;
 interface Props {
   versions: ResumeVersion[];
   history: ResumeVersion[];
-  role: RoleId;
+  field: FieldId;
   activeId: string;
   onActive: (id: string | null) => void;
 }
 
-export function EloChart({ versions, history, role, activeId, onActive }: Props) {
+export function EloChart({ versions, history, field, activeId, onActive }: Props) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(720);
   const inView = useInView(wrapRef, { once: true, margin: "0px 0px -15% 0px" });
   const gradId = useId().replace(/:/g, "");
@@ -32,8 +32,8 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
   const m = { top: 24, right: compact ? 36 : 44, bottom: 52, left: compact ? 44 : 56 };
 
   const plotted = useMemo(
-    () => versions.filter((version) => placedRoleScore(version, role) != null),
-    [versions, role],
+    () => versions.filter((version) => placedFieldScore(version, field) != null),
+    [versions, field],
   );
 
   const geometry = useMemo(() => {
@@ -46,14 +46,14 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
       .domain([t0 - spanPad, t1 + spanPad])
       .range([m.left + 12, width - m.right - 12]);
 
-    const values = plotted.flatMap((v) => [placedRoleScore(v, role) as number, v.ratings.overall]);
+    const values = plotted.flatMap((v) => [placedFieldScore(v, field) as number, v.ratings.overall]);
     const y = scaleLinear()
       .domain([Math.min(...values) - 28, Math.max(...values) + 28])
       .nice(4)
       .range([height - m.bottom, m.top]);
 
     const px = (v: ResumeVersion) => x(new Date(v.uploadedAt));
-    const yRole = (v: ResumeVersion) => y(placedRoleScore(v, role) as number);
+    const yRole = (v: ResumeVersion) => y(placedFieldScore(v, field) as number);
     const roleLine =
       line<ResumeVersion>()
         .x(px)
@@ -72,16 +72,16 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
         .curve(curveMonotoneX)(plotted) ?? "";
 
     return { x, y, px, roleLine, overallLine, roleArea };
-  }, [plotted, role, width, height, m.left, m.right, m.top, m.bottom]);
+  }, [plotted, field, width, height, m.left, m.right, m.top, m.bottom]);
 
   if (!geometry) {
     return <div ref={wrapRef} className="relative" style={{ height }} />;
   }
 
   const { y, px, roleLine, overallLine, roleArea } = geometry;
-  const showOverallRef = role !== "overall";
+  const showOverallRef = false;
   const active = plotted.find((v) => v.id === activeId) ?? plotted[plotted.length - 1];
-  const activeScore = active ? placedRoleScore(active, role) : null;
+  const activeScore = active ? placedFieldScore(active, field) : null;
   if (!active || activeScore == null) {
     return <div ref={wrapRef} className="relative" style={{ height }} />;
   }
@@ -89,7 +89,7 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
   const before = activeIndex > 0 ? history[activeIndex - 1] : undefined;
   const ax = px(active);
   const ay = y(activeScore);
-  const beforeScore = before ? placedRoleScore(before, role) : null;
+  const beforeScore = before ? placedFieldScore(before, field) : null;
   const delta = beforeScore != null ? activeScore - beforeScore : null;
   const ticks = y.ticks(4);
   const showCenter = ELO_CENTER > y.domain()[0] && ELO_CENTER < y.domain()[1];
@@ -129,7 +129,7 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${ROLE_BY_ID[role].label} ELO across ${plotted.length} resume versions. Currently ${activeScore} at ${active.label}.`}
+        aria-label={`${FIELD_BY_ID[field].label} ELO across ${plotted.length} resume versions. Currently ${activeScore} at ${active.label}.`}
         tabIndex={0}
         className="touch-pan-y outline-offset-8"
         onPointerMove={(e) => nearest(e.clientX)}
@@ -244,7 +244,7 @@ export function EloChart({ versions, history, role, activeId, onActive }: Props)
 
         {plotted.map((v, i) => {
           const isActive = v.id === active.id;
-          const score = placedRoleScore(v, role) as number;
+          const score = placedFieldScore(v, field) as number;
           return (
             <g key={v.id}>
               <motion.circle

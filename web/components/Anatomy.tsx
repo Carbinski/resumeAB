@@ -5,7 +5,6 @@ import { useRef } from "react";
 import { CATEGORIES } from "@/lib/categories";
 import { formatDelta } from "@/lib/elo";
 import { categoryElo } from "@/lib/ratings";
-import type { RoleId } from "@/lib/roles";
 import type { ResumeVersion } from "@/lib/types";
 import { CategoryGlyph } from "./ui/CategoryGlyph";
 import { EASE } from "./ui/Reveal";
@@ -17,18 +16,16 @@ const SCALE_MAX = 1320;
 export function Anatomy({
   version,
   before,
-  role,
 }: {
   version: ResumeVersion;
   before?: ResumeVersion;
-  role: RoleId;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
 
   const rows = CATEGORIES.map((def) => {
-    const value = categoryElo(version, def.id, role);
-    const prior = before ? categoryElo(before, def.id, role) : null;
+    const value = categoryElo(version, def.id);
+    const prior = before ? categoryElo(before, def.id) : null;
     return {
       def,
       value,
@@ -79,7 +76,7 @@ export function Anatomy({
                     {formatDelta(delta)}
                   </span>
                 ) : null}
-                <span className="text-ink">{value}</span>
+                <span className="text-ink">{value ?? "—"}</span>
               </span>
             </div>
             <div className="mt-2 h-[5px] overflow-hidden rounded-full bg-bark/10">
@@ -89,7 +86,7 @@ export function Anatomy({
                 initial={{ width: 0 }}
                 animate={{
                   width: inView
-                    ? `${Math.max(4, ((value - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100)}%`
+                    ? `${Math.max(4, (((value ?? SCALE_MIN) - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100)}%`
                     : 0,
                 }}
                 transition={{ duration: 1.1, ease: EASE, delay: inView ? i * 0.07 : 0 }}

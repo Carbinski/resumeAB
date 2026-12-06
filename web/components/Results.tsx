@@ -4,15 +4,9 @@ import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { CATEGORY_BY_ID, OVERALL, type CategoryId } from "@/lib/categories";
 import { cn } from "@/lib/cn";
-import {
-  TIE_BAND,
-  formatPercent,
-  orderAgreement,
-  pBInOrder,
-  verdictFor,
-} from "@/lib/elo";
-import { placedTrackDelta } from "@/lib/ratings";
-import { ROLE_BY_ID } from "@/lib/roles";
+import { formatPercent, verdictFor } from "@/lib/elo";
+import { FIELD_BY_ID, isFieldId } from "@/lib/fields";
+import { placedFieldScore } from "@/lib/ratings";
 import type { CompareResult } from "@/lib/types";
 import { CategoryGlyph } from "./ui/CategoryGlyph";
 import { DeltaChip } from "./ui/DeltaChip";
@@ -20,8 +14,8 @@ import { EASE } from "./ui/Reveal";
 
 export function Verdict({ result }: { result: CompareResult }) {
   const verdict = verdictFor(result.pB);
-  const role = ROLE_BY_ID[result.role];
-  const forRole = result.role === "overall" ? "" : ` for ${role.label}`;
+  const discipline = isFieldId(result.role) ? FIELD_BY_ID[result.role].label : "";
+  const forRole = discipline ? ` for ${discipline}` : "";
   const winPct = formatPercent(verdict === "a" ? 1 - result.pB : result.pB);
 
   const headline =
@@ -50,12 +44,14 @@ export function Verdict({ result }: { result: CompareResult }) {
     verdict === "tie"
       ? `Split ${formatPercent(1 - result.pB)} to ${formatPercent(result.pB)}${forRole}.`
       : `${verdict === "b" ? "B" : "A"} comes out ahead in ${winPct} of head-to-head matchups${forRole}.`;
+  const leftScore = isFieldId(result.role) ? placedFieldScore(result.a, result.role) : null;
+  const rightScore = isFieldId(result.role) ? placedFieldScore(result.b, result.role) : null;
   const eloDelta =
-    result.role === "overall"
-      ? result.eloA != null && result.eloB != null
+    leftScore != null && rightScore != null
+      ? rightScore - leftScore
+      : result.eloA != null && result.eloB != null
         ? result.eloB - result.eloA
-        : null
-      : placedTrackDelta(result.a, result.b, result.role);
+        : null;
 
   return (
     <div className="text-center">
@@ -213,83 +209,6 @@ export function Duels({ result }: { result: CompareResult }) {
           );
         })}
       </ul>
-    </div>
-  );
-}
-
-/** Both left/right orders, shown side by side so position bias is visible. */
-export function PositionCheck({ result }: { result: CompareResult }) {
-  const agreement = orderAgreement(result.orders);
-  const consistent = agreement >= 0.9;
-  const points = result.orders.map((o) => pBInOrder(o));
-  const lo = Math.min(...points);
-  const hi = Math.max(...points);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true });
-
-  return (
-    <div ref={ref}>
-      <div className="flex items-baseline justify-between">
-        <h4 className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
-          Position check
-        </h4>
-        <span
-          className={cn(
-            "rounded-full px-2.5 py-0.5 font-mono text-[0.68rem] uppercase tracking-[0.12em]",
-            consistent ? "bg-bark text-cream" : "bg-blush text-clay",
-          )}
-        >
-          {consistent ? "Consistent" : "Slight bias"}
-        </span>
-      </div>
-      <p className="mt-3 text-[0.88rem] leading-relaxed text-olive">
-        Each resume is shown on the left once and on the right once, so a
-        lean toward one side {`can't`} decide the result. Both readings agree{" "}
-        <span className="text-ink">{formatPercent(agreement)}</span>.
-      </p>
-
-      <div className="relative mt-7 h-12">
-        <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-bark/10" />
-        <motion.div
-          className="absolute top-1/2 h-[7px] -translate-y-1/2 rounded-full bg-rose"
-          initial={{ left: "50%", width: 0 }}
-          animate={{
-            left: inView ? `${lo * 100}%` : "50%",
-            width: inView ? `${(hi - lo) * 100}%` : 0,
-          }}
-          transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
-        />
-        <span className="absolute left-1/2 top-1/2 h-5 w-px -translate-y-1/2 bg-bark/30" aria-hidden />
-        {points.map((p, i) => (
-          <motion.span
-            key={i}
-            className="absolute top-1/2 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink font-mono text-[0.62rem] text-cream"
-            initial={{ left: "50%" }}
-            animate={{ left: inView ? `${p * 100}%` : "50%" }}
-            transition={{ type: "spring", stiffness: 70, damping: 14, delay: 0.3 + i * 0.15 }}
-          >
-            {i + 1}
-          </motion.span>
-        ))}
-      </div>
-      <div className="mt-1 flex justify-between font-mono text-[0.66rem] text-taupe">
-        <span>A stronger</span>
-        <span>B stronger</span>
-      </div>
-
-      <ol className="mt-5 space-y-1.5 font-mono text-[0.72rem] text-olive">
-        {result.orders.map((o, i) => (
-          <li key={i} className="flex justify-between gap-3">
-            <span>
-              <span className="text-ink">{i + 1}</span> · {o.left === "a" ? "A left, B right" : "B left, A right"}
-            </span>
-            <span>
-              B {formatPercent(pBInOrder(o))}
-              {Math.abs(pBInOrder(o) - 0.5) < TIE_BAND ? " · even" : ""}
-            </span>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }

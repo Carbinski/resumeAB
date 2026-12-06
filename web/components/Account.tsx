@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { deleteAccount, login, logout, signup, updateProfile } from "@/lib/api";
-import { FOCUSES, INDUSTRIES, LEVELS, suggestedFocus, type FocusId, type LevelId } from "@/lib/cohort";
+import { deleteAccount, login, logout, setScoresPublic, signup, updateProfile } from "@/lib/api";
+import { FIELDS, isFieldId, type FieldId } from "@/lib/fields";
 import type { Account as Profile } from "@/lib/types";
 import { useLadder } from "./LadderProvider";
 import { Button } from "./ui/Button";
@@ -14,24 +14,17 @@ const selectClass = `${fieldClass} appearance-none pr-11 [-webkit-appearance:non
 
 const optionClass = "bg-cream text-ink";
 
-function isCurrentIndustry(id: string): boolean {
-  return INDUSTRIES.some((item) => item.id === id);
-}
-
-function retiredIndustryLabel(id: string): string {
-  if (!id) return "Choose an industry";
-  return id.charAt(0).toUpperCase() + id.slice(1);
-}
-
-function profileFrom(user: Profile | null) {
-  const industry = user?.industry ?? "software";
+function profileFrom(user: Profile | null): {
+  nameOnResume: string;
+  company: string;
+  discipline: FieldId | "";
+  scoresPublic: boolean;
+} {
   return {
     nameOnResume: user?.nameOnResume ?? "",
-    level: user?.level ?? "intern",
-    industry,
     company: user?.company ?? "",
-    focus: user?.focus ?? suggestedFocus(industry),
-    focusTouched: user != null,
+    discipline: isFieldId(user?.discipline) ? user.discipline : "",
+    scoresPublic: user?.scoresPublic ?? false,
   };
 }
 
@@ -56,15 +49,15 @@ function Chevron() {
 
 function SelectField({
   label,
-  name,
   hint,
+  name,
   value,
   onChange,
   children,
 }: {
   label: string;
-  name: string;
   hint?: string;
+  name: string;
   value: string;
   onChange: (value: string) => void;
   children: ReactNode;
@@ -90,11 +83,9 @@ export function Account() {
   const [password, setPassword] = useState("");
   const initial = profileFrom(user);
   const [nameOnResume, setNameOnResume] = useState(initial.nameOnResume);
-  const [level, setLevel] = useState<LevelId>(initial.level);
-  const [industry, setIndustry] = useState(initial.industry);
   const [company, setCompany] = useState(initial.company);
-  const [focus, setFocus] = useState<FocusId | "">(initial.focus);
-  const [focusTouched, setFocusTouched] = useState(initial.focusTouched);
+  const [discipline, setDiscipline] = useState<FieldId | "">(initial.discipline);
+  const [scoresPublic, setScoresPublicState] = useState(initial.scoresPublic);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -103,11 +94,9 @@ export function Account() {
     const next = profileFrom(user);
     setLoadedUser(user);
     setNameOnResume(next.nameOnResume);
-    setLevel(next.level);
-    setIndustry(next.industry);
     setCompany(next.company);
-    setFocus(next.focus);
-    setFocusTouched(next.focusTouched);
+    setDiscipline(next.discipline);
+    setScoresPublicState(next.scoresPublic);
     setConfirmDelete(false);
   }
 
@@ -147,30 +136,44 @@ export function Account() {
       setError("Enter the name as it appears on your resume.");
       return;
     }
-    if (mode === "signup" && !isCurrentIndustry(industry)) {
-      setError("Pick an industry from the list.");
+    if (mode === "signup" && !isFieldId(discipline)) {
+      setError("Pick a discipline from the list.");
       return;
     }
     await run(async () => {
       const account =
         mode === "login"
           ? await login(email, password)
-          : await signup({ email, password, nameOnResume, level, industry, company, focus });
+          : await signup({ email, password, nameOnResume, company, discipline });
+      try {
+        await refresh();
+      } catch {
+        // The account is saved. An empty ladder is replaced once history loads.
+      }
       setUser(account);
       setPassword("");
-      await refresh();
     }, "Could not save that account.");
   };
 
   const saveProfile = async () => {
     if (blockDemo("Leave sample history before changing your account.")) return;
-    if (!isCurrentIndustry(industry)) {
-      setError("Pick an industry from the list.");
+    if (!isFieldId(discipline)) {
+      setError("Pick a discipline from the list.");
       return;
     }
     await run(async () => {
-      setUser(await updateProfile({ nameOnResume, level, industry, company, focus }));
+      setUser(await updateProfile({ nameOnResume, company, discipline }));
     }, "Could not update your profile.");
+  };
+
+  const toggleScores = async () => {
+    if (blockDemo("Leave sample history before changing your account.")) return;
+    const next = !scoresPublic;
+    await run(async () => {
+      const account = await setScoresPublic(next);
+      setUser(account);
+      setScoresPublicState(account.scoresPublic);
+    }, "Could not update who can see your scores.");
   };
 
   const remove = async () => {
@@ -185,19 +188,10 @@ export function Account() {
   const profileFields = {
     nameOnResume,
     setNameOnResume,
-    level,
-    setLevel,
-    industry,
-    setIndustry,
     company,
     setCompany,
-    focus,
-    setFocus,
-    chooseFocus: (value: FocusId | "") => {
-      setFocusTouched(true);
-      setFocus(value);
-    },
-    suggestFocus: !focusTouched,
+    discipline,
+    setDiscipline,
   };
 
   return (
@@ -209,9 +203,9 @@ export function Account() {
         </h2>
         {user ? (
           <p className="mt-3 text-[0.9rem] leading-relaxed text-olive">
-            Level, industry, and company are copied onto the next upload. A résumé
-            already stored keeps the profile it was placed with. Focus is your degree
-            family and chooses the tracks you see.
+            Company and discipline are copied onto the next upload. A résumé
+            already stored keeps the discipline it was placed with. Everyone in that
+            discipline shares one ladder.
           </p>
         ) : null}
         {offline ? (
@@ -252,34 +246,24 @@ export function Account() {
               ))}
             </div>
             <div className="mt-4 grid gap-3">
-              <label className="grid gap-1.5 text-[0.78rem] text-olive">
-                Email
-                <input
-                  className={fieldClass}
-                  type="email"
-                  name="email"
-                  required
-                  maxLength={254}
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </label>
-              <label className="grid gap-1.5 text-[0.78rem] text-olive">
-                Password
-                <input
-                  className={fieldClass}
-                  type="password"
-                  name="password"
-                  required
-                  minLength={8}
-                  maxLength={200}
-                  autoComplete={mode === "login" ? "current-password" : "new-password"}
-                  placeholder={mode === "signup" ? "At least 8 characters" : undefined}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-              </label>
+              <input
+                className={fieldClass}
+                type="email"
+                name="email"
+                autoComplete="email"
+                placeholder="Email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+              <input
+                className={fieldClass}
+                type="password"
+                name="password"
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                placeholder="Password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
             </div>
             {mode === "signup" ? (
               <ProfileFields {...profileFields} />
@@ -302,13 +286,8 @@ export function Account() {
               <button
                 type="button"
                 className="text-[0.85rem] text-olive underline decoration-bark/25 underline-offset-4"
-                disabled={busy}
                 onClick={() => {
-                  if (blockDemo("Leave sample history before logging out.")) return;
-                  void run(async () => {
-                    await logout();
-                    signOut();
-                  }, "Could not log out.");
+                  void logout().then(() => signOut());
                 }}
               >
                 Log out
@@ -332,6 +311,17 @@ export function Account() {
               {mode === "login" ? "Log in" : "Create account"}
             </Button>
           )}
+          {user ? (
+            <label className="flex items-center gap-2 text-[0.85rem] text-olive">
+              <input
+                type="checkbox"
+                checked={scoresPublic}
+                onChange={() => void toggleScores()}
+                disabled={busy}
+              />
+              Make my scores public
+            </label>
+          ) : null}
           {user ? <span className="font-mono text-[0.72rem] text-taupe">{user.email}</span> : null}
         </div>
         </form>
@@ -343,29 +333,17 @@ export function Account() {
 function ProfileFields({
   nameOnResume,
   setNameOnResume,
-  level,
-  setLevel,
-  industry,
-  setIndustry,
   company,
   setCompany,
-  focus,
-  setFocus,
-  chooseFocus,
-  suggestFocus,
+  discipline,
+  setDiscipline,
 }: {
   nameOnResume: string;
   setNameOnResume: (value: string) => void;
-  level: LevelId;
-  setLevel: (value: LevelId) => void;
-  industry: string;
-  setIndustry: (value: string) => void;
   company: string;
   setCompany: (value: string) => void;
-  focus: FocusId | "";
-  setFocus: (value: FocusId | "") => void;
-  chooseFocus: (value: FocusId | "") => void;
-  suggestFocus: boolean;
+  discipline: FieldId | "";
+  setDiscipline: (value: FieldId | "") => void;
 }) {
   return (
     <div className="mt-4 grid gap-3">
@@ -375,6 +353,7 @@ function ProfileFields({
         </label>
         <p id="name-on-resume-hint" className="text-[0.86rem] leading-relaxed text-olive">
           This name is removed from the file before scoring so the rating is about the work.
+          Other people can also find you by it.
         </p>
         <input
           id="name-on-resume"
@@ -386,52 +365,17 @@ function ProfileFields({
           aria-describedby="name-on-resume-hint"
         />
       </div>
-      <div className="flex gap-2">
-        {LEVELS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={level === item.id}
-            onClick={() => setLevel(item.id)}
-            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[0.85rem] ${
-              level === item.id ? "border-ink bg-ink text-cream" : "border-bark/20 text-olive"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
       <SelectField
-        label="Industry"
-        name="industry"
-        value={industry}
-        onChange={(next) => {
-          setIndustry(next);
-          if (suggestFocus) setFocus(suggestedFocus(next));
-        }}
-      >
-        {isCurrentIndustry(industry) ? null : (
-          <option value={industry} disabled className={optionClass}>
-            {retiredIndustryLabel(industry)}
-          </option>
-        )}
-        {INDUSTRIES.map((item) => (
-          <option key={item.id} value={item.id} className={optionClass}>
-            {item.label}
-          </option>
-        ))}
-      </SelectField>
-      <SelectField
-        label="Focus"
-        name="focus"
-        hint="Degree family. It chooses the tracks and can differ from the industry."
-        value={focus}
-        onChange={(value) => chooseFocus(value as FocusId | "")}
+        label="Discipline"
+        name="discipline"
+        hint="Required. Publishing a résumé rates it on this ladder."
+        value={discipline}
+        onChange={(value) => setDiscipline(isFieldId(value) ? value : "")}
       >
         <option value="" className={optionClass}>
-          Choose a focus
+          Choose a discipline
         </option>
-        {FOCUSES.map((item) => (
+        {FIELDS.map((item) => (
           <option key={item.id} value={item.id} className={optionClass}>
             {item.label}
           </option>
@@ -442,7 +386,6 @@ function ProfileFields({
         <input
           className={fieldClass}
           name="company"
-          autoComplete="organization"
           value={company}
           placeholder="Optional"
           onChange={(event) => setCompany(event.target.value)}

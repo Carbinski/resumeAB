@@ -57,8 +57,7 @@ def _signup(client: TestClient, email: str = "ada@example.test", company: str = 
             "email": email,
             "password": "correct-horse",
             "nameOnResume": "Ada Lovelace" if "ada" in email else "Grace Hopper",
-            "level": "intern",
-            "industry": "software",
+            "discipline": "software",
             "company": company,
         },
     )
@@ -83,8 +82,7 @@ def test_session_cookie_is_httponly_and_logout_clears_it(tmp_path: Path):
             "email": "ada@example.test",
             "password": "correct-horse",
             "nameOnResume": "Ada Lovelace",
-            "level": "intern",
-            "industry": "software",
+            "discipline": "software",
             "company": "Northwind",
         },
     )
@@ -113,8 +111,7 @@ def test_secure_cookie_flag_follows_the_app_setting(tmp_path: Path):
             "email": "ada@example.test",
             "password": "correct-horse",
             "nameOnResume": "Ada Lovelace",
-            "level": "intern",
-            "industry": "software",
+            "discipline": "software",
         },
     )
     assert response.status_code == 200, response.text
@@ -205,7 +202,7 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
 
     assert stranger.delete(f"/versions/{mine['id']}").status_code == 404
     assert stranger.post(f"/versions/{mine['id']}/publish").status_code == 404
-    assert stranger.post(f"/versions/{mine['id']}/roles/ai").status_code == 404
+    assert stranger.post(f"/versions/{mine['id']}/fields/software").status_code == 404
     compared = stranger.post(
         "/compare",
         json={"aId": theirs["id"], "bId": mine["id"], "role": "overall"},
@@ -222,7 +219,7 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
     for response in (
         client.delete(f"/versions/{anchor_id}"),
         client.post(f"/versions/{anchor_id}/publish"),
-        client.post(f"/versions/{anchor_id}/roles/ai"),
+        client.post(f"/versions/{anchor_id}/fields/software"),
         client.post("/compare", json={"aId": mine["id"], "bId": anchor_id, "role": "overall"}),
     ):
         assert response.status_code == 404
@@ -524,8 +521,7 @@ def test_signups_and_judge_calls_are_capped(tmp_path: Path):
                 "email": f"user{index}@example.test",
                 "password": "correct-horse",
                 "nameOnResume": "Ada Lovelace",
-                "level": "intern",
-                "industry": "software",
+                "discipline": "software",
             },
         )
         assert response.status_code == 200, response.text
@@ -535,8 +531,7 @@ def test_signups_and_judge_calls_are_capped(tmp_path: Path):
             "email": "one-more@example.test",
             "password": "correct-horse",
             "nameOnResume": "Ada Lovelace",
-            "level": "intern",
-            "industry": "software",
+            "discipline": "software",
         },
     )
     assert blocked.status_code == 429
@@ -623,8 +618,7 @@ def test_duplicate_signup_is_a_409(tmp_path: Path):
             "email": "Ada@Example.test",
             "password": "correct-horse",
             "nameOnResume": "Ada Lovelace",
-            "level": "intern",
-            "industry": "software",
+            "discipline": "software",
         },
     )
     assert again.status_code == 409

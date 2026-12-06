@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 from resume_ab.cohort import (
-    LEVEL_LABELS,
-    INDUSTRY_LABELS,
+    FIELD_IDS,
+    FIELD_LABELS,
     MATCH_BUDGET,
-    ROLE_IDS,
     Neighbor,
     Person,
     band_label,
+    field_pool,
     histogram,
     neighbors_for,
-    overall_pool,
     rounded_percentile,
 )
 from resume_ab.compare import CompareResult, aggregate_categories, aggregate_result
@@ -30,37 +29,34 @@ def versions_payload(store: Store, resumes: list[Resume]) -> list[dict]:
 
 def version_payload(store: Store, resume: Resume, pools: dict[str, list[Person]] | None = None) -> dict:
     """``pools`` caches pool members by pool id across calls in one response."""
-    level = resume.level or "intern"
+    discipline = resume.discipline if resume.discipline in FIELD_IDS else ""
     memberships = store.memberships_for(resume.id)
-    pool = overall_pool(level)
-    overall = memberships.get(pool)
-    elo = overall.elo if overall else 1000.0
-    placed = (overall.status if overall else "placing") in _PLACED
-    role_ratings, role_status = _roles(memberships, level)
+    pool = field_pool(discipline) if discipline else ""
+    primary = memberships.get(pool) if pool else None
+    elo = primary.elo if primary else 1000.0
+    placed = (primary.status if primary else "placing") in _PLACED
     if pools is None:
         pools = {}
-    if pool not in pools:
+    if pool and pool not in pools:
         pools[pool] = _people(store, pool)
     return {
         "id": resume.id,
-        "level": level,
-        "industry": resume.industry or "",
+        "discipline": discipline,
         "company": resume.company,
         "label": resume.label or "Draft",
         "fileName": resume.file_name or "resume",
         "uploadedAt": resume.created_at,
         "note": resume.note,
-        "ratings": {"overall": round(elo), **role_ratings},
+        "ratings": {"overall": round(elo)},
+        "fields": _fields(memberships),
         "categories": {
             category_id: round(score)
             for category_id, score in store.category_scores(resume.id).items()
         },
-        "roleStatus": role_status,
         "standing": _standing(
             resume,
-            overall,
-            pools[pool],
-            level=level,
+            primary,
+            pools.get(pool, []) if pool else [],
             elo=elo,
             placed=placed,
         ),
@@ -83,8 +79,8 @@ def comparison_payload(
         "b": b,
         "role": role,
         "pB": 1 - aggregate_result(result),
-        "eloA": _shown_elo(a["ratings"], role),
-        "eloB": _shown_elo(b["ratings"], role),
+        "eloA": _shown_elo(a, role),
+        "eloB": _shown_elo(b, role),
         "orders": [
             _order_payload("a", result.first),
             _order_payload("b", result.second),
@@ -100,11 +96,58 @@ def user_payload(user) -> dict:
     return {
         "email": user.email,
         "nameOnResume": user.name_on_resume,
-        "level": user.level,
-        "industry": user.industry,
         "company": user.company,
-        "focus": user.focus or "",
+        "discipline": user.discipline or "",
+        "scoresPublic": bool(user.scores_public),
     }
+
+
+def person_card(store: Store, viewer, other) -> dict:
+    """A findable person. Email and résumé text stay off this card.
+
+    Scores are included for the viewer, an accepted connection, or anyone who
+    made their scores public. A private stranger is still a card, so they can
+    be asked to connect.
+    """
+    state = "self" if viewer.id == other.id else store.connection_state(viewer.id, other.id)
+    allowed = state in {"self", "connected"} or bool(other.scores_public)
+    card = {
+        "id": other.id,
+        "name": other.name_on_resume,
+        "company": other.company,
+        "connection": state,
+        "scoresPublic": bool(other.scores_public),
+    }
+    if allowed:
+        card["scores"] = public_scores(store, other.id)
+    return card
+
+
+def public_scores(store: Store, user_id: str) -> list[dict]:
+    """Discipline Elos for the latest published résumé. Quality scores are omitted."""
+    resume = store.latest_published(user_id)
+    memberships = store.memberships_for(resume.id) if resume is not None else {}
+    scores = []
+    for field_id in FIELD_IDS:
+        membership = memberships.get(field_pool(field_id))
+        if membership is None:
+            status = "not_rated"
+            elo = None
+        elif membership.status in _PLACED:
+            status = membership.status
+            elo = round(membership.elo)
+        else:
+            status = "unavailable"
+            elo = None
+        scores.append(
+            {
+                "id": field_id,
+                "label": FIELD_LABELS[field_id],
+                "elo": elo,
+                "status": status,
+            }
+        )
+    return scores
 
 
 def _people(store: Store, pool_id: str) -> list[Person]:
@@ -116,7 +159,6 @@ def _person(row) -> Person:
         id=row["id"],
         elo=row["elo"],
         level=row["level"] or "",
-        industry=row["industry"] or "",
         company=row["company"],
         synthetic=bool(row["is_synthetic"]),
         tombstoned=bool(row["tombstoned"]),
@@ -124,20 +166,16 @@ def _person(row) -> Person:
     )
 
 
-def _roles(memberships, level: str) -> tuple[dict[str, int | None], dict[str, dict | None]]:
-    ratings: dict[str, int | None] = {}
-    status: dict[str, dict | None] = {}
-    for role in ROLE_IDS:
-        membership = memberships.get(f"{level}:{role}")
-        status[role] = _role_state(membership)
-        ratings[role] = _role_elo(membership)
-    return ratings, status
-
-
-def _role_state(membership: Membership | None) -> dict | None:
-    if membership is None:
-        return None
-    return {"status": membership.status, "message": membership.error}
+def _fields(memberships) -> dict[str, dict]:
+    payload = {}
+    for field_id in FIELD_IDS:
+        membership = memberships.get(field_pool(field_id))
+        payload[field_id] = {
+            "elo": _role_elo(membership),
+            "status": membership.status if membership else None,
+            "message": membership.error if membership and membership.error else None,
+        }
+    return payload
 
 
 def _role_elo(membership: Membership | None) -> int | None:
@@ -151,7 +189,6 @@ def _standing(
     overall: Membership | None,
     people: list[Person],
     *,
-    level: str,
     elo: float,
     placed: bool,
 ) -> dict:
@@ -163,28 +200,29 @@ def _standing(
     me = Person(
         id=resume.id,
         elo=elo,
-        level=level,
-        industry=resume.industry or "other",
+        level=resume.level or "",
         company=resume.company,
         placed=placed,
     )
-    cards, widened = neighbors_for(me, people) if placed else ([], False)
+    cards = neighbors_for(me, people) if placed else []
     return {
         "status": overall.status if overall else "placing",
         "message": overall.error if overall and overall.error else None,
         "band": band_label(elo),
         "percentile": rounded_percentile(elo, others) if placed else None,
-        "histogram": histogram(people, level),
+        "histogram": histogram(people),
         "neighbors": [_neighbor(card) for card in cards],
-        "widened": widened,
         "matchesPlayed": overall.match_count if overall else 0,
         "matchBudget": MATCH_BUDGET,
     }
 
 
-def _shown_elo(ratings: dict, role: str):
-    """A track that has not been placed stays missing. Overall is not a substitute."""
-    return ratings.get(role)
+def _shown_elo(version: dict, field: str):
+    """A discipline that has not been placed stays missing. The headline Elo is not a substitute."""
+    if field == "overall":
+        return version["ratings"]["overall"]
+    entry = version["fields"].get(field) or {}
+    return entry.get("elo")
 
 
 def _category_duel(category_id: str, p_left: float, left_overall: float) -> dict:
@@ -200,10 +238,6 @@ def _category_duel(category_id: str, p_left: float, left_overall: float) -> dict
 def _neighbor(card: Neighbor) -> dict:
     return {
         "company": card.company,
-        "level": card.level,
-        "levelLabel": LEVEL_LABELS.get(card.level, card.level),
-        "industry": card.industry,
-        "industryLabel": INDUSTRY_LABELS.get(card.industry, card.industry),
         "relation": card.relation,
     }
 

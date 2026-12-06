@@ -86,7 +86,7 @@ def test_a_spent_budget_gives_people_a_clear_answer(tmp_path: Path):
 
     body = {"aId": first["id"], "bId": second["id"], "role": "overall"}
     assert client.post("/compare", json=body).status_code == 200
-    refused = client.post("/compare", json={**body, "role": "fullstack"})
+    refused = client.post("/compare", json={**body, "role": "mechanical"})
     assert refused.status_code == 503
     assert refused.json()["detail"] == SPENT_MESSAGE
     assert int(refused.headers["retry-after"]) > 0

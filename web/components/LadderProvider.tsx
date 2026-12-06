@@ -10,11 +10,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { deleteVersion, getHistory, isSupportedResume, publishVersion, rateRole, uploadResume } from "@/lib/api";
+import { deleteVersion, getHistory, isSupportedResume, publishVersion, rateField, uploadResume } from "@/lib/api";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
+import { isFieldId, type FieldId } from "@/lib/fields";
 import { labelFromFileName } from "@/lib/labels";
 import { SAMPLE_HISTORY } from "@/lib/sampleHistory";
-import { visibleRoleIds, type RoleId } from "@/lib/roles";
 import type { Account, ResumeVersion } from "@/lib/types";
 
 export type UploadStatus =
@@ -29,8 +29,8 @@ interface LadderState {
   current: ResumeVersion | null;
   user: Account | null;
   offline: boolean;
-  role: RoleId;
-  setRole: (role: RoleId) => void;
+  field: FieldId;
+  setField: (field: FieldId) => void;
   setUser: (user: Account | null) => void;
   upload: UploadStatus;
   proposeFile: (file: File) => void;
@@ -42,8 +42,8 @@ interface LadderState {
   resetUpload: () => void;
   pickFile: () => void;
   refresh: () => Promise<void>;
-  rateForRole: (role: Exclude<RoleId, "overall">) => Promise<void>;
-  roleRun: RoleId | null;
+  rateForField: (field: FieldId) => Promise<void>;
+  fieldRun: FieldId | null;
   signOut: () => void;
   hasLiveVersion: boolean;
   /** Sample history is on screen. Live account data stays and returns on exit. */
@@ -62,7 +62,7 @@ export function useLadder(): LadderState {
 
 function needsPoll(version: ResumeVersion): boolean {
   if (version.standing.status === "placing" || version.standing.status === "provisional") return true;
-  return Object.values(version.roleStatus).some(
+  return Object.values(version.fields).some(
     (run) => run?.status === "placing" || run?.status === "provisional",
   );
 }
@@ -119,9 +119,9 @@ export function LadderProvider({
   const [liveHistory, setLiveHistory] = useState(initialHistory);
   const [demoRequested, setDemoRequested] = useState(initialDemo && initialHistory.length === 0);
   const [user, setUser] = useState(initialUser);
-  const [roleChoice, setRole] = useState<RoleId>("overall");
+  const [fieldChoice, setField] = useState<FieldId | null>(null);
   const [upload, setUpload] = useState<UploadStatus>({ phase: "idle" });
-  const [roleRun, setRoleRun] = useState<RoleId | null>(null);
+  const [fieldRun, setFieldRun] = useState<FieldId | null>(null);
   const pendingFile = useRef<File | null>(null);
   const confirming = useRef(false);
   const removedIds = useRef(new Set<string>());
@@ -136,7 +136,7 @@ export function LadderProvider({
   const demo = demoRequested && !hasLiveVersion;
   const history = demo ? SAMPLE_HISTORY : liveHistory;
   const current = history.length > 0 ? history[history.length - 1] : null;
-  const role = visibleRoleIds(demo, user?.focus).includes(roleChoice) ? roleChoice : "overall";
+  const field: FieldId = fieldChoice ?? (isFieldId(user?.discipline) ? user.discipline : "software");
 
   useEffect(() => {
     if (!hasLiveVersion) return;
@@ -274,19 +274,19 @@ export function LadderProvider({
     return published;
   }, [rejectDemo]);
 
-  const rateForRole = useCallback(
-    async (nextRole: Exclude<RoleId, "overall">) => {
-      if (rejectDemo("Leave sample history before rating a role.")) return;
+  const rateForField = useCallback(
+    async (nextField: FieldId) => {
+      if (rejectDemo("Leave sample history before rating a discipline.")) return;
       const latest = current;
       if (!latest) return;
-      setRoleRun(nextRole);
+      setFieldRun(nextField);
       try {
-        const version = await rateRole(latest.id, nextRole);
+        const version = await rateField(latest.id, nextField);
         setLiveHistory((items) => replaceVersion(items, version));
       } catch (error) {
-        setUpload({ phase: "error", message: messageFrom(error, "Could not rate this role.") });
+        setUpload({ phase: "error", message: messageFrom(error, "Could not rate this discipline.") });
       } finally {
-        setRoleRun(null);
+        setFieldRun(null);
       }
     },
     [current, rejectDemo],
@@ -317,8 +317,8 @@ export function LadderProvider({
       current,
       user,
       offline,
-      role,
-      setRole,
+      field,
+      setField,
       setUser,
       upload,
       proposeFile,
@@ -329,8 +329,8 @@ export function LadderProvider({
       resetUpload,
       pickFile,
       refresh,
-      rateForRole,
-      roleRun,
+      rateForField,
+      fieldRun,
       signOut,
       hasLiveVersion,
       demo,
@@ -342,7 +342,7 @@ export function LadderProvider({
       current,
       user,
       offline,
-      role,
+      field,
       upload,
       proposeFile,
       confirmName,
@@ -352,8 +352,8 @@ export function LadderProvider({
       resetUpload,
       pickFile,
       refresh,
-      rateForRole,
-      roleRun,
+      rateForField,
+      fieldRun,
       signOut,
       hasLiveVersion,
       demo,

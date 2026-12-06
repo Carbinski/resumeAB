@@ -3,9 +3,9 @@
 import { motion, type Transition } from "motion/react";
 import { ELO_SCALE, clamp } from "@/lib/elo";
 import { cn } from "@/lib/cn";
-import { placedRoleScore } from "@/lib/ratings";
+import type { FieldId } from "@/lib/fields";
+import { placedFieldScore } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
-import type { RoleId } from "@/lib/roles";
 
 export type BalancePhase = "setup" | "running" | "result";
 
@@ -19,14 +19,13 @@ const WEIGH: Transition = { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
 /** The number actually drawn on a pan, or null when that side is not numeric. */
 function shownScore(
   version: ResumeVersion | null,
-  role: RoleId,
+  field: FieldId,
   judged: number | null,
   pending: boolean,
 ): number | null {
   if (!version || pending) return null;
-  const rating = placedRoleScore(version, role);
-  // A judged number is only drawn when this role was actually placed.
-  // Otherwise an unrated track would show the overall Elo from the compare payload.
+  const rating = placedFieldScore(version, field);
+  // A judged number is only drawn when this discipline was actually placed.
   if (rating == null) return null;
   if (judged != null) return Math.round(judged);
   return Math.round(rating);
@@ -106,7 +105,7 @@ function Pan({
             ) : null}
           </>
         ) : version ? (
-          <p className="mt-2 text-[0.78rem] leading-snug text-taupe">Not rated for this role</p>
+          <p className="mt-2 text-[0.78rem] leading-snug text-taupe">Not rated for this discipline</p>
         ) : (
           <p className="mt-1 max-w-[12ch] text-[0.76rem] leading-snug text-taupe">{empty}</p>
         )}
@@ -119,7 +118,7 @@ function Pan({
 export function Balance({
   a,
   b,
-  role,
+  field,
   phase,
   pB,
   pendingB,
@@ -128,17 +127,17 @@ export function Balance({
 }: {
   a: ResumeVersion | null;
   b: ResumeVersion | null;
-  role: RoleId;
+  field: FieldId;
   phase: BalancePhase;
   pB: number | null;
   pendingB: boolean;
-  /** Scores from the comparison, once that result exists for the judged role. */
+  /** Scores from the comparison, once that result exists for the judged discipline. */
   eloA?: number | null;
   eloB?: number | null;
 }) {
   const running = phase === "running";
-  const scoreA = shownScore(a, role, eloA, false);
-  const scoreB = shownScore(b, role, eloB, pendingB);
+  const scoreA = shownScore(a, field, eloA, false);
+  const scoreB = shownScore(b, field, eloB, pendingB);
   const settled = scoreA != null && scoreB != null ? tiltFor(scoreA, scoreB) : 0;
   const winnerB = phase === "result" && pB !== null && pB >= 0.55;
   const winnerA = phase === "result" && pB !== null && pB <= 0.45;

@@ -23,22 +23,14 @@ from pydantic import BaseModel, Field
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from resume_ab.budget import DAY_SECONDS, BudgetedJudge, JudgeBudgetSpent, daily_comparisons
-from resume_ab.categories import ROLE_DESCRIPTIONS
-from resume_ab.cohort import (
-    FOCUS_IDS,
-    INDUSTRIES,
-    LEVELS,
-    ROLE_IDS,
-    overall_pool,
-    role_pool,
-    suggested_focus,
-)
+from resume_ab.categories import FIELD_DESCRIPTIONS
+from resume_ab.cohort import FIELD_IDS, field_pool
 from resume_ab.judge import JevJudge, Judge
 from resume_ab.limits import (
     COMPARES_PER_USER,
     LOGIN_FAILURES_PER_EMAIL,
     LOGIN_PER_ADDRESS,
-    ROLE_RATINGS_PER_USER,
+    DISCIPLINE_RATINGS_PER_USER,
     SIGNUP_PER_ADDRESS,
     UPLOADS_PER_USER,
     RateLimiter,
@@ -56,7 +48,13 @@ from resume_ab.load import (
     load_resume,
 )
 from resume_ab.place import place_resume, run_compare
-from resume_ab.present import comparison_payload, user_payload, version_payload, versions_payload
+from resume_ab.present import (
+    comparison_payload,
+    person_card,
+    user_payload,
+    version_payload,
+    versions_payload,
+)
 from resume_ab.redact import redact
 from resume_ab.store import Store, User, clean_file_name, strip_controls, write_contained
 from resume_ab.textlog import configure_text_log, log_resume_text, purge_resume_text, text_log_files
@@ -140,10 +138,8 @@ class SignupBody(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=200)
     nameOnResume: str = Field(min_length=2, max_length=120)
-    level: str
-    industry: str
     company: str | None = Field(default=None, max_length=200)
-    focus: str | None = Field(default=None, max_length=16)
+    discipline: str = Field(max_length=32)
 
 
 class LoginBody(BaseModel):
@@ -153,10 +149,12 @@ class LoginBody(BaseModel):
 
 class ProfileBody(BaseModel):
     nameOnResume: str = Field(min_length=2, max_length=120)
-    level: str
-    industry: str
     company: str | None = Field(default=None, max_length=200)
-    focus: str | None = Field(default=None, max_length=16)
+    discipline: str = Field(max_length=32)
+
+
+class ScoresBody(BaseModel):
+    public: bool
 
 
 class CompareBody(BaseModel):
@@ -294,19 +292,20 @@ def create_app(
         email = body.email.strip().lower()
         if strip_controls(email) != email or not _EMAIL.match(email):
             raise HTTPException(status_code=400, detail="Enter a valid email.")
-        level, industry, company = _profile_fields(body.level, body.industry, body.company)
+        company = _company(body.company)
         name = _resume_name(body.nameOnResume)
-        focus = suggested_focus(industry) if body.focus is None else _clean_focus(body.focus)
+        discipline = _clean_discipline(body.discipline)
         enforce(SIGNUP_PER_ADDRESS, visitor_address(request))
         try:
             user = store.create_user(
                 email=email,
                 password=body.password,
                 name_on_resume=name,
-                level=level,
-                industry=industry,
+                level="",
+                industry="",
                 company=company,
-                focus=focus,
+                focus="",
+                discipline=discipline,
             )
         except sqlite3.IntegrityError as error:
             raise HTTPException(status_code=409, detail="An account with that email already exists.") from error
@@ -341,16 +340,17 @@ def create_app(
 
     @app.patch("/me")
     def update_me(body: ProfileBody, user: User = Depends(current_user)) -> dict:
-        level, industry, company = _profile_fields(body.level, body.industry, body.company)
-        focus = user.focus if body.focus is None else _clean_focus(body.focus)
         updated = store.update_user(
             user.id,
             name_on_resume=_resume_name(body.nameOnResume),
-            level=level,
-            industry=industry,
-            company=company,
-            focus=focus,
+            company=_company(body.company),
+            discipline=_clean_discipline(body.discipline),
         )
+        return user_payload(updated)
+
+    @app.patch("/me/scores")
+    def update_scores(body: ScoresBody, user: User = Depends(current_user)) -> dict:
+        updated = store.set_scores_public(user.id, body.public)
         return user_payload(updated)
 
     @app.delete("/me")
@@ -421,7 +421,7 @@ def create_app(
             raise HTTPException(status_code=400, detail="Could not store that résumé.") from None
         _log_text(user, filename, document.text, redacted, resume.id)
         if resume.published:
-            _start_overall(store, spawn, resume)
+            _start_discipline(store, spawn, resume)
         return version_payload(store, store.get_resume(resume.id) or resume)
 
     @app.delete("/versions/{resume_id}")
@@ -436,23 +436,24 @@ def create_app(
         resume = store.publish(user.id, resume_id)
         if resume is None:
             raise HTTPException(status_code=404, detail="Résumé not found.")
-        _start_overall(store, spawn, resume)
+        _start_discipline(store, spawn, resume)
         fresh = store.get_resume(resume.id) or resume
         return version_payload(store, fresh)
 
-    @app.post("/versions/{resume_id}/roles/{role}")
-    def rate_role(resume_id: str, role: str, user: User = Depends(current_user)) -> dict:
-        if role not in ROLE_IDS:
-            raise HTTPException(status_code=404, detail="Unknown role.")
+    @app.post("/versions/{resume_id}/fields/{field}")
+    def rate_field(resume_id: str, field: str, user: User = Depends(current_user)) -> dict:
+        if field not in FIELD_IDS:
+            raise HTTPException(status_code=404, detail="Unknown discipline.")
         resume = _owned(store, user, resume_id)
-        if resume.redacted_text is None or resume.level is None:
+        if not resume.published:
+            raise HTTPException(status_code=400, detail="Publish this résumé before rating it.")
+        if resume.redacted_text is None:
             raise HTTPException(status_code=400, detail="That version's text has been removed.")
-        pool_id = role_pool(resume.level, role)
+        pool_id = field_pool(field)
         membership = store.memberships_for(resume.id).get(pool_id)
-        # Placing, provisional, and rated tracks are already running or done.
         if membership is None or membership.status == "error":
-            enforce(ROLE_RATINGS_PER_USER, user.id)
-            store.ensure_pool_anchors(pool_id, resume.level)
+            enforce(DISCIPLINE_RATINGS_PER_USER, user.id)
+            store.ensure_pool_anchors(pool_id)
             if membership is not None:
                 store.set_status(resume.id, pool_id, "placing", None)
             else:
@@ -460,6 +461,58 @@ def create_app(
             spawn(resume.id, pool_id)
         fresh = store.get_resume(resume.id) or resume
         return version_payload(store, fresh)
+
+    @app.get("/people")
+    def search_people(q: str = "", user: User = Depends(current_user)) -> list:
+        people = store.search_people(user.id, q)
+        return [person_card(store, user, person) for person in people]
+
+    @app.get("/people/connections")
+    def connections(user: User = Depends(current_user)) -> dict:
+        grouped = store.list_connection_users(user.id)
+        return {
+            key: [person_card(store, user, person) for person in people]
+            for key, people in grouped.items()
+        }
+
+    @app.get("/people/{user_id}")
+    def person(user_id: str, user: User = Depends(current_user)) -> dict:
+        other = store.get_user(user_id)
+        if other is None:
+            raise HTTPException(status_code=404, detail="No one by that name.")
+        return person_card(store, user, other)
+
+    @app.post("/people/{user_id}/request")
+    def request_connection(user_id: str, user: User = Depends(current_user)) -> dict:
+        other = store.get_user(user_id)
+        if other is None:
+            raise HTTPException(status_code=404, detail="No one by that name.")
+        try:
+            store.request_connection(user.id, other.id)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="You cannot connect to yourself.") from None
+        return person_card(store, user, other)
+
+    @app.post("/people/{user_id}/accept")
+    def accept_connection(user_id: str, user: User = Depends(current_user)) -> dict:
+        other = store.get_user(user_id)
+        if other is None or not store.accept_connection(user.id, other.id):
+            raise HTTPException(status_code=404, detail="No request from that person.")
+        return person_card(store, user, other)
+
+    @app.post("/people/{user_id}/decline")
+    def decline_connection(user_id: str, user: User = Depends(current_user)) -> dict:
+        other = store.get_user(user_id)
+        if other is None or not store.decline_connection(user.id, other.id):
+            raise HTTPException(status_code=404, detail="No request from that person.")
+        return person_card(store, user, other)
+
+    @app.delete("/people/{user_id}")
+    def remove_connection(user_id: str, user: User = Depends(current_user)) -> dict:
+        other = store.get_user(user_id)
+        if other is None or not store.remove_connection(user.id, other.id):
+            raise HTTPException(status_code=404, detail="No connection with that person.")
+        return person_card(store, user, other)
 
     @app.post("/compare")
     def compare(body: CompareBody, user: User = Depends(current_user)) -> dict:
@@ -475,9 +528,9 @@ def create_app(
         if body.jd and body.jd.strip():
             description = body.jd.strip()[:8000]
             pool_key = f"jd:{content_sha256(description)}"
-            response_role = role if role in {"overall", *ROLE_IDS} else "overall"
-        elif role in ROLE_IDS:
-            description = ROLE_DESCRIPTIONS[role]
+            response_role = role if role in {"overall", *FIELD_IDS} else "overall"
+        elif role in FIELD_IDS:
+            description = FIELD_DESCRIPTIONS[role]
             pool_key = role
             response_role = role
         elif role == "overall":
@@ -485,7 +538,7 @@ def create_app(
             pool_key = "overall"
             response_role = "overall"
         else:
-            raise HTTPException(status_code=400, detail="Unknown role.")
+            raise HTTPException(status_code=400, detail="Unknown discipline.")
         try:
             result = run_compare(
                 store,
@@ -539,24 +592,18 @@ def _log_text(user: User, filename: str, extracted: str, redacted: str, resume_i
         log_resume_text(stage=stage, filename=filename, text=text, user_id=user.id, resume_id=resume_id)
 
 
-def _clean_focus(value: str) -> str:
+def _clean_discipline(value: str) -> str:
     cleaned = strip_controls(value)
-    if cleaned == "":
-        return ""
-    if cleaned not in FOCUS_IDS:
-        raise HTTPException(status_code=400, detail="Pick a focus from the list.")
+    if cleaned not in FIELD_IDS:
+        raise HTTPException(status_code=400, detail="Pick a discipline from the list.")
     return cleaned
 
 
-def _profile_fields(level: str, industry: str, company: str | None) -> tuple[str, str, str | None]:
-    if level not in LEVELS:
-        raise HTTPException(status_code=400, detail="Level must be intern or new grad.")
-    if industry not in INDUSTRIES:
-        raise HTTPException(status_code=400, detail="Pick an industry from the list.")
+def _company(company: str | None) -> str | None:
     cleaned = strip_controls(company or "")
     if len(cleaned) > 80:
         raise HTTPException(status_code=400, detail="Company names need to be under 80 characters.")
-    return level, industry, cleaned or None
+    return cleaned or None
 
 
 def _resume_name(value: str) -> str:
@@ -578,10 +625,10 @@ def _owned(store: Store, user: User, resume_id: str):
     return resume
 
 
-def _start_overall(store: Store, spawn, resume) -> None:
-    if resume.level is None:
+def _start_discipline(store: Store, spawn, resume) -> None:
+    if resume.discipline not in FIELD_IDS:
         return
-    pool_id = overall_pool(resume.level)
+    pool_id = field_pool(resume.discipline)
     membership = store.memberships_for(resume.id).get(pool_id)
     if membership is None:
         store.ensure_membership(resume.id, pool_id)

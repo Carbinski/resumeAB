@@ -29,7 +29,7 @@ SIGNUP_PER_ADDRESS = Rule("signup-address", 10, 60 * 60)
 # Each of these can start judge calls.
 UPLOADS_PER_USER = Rule("upload", 30, 60 * 60)
 COMPARES_PER_USER = Rule("compare", 60, 60 * 60)
-ROLE_RATINGS_PER_USER = Rule("role", 30, 60 * 60)
+DISCIPLINE_RATINGS_PER_USER = Rule("discipline", 30, 60 * 60)
 
 
 class RateLimiter:

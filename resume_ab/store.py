@@ -35,8 +35,20 @@ CREATE TABLE IF NOT EXISTS users (
     industry TEXT NOT NULL,
     company TEXT,
     focus TEXT NOT NULL DEFAULT '',
+    discipline TEXT NOT NULL DEFAULT '',
+    scores_public INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     deleted_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS connections (
+    user_low TEXT NOT NULL,
+    user_high TEXT NOT NULL,
+    requester_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_low, user_high)
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -52,6 +64,7 @@ CREATE TABLE IF NOT EXISTS resumes (
     anchor_slot INTEGER,
     anchor_level TEXT,
     level TEXT,
+    discipline TEXT,
     industry TEXT,
     company TEXT,
     file_name TEXT,
@@ -163,6 +176,10 @@ _DUMMY_PASSWORD_HASH: str | None = None
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _pair_key(left_id: str, right_id: str) -> tuple[str, str]:
+    return (left_id, right_id) if left_id < right_id else (right_id, left_id)
 
 
 def strip_controls(value: str) -> str:
@@ -306,6 +323,8 @@ class User:
     industry: str
     company: str | None
     focus: str
+    discipline: str
+    scores_public: bool
 
 
 @dataclass
@@ -316,6 +335,7 @@ class Resume:
     anchor_slot: int | None
     anchor_level: str | None
     level: str | None
+    discipline: str
     industry: str | None
     company: str | None
     file_name: str | None
@@ -349,6 +369,8 @@ def _user(row: sqlite3.Row) -> User:
         industry=row["industry"],
         company=row["company"],
         focus=row["focus"] or "",
+        discipline=row["discipline"] or "",
+        scores_public=bool(row["scores_public"]),
     )
 
 
@@ -360,6 +382,7 @@ def _resume(row: sqlite3.Row) -> Resume:
         anchor_slot=row["anchor_slot"],
         anchor_level=row["anchor_level"],
         level=row["level"],
+        discipline=row["discipline"] or "",
         industry=row["industry"],
         company=row["company"],
         file_name=row["file_name"],
@@ -407,10 +430,16 @@ class Store:
             self._conn.close()
 
     def _ensure_focus_column(self) -> None:
-        columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(users)")}
-        if "focus" in columns:
+        self._add_column("users", "focus", "TEXT NOT NULL DEFAULT ''")
+        self._add_column("users", "discipline", "TEXT NOT NULL DEFAULT ''")
+        self._add_column("users", "scores_public", "INTEGER NOT NULL DEFAULT 0")
+        self._add_column("resumes", "discipline", "TEXT")
+
+    def _add_column(self, table: str, name: str, ddl: str) -> None:
+        columns = {row["name"] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+        if name in columns:
             return
-        self._conn.execute("ALTER TABLE users ADD COLUMN focus TEXT NOT NULL DEFAULT ''")
+        self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
         self._conn.commit()
 
     def _ensure_matches_keyed_by_id(self) -> None:
@@ -483,14 +512,16 @@ class Store:
                             "UPDATE resumes SET content_sha256 = ?, redacted_text = ? WHERE id = ?",
                             (digest, text, resume_id),
                         )
+                # Home row for this calibration résumé. User résumés never join
+                # `intern` or `newgrad`. A field pool copies these rows later.
                 self._insert_membership(resume_id, spec.level, "rated")
             self._conn.commit()
 
-    def ensure_pool_anchors(self, pool_id: str, level: str) -> None:
+    def ensure_pool_anchors(self, pool_id: str) -> None:
+        """Copy every calibration résumé into this pool. Level is not a pool."""
         with self._lock:
             rows = self._conn.execute(
-                "SELECT id FROM resumes WHERE is_synthetic = 1 AND anchor_level = ?",
-                (level,),
+                "SELECT id FROM resumes WHERE is_synthetic = 1",
             ).fetchall()
             for row in rows:
                 self._insert_membership(row["id"], pool_id, "rated")
@@ -506,6 +537,7 @@ class Store:
         industry: str,
         company: str | None,
         focus: str = "",
+        discipline: str = "",
     ) -> User:
         """Raises ``sqlite3.IntegrityError`` when the email is taken."""
         # scrypt takes tens of milliseconds. Holding the store lock for it would
@@ -516,8 +548,9 @@ class Store:
             self._conn.execute(
                 """
                 INSERT INTO users (
-                    id, email, password_hash, name_on_resume, level, industry, company, focus, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    id, email, password_hash, name_on_resume, level, industry, company, focus,
+                    discipline, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     user_id,
@@ -528,6 +561,7 @@ class Store:
                     industry,
                     company,
                     focus,
+                    discipline,
                     _now(),
                 ),
             )
@@ -571,22 +605,207 @@ class Store:
         user_id: str,
         *,
         name_on_resume: str,
-        level: str,
-        industry: str,
         company: str | None,
-        focus: str,
+        discipline: str,
     ) -> User:
         with self._lock:
             self._conn.execute(
                 """
                 UPDATE users
-                SET name_on_resume = ?, level = ?, industry = ?, company = ?, focus = ?
+                SET name_on_resume = ?, company = ?, discipline = ?
                 WHERE id = ? AND deleted_at IS NULL
                 """,
-                (name_on_resume, level, industry, company, focus, user_id),
+                (name_on_resume, company, discipline, user_id),
             )
             self._conn.commit()
             return self.get_user(user_id)  # type: ignore[return-value]
+
+    def set_scores_public(self, user_id: str, public: bool) -> User:
+        with self._lock:
+            self._conn.execute(
+                "UPDATE users SET scores_public = ? WHERE id = ? AND deleted_at IS NULL",
+                (1 if public else 0, user_id),
+            )
+            self._conn.commit()
+            return self.get_user(user_id)  # type: ignore[return-value]
+
+    def latest_published(self, user_id: str) -> Resume | None:
+        with self._lock:
+            row = self._conn.execute(
+                """
+                SELECT * FROM resumes
+                WHERE user_id = ? AND published = 1 AND tombstoned = 0
+                ORDER BY created_at DESC LIMIT 1
+                """,
+                (user_id,),
+            ).fetchone()
+            return _resume(row) if row else None
+
+    def search_people(self, viewer_id: str, query: str, *, limit: int = 20) -> list[User]:
+        """Name search. Email is never selected into the response."""
+        cleaned = strip_controls(query)
+        if len(cleaned) < 2:
+            return []
+        escaped = cleaned.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT * FROM users
+                WHERE deleted_at IS NULL AND id != ? AND name_on_resume LIKE ? ESCAPE '\\'
+                ORDER BY name_on_resume
+                LIMIT ?
+                """,
+                (viewer_id, f"%{escaped}%", limit),
+            ).fetchall()
+            return [_user(row) for row in rows]
+
+    def connection_row(self, left_id: str, right_id: str) -> sqlite3.Row | None:
+        low, high = _pair_key(left_id, right_id)
+        with self._lock:
+            return self._conn.execute(
+                "SELECT * FROM connections WHERE user_low = ? AND user_high = ?",
+                (low, high),
+            ).fetchone()
+
+    def connection_state(self, viewer_id: str, other_id: str) -> str:
+        """``none``, ``outgoing``, ``incoming``, or ``connected`` from the viewer's side."""
+        if viewer_id == other_id:
+            return "self"
+        row = self.connection_row(viewer_id, other_id)
+        if row is None:
+            return "none"
+        if row["status"] == "accepted":
+            return "connected"
+        if row["requester_id"] == viewer_id:
+            return "outgoing"
+        return "incoming"
+
+    def request_connection(self, requester_id: str, addressee_id: str) -> str:
+        """Pending, or accepted when the other person already asked. Raises ValueError for self."""
+        if requester_id == addressee_id:
+            raise ValueError("self")
+        if self.get_user(addressee_id) is None:
+            raise KeyError(addressee_id)
+        low, high = _pair_key(requester_id, addressee_id)
+        with self._lock:
+            # Two processes can both see no row. The pair is the primary key,
+            # so the loser retries and treats the existing request as mutual.
+            for _attempt in range(2):
+                row = self._conn.execute(
+                    "SELECT * FROM connections WHERE user_low = ? AND user_high = ?",
+                    (low, high),
+                ).fetchone()
+                now = _now()
+                if row is None:
+                    try:
+                        self._conn.execute(
+                            """
+                            INSERT INTO connections (
+                                user_low, user_high, requester_id, status, created_at, updated_at
+                            ) VALUES (?, ?, ?, 'pending', ?, ?)
+                            """,
+                            (low, high, requester_id, now, now),
+                        )
+                        self._conn.commit()
+                        return "pending"
+                    except sqlite3.IntegrityError:
+                        self._conn.rollback()
+                        continue
+                if row["status"] == "accepted":
+                    return "accepted"
+                if row["requester_id"] != requester_id:
+                    self._conn.execute(
+                        """
+                        UPDATE connections SET status = 'accepted', updated_at = ?
+                        WHERE user_low = ? AND user_high = ?
+                        """,
+                        (now, low, high),
+                    )
+                    self._conn.commit()
+                    return "accepted"
+                return "pending"
+            raise sqlite3.IntegrityError("connection pair")
+
+    def accept_connection(self, actor_id: str, other_id: str) -> bool:
+        """Accept a pending request that the other person sent."""
+        low, high = _pair_key(actor_id, other_id)
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM connections WHERE user_low = ? AND user_high = ?",
+                (low, high),
+            ).fetchone()
+            if row is None or row["status"] != "pending" or row["requester_id"] == actor_id:
+                return False
+            self._conn.execute(
+                """
+                UPDATE connections SET status = 'accepted', updated_at = ?
+                WHERE user_low = ? AND user_high = ?
+                """,
+                (_now(), low, high),
+            )
+            self._conn.commit()
+            return True
+
+    def decline_connection(self, actor_id: str, other_id: str) -> bool:
+        """Drop a pending request the other person sent, so either person can ask again."""
+        low, high = _pair_key(actor_id, other_id)
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM connections WHERE user_low = ? AND user_high = ?",
+                (low, high),
+            ).fetchone()
+            if row is None or row["status"] != "pending" or row["requester_id"] != other_id:
+                return False
+            self._conn.execute(
+                "DELETE FROM connections WHERE user_low = ? AND user_high = ?",
+                (low, high),
+            )
+            self._conn.commit()
+            return True
+
+    def remove_connection(self, actor_id: str, other_id: str) -> bool:
+        """Withdraw a request you sent, or disconnect an accepted pair."""
+        low, high = _pair_key(actor_id, other_id)
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM connections WHERE user_low = ? AND user_high = ?",
+                (low, high),
+            ).fetchone()
+            if row is None:
+                return False
+            if row["status"] == "pending" and row["requester_id"] != actor_id:
+                return False
+            self._conn.execute(
+                "DELETE FROM connections WHERE user_low = ? AND user_high = ?",
+                (low, high),
+            )
+            self._conn.commit()
+            return True
+
+    def list_connection_users(self, user_id: str) -> dict[str, list[User]]:
+        """Incoming requests, outgoing requests, and accepted connections."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT * FROM connections WHERE user_low = ? OR user_high = ?",
+                (user_id, user_id),
+            ).fetchall()
+            grouped: dict[str, list[User]] = {"incoming": [], "outgoing": [], "connected": []}
+            for row in rows:
+                other_id = row["user_high"] if row["user_low"] == user_id else row["user_low"]
+                other = self._conn.execute(
+                    "SELECT * FROM users WHERE id = ? AND deleted_at IS NULL",
+                    (other_id,),
+                ).fetchone()
+                if other is None:
+                    continue
+                person = _user(other)
+                if row["status"] == "accepted":
+                    grouped["connected"].append(person)
+                elif row["requester_id"] == user_id:
+                    grouped["outgoing"].append(person)
+                else:
+                    grouped["incoming"].append(person)
+            return grouped
 
     def create_session(self, user_id: str, *, days: int = 30) -> str:
         """A new sign-in token. Expired sessions go, and each user keeps the newest few."""
@@ -646,6 +865,10 @@ class Store:
                 (user_id,),
             )
             self._conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+            self._conn.execute(
+                "DELETE FROM connections WHERE user_low = ? OR user_high = ? OR requester_id = ?",
+                (user_id, user_id, user_id),
+            )
             self._conn.execute(
                 """
                 UPDATE users
@@ -716,14 +939,15 @@ class Store:
             self._conn.execute(
                 """
                 INSERT INTO resumes (
-                    id, user_id, is_synthetic, level, industry, company, file_name, label, note,
+                    id, user_id, is_synthetic, level, discipline, industry, company, file_name, label, note,
                     source_type, content_sha256, redacted_text, published, created_at
-                ) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     resume_id,
                     user.id,
                     user.level,
+                    user.discipline,
                     user.industry,
                     user.company,
                     file_name,

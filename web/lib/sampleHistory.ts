@@ -1,14 +1,14 @@
 import { CATEGORIES, type CategoryId } from "./categories";
 import { winProbability } from "./elo";
-import { categoryElo, placedRoleScore } from "./ratings";
-import { TRACK_IDS, type RoleId, type TrackId } from "./roles";
+import { FIELD_IDS, type FieldId } from "./fields";
+import { categoryElo, placedFieldScore } from "./ratings";
 import type {
   CategoryDuel,
   CompareResult,
+  FieldScore,
   NeighborCard,
   OrderResult,
   ResumeVersion,
-  RoleRatings,
   Standing,
 } from "./types";
 
@@ -30,14 +30,21 @@ function histogram(counts: readonly [number, number, number, number, number]) {
 }
 
 function card(company: string | null, relation: NeighborCard["relation"]): NeighborCard {
-  return {
-    company,
-    level: "intern",
-    levelLabel: "Intern",
-    industry: "software",
-    industryLabel: "Software",
-    relation,
-  };
+  return { company, relation };
+}
+
+function fieldScores(scores: Partial<Record<FieldId, number>>): Record<FieldId, FieldScore> {
+  return Object.fromEntries(
+    FIELD_IDS.map((id) => {
+      const elo = scores[id];
+      return [
+        id,
+        elo == null
+          ? { elo: null, status: null, message: null }
+          : { elo, status: "rated" as const, message: null },
+      ];
+    }),
+  ) as Record<FieldId, FieldScore>;
 }
 
 function standing(
@@ -53,26 +60,9 @@ function standing(
     percentile,
     histogram: histogram(counts),
     neighbors: neighbors.map(([company, relation]) => card(company, relation)),
-    widened: false,
     matchesPlayed: 8,
     matchBudget: 8,
   };
-}
-
-function ratings(overall: number, tracks: Partial<Record<TrackId, number | null>>): RoleRatings {
-  const filled = Object.fromEntries(
-    TRACK_IDS.map((id) => [id, tracks[id] ?? null]),
-  ) as Record<TrackId, number | null>;
-  return { overall, ...filled };
-}
-
-function roleStatus(tracks: Partial<Record<TrackId, number | null>>): ResumeVersion["roleStatus"] {
-  return Object.fromEntries(
-    TRACK_IDS.map((id) => [
-      id,
-      tracks[id] == null ? null : { status: "rated" as const, message: null },
-    ]),
-  ) as ResumeVersion["roleStatus"];
 }
 
 function sample(row: {
@@ -82,29 +72,44 @@ function sample(row: {
   uploadedAt: string;
   note: string;
   overall: number;
-  ai: number | null;
-  cloud?: number | null;
+  fields: Record<FieldId, number>;
   categories: CategoryScores;
   band: BandLabel;
   percentile: number;
   counts: readonly [number, number, number, number, number];
   neighbors: readonly NeighborSpec[];
 }): ResumeVersion {
-  const tracks = { ai: row.ai, cloud: row.cloud ?? null };
   return {
-    level: "intern",
-    industry: "software",
+    discipline: "software",
     company: null,
     id: row.id,
     label: row.label,
     fileName: row.fileName,
     uploadedAt: row.uploadedAt,
     note: row.note,
-    ratings: ratings(row.overall, tracks),
+    ratings: { overall: row.overall },
+    fields: fieldScores(row.fields),
     categories: row.categories,
-    roleStatus: roleStatus(tracks),
     standing: standing(row.band, row.percentile, row.counts, row.neighbors),
   };
+}
+
+/** Jordan Hale is a software résumé. Other ladders sit below that score and climb with it. */
+const JORDAN_DELTA = {
+  software: 0,
+  aerospace: -96,
+  biomedical: -118,
+  mechanical: -74,
+  electrical: -48,
+  civil: -168,
+  chemical: -142,
+  computer: -22,
+} as const satisfies Record<FieldId, number>;
+
+function jordanFields(software: number): Record<FieldId, number> {
+  return Object.fromEntries(
+    FIELD_IDS.map((id) => [id, software + JORDAN_DELTA[id]]),
+  ) as Record<FieldId, number>;
 }
 
 export const SAMPLE_HISTORY: ResumeVersion[] = [
@@ -115,7 +120,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     uploadedAt: "2026-03-12T15:00:00.000Z",
     note: "First pass. Projects read like a task list, and nothing shows what Jordan owned.",
     overall: 978,
-    ai: null,
+    fields: jordanFields(978),
     categories: { impact: 940, depth: 1012, leadership: 888, fit: 966, trajectory: 952, clarity: 1034 },
     band: "900–1000",
     percentile: 0.35,
@@ -129,7 +134,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     uploadedAt: "2026-05-02T15:00:00.000Z",
     note: "Rewrote both projects with numbers: a retrieval demo, and the latency Jordan cut.",
     overall: 1066,
-    ai: null,
+    fields: jordanFields(1066),
     categories: { impact: 1072, depth: 1118, leadership: 948, fit: 1054, trajectory: 1040, clarity: 1096 },
     band: "1000–1100",
     percentile: 0.5,
@@ -143,7 +148,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     uploadedAt: "2026-06-21T15:00:00.000Z",
     note: "Added the summer internship: a ranking feature, and the offline eval Jordan ran.",
     overall: 1152,
-    ai: 1104,
+    fields: jordanFields(1152),
     categories: { impact: 1176, depth: 1194, leadership: 1028, fit: 1160, trajectory: 1182, clarity: 1136 },
     band: "1100–1250",
     percentile: 0.7,
@@ -157,7 +162,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     uploadedAt: "2026-08-08T15:00:00.000Z",
     note: "Cut to a single page. Dropped the older club role and shortened every bullet.",
     overall: 1228,
-    ai: 1196,
+    fields: jordanFields(1228),
     categories: { impact: 1214, depth: 1238, leadership: 1122, fit: 1252, trajectory: 1220, clarity: 1308 },
     band: "1100–1250",
     percentile: 0.8,
@@ -171,7 +176,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     uploadedAt: "2026-09-18T15:00:00.000Z",
     note: "Final before applications. The internship now says Jordan led the eval, which was the missing piece.",
     overall: 1291,
-    ai: 1314,
+    fields: jordanFields(1291),
     categories: { impact: 1302, depth: 1320, leadership: 1284, fit: 1306, trajectory: 1268, clarity: 1332 },
     band: "1250+",
     percentile: 0.9,
@@ -180,7 +185,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
   }),
 ];
 
-/** Lab pair, separate from Jordan Hale and off the rating chart. Full-stack stays unrated. */
+/** Lab pair, separate from Jordan Hale and off the rating chart. Winners differ by discipline. */
 const LAB_STANDING = {
   band: "1100–1250" as const,
   percentile: 0.72,
@@ -199,8 +204,16 @@ export const AI_ML_RESUME: ResumeVersion = sample({
   uploadedAt: "2026-10-01T15:00:00.000Z",
   note: "Tailored for AI and ML: model work, evaluation, and a retrieval pipeline.",
   overall: 1210,
-  ai: 1380,
-  cloud: 990,
+  fields: {
+    software: 1380,
+    aerospace: 990,
+    biomedical: 1274,
+    mechanical: 1052,
+    electrical: 1336,
+    civil: 1018,
+    chemical: 1128,
+    computer: 1362,
+  },
   categories: { impact: 1202, depth: 1224, leadership: 1194, fit: 1210, trajectory: 1206, clarity: 1218 },
   ...LAB_STANDING,
 });
@@ -212,8 +225,16 @@ export const CLOUD_OPS_RESUME: ResumeVersion = sample({
   uploadedAt: "2026-10-02T15:00:00.000Z",
   note: "Tailored for Cloud Ops: deploys, reliability, and the cost of running them.",
   overall: 1230,
-  ai: 1020,
-  cloud: 1400,
+  fields: {
+    software: 1020,
+    aerospace: 1400,
+    biomedical: 1096,
+    mechanical: 1288,
+    electrical: 1162,
+    civil: 1224,
+    chemical: 1310,
+    computer: 1074,
+  },
   categories: { impact: 1222, depth: 1208, leadership: 1214, fit: 1230, trajectory: 1214, clarity: 1226 },
   ...LAB_STANDING,
   percentile: 0.74,
@@ -237,15 +258,15 @@ function agreedOrder(left: "a" | "b", pLeftStronger: number): OrderResult {
 export function compareSampleVersions(
   a: ResumeVersion,
   b: ResumeVersion,
-  role: RoleId,
+  role: FieldId,
 ): CompareResult | null {
-  const eloA = placedRoleScore(a, role);
-  const eloB = placedRoleScore(b, role);
+  const eloA = placedFieldScore(a, role);
+  const eloB = placedFieldScore(b, role);
   if (eloA == null || eloB == null) return null;
   const pB = winProbability(eloB, eloA);
   const categories: CategoryDuel[] = CATEGORIES.flatMap((def) => {
-    const catA = categoryElo(a, def.id, role);
-    const catB = categoryElo(b, def.id, role);
+    const catA = categoryElo(a, def.id);
+    const catB = categoryElo(b, def.id);
     if (catA == null || catB == null) return [];
     return [{ id: def.id, pB: winProbability(catB, catA), eloA: catA, eloB: catB }];
   });
@@ -265,7 +286,7 @@ export function compareSampleVersions(
 export function compareStoredScores(
   a: ResumeVersion,
   b: ResumeVersion,
-  role: RoleId,
+  role: FieldId,
   libraryIds: ReadonlySet<string>,
 ): CompareResult | null {
   if (a.id === b.id) return null;

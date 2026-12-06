@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -10,11 +11,9 @@ import {
 } from "motion/react";
 import { BRAND } from "@/lib/brand";
 import { CATEGORIES, type CategoryDef } from "@/lib/categories";
-import { industryLabel, levelLabel } from "@/lib/cohort";
 import { beatsAverage, formatPercent } from "@/lib/elo";
-import { categoryElo, previous } from "@/lib/ratings";
-import { ROLE_BY_ID, tracksForFocus, type RoleId, type RoleTrack } from "@/lib/roles";
-import type { Account } from "@/lib/types";
+import { FIELD_BY_ID, fieldLabel, type FieldId } from "@/lib/fields";
+import { categoryElo, placedFieldScore, previous } from "@/lib/ratings";
 import { useWindowFileDrop } from "@/lib/useWindowFileDrop";
 import { cn } from "@/lib/cn";
 import { Dropzone } from "../Dropzone";
@@ -32,27 +31,91 @@ const OUTER = { rx: 43, ry: 44 };
 const CATEGORY_ANGLES = [-150, -90, -30, 30, 90, 150];
 const TABLET_SIDE_COS = Math.cos((30 * Math.PI) / 180);
 const ROLE_ANGLES = [-176, -8, 56];
-const MARKETING_TRACKS: readonly RoleId[] = ["ai", "cloud", "fullstack"];
+const ORBIT_FIELDS: readonly FieldId[] = ["software", "aerospace", "biomedical"];
 
 function ladderSentence(source: {
-  level: string;
-  industry: string;
+  discipline: string;
   company: string | null;
 }): string {
-  const parts = [levelLabel(source.level), industryLabel(source.industry)];
-  if (source.company) parts.push(source.company);
-  const peers = source.level === "newgrad" ? "new grads" : "interns";
-  return `${parts.join(" · ")}. Your score is against other ${peers}.`;
-}
-
-function orbitTracks(demo: boolean, user: Account | null): RoleTrack[] {
-  const ids = demo || !user ? MARKETING_TRACKS : tracksForFocus(user.focus);
-  return ids.map((id) => ROLE_BY_ID[id]);
+  const discipline = fieldLabel(source.discipline);
+  const lead = source.company ? `${discipline} · ${source.company}` : discipline;
+  return `${lead}. Your score is against everyone in ${discipline.toLowerCase()}.`;
 }
 
 function polar(ring: { rx: number; ry: number }, deg: number) {
   const a = (deg * Math.PI) / 180;
   return { left: 50 + ring.rx * Math.cos(a), top: 50 + ring.ry * Math.sin(a) };
+}
+
+type TickDirection = -1 | 0 | 1;
+
+const MAX_DRIFT = 14;
+
+function wanderDirection(offset: number): 1 | -1 {
+  if (offset >= MAX_DRIFT) return -1;
+  if (offset <= -MAX_DRIFT) return 1;
+  if (offset === 0) return Math.random() < 0.5 ? 1 : -1;
+  const toward: 1 | -1 = offset > 0 ? -1 : 1;
+  const pull = Math.min(1, Math.abs(offset) / MAX_DRIFT);
+  return Math.random() < 0.32 + pull * 0.58 ? toward : toward === 1 ? -1 : 1;
+}
+
+/** Steps a hero number a few points around its real score, then pulls it back. */
+function useScoreTick(base: number | null, active: boolean, stagger: number) {
+  const reduce = useReducedMotion();
+  const ticking = active && reduce === false && base != null;
+  const [state, setState] = useState<{ base: number | null; value: number | null; direction: TickDirection }>({
+    base,
+    value: base,
+    direction: 0,
+  });
+
+  useEffect(() => {
+    if (!ticking || base == null) return;
+    let current = base;
+    let timer = 0;
+    const stepOnce = () => {
+      const offset = current - base;
+      let direction = wanderDirection(offset);
+      const points = 2 + Math.floor(Math.random() * 4);
+      let next = current + direction * points;
+      const drifted = next - base;
+      if (Math.abs(drifted) > MAX_DRIFT) {
+        next = base + Math.sign(drifted) * MAX_DRIFT;
+        const delta = next - current;
+        if (delta === 0) {
+          direction = offset > 0 ? -1 : 1;
+          next = current + direction * Math.max(2, Math.min(points, Math.abs(offset) || 2));
+        } else {
+          direction = delta > 0 ? 1 : -1;
+        }
+      }
+      current = next;
+      setState({ base, value: current, direction });
+      timer = window.setTimeout(stepOnce, 3400 + Math.random() * 1600);
+    };
+    timer = window.setTimeout(stepOnce, 700 + stagger * 640);
+    return () => window.clearTimeout(timer);
+  }, [ticking, base, stagger]);
+
+  if (!ticking || state.base !== base) return { value: base, direction: 0 as TickDirection };
+  return { value: state.value, direction: state.direction };
+}
+
+function StepArrow({ direction, size = 9 }: { direction: TickDirection; size?: number }) {
+  if (direction === 0) return null;
+  const up = direction > 0;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 8 8"
+      aria-hidden
+      className={up ? "shrink-0 text-[#2f8f4e]" : "shrink-0 rotate-180 text-[#c4453c]"}
+    >
+      <path d="M4 1 7.5 6.5h-7z" fill="currentColor" />
+    </svg>
+  );
 }
 
 function OrbitChip({
@@ -102,7 +165,18 @@ function OrbitChip({
   );
 }
 
-function CategoryChip({ def, value }: { def: CategoryDef; value: number | null }) {
+function CategoryChip({
+  def,
+  value,
+  tick,
+  stagger,
+}: {
+  def: CategoryDef;
+  value: number | null;
+  tick: boolean;
+  stagger: number;
+}) {
+  const shown = useScoreTick(value, tick, stagger);
   return (
     <div className="glass flex items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3 text-[0.78rem] sm:gap-2.5 sm:pr-4 sm:text-[0.85rem]">
       <span
@@ -112,20 +186,33 @@ function CategoryChip({ def, value }: { def: CategoryDef; value: number | null }
         <CategoryGlyph id={def.id} className="h-3.5 w-3.5" />
       </span>
       <span className="text-ink">{def.short}</span>
-      <span className="font-mono text-[0.72rem] text-olive">
-        {value == null ? "—" : Math.round(value)}
+      <span className="inline-flex items-center gap-1 font-mono text-[0.72rem] text-olive">
+        {shown.value == null ? "—" : Math.round(shown.value)}
+        <StepArrow direction={shown.direction} />
       </span>
     </div>
   );
 }
 
-function RoleChip({ role, value }: { role: RoleTrack; value: number | null }) {
+function DisciplineChip({
+  label,
+  value,
+  tick,
+  stagger,
+}: {
+  label: string;
+  value: number | null;
+  tick: boolean;
+  stagger: number;
+}) {
+  const shown = useScoreTick(value, tick, stagger);
   return (
     <div className="flex items-center gap-2.5 whitespace-nowrap rounded-full border border-bark/15 bg-cream/60 py-1.5 pl-3 pr-4 text-[0.85rem] backdrop-blur-sm">
       <span className="h-1.5 w-1.5 rounded-full bg-clay" />
-      <span className="text-ink">{role.label}</span>
-      <span className="font-mono text-[0.72rem] text-olive">
-        {value == null ? "—" : Math.round(value)}
+      <span className="text-ink">{label}</span>
+      <span className="inline-flex items-center gap-1 font-mono text-[0.72rem] text-olive">
+        {shown.value == null ? "—" : Math.round(shown.value)}
+        <StepArrow direction={shown.direction} />
       </span>
     </div>
   );
@@ -133,12 +220,12 @@ function RoleChip({ role, value }: { role: RoleTrack; value: number | null }) {
 
 function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
   const { history, current, user, demo } = useLadder();
+  const tick = useScoreTick(current?.ratings.overall ?? null, demo && current != null, 0);
   if (!current) {
-    const ladder = user?.level === "newgrad" ? "new-grad" : "intern";
-    const empty =
-      user && !demo
-        ? `Upload a resume onto the ${ladder} ladder.`
-        : "Create an account and upload a resume.";
+    const ladder = fieldLabel(user?.discipline).toLowerCase();
+    const empty = user
+      ? `Upload a resume onto the ${ladder} ladder.`
+      : "Create an account and upload a resume.";
     return (
       <motion.div
         className="glass relative z-20 w-[min(62vw,248px)] rounded-[30px] p-4 text-center sm:p-5"
@@ -148,7 +235,7 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
         transition={{ duration: 1, ease: EASE, delay: 0.55 }}
       >
         <p className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-olive">
-          Overall ELO
+          Discipline ELO
         </p>
         <p
           className={cn(
@@ -164,6 +251,7 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
   }
   const prev = previous(history);
   const overall = current.ratings.overall;
+  const displayed = tick.value ?? overall;
   const delta = prev ? overall - prev.ratings.overall : 0;
 
   return (
@@ -175,15 +263,23 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
       transition={{ duration: 1, ease: EASE, delay: 0.55 }}
     >
       <p className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-olive">
-        Overall ELO
+        Discipline ELO
+        {demo ? (
+          <span className="ml-2 font-normal normal-case tracking-normal text-taupe">Sample</span>
+        ) : null}
       </p>
-      <Odometer
-        value={overall}
-        className={cn(
-          "font-display mt-1 leading-none text-ink",
-          width && width < 190 ? "text-[3.1rem]" : "text-[clamp(3.6rem,10vw,5.4rem)]",
-        )}
-      />
+      <div className="relative mt-1 inline-flex">
+        <Odometer
+          value={displayed}
+          className={cn(
+            "font-display leading-none text-ink",
+            width && width < 190 ? "text-[3.1rem]" : "text-[clamp(3.6rem,10vw,5.4rem)]",
+          )}
+        />
+        <span className="absolute top-1/2 left-full ml-2 -translate-y-1/2">
+          <StepArrow direction={tick.direction} size={16} />
+        </span>
+      </div>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
         <DeltaChip delta={delta} />
         <span className="text-[0.74rem] text-olive">since {prev?.label ?? "start"}</span>
@@ -192,15 +288,15 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
         <Sparkline values={history.map((v) => v.ratings.overall)} width={150} height={34} />
       </div>
       <p className="mt-2 hidden text-[0.74rem] leading-snug text-olive lg:block">
-        Beats the average resume {formatPercent(beatsAverage(overall))} of the time.
+        Beats the average resume {formatPercent(beatsAverage(displayed))} of the time.
       </p>
     </motion.div>
   );
 }
 
 function OrbitStage({ dragging }: { dragging: boolean }) {
-  const { current, user, demo } = useLadder();
-  const roleChips = orbitTracks(demo, user);
+  const { current, demo } = useLadder();
+  const orbitFields = ORBIT_FIELDS.map((id) => FIELD_BY_ID[id]);
   const reduce = useReducedMotion();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -275,12 +371,17 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
           mx={mx}
           my={my}
         >
-          <CategoryChip def={def} value={current ? categoryElo(current, def.id, "overall") : null} />
+          <CategoryChip
+            def={def}
+            value={current ? categoryElo(current, def.id) : null}
+            tick={demo}
+            stagger={i + 1}
+          />
         </OrbitChip>
       ))}
-      {roleChips.map((role, i) => (
+      {orbitFields.map((item, i) => (
         <OrbitChip
-          key={role.id}
+          key={item.id}
           pos={polar(OUTER, ROLE_ANGLES[i])}
           depth={26 + i * 6}
           index={CATEGORIES.length + i}
@@ -288,7 +389,12 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
           my={my}
           className="hidden md:block"
         >
-          <RoleChip role={role} value={current ? current.ratings[role.id] : null} />
+          <DisciplineChip
+            label={item.label}
+            value={current ? placedFieldScore(current, item.id) : null}
+            tick={demo}
+            stagger={CATEGORIES.length + i + 1}
+          />
         </OrbitChip>
       ))}
     </div>

@@ -4,8 +4,8 @@
  */
 import { ACCEPTED_FORMATS, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "./brand";
 import { LABEL_MAX } from "./labels";
-import type { RoleId } from "./roles";
-import type { Account, CompareResult, ResumeVersion } from "./types";
+import type { FieldId } from "./fields";
+import type { Account, CompareResult, ConnectionLists, PersonCard, ResumeVersion } from "./types";
 
 const WAIT_MS = 1500;
 const WAIT_LIMIT_MS = 10 * 60 * 1000;
@@ -69,10 +69,8 @@ export interface SignupInput {
   email: string;
   password: string;
   nameOnResume: string;
-  level: "intern" | "newgrad";
-  industry: string;
   company: string;
-  focus: string;
+  discipline: string;
 }
 
 export function signup(input: SignupInput): Promise<Account> {
@@ -93,6 +91,39 @@ export function updateProfile(input: Omit<SignupInput, "email" | "password">): P
 
 export function deleteAccount(): Promise<{ ok: boolean }> {
   return request("/me", { method: "DELETE" });
+}
+
+export function setScoresPublic(publicScores: boolean): Promise<Account> {
+  return request("/me/scores", { method: "PATCH", body: JSON.stringify({ public: publicScores }) });
+}
+
+export function searchPeople(query: string): Promise<PersonCard[]> {
+  const params = new URLSearchParams({ q: query });
+  return request(`/people?${params.toString()}`);
+}
+
+export function loadConnections(): Promise<ConnectionLists> {
+  return request("/people/connections");
+}
+
+export function loadPerson(id: string): Promise<PersonCard> {
+  return request(`/people/${id}`);
+}
+
+export function requestConnection(id: string): Promise<PersonCard> {
+  return request(`/people/${id}/request`, { method: "POST" });
+}
+
+export function acceptConnection(id: string): Promise<PersonCard> {
+  return request(`/people/${id}/accept`, { method: "POST" });
+}
+
+export function declineConnection(id: string): Promise<PersonCard> {
+  return request(`/people/${id}/decline`, { method: "POST" });
+}
+
+export function removeConnection(id: string): Promise<PersonCard> {
+  return request(`/people/${id}`, { method: "DELETE" });
 }
 
 export function deleteVersion(id: string): Promise<{ ok: boolean }> {
@@ -128,24 +159,24 @@ export async function publishVersion(id: string): Promise<ResumeVersion> {
   return waitForVersion(id, (version) => version.standing.status !== "placing");
 }
 
-export async function rateRole(id: string, role: Exclude<RoleId, "overall">): Promise<ResumeVersion> {
-  await request<ResumeVersion>(`/versions/${id}/roles/${role}`, { method: "POST" });
+export async function rateField(id: string, field: FieldId): Promise<ResumeVersion> {
+  await request<ResumeVersion>(`/versions/${id}/fields/${field}`, { method: "POST" });
   const version = await waitForVersion(id, (item) => {
-    const run = item.roleStatus[role];
+    const run = item.fields[field];
     return run != null && run.status !== "placing";
   });
-  const run = version.roleStatus[role];
+  const run = version.fields[field];
   if (run?.status === "error") {
-    throw new Error(run.message || "The judge could not rate this role.");
+    throw new Error(run.message || "The judge could not rate this discipline.");
   }
   return version;
 }
 
-/** Head-to-head between two versions for one role, in both reading orders. */
+/** Head-to-head between two versions for one discipline, in both reading orders. */
 export async function compareVersions(
   a: ResumeVersion,
   b: ResumeVersion,
-  role: RoleId,
+  role: FieldId,
   jd?: string,
 ): Promise<CompareResult> {
   return request("/compare", {
@@ -162,7 +193,6 @@ async function waitForVersion(
   for (;;) {
     const history = await getHistory();
     const version = history.find((item) => item.id === id);
-    // Every caller waits on a published version, so a missing one was removed.
     if (!version) throw new Error("That version was removed.");
     if (ready(version)) {
       if (version.standing.status === "error") {

@@ -12,17 +12,15 @@ import {
 } from "@/lib/sampleHistory";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { cn } from "@/lib/cn";
-import { trackVerdict } from "@/lib/elo";
+import { FIELDS, type FieldId } from "@/lib/fields";
 import { LABEL_MAX, labelFromFileName } from "@/lib/labels";
-import { placedRoleScore, placedTrackDelta } from "@/lib/ratings";
-import { ROLE_BY_ID, labRoleIds, stripTrackIds, type RoleId, type TrackId } from "@/lib/roles";
+import { placedFieldScore } from "@/lib/ratings";
 import type { CompareResult, ResumeVersion } from "@/lib/types";
 import { Balance } from "../Balance";
 import { useLadder } from "../LadderProvider";
 import { ResumeNameForm } from "../ResumeNameForm";
-import { Duels, PositionCheck, Verdict } from "../Results";
+import { Duels, Verdict } from "../Results";
 import { Button, Magnetic } from "../ui/Button";
-import { DeltaChip } from "../ui/DeltaChip";
 import { EASE, Reveal } from "../ui/Reveal";
 import { SectionHeader } from "../ui/SectionHeader";
 import { Segmented } from "../ui/Segmented";
@@ -47,25 +45,12 @@ function visibleChallenger(
 const RUN_STEPS = [
   "Reading both resumes",
   "A on the left, B on the right",
-  "Swapping sides to check for bias",
   "Weighing six qualities",
 ];
 
 const SECTION = "mx-auto max-w-[1180px] scroll-mt-28 px-5 pb-24 sm:px-8 md:pb-32";
 
-const UNRATED_ROLE = "This role has not been rated on both resumes.";
-
-interface StripRow {
-  id: TrackId;
-  pB: number;
-  delta: number | null;
-}
-
-interface TrackStripState {
-  aId: string;
-  bId: string;
-  rows: StripRow[];
-}
+const UNRATED_FIELD = "This discipline has not been rated on both resumes.";
 
 function demoChallenger(a: ResumeVersion): ResumeVersion {
   return a.id === CLOUD_OPS_RESUME.id ? AI_ML_RESUME : CLOUD_OPS_RESUME;
@@ -75,10 +60,10 @@ function matchingResult(
   result: CompareResult | null,
   a: ResumeVersion,
   b: ResumeVersion | null,
-  role: RoleId,
+  field: FieldId,
 ): CompareResult | null {
   if (!result || !b) return null;
-  if (result.a.id !== a.id || result.b.id !== b.id || result.role !== role) return null;
+  if (result.a.id !== a.id || result.b.id !== b.id || result.role !== field) return null;
   return result;
 }
 
@@ -99,28 +84,12 @@ function viewScores(
   return live;
 }
 
-function stripRow(id: TrackId, pB: number, a: ResumeVersion, b: ResumeVersion): StripRow {
-  return { id, pB, delta: placedTrackDelta(a, b, id) };
-}
-
-function storedStripRows(
-  ids: TrackId[],
-  a: ResumeVersion,
-  b: ResumeVersion,
-  libraryIds: ReadonlySet<string>,
-): StripRow[] {
-  return ids.flatMap((id) => {
-    const stored = compareStoredScores(a, b, id, libraryIds);
-    return stored ? [stripRow(id, stored.pB, a, b)] : [];
-  });
-}
-
 function labHint(input: {
   drafting: boolean;
   challenger: ResumeVersion | null;
   sameVersion: boolean;
   demo: boolean;
-  roleUnrated: boolean;
+  fieldUnrated: boolean;
 }): string {
   if (input.drafting) return "Rating your edit…";
   if (!input.challenger) {
@@ -129,33 +98,13 @@ function labHint(input: {
       : "Choose a baseline, then add the version you changed.";
   }
   if (input.sameVersion) return "Pick two different versions to compare.";
-  if (input.roleUnrated && input.demo) return UNRATED_ROLE;
+  if (input.fieldUnrated && input.demo) return UNRATED_FIELD;
   if (input.demo) return "Ready. This uses the saved scores, not a live rating.";
   return "Ready. Weigh A against B.";
 }
 
-function roleMissing(a: ResumeVersion, b: ResumeVersion, role: RoleId): boolean {
-  return placedRoleScore(a, role) == null || placedRoleScore(b, role) == null;
-}
-
-function TrackStrip({ rows }: { rows: StripRow[] }) {
-  return (
-    <div className="w-full rounded-[28px] border border-bark/15 bg-cream px-4 py-4 text-left sm:px-6 sm:py-5">
-      <ul className="grid gap-3">
-        {rows.map((row) => (
-          <li key={row.id} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[1.05rem] leading-snug text-ink sm:text-[1.15rem]">
-              {trackVerdict(ROLE_BY_ID[row.id].label, row.pB)}
-            </span>
-            {row.delta != null ? <DeltaChip delta={row.delta} className="text-[0.85rem]" /> : null}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-[0.9rem] leading-snug text-olive">
-        These calls do not move either ladder.
-      </p>
-    </div>
-  );
+function fieldMissing(a: ResumeVersion, b: ResumeVersion, field: FieldId): boolean {
+  return placedFieldScore(a, field) == null || placedFieldScore(b, field) == null;
 }
 
 function LabHeader({ children }: { children: React.ReactNode }) {
@@ -221,22 +170,23 @@ function DraftDrop({
   onDraft: (v: ResumeVersion) => void;
   onBusy: (busy: boolean) => void;
 }) {
-  const { demo } = useLadder();
+  const { user } = useLadder();
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ file: File; suggested: string; token: number } | null>(null);
 
-  const leaveDemo = () => {
-    if (!demo) return false;
-    setError("Leave sample history before uploading.");
+  const needAccount = () => {
+    if (user) return false;
+    setError("Create an account before uploading.");
+    document.getElementById("account")?.scrollIntoView({ behavior: "smooth" });
     return true;
   };
 
   const stage = (file: File | undefined) => {
     if (!file || busy) return;
-    if (leaveDemo()) return;
+    if (needAccount()) return;
     if (!isSupportedResume(file.name)) {
       setError(`Use ${ACCEPTED_FORMATS.join(", ")}.`);
       return;
@@ -251,7 +201,7 @@ function DraftDrop({
 
   const confirm = async (label: string) => {
     if (!pending || busy) return;
-    if (leaveDemo()) return;
+    if (needAccount()) return;
     const name = label.trim();
     if (!name) return;
     setError(null);
@@ -371,7 +321,7 @@ function Slot({ active, children }: { active: boolean; children: React.ReactNode
 }
 
 export function Lab() {
-  const { history, current, role, setRole, addVersion, demo, user } = useLadder();
+  const { history, current, field, setField, addVersion, demo } = useLadder();
   const lenis = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -385,14 +335,11 @@ export function Lab() {
   const [keeping, setKeeping] = useState(false);
   const [keepError, setKeepError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [strip, setStrip] = useState<TrackStripState | null>(null);
-  const [stripBusy, setStripBusy] = useState(false);
-  const [stripError, setStripError] = useState<string | null>(null);
 
   if (!current) {
     return (
       <section id="lab" className={SECTION}>
-        <LabHeader>Upload two versions and Ladder weighs them head to head, in both orders.</LabHeader>
+        <LabHeader>Upload two versions and Ladder weighs them head to head.</LabHeader>
       </section>
     );
   }
@@ -405,10 +352,10 @@ export function Lab() {
   const sameVersion = !!challenger && challenger.id === a.id;
   const ready = !!challenger && !sameVersion && !drafting;
   const bIsDraft = !!challenger && !libraryIds.has(challenger.id);
-  const roleUnrated = !!challenger && !sameVersion && roleMissing(a, challenger, role);
+  const fieldUnrated = !!challenger && !sameVersion && fieldMissing(a, challenger, field);
   const storedResult =
-    ready && challenger ? compareStoredScores(a, challenger, role, libraryIds) : null;
-  const liveResult = matchingResult(result, a, challenger, role);
+    ready && challenger ? compareStoredScores(a, challenger, field, libraryIds) : null;
+  const liveResult = matchingResult(result, a, challenger, field);
   const shownPhase = viewPhase(storedResult, phase, liveResult);
   const displayResult = viewScores(storedResult, phase, result, liveResult);
 
@@ -418,40 +365,6 @@ export function Lab() {
     setSavedAs(null);
     setKeepError(null);
     setError(null);
-    setStripError(null);
-  };
-
-  const stripIds =
-    challenger && !sameVersion
-      ? stripTrackIds(demo, user?.focus, a.ratings, challenger.ratings)
-      : [];
-  const shownStrip =
-    strip && challenger && strip.aId === a.id && strip.bId === challenger.id ? strip : null;
-
-  const runStrip = async () => {
-    if (!challenger || stripBusy || stripIds.length === 0) return;
-    setStripError(null);
-    if (demo) {
-      setStrip({
-        aId: a.id,
-        bId: challenger.id,
-        rows: storedStripRows(stripIds, a, challenger, libraryIds),
-      });
-      return;
-    }
-    setStripBusy(true);
-    try {
-      const rows: StripRow[] = [];
-      for (const id of stripIds) {
-        const outcome = await compareVersions(a, challenger, id);
-        rows.push(stripRow(id, outcome.pB, a, challenger));
-      }
-      setStrip({ aId: a.id, bId: challenger.id, rows });
-    } catch (caught) {
-      setStripError(caught instanceof Error ? caught.message : "Could not compare those tracks.");
-    } finally {
-      setStripBusy(false);
-    }
   };
 
   const frameStage = () => {
@@ -471,9 +384,9 @@ export function Lab() {
     setError(null);
     frameStage();
     if (demo) {
-      const outcome = compareSampleVersions(a, challenger, role);
+      const outcome = compareSampleVersions(a, challenger, field);
       if (!outcome) {
-        setError(UNRATED_ROLE);
+        setError(UNRATED_FIELD);
         setPhase("setup");
         return;
       }
@@ -483,7 +396,7 @@ export function Lab() {
     }
     setPhase("running");
     try {
-      const outcome = await compareVersions(a, challenger, role);
+      const outcome = await compareVersions(a, challenger, field);
       setResult(outcome);
       setPhase("result");
     } catch (caught) {
@@ -516,14 +429,14 @@ export function Lab() {
     reset();
   };
 
-  const hint = labHint({ drafting, challenger, sameVersion, demo, roleUnrated });
+  const hint = labHint({ drafting, challenger, sameVersion, demo, fieldUnrated });
 
   return (
     <section id="lab" className={SECTION}>
       <LabHeader>
-        {user && !demo
-          ? `Two ${current.level === "newgrad" ? "new-grad" : "intern"} resumes. A run judges this pair without moving the ladder. ELO changes when you keep a draft.`
-          : "Put your current resume on one side and the edited version on the other. Ladder weighs them head to head, in both orders, on six qualities."}
+        {demo
+          ? "Put your current resume on one side and the edited version on the other. Ladder weighs them head to head, on six qualities."
+          : "A run judges this pair for the discipline you pick, without moving the ladder. ELO changes when you keep a draft."}
       </LabHeader>
 
       <Reveal className="relative mt-12 overflow-hidden rounded-[36px] border border-bark/10 bg-gradient-to-b from-white/60 to-peach/40 p-5 sm:p-8 md:mt-16 md:p-10">
@@ -576,7 +489,7 @@ export function Lab() {
           <Balance
             a={a}
             b={challenger}
-            role={role}
+            field={field}
             phase={shownPhase}
             pB={displayResult ? displayResult.pB : null}
             eloA={displayResult ? displayResult.eloA : null}
@@ -614,27 +527,7 @@ export function Lab() {
           </div>
 
           <div className="mt-4 flex flex-col items-center gap-5">
-            {shownPhase === "result" && displayResult && stripIds.length > 0 ? (
-              <div className="flex w-full max-w-xl flex-col items-center gap-3">
-                <Button
-                  className="h-14 w-full px-8 text-[1.08rem] sm:h-16 sm:text-[1.2rem]"
-                  disabled={stripBusy}
-                  onClick={() => void runStrip()}
-                >
-                  {stripBusy ? "Comparing…" : "Compare each track"}
-                </Button>
-                <p className="max-w-md text-center text-[0.95rem] leading-snug text-olive">
-                  One verdict for every track on this pair. The ladders stay put.
-                </p>
-                {stripError ? (
-                  <p role="alert" className="text-center text-[0.95rem] text-clay">
-                    {stripError}
-                  </p>
-                ) : null}
-                {shownStrip && shownStrip.rows.length > 0 ? <TrackStrip rows={shownStrip.rows} /> : null}
-              </div>
-            ) : null}
-            {storedResult || (demo && roleUnrated) ? null : (
+            {storedResult || (demo && fieldUnrated) ? null : (
               <Magnetic>
                 <Button className="h-12 min-w-[12rem] px-8" disabled={!ready || shownPhase === "running"} onClick={run}>
                   {shownPhase === "running" ? "Weighing…" : shownPhase === "result" ? "Run it again" : "Run comparison"}
@@ -649,15 +542,12 @@ export function Lab() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <span className="text-[0.85rem] text-olive">Judge for</span>
               <Segmented
-                label="Role to judge for"
+                label="Discipline to judge for"
                 size="sm"
-                options={labRoleIds(demo, user?.focus).map((id) => ({
-                  id,
-                  label: ROLE_BY_ID[id].label,
-                }))}
-                value={role}
-                onChange={(r) => {
-                  setRole(r);
+                options={FIELDS.map((item) => ({ id: item.id, label: item.label }))}
+                value={field}
+                onChange={(next) => {
+                  setField(next);
                   reset();
                 }}
               />
@@ -688,12 +578,9 @@ export function Lab() {
             transition={{ duration: 0.9, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="grid gap-5 pt-6 lg:grid-cols-12">
-              <div className="glass rounded-[32px] p-5 sm:p-8 lg:col-span-8">
+            <div className="pt-6">
+              <div className="glass rounded-[32px] p-5 sm:p-8">
                 <Duels result={displayResult} />
-              </div>
-              <div className="rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-8 lg:col-span-4">
-                <PositionCheck result={displayResult} />
               </div>
             </div>
 

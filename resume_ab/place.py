@@ -6,8 +6,8 @@ import json
 import logging
 
 from resume_ab.budget import JudgeBudgetSpent
-from resume_ab.categories import ROLE_DESCRIPTIONS
-from resume_ab.cohort import MATCH_BUDGET, overall_pool
+from resume_ab.categories import FIELD_DESCRIPTIONS
+from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, field_pool
 from resume_ab.compare import (
     CompareResult,
     OrderResult,
@@ -32,17 +32,23 @@ PROVISIONAL_AFTER = 2
 CATEGORY_ANCHOR_GAP = 150
 
 
+def description_for_pool(pool_id: str) -> str | None:
+    """The judge prompt for a discipline pool. Other pools are unscoped."""
+    prefix = "field:"
+    if not pool_id.startswith(prefix):
+        return None
+    return FIELD_DESCRIPTIONS.get(pool_id[len(prefix):])
+
+
 def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> None:
     """Rate ``resume_id`` inside ``pool_id``. Safe to call again: finished pairs are skipped."""
     resume = store.get_resume(resume_id)
-    if resume is None or resume.redacted_text is None or resume.level is None:
+    if resume is None or resume.redacted_text is None:
         store.set_status(resume_id, pool_id, "error", _TEXT_GONE)
         return
 
-    role_description = None
-    if ":" in pool_id:
-        role_description = ROLE_DESCRIPTIONS.get(pool_id.split(":", 1)[1])
-    store.ensure_pool_anchors(pool_id, resume.level)
+    role_description = description_for_pool(pool_id)
+    store.ensure_pool_anchors(pool_id)
     store.ensure_membership(resume_id, pool_id)
 
     try:
@@ -59,7 +65,7 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
         store.set_status(resume_id, pool_id, "error", _TEXT_GONE)
         return
 
-    if ":" not in pool_id:
+    if pool_id.startswith("field:"):
         try:
             score_categories(store, judge, resume_id, pool_id)
         except Exception as error:
@@ -92,15 +98,16 @@ def score_categories(store: Store, judge: Judge, resume_id: str, pool_id: str | 
             categories=True,
         )
         scores = store.category_scores(previous.id)
-        membership = store.memberships_for(previous.id).get(previous.level or "")
+        previous_pool = field_pool(previous.discipline) if previous.discipline in FIELD_IDS else ""
+        membership = store.memberships_for(previous.id).get(previous_pool) if previous_pool else None
         fallback = membership.elo if membership else 1000.0
         _store_categories(store, resume_id, result, fallback, scores)
         return
 
     if pool_id is None:
-        if resume.level is None:
+        if resume.discipline not in FIELD_IDS:
             return
-        pool_id = overall_pool(resume.level)
+        pool_id = field_pool(resume.discipline)
     _score_against_anchor(store, judge, resume, pool_id)
 
 

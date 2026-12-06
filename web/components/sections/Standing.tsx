@@ -1,6 +1,6 @@
 "use client";
 
-import { industryLabel, levelLabel } from "@/lib/cohort";
+import { fieldLabel } from "@/lib/fields";
 import type { ResumeVersion } from "@/lib/types";
 
 const RELATION = {
@@ -26,17 +26,16 @@ function ordinal(n: number): string {
 
 export function Standing({ version }: { version: ResumeVersion }) {
   const { standing } = version;
-  const level = levelLabel(version.level);
-  const industry = industryLabel(version.industry);
+  const discipline = fieldLabel(version.discipline);
   const peak = Math.max(1, ...standing.histogram.map((band) => band.count));
   const percentile =
     standing.percentile == null ? null : Math.round(standing.percentile * 100);
   const lead =
     standing.status === "placing"
-      ? `${industry}. Placing this resume · ${standing.matchesPlayed} of ${standing.matchBudget} matchups.`
+      ? `Placing this resume · ${standing.matchesPlayed} of ${standing.matchBudget} matchups.`
       : percentile == null
-        ? `${industry}. You're the first placed resume in this pool.`
-        : `${industry}. About the ${ordinal(percentile)} percentile of ${level.toLowerCase()} resumes.`;
+        ? "You're the first placed resume in this pool."
+        : `About the ${ordinal(percentile)} percentile of ${discipline.toLowerCase()} resumes.`;
 
   return (
     <div className="mt-5 rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-8">
@@ -75,12 +74,6 @@ export function Standing({ version }: { version: ResumeVersion }) {
         })}
       </div>
 
-      {standing.widened ? (
-        <p className="mt-5 text-[0.86rem] text-olive">
-          Few people in your industry yet. Showing other {version.level === "intern" ? "interns" : "new grads"}.
-        </p>
-      ) : null}
-
       <p className="mt-5 text-[0.86rem] text-olive">
         {version.company ? `Your card shows ${version.company}` : "Your card has no company."}
       </p>
@@ -90,9 +83,6 @@ export function Standing({ version }: { version: ResumeVersion }) {
           {standing.neighbors.map((card, index) => (
             <li key={`${card.company ?? "anon"}-${card.relation}-${index}`} className="rounded-2xl bg-cream/70 px-4 py-3">
               <p className="text-[0.95rem] text-ink">{card.company ?? "Company not listed"}</p>
-              <p className="mt-1 text-[0.8rem] text-olive">
-                {card.levelLabel} · {card.industryLabel}
-              </p>
               <p className="mt-1 font-mono text-[0.72rem] text-taupe">{RELATION[card.relation]}</p>
             </li>
           ))}

@@ -7,7 +7,7 @@ import { Hero } from "@/components/sections/Hero";
 import { HowItWorks, Marquee } from "@/components/sections/HowItWorks";
 import { Lab } from "@/components/sections/Lab";
 import { Rating } from "@/components/sections/Rating";
-import { Roles } from "@/components/sections/Roles";
+import { People } from "@/components/sections/People";
 import { loadInitial } from "@/lib/server-api";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function Home({
           <Marquee />
           <HowItWorks />
           <Rating />
-          <Roles />
+          <People />
           <Lab />
           <Footer />
         </main>

@@ -1,38 +1,23 @@
 import type { CategoryId } from "./categories";
-import type { FocusId } from "./cohort";
-import type { RoleId } from "./roles";
+import type { FieldId } from "./fields";
 
-/** Everything the rating engine says about one resume version. */
-export interface RoleRatings {
-  /** Elo for the intern or new-grad pool. Always present once a version is saved. */
-  overall: number;
-  ai: number | null;
-  cloud: number | null;
-  fullstack: number | null;
-  embedded: number | null;
-  mechanical: number | null;
-  flight: number | null;
-  devices: number | null;
-  biodata: number | null;
+/** Headline Elo for the résumé's own discipline, plus each discipline ladder. */
+export interface FieldScore {
+  elo: number | null;
+  status: "placing" | "provisional" | "rated" | "error" | null;
+  message: string | null;
 }
 
 export interface RatingSnapshot {
-  ratings: RoleRatings;
+  /** Elo of this résumé's discipline once it has been placed. 1000 before that. */
+  ratings: { overall: number };
+  fields: Record<FieldId, FieldScore>;
   /** Category strength on the same Elo scale. Empty when those scores were not saved. */
   categories: Partial<Record<CategoryId, number>>;
 }
 
-export interface RoleRun {
-  status: "placing" | "provisional" | "rated" | "error";
-  message: string | null;
-}
-
 export interface NeighborCard {
   company: string | null;
-  level: "intern" | "newgrad";
-  levelLabel: string;
-  industry: string;
-  industryLabel: string;
   relation: "same" | "above" | "below";
 }
 
@@ -44,16 +29,14 @@ export interface Standing {
   percentile: number | null;
   histogram: { id: string; label: string; count: number }[];
   neighbors: NeighborCard[];
-  widened: boolean;
   matchesPlayed: number;
   matchBudget: number;
 }
 
 export interface ResumeVersion extends RatingSnapshot {
   id: string;
-  level: "intern" | "newgrad";
   /** Copied onto the résumé at upload. A later profile edit does not change it. */
-  industry: string;
+  discipline: FieldId | "";
   company: string | null;
   label: string;
   fileName: string;
@@ -62,17 +45,40 @@ export interface ResumeVersion extends RatingSnapshot {
   /** What changed in this version, in the user's words. */
   note: string;
   standing: Standing;
-  roleStatus: Record<Exclude<RoleId, "overall">, RoleRun | null>;
 }
 
 export interface Account {
   email: string;
   nameOnResume: string;
-  level: "intern" | "newgrad";
-  industry: string;
   company: string | null;
-  /** Degree family. Empty until they pick one. */
-  focus: FocusId | "";
+  /** Required for new accounts. Empty only on a profile that predates disciplines. */
+  discipline: FieldId | "";
+  scoresPublic: boolean;
+}
+
+export type ConnectionState = "none" | "outgoing" | "incoming" | "connected" | "self";
+
+export interface DisciplineScore {
+  id: FieldId;
+  label: string;
+  elo: number | null;
+  status: "not_rated" | "unavailable" | "provisional" | "rated";
+}
+
+export interface PersonCard {
+  id: string;
+  name: string;
+  company: string | null;
+  connection: ConnectionState;
+  scoresPublic: boolean;
+  /** Present only for an accepted connection, a public profile, or yourself. */
+  scores?: DisciplineScore[];
+}
+
+export interface ConnectionLists {
+  incoming: PersonCard[];
+  outgoing: PersonCard[];
+  connected: PersonCard[];
 }
 
 /** Mirrors `OrderResult` in `resume_ab/compare.py`, one per left/right order. */
@@ -98,10 +104,10 @@ export interface CategoryDuel {
 export interface CompareResult {
   a: ResumeVersion;
   b: ResumeVersion;
-  role: RoleId;
+  role: FieldId | "overall";
   /** Aggregate probability B is stronger, averaged over both orders. */
   pB: number;
-  /** Null when this role has not been placed on that résumé. Never the overall Elo. */
+  /** Null when this discipline has not been placed on that résumé. */
   eloA: number | null;
   eloB: number | null;
   orders: [OrderResult, OrderResult];
