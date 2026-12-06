@@ -14,8 +14,12 @@ import { EASE } from "./ui/Reveal";
 
 export function Verdict({ result }: { result: CompareResult }) {
   const verdict = verdictFor(result.pB);
-  const discipline = isFieldId(result.role) ? FIELD_BY_ID[result.role].label : "";
-  const forRole = discipline ? ` for ${discipline}` : "";
+  const forRole =
+    result.role === "overall"
+      ? " overall"
+      : isFieldId(result.role)
+        ? ` for ${FIELD_BY_ID[result.role].label}`
+        : "";
   const winPct = formatPercent(verdict === "a" ? 1 - result.pB : result.pB);
 
   const headline =

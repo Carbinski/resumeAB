@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { formatDate } from "@/lib/ratings";
+import { formatDate, viewScore, viewTitle } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
+import { useLadder } from "./LadderProvider";
 
 export function ResumeLibrary({
   versions,
@@ -11,6 +12,8 @@ export function ResumeLibrary({
   versions: ResumeVersion[];
   onRemove: (id: string) => Promise<void>;
 }) {
+  const { scoreView, major } = useLadder();
+  const scoreName = viewTitle(scoreView, major);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +52,7 @@ export function ResumeLibrary({
         {[...versions].reverse().map((version) => {
           const confirming = confirmId === version.id;
           const busy = busyId === version.id;
+          const score = viewScore(version, scoreView, major);
           return (
             <li
               key={version.id}
@@ -59,7 +63,7 @@ export function ResumeLibrary({
                 <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[0.72rem] text-olive">
                   <span className="max-w-full truncate">{version.fileName}</span>
                   <span>{formatDate(version.uploadedAt, "long")}</span>
-                  <span>Elo {version.ratings.overall}</span>
+                  <span>{score == null ? `${scoreName} not rated` : `${scoreName} ${score}`}</span>
                 </p>
               </div>
               {confirming ? (

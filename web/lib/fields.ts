@@ -70,5 +70,5 @@ export function isFieldId(value: string | null | undefined): value is FieldId {
 }
 
 export function fieldLabel(id: string | null | undefined): string {
-  return isFieldId(id) ? FIELD_BY_ID[id].label : "Discipline";
+  return isFieldId(id) ? FIELD_BY_ID[id].label : "Major";
 }

@@ -10,10 +10,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLenis } from "lenis/react";
+import { useReducedMotion } from "motion/react";
 import { deleteVersion, getHistory, isSupportedResume, publishVersion, rateField, uploadResume } from "@/lib/api";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { isFieldId, type FieldId } from "@/lib/fields";
 import { labelFromFileName } from "@/lib/labels";
+import { type ScoreView } from "@/lib/ratings";
 import { SAMPLE_HISTORY } from "@/lib/sampleHistory";
 import type { Account, ResumeVersion } from "@/lib/types";
 
@@ -29,8 +32,11 @@ interface LadderState {
   current: ResumeVersion | null;
   user: Account | null;
   offline: boolean;
-  field: FieldId;
-  setField: (field: FieldId) => void;
+  /** Overall, or the account's major. */
+  scoreView: ScoreView;
+  setScoreView: (view: ScoreView) => void;
+  /** The account major, or the sample résumé's major when nobody is signed in. */
+  major: FieldId;
   setUser: (user: Account | null) => void;
   upload: UploadStatus;
   proposeFile: (file: File) => void;
@@ -42,8 +48,9 @@ interface LadderState {
   resetUpload: () => void;
   pickFile: () => void;
   refresh: () => Promise<void>;
-  rateForField: (field: FieldId) => Promise<void>;
-  fieldRun: FieldId | null;
+  /** Restarts overall, or the account major, on the latest résumé. */
+  retryScore: () => Promise<void>;
+  scoreRun: boolean;
   signOut: () => void;
   hasLiveVersion: boolean;
   /** Sample history is on screen. Live account data stays and returns on exit. */
@@ -60,11 +67,43 @@ export function useLadder(): LadderState {
   return value;
 }
 
+const KEEP_HASH = new Set(["#people", "#lab", "#rating"]);
+
 function needsPoll(version: ResumeVersion): boolean {
-  if (version.standing.status === "placing" || version.standing.status === "provisional") return true;
+  const runs = [version.standing, version.overallStanding];
+  if (runs.some((run) => run?.status === "placing" || run?.status === "provisional")) return true;
   return Object.values(version.fields).some(
     (run) => run?.status === "placing" || run?.status === "provisional",
   );
+}
+
+function useOpenOnTimeline(email: string | undefined) {
+  const lenis = useLenis();
+  const reduce = useReducedMotion();
+  const doneFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!email) {
+      doneFor.current = null;
+      return;
+    }
+    if (doneFor.current === email) return;
+    if (KEEP_HASH.has(window.location.hash)) {
+      doneFor.current = email;
+      return;
+    }
+    if (reduce == null) return;
+    const node = document.getElementById("rating");
+    if (!node) return;
+    if (reduce) {
+      doneFor.current = email;
+      node.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (!lenis) return;
+    doneFor.current = email;
+    lenis.scrollTo("#rating");
+  }, [email, lenis, reduce]);
 }
 
 function setDemoQuery(on: boolean) {
@@ -119,9 +158,10 @@ export function LadderProvider({
   const [liveHistory, setLiveHistory] = useState(initialHistory);
   const [demoRequested, setDemoRequested] = useState(initialDemo && initialHistory.length === 0);
   const [user, setUser] = useState(initialUser);
-  const [fieldChoice, setField] = useState<FieldId | null>(null);
+  const [scoreView, setScoreView] = useState<ScoreView>("overall");
   const [upload, setUpload] = useState<UploadStatus>({ phase: "idle" });
-  const [fieldRun, setFieldRun] = useState<FieldId | null>(null);
+  const [scoreRun, setScoreRun] = useState(false);
+  useOpenOnTimeline(user?.email);
   const pendingFile = useRef<File | null>(null);
   const confirming = useRef(false);
   const removedIds = useRef(new Set<string>());
@@ -136,7 +176,11 @@ export function LadderProvider({
   const demo = demoRequested && !hasLiveVersion;
   const history = demo ? SAMPLE_HISTORY : liveHistory;
   const current = history.length > 0 ? history[history.length - 1] : null;
-  const field: FieldId = fieldChoice ?? (isFieldId(user?.discipline) ? user.discipline : "software");
+  const major: FieldId = isFieldId(user?.discipline)
+    ? user.discipline
+    : isFieldId(current?.discipline)
+      ? current.discipline
+      : "software";
 
   useEffect(() => {
     if (!hasLiveVersion) return;
@@ -274,23 +318,21 @@ export function LadderProvider({
     return published;
   }, [rejectDemo]);
 
-  const rateForField = useCallback(
-    async (nextField: FieldId) => {
-      if (rejectDemo("Leave sample history before rating a discipline.")) return;
-      const latest = current;
-      if (!latest) return;
-      setFieldRun(nextField);
-      try {
-        const version = await rateField(latest.id, nextField);
-        setLiveHistory((items) => replaceVersion(items, version));
-      } catch (error) {
-        setUpload({ phase: "error", message: messageFrom(error, "Could not rate this discipline.") });
-      } finally {
-        setFieldRun(null);
-      }
-    },
-    [current, rejectDemo],
-  );
+  const retryScore = useCallback(async () => {
+    if (rejectDemo("Leave sample history before rating a resume.")) return;
+    const latest = current;
+    if (!latest) return;
+    const target = scoreView === "overall" ? "overall" : major;
+    setScoreRun(true);
+    try {
+      const version = await rateField(latest.id, target);
+      setLiveHistory((items) => replaceVersion(items, version));
+    } catch (error) {
+      setUpload({ phase: "error", message: messageFrom(error, "Could not rate this resume.") });
+    } finally {
+      setScoreRun(false);
+    }
+  }, [current, major, rejectDemo, scoreView]);
 
   const resetUpload = useCallback(() => {
     pendingFile.current = null;
@@ -317,8 +359,9 @@ export function LadderProvider({
       current,
       user,
       offline,
-      field,
-      setField,
+      scoreView,
+      setScoreView,
+      major,
       setUser,
       upload,
       proposeFile,
@@ -329,8 +372,8 @@ export function LadderProvider({
       resetUpload,
       pickFile,
       refresh,
-      rateForField,
-      fieldRun,
+      retryScore,
+      scoreRun,
       signOut,
       hasLiveVersion,
       demo,
@@ -342,7 +385,8 @@ export function LadderProvider({
       current,
       user,
       offline,
-      field,
+      scoreView,
+      major,
       upload,
       proposeFile,
       confirmName,
@@ -352,8 +396,8 @@ export function LadderProvider({
       resetUpload,
       pickFile,
       refresh,
-      rateForField,
-      fieldRun,
+      retryScore,
+      scoreRun,
       signOut,
       hasLiveVersion,
       demo,

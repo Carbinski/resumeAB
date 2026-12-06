@@ -24,7 +24,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from resume_ab.budget import DAY_SECONDS, BudgetedJudge, JudgeBudgetSpent, daily_comparisons
 from resume_ab.categories import FIELD_DESCRIPTIONS
-from resume_ab.cohort import FIELD_IDS, field_pool
+from resume_ab.cohort import FIELD_IDS, OVERALL_POOL, field_pool
 from resume_ab.judge import JevJudge, Judge
 from resume_ab.limits import (
     COMPARES_PER_USER,
@@ -421,7 +421,7 @@ def create_app(
             raise HTTPException(status_code=400, detail="Could not store that résumé.") from None
         _log_text(user, filename, document.text, redacted, resume.id)
         if resume.published:
-            _start_discipline(store, spawn, resume)
+            _start_ladders(store, spawn, resume)
         return version_payload(store, store.get_resume(resume.id) or resume)
 
     @app.delete("/versions/{resume_id}")
@@ -436,20 +436,23 @@ def create_app(
         resume = store.publish(user.id, resume_id)
         if resume is None:
             raise HTTPException(status_code=404, detail="Résumé not found.")
-        _start_discipline(store, spawn, resume)
+        _start_ladders(store, spawn, resume)
         fresh = store.get_resume(resume.id) or resume
         return version_payload(store, fresh)
 
     @app.post("/versions/{resume_id}/fields/{field}")
     def rate_field(resume_id: str, field: str, user: User = Depends(current_user)) -> dict:
-        if field not in FIELD_IDS:
+        if field == OVERALL_POOL:
+            pool_id = OVERALL_POOL
+        elif field in FIELD_IDS:
+            pool_id = field_pool(field)
+        else:
             raise HTTPException(status_code=404, detail="Unknown discipline.")
         resume = _owned(store, user, resume_id)
         if not resume.published:
             raise HTTPException(status_code=400, detail="Publish this résumé before rating it.")
         if resume.redacted_text is None:
             raise HTTPException(status_code=400, detail="That version's text has been removed.")
-        pool_id = field_pool(field)
         membership = store.memberships_for(resume.id).get(pool_id)
         if membership is None or membership.status == "error":
             enforce(DISCIPLINE_RATINGS_PER_USER, user.id)
@@ -625,10 +628,7 @@ def _owned(store: Store, user: User, resume_id: str):
     return resume
 
 
-def _start_discipline(store: Store, spawn, resume) -> None:
-    if resume.discipline not in FIELD_IDS:
-        return
-    pool_id = field_pool(resume.discipline)
+def _start_pool(store: Store, spawn, resume, pool_id: str) -> None:
     membership = store.memberships_for(resume.id).get(pool_id)
     if membership is None:
         store.ensure_membership(resume.id, pool_id)
@@ -639,6 +639,13 @@ def _start_discipline(store: Store, spawn, resume) -> None:
         spawn(resume.id, pool_id)
     elif membership.status == "placing" and membership.match_count == 0:
         spawn(resume.id, pool_id)
+
+
+def _start_ladders(store: Store, spawn, resume) -> None:
+    """Rate the shared ladder, then the major copied onto this résumé."""
+    _start_pool(store, spawn, resume, OVERALL_POOL)
+    if resume.discipline in FIELD_IDS:
+        _start_pool(store, spawn, resume, field_pool(resume.discipline))
 
 
 _UNSUPPORTED = "Use a .pdf, .docx, .tex, or .txt résumé."

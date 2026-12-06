@@ -6,6 +6,7 @@ from resume_ab.cohort import (
     FIELD_IDS,
     FIELD_LABELS,
     MATCH_BUDGET,
+    OVERALL_POOL,
     Neighbor,
     Person,
     band_label,
@@ -31,12 +32,17 @@ def version_payload(store: Store, resume: Resume, pools: dict[str, list[Person]]
     """``pools`` caches pool members by pool id across calls in one response."""
     discipline = resume.discipline if resume.discipline in FIELD_IDS else ""
     memberships = store.memberships_for(resume.id)
+    overall = memberships.get(OVERALL_POOL)
+    overall_elo = overall.elo if overall else 1000.0
+    overall_placed = (overall.status if overall else "placing") in _PLACED
     pool = field_pool(discipline) if discipline else ""
     primary = memberships.get(pool) if pool else None
     elo = primary.elo if primary else 1000.0
     placed = (primary.status if primary else "placing") in _PLACED
     if pools is None:
         pools = {}
+    if OVERALL_POOL not in pools:
+        pools[OVERALL_POOL] = _people(store, OVERALL_POOL)
     if pool and pool not in pools:
         pools[pool] = _people(store, pool)
     return {
@@ -47,12 +53,19 @@ def version_payload(store: Store, resume: Resume, pools: dict[str, list[Person]]
         "fileName": resume.file_name or "resume",
         "uploadedAt": resume.created_at,
         "note": resume.note,
-        "ratings": {"overall": round(elo)},
+        "ratings": {"overall": round(overall_elo)},
         "fields": _fields(memberships),
         "categories": {
             category_id: round(score)
             for category_id, score in store.category_scores(resume.id).items()
         },
+        "overallStanding": _standing(
+            resume,
+            overall,
+            pools.get(OVERALL_POOL, []),
+            elo=overall_elo,
+            placed=overall_placed,
+        ),
         "standing": _standing(
             resume,
             primary,
@@ -115,6 +128,7 @@ def person_card(store: Store, viewer, other) -> dict:
         "id": other.id,
         "name": other.name_on_resume,
         "company": other.company,
+        "discipline": other.discipline or "",
         "connection": state,
         "scoresPublic": bool(other.scores_public),
     }
@@ -123,29 +137,27 @@ def person_card(store: Store, viewer, other) -> dict:
     return card
 
 
+def _public_score(score_id: str, label: str, membership: Membership | None) -> dict:
+    if membership is None:
+        status = "not_rated"
+        elo = None
+    elif membership.status in _PLACED:
+        status = membership.status
+        elo = round(membership.elo)
+    else:
+        status = "unavailable"
+        elo = None
+    return {"id": score_id, "label": label, "elo": elo, "status": status}
+
+
 def public_scores(store: Store, user_id: str) -> list[dict]:
-    """Discipline Elos for the latest published résumé. Quality scores are omitted."""
+    """Overall and major Elos for the latest published résumé. Quality scores are omitted."""
     resume = store.latest_published(user_id)
     memberships = store.memberships_for(resume.id) if resume is not None else {}
-    scores = []
+    scores = [_public_score(OVERALL_POOL, "Overall", memberships.get(OVERALL_POOL))]
     for field_id in FIELD_IDS:
-        membership = memberships.get(field_pool(field_id))
-        if membership is None:
-            status = "not_rated"
-            elo = None
-        elif membership.status in _PLACED:
-            status = membership.status
-            elo = round(membership.elo)
-        else:
-            status = "unavailable"
-            elo = None
         scores.append(
-            {
-                "id": field_id,
-                "label": FIELD_LABELS[field_id],
-                "elo": elo,
-                "status": status,
-            }
+            _public_score(field_id, FIELD_LABELS[field_id], memberships.get(field_pool(field_id)))
         )
     return scores
 
@@ -206,7 +218,7 @@ def _standing(
     )
     cards = neighbors_for(me, people) if placed else []
     return {
-        "status": overall.status if overall else "placing",
+        "status": overall.status if overall else "unrated",
         "message": overall.error if overall and overall.error else None,
         "band": band_label(elo),
         "percentile": rounded_percentile(elo, others) if placed else None,
@@ -218,8 +230,11 @@ def _standing(
 
 
 def _shown_elo(version: dict, field: str):
-    """A discipline that has not been placed stays missing. The headline Elo is not a substitute."""
+    """A ladder that has not been placed stays missing. The other ladder is not a substitute."""
     if field == "overall":
+        standing = version.get("overallStanding") or {}
+        if standing.get("status") not in _PLACED:
+            return None
         return version["ratings"]["overall"]
     entry = version["fields"].get(field) or {}
     return entry.get("elo")

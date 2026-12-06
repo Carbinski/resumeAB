@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useState } from "react";
-import { logout } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { useLadder } from "./LadderProvider";
+import { ProfileMenu } from "./ProfileMenu";
 
 const LINKS = [
   { href: "#top", label: "About" },
@@ -18,32 +18,38 @@ const itemClass =
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span
-      className={`font-display uppercase tracking-[0.22em] ${className ?? ""}`}
-    >
+    <span className={`font-display uppercase tracking-[0.22em] ${className ?? ""}`}>
       {BRAND.name}
     </span>
   );
 }
 
 export function Nav() {
-  const { user, signOut } = useLadder();
-  const [leaving, setLeaving] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const leave = async () => {
-    if (leaving) return;
-    setLeaving(true);
-    setFailed(false);
-    try {
-      await logout();
-      signOut();
-    } catch {
-      // The session cookie is HttpOnly, so it only ends when the server says so.
-      setFailed(true);
-    } finally {
-      setLeaving(false);
-    }
-  };
+  const { user } = useLadder();
+  const [open, setOpen] = useState(false);
+  const signedIn = !!user;
+  const [trackedSignIn, setTrackedSignIn] = useState(signedIn);
+  if (trackedSignIn !== signedIn) {
+    setTrackedSignIn(signedIn);
+    if (!signedIn) setOpen(false);
+  }
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <motion.nav
@@ -53,27 +59,36 @@ export function Nav() {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
     >
-      <div className="glass w-full max-w-[38rem] rounded-full px-1.5 py-1.5 sm:px-2">
-        <ul className="flex items-center gap-0.5 sm:gap-1">
-          {LINKS.map((l) => (
-            <li key={l.href} className="flex min-w-0 flex-1">
-              <a href={l.href} className={itemClass}>
-                {l.label}
-              </a>
+      <div ref={wrapRef} className="relative w-full max-w-[38rem]">
+        <div className="glass rounded-full px-1.5 py-1.5 sm:px-2">
+          <ul className="flex items-center gap-0.5 sm:gap-1">
+            {LINKS.map((l) => (
+              <li key={l.href} className="flex min-w-0 flex-1">
+                <a href={l.href} className={itemClass}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+            <li className="flex min-w-0 flex-1">
+              {user ? (
+                <button
+                  type="button"
+                  className={itemClass}
+                  aria-expanded={open}
+                  aria-controls="profile-panel"
+                  onClick={() => setOpen((value) => !value)}
+                >
+                  Profile
+                </button>
+              ) : (
+                <a href="#account" className={itemClass}>
+                  Sign in
+                </a>
+              )}
             </li>
-          ))}
-          <li className="flex min-w-0 flex-1">
-            {user ? (
-              <button type="button" onClick={() => void leave()} disabled={leaving} className={itemClass}>
-                {failed ? "Try again" : "Log out"}
-              </button>
-            ) : (
-              <a href="#account" className={itemClass}>
-                Sign in
-              </a>
-            )}
-          </li>
-        </ul>
+          </ul>
+        </div>
+        {user && open ? <ProfileMenu id="profile-panel" onClose={() => setOpen(false)} /> : null}
       </div>
     </motion.nav>
   );

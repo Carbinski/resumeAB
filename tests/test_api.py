@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from resume_ab.api import create_app, placement_limit
 from resume_ab.categories import FIELD_DESCRIPTIONS
-from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, field_pool
+from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, OVERALL_POOL, field_pool
 from resume_ab.place import _select_category_anchor
 from resume_ab.rating import elo_after
 from resume_ab.store import Store
@@ -94,7 +94,7 @@ def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_pa
 
     pool_calls = [call for call in judge.calls if not call[2]]
     category_calls = [call for call in judge.calls if call[2]]
-    assert 1 <= len(pool_calls) <= MATCH_BUDGET
+    assert 1 <= len(pool_calls) <= MATCH_BUDGET * 2
     assert len(category_calls) == 1
     assert all(not categories for _left, _right, categories in pool_calls)
     blob = "\n".join(judge.seen)
@@ -177,7 +177,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     assert len(second_category_calls) == 1
     assert second_category_calls[0][0] == second_resume.redacted_text
     assert second_category_calls[0][1] == stored.redacted_text
-    assert len(judge.calls) - calls_after_first <= MATCH_BUDGET + 1
+    assert len(judge.calls) - calls_after_first <= MATCH_BUDGET * 2 + 1
 
 
 class _CategoryFailJudge(ScriptedJudge):
@@ -225,7 +225,7 @@ def test_second_version_learns_categories_and_a_unique_company_is_visible(tmp_pa
     assert set(body["categories"]) == {"impact", "depth", "leadership", "fit", "trajectory", "clarity"}
     category_calls = [call for call in judge.calls[calls_after_first:] if call[2]]
     assert len(category_calls) == 1
-    assert len(judge.calls) - calls_after_first <= MATCH_BUDGET + 1
+    assert len(judge.calls) - calls_after_first <= MATCH_BUDGET * 2 + 1
 
     other = TestClient(client.app)
     _signup(other, "grace@example.test", "Tiny Bank")
@@ -470,7 +470,7 @@ def _profile(company: str, discipline: str = "software") -> dict:
 
 
 def test_discipline_is_required_and_copied_onto_the_resume(tmp_path: Path):
-    client, _judge, _store = _client(tmp_path)
+    client, _judge, store = _client(tmp_path)
     missing = client.post(
         "/auth/signup",
         json={
@@ -510,7 +510,13 @@ def test_discipline_is_required_and_copied_onto_the_resume(tmp_path: Path):
     assert body["company"] == "Northwind"
     assert body["discipline"] == "software"
     assert body["fields"]["software"]["status"] == "rated"
-    assert body["ratings"]["overall"] == body["fields"]["software"]["elo"]
+    overall = store.memberships_for(body["id"])[OVERALL_POOL]
+    major = store.memberships_for(body["id"])[field_pool("software")]
+    assert overall.status == "rated"
+    assert major.status == "rated"
+    assert body["ratings"]["overall"] == round(overall.elo)
+    assert body["fields"]["software"]["elo"] == round(major.elo)
+    assert body["overallStanding"]["status"] == "rated"
     assert body["fields"]["aerospace"]["elo"] is None
     assert "roleStatus" not in body
 
@@ -559,7 +565,9 @@ def test_unrated_discipline_does_not_borrow_the_headline_elo(tmp_path: Path):
     right = second.json()
     assert left["fields"]["aerospace"]["elo"] is None
     assert right["fields"]["aerospace"]["elo"] is None
-    assert left["ratings"]["overall"] == left["fields"]["software"]["elo"]
+    assert isinstance(left["ratings"]["overall"], int)
+    assert left["overallStanding"]["status"] == "rated"
+    assert OVERALL_POOL in store.memberships_for(left["id"])
     assert store.memberships_for(left["id"])[field_pool("software")].status == "rated"
     assert "intern" not in store.memberships_for(left["id"])
     assert "newgrad" not in store.memberships_for(left["id"])
@@ -695,7 +703,9 @@ def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_pub
     )
     assert uploaded.status_code == 200, uploaded.text
     headline = uploaded.json()["fields"]["software"]["elo"]
+    overall_elo = uploaded.json()["ratings"]["overall"]
     assert isinstance(headline, int)
+    assert isinstance(overall_elo, int)
 
     grace = TestClient(client.app)
     _signup(grace, "grace@example.test", "Harbor")
@@ -729,9 +739,13 @@ def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_pub
     assert accepted.json()["connection"] == "connected"
     visible = grace.get(f"/people/{ada_id}").json()
     software = next(score for score in visible["scores"] if score["id"] == "software")
+    overall_score = next(score for score in visible["scores"] if score["id"] == "overall")
     aerospace = next(score for score in visible["scores"] if score["id"] == "aerospace")
+    assert visible["discipline"] == "software"
     assert software["elo"] == headline
     assert software["status"] == "rated"
+    assert overall_score["elo"] == overall_elo
+    assert overall_score["status"] == "rated"
     assert aerospace["status"] == "not_rated"
     assert "categories" not in visible
     friend = grace.get("/people", params={"q": "Ada"}).json()[0]
@@ -1053,7 +1067,7 @@ def test_the_version_list_reads_each_pool_once(tmp_path: Path, monkeypatch):
     listed = client.get("/versions")
     assert listed.status_code == 200
     assert len(listed.json()) == 3
-    assert reads == [field_pool("software")]
+    assert reads == [OVERALL_POOL, field_pool("software")]
 
 
 def test_unsupported_files_are_refused_before_anything_is_written(tmp_path: Path):

@@ -27,7 +27,7 @@ cd web && npm install && npm run dev
 
 Production on one machine is `scripts/start.sh`. Build the site first (`cd web && npm run build`). The script binds the API to `127.0.0.1`, then starts the site on `127.0.0.1:3000`. Put HTTPS in front of that port with `deploy/Caddyfile` (simplest; Caddy fetches the certificate) or `deploy/nginx.conf`, replacing `ladder.example.com` with your domain. Copy `.env.example` to `.env` and set `TYPESAFE_API_KEY` there.
 
-Set `TYPESAFE_API_KEY` in `.env` before uploading. Each published résumé is compared with at most eight opponents on its discipline ladder, in both reading orders. Interns and new grads share that ladder. Synthetic calibration résumés are seeded automatically and never appear on the public board.
+Set `TYPESAFE_API_KEY` in `.env` before uploading. Each published résumé is compared with at most eight opponents on a shared overall ladder, and eight more on its major, in both reading orders. Interns and new grads share those ladders. Synthetic calibration résumés are seeded automatically and never appear on the public board.
 
 For debugging extraction and redaction, `LADDER_TEXT_LOG=1` appends each upload's extracted text (before redaction) and redacted text to `data/logs/resume-text.log`. It is off by default. That log rotates at 8 MiB, keeps three older files, stays on the API machine, and is not copied to the process output. The browser never receives it. Deleting a version or an account removes its records from the current and rotated files. With the log off, the API warns at startup if files from an earlier run are still there; delete them with `rm data/logs/resume-text.log*`.
 

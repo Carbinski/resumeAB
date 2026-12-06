@@ -38,6 +38,10 @@ FIELD_LABELS = {
 }
 
 
+# Shared ladder. The judge prompt names no major.
+OVERALL_POOL = "overall"
+
+
 def field_pool(field: str) -> str:
     return f"field:{field}"
 

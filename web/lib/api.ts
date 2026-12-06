@@ -7,6 +7,8 @@ import { LABEL_MAX } from "./labels";
 import type { FieldId } from "./fields";
 import type { Account, CompareResult, ConnectionLists, PersonCard, ResumeVersion } from "./types";
 
+type RateTarget = FieldId | "overall";
+
 const WAIT_MS = 1500;
 const WAIT_LIMIT_MS = 10 * 60 * 1000;
 
@@ -159,24 +161,35 @@ export async function publishVersion(id: string): Promise<ResumeVersion> {
   return waitForVersion(id, (version) => version.standing.status !== "placing");
 }
 
-export async function rateField(id: string, field: FieldId): Promise<ResumeVersion> {
+export async function rateField(id: string, field: RateTarget): Promise<ResumeVersion> {
   await request<ResumeVersion>(`/versions/${id}/fields/${field}`, { method: "POST" });
-  const version = await waitForVersion(id, (item) => {
-    const run = item.fields[field];
-    return run != null && run.status !== "placing";
-  });
+  const version = await waitForVersion(
+    id,
+    (item) => {
+      if (field === "overall") return item.overallStanding.status !== "placing";
+      const run = item.fields[field];
+      return run != null && run.status !== "placing";
+    },
+    false,
+  );
+  if (field === "overall") {
+    if (version.overallStanding.status === "error") {
+      throw new Error(version.overallStanding.message || "The judge could not rate this resume.");
+    }
+    return version;
+  }
   const run = version.fields[field];
   if (run?.status === "error") {
-    throw new Error(run.message || "The judge could not rate this discipline.");
+    throw new Error(run.message || "The judge could not rate this major.");
   }
   return version;
 }
 
-/** Head-to-head between two versions for one discipline, in both reading orders. */
+/** Head-to-head between two versions, overall or for one major, in both reading orders. */
 export async function compareVersions(
   a: ResumeVersion,
   b: ResumeVersion,
-  role: FieldId,
+  role: RateTarget,
   jd?: string,
 ): Promise<CompareResult> {
   return request("/compare", {
@@ -188,6 +201,7 @@ export async function compareVersions(
 async function waitForVersion(
   id: string,
   ready: (version: ResumeVersion) => boolean,
+  standingError = true,
 ): Promise<ResumeVersion> {
   const deadline = Date.now() + WAIT_LIMIT_MS;
   for (;;) {
@@ -195,7 +209,7 @@ async function waitForVersion(
     const version = history.find((item) => item.id === id);
     if (!version) throw new Error("That version was removed.");
     if (ready(version)) {
-      if (version.standing.status === "error") {
+      if (standingError && version.standing.status === "error") {
         throw new Error(version.standing.message || "The judge could not rate this resume.");
       }
       return version;

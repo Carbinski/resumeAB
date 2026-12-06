@@ -1,13 +1,45 @@
 import type { CategoryId } from "./categories";
-import type { FieldId } from "./fields";
-import type { ResumeVersion } from "./types";
+import { fieldLabel, type FieldId } from "./fields";
+import type { ResumeVersion, Standing } from "./types";
 
-/** Score for a discipline that has actually been placed. */
+/** Overall, or the major stored on the account. */
+export type ScoreView = "overall" | "major";
+
+/** A lab or placement role: the shared ladder, or one major. */
+export type JudgeRole = FieldId | "overall";
+
+/** Score for a major that has actually been placed. */
 export function placedFieldScore(version: ResumeVersion, field: FieldId): number | null {
   const entry = version.fields[field];
   if (entry?.elo == null) return null;
   if (entry.status !== "provisional" && entry.status !== "rated") return null;
   return entry.elo;
+}
+
+/** Score on the shared ladder, once that pool has placed the résumé. */
+export function placedOverall(version: ResumeVersion): number | null {
+  const status = version.overallStanding?.status;
+  if (status !== "provisional" && status !== "rated") return null;
+  return version.ratings.overall;
+}
+
+/** The number for one judge role. Missing until that ladder has placed the résumé. */
+export function placedRoleScore(version: ResumeVersion, role: JudgeRole): number | null {
+  if (role === "overall") return placedOverall(version);
+  return placedFieldScore(version, role);
+}
+
+/** The number for the timeline control. Major uses the account's major, not each upload's. */
+export function viewScore(version: ResumeVersion, view: ScoreView, major: FieldId): number | null {
+  return placedRoleScore(version, view === "overall" ? "overall" : major);
+}
+
+export function viewStanding(version: ResumeVersion, view: ScoreView): Standing {
+  return view === "overall" ? version.overallStanding : version.standing;
+}
+
+export function viewTitle(view: ScoreView, major: FieldId): string {
+  return view === "overall" ? "Overall" : fieldLabel(major);
 }
 
 /** The six quality scores. They are not separate ladders. */

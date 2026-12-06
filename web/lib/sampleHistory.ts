@@ -1,7 +1,7 @@
 import { CATEGORIES, type CategoryId } from "./categories";
 import { winProbability } from "./elo";
 import { FIELD_IDS, type FieldId } from "./fields";
-import { categoryElo, placedFieldScore } from "./ratings";
+import { categoryElo, placedRoleScore, type JudgeRole } from "./ratings";
 import type {
   CategoryDuel,
   CompareResult,
@@ -91,12 +91,13 @@ function sample(row: {
     fields: fieldScores(row.fields),
     categories: row.categories,
     standing: standing(row.band, row.percentile, row.counts, row.neighbors),
+    overallStanding: standing(row.band, row.percentile, row.counts, row.neighbors),
   };
 }
 
-/** Jordan Hale is a software résumé. Other ladders sit below that score and climb with it. */
+/** Jordan Hale is a software résumé. The major sits below the overall headline so the toggle moves the chart. */
 const JORDAN_DELTA = {
-  software: 0,
+  software: -40,
   aerospace: -96,
   biomedical: -118,
   mechanical: -74,
@@ -258,10 +259,10 @@ function agreedOrder(left: "a" | "b", pLeftStronger: number): OrderResult {
 export function compareSampleVersions(
   a: ResumeVersion,
   b: ResumeVersion,
-  role: FieldId,
+  role: JudgeRole,
 ): CompareResult | null {
-  const eloA = placedFieldScore(a, role);
-  const eloB = placedFieldScore(b, role);
+  const eloA = placedRoleScore(a, role);
+  const eloB = placedRoleScore(b, role);
   if (eloA == null || eloB == null) return null;
   const pB = winProbability(eloB, eloA);
   const categories: CategoryDuel[] = CATEGORIES.flatMap((def) => {
@@ -286,7 +287,7 @@ export function compareSampleVersions(
 export function compareStoredScores(
   a: ResumeVersion,
   b: ResumeVersion,
-  role: FieldId,
+  role: JudgeRole,
   libraryIds: ReadonlySet<string>,
 ): CompareResult | null {
   if (a.id === b.id) return null;

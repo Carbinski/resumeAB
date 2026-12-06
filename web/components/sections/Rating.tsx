@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { FIELD_BY_ID, FIELDS, fieldLabel } from "@/lib/fields";
-import { placedFieldScore } from "@/lib/ratings";
+import { useCallback, useMemo, useState } from "react";
+import type { ResumeVersion } from "@/lib/types";
+import { viewScore, viewStanding, viewTitle, type ScoreView } from "@/lib/ratings";
 import { Anatomy } from "../Anatomy";
 import { EloChart } from "../EloChart";
 import { ResumeLibrary } from "../ResumeLibrary";
@@ -23,51 +23,21 @@ const RANGES = [
   { id: "all", label: "All" },
 ] as const;
 
-function FieldLadders() {
-  const { current, rateForField, fieldRun, user, demo } = useLadder();
-  if (!user || demo) return null;
-  return (
-    <div className="mt-10 rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-7">
-      <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
-        Your ladders
-      </p>
-      <ul className="mt-4 grid gap-3">
-        {FIELDS.map((item) => {
-          const entry = current?.fields[item.id];
-          const status = entry?.status;
-          const placed = status === "rated" || status === "provisional";
-          const running = status === "placing" || fieldRun === item.id;
-          const line = !current
-            ? "Upload a résumé to rate this ladder."
-            : running
-              ? "Rating…"
-              : placed && entry?.elo != null
-                ? `${entry.elo}${status === "provisional" ? " · provisional" : ""}`
-                : status === "error"
-                  ? entry?.message || "Could not rate this discipline."
-                  : "Not rated";
-          return (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-[1.05rem] text-ink">{item.label}</p>
-                <p className="text-[0.82rem] text-olive">{line}</p>
-              </div>
-              {current && !placed && !running ? (
-                <Button type="button" disabled={fieldRun != null} onClick={() => void rateForField(item.id)}>
-                  Rate latest
-                </Button>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+function scoreOptions(majorLabel: string) {
+  return [
+    { id: "overall" as const, label: "Overall" },
+    { id: "major" as const, label: majorLabel },
+  ];
 }
 
 export function Rating() {
-  const { history, field, setField, rateForField, fieldRun, removeVersion, demo, exitDemo } = useLadder();
-  const fieldOptions = FIELDS.map((item) => ({ id: item.id, label: item.label }));
+  const { history, scoreView, setScoreView, major, retryScore, scoreRun, removeVersion, demo, exitDemo } =
+    useLadder();
+  const title = viewTitle(scoreView, major);
+  const scoreOf = useCallback(
+    (version: ResumeVersion) => viewScore(version, scoreView, major),
+    [scoreView, major],
+  );
   const [range, setRange] = useState<Range>("all");
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -81,7 +51,12 @@ export function Rating() {
     return inRange.length >= 2 ? inRange : history.slice(-2);
   }, [history, range]);
 
-  const chartVersions = versions.filter((version) => placedFieldScore(version, field) != null);
+  const chartVersions = versions.filter((version) => scoreOf(version) != null);
+  const ladderCopy =
+    scoreView === "overall"
+      ? "This score is the shared ladder. The comparison names no major. Slide across the line to see what changed."
+      : `This score is the ${title.toLowerCase()} ladder, shared by everyone in that major. Slide across the line to see what changed.`;
+
   if (history.length === 0) {
     return (
       <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
@@ -94,9 +69,16 @@ export function Rating() {
             </>
           }
         >
-          Upload a resume and it is rated on your discipline, eight matchups at a time.
+          Upload a resume and it is rated overall and on your major, eight matchups each.
         </SectionHeader>
-        <FieldLadders />
+        <div className="mt-8">
+          <Segmented
+            label="Score"
+            options={scoreOptions(viewTitle("major", major))}
+            value={scoreView}
+            onChange={setScoreView}
+          />
+        </div>
       </section>
     );
   }
@@ -104,21 +86,23 @@ export function Rating() {
   const active = versions.find((v) => v.id === activeId) ?? versions[versions.length - 1];
   const index = history.findIndex((v) => v.id === active.id);
   const before = index > 0 ? history[index - 1] : undefined;
-  const activeScore = placedFieldScore(active, field);
-  const beforeScore = before ? placedFieldScore(before, field) : null;
-  const firstScore = placedFieldScore(history[0], field);
+  const activeScore = scoreOf(active);
+  const beforeScore = before ? scoreOf(before) : null;
+  const firstScore = scoreOf(history[0]);
   const fieldDelta = activeScore != null && beforeScore != null ? activeScore - beforeScore : null;
   const totalGain = activeScore != null && firstScore != null ? activeScore - firstScore : null;
+  const latest = history[history.length - 1];
+  const latestRun = viewStanding(latest, scoreView);
+  const running = scoreRun || latestRun.status === "placing";
 
   return (
     <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
       <SectionHeader
         index="02"
         label="Your rating"
-        title={<em className="text-clay">{fieldLabel(field)}</em>}
+        title={<em className="text-clay">{title}</em>}
       >
-        This score is the {fieldLabel(field).toLowerCase()} ladder, shared by
-        everyone in that discipline. Slide across the line to see what changed.
+        {ladderCopy}
       </SectionHeader>
 
       {demo ? (
@@ -141,7 +125,7 @@ export function Rating() {
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
-                {FIELD_BY_ID[field].label} · {active.label}
+                {title} · {active.label}
                 {demo ? (
                   <span className="ml-2 font-normal normal-case tracking-normal text-taupe">Sample</span>
                 ) : null}
@@ -191,38 +175,36 @@ export function Rating() {
           <div className="mt-6 min-w-0 max-w-full">
             <Segmented
               className="w-full"
-              label="Discipline"
-              options={fieldOptions}
-              value={field}
-              onChange={setField}
+              label="Score"
+              options={scoreOptions(viewTitle("major", major))}
+              value={scoreView}
+              onChange={(next: ScoreView) => {
+                setScoreView(next);
+                setActiveId(null);
+              }}
             />
           </div>
 
           <div className="mt-6 -mx-1">
             {chartVersions.length > 0 ? (
               <EloChart
-                key={range}
+                key={`${range}-${scoreView}-${major}`}
                 versions={chartVersions}
                 history={history}
-                field={field}
+                scoreOf={scoreOf}
+                seriesLabel={title}
                 activeId={chartVersions.some((version) => version.id === active.id) ? active.id : chartVersions[chartVersions.length - 1].id}
                 onActive={setActiveId}
               />
             ) : (
               <div className="rounded-3xl border border-dashed border-bark/20 px-5 py-8">
                 <p className="text-[0.95rem] text-olive">
-                  {FIELD_BY_ID[field].label} has not been rated yet.
-                  {demo
-                    ? " Sample history leaves it that way."
-                    : " It uses the same eight-matchup budget, only when you ask for it."}
+                  {title} has not been rated yet.
+                  {demo ? " Sample history leaves it that way." : " Publishing starts this ladder."}
                 </p>
                 {demo ? null : (
-                  <Button
-                    className="mt-4"
-                    disabled={fieldRun != null}
-                    onClick={() => void rateForField(field)}
-                  >
-                    {fieldRun === field ? "Rating…" : `Rate latest for ${FIELD_BY_ID[field].label}`}
+                  <Button className="mt-4" disabled={running} onClick={() => void retryScore()}>
+                    {running ? "Rating…" : `Rate latest for ${title}`}
                   </Button>
                 )}
               </div>
@@ -234,7 +216,6 @@ export function Rating() {
           <Anatomy version={active} before={before} />
         </Reveal>
       </div>
-      <FieldLadders />
       {demo ? null : (
         <ResumeLibrary
           versions={history}

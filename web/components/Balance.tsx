@@ -3,8 +3,7 @@
 import { motion, type Transition } from "motion/react";
 import { ELO_SCALE, clamp } from "@/lib/elo";
 import { cn } from "@/lib/cn";
-import type { FieldId } from "@/lib/fields";
-import { placedFieldScore } from "@/lib/ratings";
+import { placedRoleScore, type JudgeRole } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
 
 export type BalancePhase = "setup" | "running" | "result";
@@ -19,13 +18,13 @@ const WEIGH: Transition = { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
 /** The number actually drawn on a pan, or null when that side is not numeric. */
 function shownScore(
   version: ResumeVersion | null,
-  field: FieldId,
+  role: JudgeRole,
   judged: number | null,
   pending: boolean,
 ): number | null {
   if (!version || pending) return null;
-  const rating = placedFieldScore(version, field);
-  // A judged number is only drawn when this discipline was actually placed.
+  const rating = placedRoleScore(version, role);
+  // A judged number is only drawn when this ladder was actually placed.
   if (rating == null) return null;
   if (judged != null) return Math.round(judged);
   return Math.round(rating);
@@ -105,7 +104,7 @@ function Pan({
             ) : null}
           </>
         ) : version ? (
-          <p className="mt-2 text-[0.78rem] leading-snug text-taupe">Not rated for this discipline</p>
+          <p className="mt-2 text-[0.78rem] leading-snug text-taupe">Not rated on this ladder</p>
         ) : (
           <p className="mt-1 max-w-[12ch] text-[0.76rem] leading-snug text-taupe">{empty}</p>
         )}
@@ -118,7 +117,7 @@ function Pan({
 export function Balance({
   a,
   b,
-  field,
+  role,
   phase,
   pB,
   pendingB,
@@ -127,17 +126,17 @@ export function Balance({
 }: {
   a: ResumeVersion | null;
   b: ResumeVersion | null;
-  field: FieldId;
+  role: JudgeRole;
   phase: BalancePhase;
   pB: number | null;
   pendingB: boolean;
-  /** Scores from the comparison, once that result exists for the judged discipline. */
+  /** Scores from the comparison, once that result exists for the judged ladder. */
   eloA?: number | null;
   eloB?: number | null;
 }) {
   const running = phase === "running";
-  const scoreA = shownScore(a, field, eloA, false);
-  const scoreB = shownScore(b, field, eloB, pendingB);
+  const scoreA = shownScore(a, role, eloA, false);
+  const scoreB = shownScore(b, role, eloB, pendingB);
   const settled = scoreA != null && scoreB != null ? tiltFor(scoreA, scoreB) : 0;
   const winnerB = phase === "result" && pB !== null && pB >= 0.55;
   const winnerA = phase === "result" && pB !== null && pB <= 0.45;

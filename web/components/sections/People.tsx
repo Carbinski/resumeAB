@@ -9,7 +9,7 @@ import {
   requestConnection,
   searchPeople,
 } from "@/lib/api";
-import { FIELD_BY_ID, FIELDS, isFieldId, type FieldId } from "@/lib/fields";
+import { fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
 import type { ConnectionLists, PersonCard } from "@/lib/types";
 import { useLadder } from "../LadderProvider";
 import { Button, buttonClass } from "../ui/Button";
@@ -18,17 +18,26 @@ import { Segmented } from "../ui/Segmented";
 
 const emptyLists: ConnectionLists = { incoming: [], outgoing: [], connected: [] };
 
-function scoreText(person: PersonCard, field: FieldId): string {
+type PeopleView = "overall" | "major";
+
+function personMajor(person: PersonCard): FieldId {
+  return isFieldId(person.discipline) ? person.discipline : "software";
+}
+
+function scoreLine(person: PersonCard, view: PeopleView): string {
+  const major = personMajor(person);
+  const label = view === "overall" ? "Overall" : fieldLabel(major);
   if (!person.scores) return "Scores stay private until you connect";
-  const score = person.scores.find((item) => item.id === field);
-  if (!score || score.status === "not_rated") return "Not rated";
-  if (score.elo == null || score.status === "unavailable") return "Not available";
-  return score.status === "provisional" ? `${score.elo} · provisional` : String(score.elo);
+  const score = person.scores.find((item) => item.id === (view === "overall" ? "overall" : major));
+  if (!score || score.status === "not_rated") return `${label}: Not rated`;
+  if (score.elo == null || score.status === "unavailable") return `${label}: Not available`;
+  const value = score.status === "provisional" ? `${score.elo} · provisional` : String(score.elo);
+  return `${label}: ${value}`;
 }
 
 function PersonRow({
   person,
-  field,
+  view,
   busy,
   onConnect,
   onAccept,
@@ -36,7 +45,7 @@ function PersonRow({
   onRemove,
 }: {
   person: PersonCard;
-  field: FieldId;
+  view: PeopleView;
   busy: boolean;
   onConnect: (id: string) => void;
   onAccept: (id: string) => void;
@@ -49,7 +58,7 @@ function PersonRow({
         <p className="text-[0.98rem] text-ink">{person.name}</p>
         <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
         <p className="mt-1 font-mono text-[0.78rem] text-taupe">
-          {FIELD_BY_ID[field].label}: {scoreText(person, field)}
+          {scoreLine(person, view)}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -88,8 +97,7 @@ export function People() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PersonCard[]>([]);
   const [lists, setLists] = useState<ConnectionLists>(emptyLists);
-  const [fieldChoice, setFieldChoice] = useState<FieldId | null>(null);
-  const field: FieldId = fieldChoice ?? (isFieldId(user?.discipline) ? user.discipline : "software");
+  const [view, setView] = useState<PeopleView>("overall");
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
@@ -159,7 +167,7 @@ export function People() {
   };
 
   const rowProps = {
-    field,
+    view,
     busy: busyId != null,
     onConnect: (id: string) => void run(id, () => requestConnection(id).then(() => undefined)),
     onAccept: (id: string) => void run(id, () => acceptConnection(id).then(() => undefined)),
@@ -174,13 +182,13 @@ export function People() {
         label="People"
         title={
           <>
-            See a friend&apos;s <em className="text-clay">discipline score.</em>
+            See a friend&apos;s <em className="text-clay">score.</em>
           </>
         }
       >
         Search by the name on their résumé. A private account still appears, so you can
-        connect, and their scores stay hidden. You see discipline scores for a connection,
-        and for anyone who made their scores public. Quality scores stay private.
+        connect, and their scores stay hidden. You see overall and major scores for a
+        connection, and for anyone who made their scores public. Quality scores stay private.
         {!user ? (
           <div className="mt-6">
             <a href="#account" className={buttonClass("ink")}>
@@ -217,10 +225,13 @@ export function People() {
           </form>
 
           <Segmented
-            label="Discipline to show"
-            options={FIELDS.map((item) => ({ id: item.id, label: item.label }))}
-            value={field}
-            onChange={setFieldChoice}
+            label="Score to show"
+            options={[
+              { id: "overall", label: "Overall" },
+              { id: "major", label: "Major" },
+            ]}
+            value={view}
+            onChange={setView}
           />
 
           {results.length > 0 ? (
@@ -257,7 +268,7 @@ function ConnectionGroup({
   title: string;
   people: PersonCard[];
   empty: string;
-  field: FieldId;
+  view: PeopleView;
   busy: boolean;
   onConnect: (id: string) => void;
   onAccept: (id: string) => void;

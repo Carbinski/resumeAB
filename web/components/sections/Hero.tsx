@@ -12,8 +12,8 @@ import {
 import { BRAND } from "@/lib/brand";
 import { CATEGORIES, type CategoryDef } from "@/lib/categories";
 import { beatsAverage, formatPercent } from "@/lib/elo";
-import { FIELD_BY_ID, fieldLabel, type FieldId } from "@/lib/fields";
-import { categoryElo, placedFieldScore, previous } from "@/lib/ratings";
+import { fieldLabel } from "@/lib/fields";
+import { categoryElo, placedFieldScore, placedOverall, previous, viewScore, viewStanding, viewTitle } from "@/lib/ratings";
 import { useWindowFileDrop } from "@/lib/useWindowFileDrop";
 import { cn } from "@/lib/cn";
 import { Dropzone } from "../Dropzone";
@@ -30,16 +30,13 @@ const INNER = { rx: 31, ry: 37 };
 const OUTER = { rx: 43, ry: 44 };
 const CATEGORY_ANGLES = [-150, -90, -30, 30, 90, 150];
 const TABLET_SIDE_COS = Math.cos((30 * Math.PI) / 180);
-const ROLE_ANGLES = [-176, -8, 56];
-const ORBIT_FIELDS: readonly FieldId[] = ["software", "aerospace", "biomedical"];
+const ROLE_ANGLES = [-176, -8];
 
-function ladderSentence(source: {
-  discipline: string;
-  company: string | null;
-}): string {
-  const discipline = fieldLabel(source.discipline);
-  const lead = source.company ? `${discipline} · ${source.company}` : discipline;
-  return `${lead}. Your score is against everyone in ${discipline.toLowerCase()}.`;
+function ladderSentence(source: { company: string | null }, majorLabel: string, overall: boolean): string {
+  const lead = source.company ? `${majorLabel} · ${source.company}` : majorLabel;
+  return overall
+    ? `${lead}. This number is the shared ladder, with no major in the comparison.`
+    : `${lead}. This number is against everyone in ${majorLabel.toLowerCase()}.`;
 }
 
 function polar(ring: { rx: number; ry: number }, deg: number) {
@@ -219,13 +216,20 @@ function DisciplineChip({
 }
 
 function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
-  const { history, current, user, demo } = useLadder();
-  const tick = useScoreTick(current?.ratings.overall ?? null, demo && current != null, 0);
-  if (!current) {
-    const ladder = fieldLabel(user?.discipline).toLowerCase();
-    const empty = user
-      ? `Upload a resume onto the ${ladder} ladder.`
-      : "Create an account and upload a resume.";
+  const { history, current, user, demo, scoreView, major } = useLadder();
+  const score = current ? viewScore(current, scoreView, major) : null;
+  const tick = useScoreTick(score, demo && score != null, 0);
+  const heading = scoreView === "overall" ? "Overall ELO" : `${viewTitle(scoreView, major)} ELO`;
+  const run = current ? viewStanding(current, scoreView) : null;
+  const rating = run?.status === "placing" || run?.status === "provisional";
+  if (!current || score == null) {
+    const empty = !current
+      ? user
+        ? "Upload a resume. It is rated overall and on your major."
+        : "Create an account and upload a resume."
+      : rating
+        ? "Rating this ladder."
+        : "Not rated on this ladder yet.";
     return (
       <motion.div
         className="glass relative z-20 w-[min(62vw,248px)] rounded-[30px] p-4 text-center sm:p-5"
@@ -235,7 +239,7 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
         transition={{ duration: 1, ease: EASE, delay: 0.55 }}
       >
         <p className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-olive">
-          Discipline ELO
+          {heading}
         </p>
         <p
           className={cn(
@@ -250,9 +254,13 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
     );
   }
   const prev = previous(history);
-  const overall = current.ratings.overall;
-  const displayed = tick.value ?? overall;
-  const delta = prev ? overall - prev.ratings.overall : 0;
+  const displayed = tick.value ?? score;
+  const previousScore = prev ? viewScore(prev, scoreView, major) : null;
+  const delta = previousScore == null ? null : score - previousScore;
+  const series = history.flatMap((version) => {
+    const point = viewScore(version, scoreView, major);
+    return point == null ? [] : [point];
+  });
 
   return (
     <motion.div
@@ -263,7 +271,7 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
       transition={{ duration: 1, ease: EASE, delay: 0.55 }}
     >
       <p className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-olive">
-        Discipline ELO
+        {heading}
         {demo ? (
           <span className="ml-2 font-normal normal-case tracking-normal text-taupe">Sample</span>
         ) : null}
@@ -281,12 +289,14 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
         </span>
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-        <DeltaChip delta={delta} />
+        {delta != null ? <DeltaChip delta={delta} /> : null}
         <span className="text-[0.74rem] text-olive">since {prev?.label ?? "start"}</span>
       </div>
-      <div className="mt-3 flex justify-center">
-        <Sparkline values={history.map((v) => v.ratings.overall)} width={150} height={34} />
-      </div>
+      {series.length > 0 ? (
+        <div className="mt-3 flex justify-center">
+          <Sparkline values={series} width={150} height={34} />
+        </div>
+      ) : null}
       <p className="mt-2 hidden text-[0.74rem] leading-snug text-olive lg:block">
         Beats the average resume {formatPercent(beatsAverage(displayed))} of the time.
       </p>
@@ -295,8 +305,11 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
 }
 
 function OrbitStage({ dragging }: { dragging: boolean }) {
-  const { current, demo } = useLadder();
-  const orbitFields = ORBIT_FIELDS.map((id) => FIELD_BY_ID[id]);
+  const { current, demo, major } = useLadder();
+  const orbitScores = [
+    { id: "overall", label: "Overall", value: current ? placedOverall(current) : null },
+    { id: "major", label: fieldLabel(major), value: current ? placedFieldScore(current, major) : null },
+  ];
   const reduce = useReducedMotion();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -379,7 +392,7 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
           />
         </OrbitChip>
       ))}
-      {orbitFields.map((item, i) => (
+      {orbitScores.map((item, i) => (
         <OrbitChip
           key={item.id}
           pos={polar(OUTER, ROLE_ANGLES[i])}
@@ -391,7 +404,7 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
         >
           <DisciplineChip
             label={item.label}
-            value={current ? placedFieldScore(current, item.id) : null}
+            value={item.value}
             tick={demo}
             stagger={CATEGORIES.length + i + 1}
           />
@@ -402,7 +415,7 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
 }
 
 export function Hero() {
-  const { proposeFile, pickFile, demo, enterDemo, exitDemo, user, hasLiveVersion, current } =
+  const { proposeFile, pickFile, demo, enterDemo, exitDemo, user, hasLiveVersion, current, scoreView, major } =
     useLadder();
   const dragging = useWindowFileDrop((file) => proposeFile(file));
   const signedIn = !!user && !demo;
@@ -450,7 +463,7 @@ export function Hero() {
           className="mx-auto mt-7 max-w-[34rem] text-[1.05rem] leading-relaxed text-olive"
         >
           {signedIn && user
-            ? ladderSentence(current ?? user)
+            ? ladderSentence(current ?? user, fieldLabel(major), scoreView === "overall")
             : `${BRAND.name} rates your resume the way a hiring panel would: against others, one matchup at a time. Watch your ELO move with every edit, then test the next change before you send it.`}
         </motion.p>
 

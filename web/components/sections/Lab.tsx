@@ -12,9 +12,8 @@ import {
 } from "@/lib/sampleHistory";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { cn } from "@/lib/cn";
-import { FIELDS, type FieldId } from "@/lib/fields";
 import { LABEL_MAX, labelFromFileName } from "@/lib/labels";
-import { placedFieldScore } from "@/lib/ratings";
+import { placedRoleScore, viewTitle, type JudgeRole } from "@/lib/ratings";
 import type { CompareResult, ResumeVersion } from "@/lib/types";
 import { Balance } from "../Balance";
 import { useLadder } from "../LadderProvider";
@@ -50,7 +49,7 @@ const RUN_STEPS = [
 
 const SECTION = "mx-auto max-w-[1180px] scroll-mt-28 px-5 pb-24 sm:px-8 md:pb-32";
 
-const UNRATED_FIELD = "This discipline has not been rated on both resumes.";
+const UNRATED_SCORE = "This score has not been rated on both resumes.";
 
 function demoChallenger(a: ResumeVersion): ResumeVersion {
   return a.id === CLOUD_OPS_RESUME.id ? AI_ML_RESUME : CLOUD_OPS_RESUME;
@@ -60,10 +59,10 @@ function matchingResult(
   result: CompareResult | null,
   a: ResumeVersion,
   b: ResumeVersion | null,
-  field: FieldId,
+  role: JudgeRole,
 ): CompareResult | null {
   if (!result || !b) return null;
-  if (result.a.id !== a.id || result.b.id !== b.id || result.role !== field) return null;
+  if (result.a.id !== a.id || result.b.id !== b.id || result.role !== role) return null;
   return result;
 }
 
@@ -89,7 +88,7 @@ function labHint(input: {
   challenger: ResumeVersion | null;
   sameVersion: boolean;
   demo: boolean;
-  fieldUnrated: boolean;
+  scoreUnrated: boolean;
 }): string {
   if (input.drafting) return "Rating your edit…";
   if (!input.challenger) {
@@ -98,13 +97,13 @@ function labHint(input: {
       : "Choose a baseline, then add the version you changed.";
   }
   if (input.sameVersion) return "Pick two different versions to compare.";
-  if (input.fieldUnrated && input.demo) return UNRATED_FIELD;
+  if (input.scoreUnrated && input.demo) return UNRATED_SCORE;
   if (input.demo) return "Ready. This uses the saved scores, not a live rating.";
   return "Ready. Weigh A against B.";
 }
 
-function fieldMissing(a: ResumeVersion, b: ResumeVersion, field: FieldId): boolean {
-  return placedFieldScore(a, field) == null || placedFieldScore(b, field) == null;
+function scoreMissing(a: ResumeVersion, b: ResumeVersion, role: JudgeRole): boolean {
+  return placedRoleScore(a, role) == null || placedRoleScore(b, role) == null;
 }
 
 function LabHeader({ children }: { children: React.ReactNode }) {
@@ -124,11 +123,13 @@ function VersionChips({
   selectedId,
   onSelect,
   label,
+  scoreOf,
 }: {
   versions: ResumeVersion[];
   selectedId?: string;
   onSelect: (v: ResumeVersion) => void;
   label: string;
+  scoreOf: (version: ResumeVersion) => number | null;
 }) {
   return (
     <div
@@ -154,7 +155,7 @@ function VersionChips({
           >
             {v.label}
             <span className={cn("ml-2", selected ? "text-rose" : "text-taupe")}>
-              {v.ratings.overall}
+              {scoreOf(v) ?? "—"}
             </span>
           </button>
         );
@@ -321,7 +322,9 @@ function Slot({ active, children }: { active: boolean; children: React.ReactNode
 }
 
 export function Lab() {
-  const { history, current, field, setField, addVersion, demo } = useLadder();
+  const { history, current, scoreView, setScoreView, major, addVersion, demo } = useLadder();
+  const role: JudgeRole = scoreView === "overall" ? "overall" : major;
+  const scoreOf = (version: ResumeVersion) => placedRoleScore(version, role);
   const lenis = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -352,10 +355,10 @@ export function Lab() {
   const sameVersion = !!challenger && challenger.id === a.id;
   const ready = !!challenger && !sameVersion && !drafting;
   const bIsDraft = !!challenger && !libraryIds.has(challenger.id);
-  const fieldUnrated = !!challenger && !sameVersion && fieldMissing(a, challenger, field);
+  const scoreUnrated = !!challenger && !sameVersion && scoreMissing(a, challenger, role);
   const storedResult =
-    ready && challenger ? compareStoredScores(a, challenger, field, libraryIds) : null;
-  const liveResult = matchingResult(result, a, challenger, field);
+    ready && challenger ? compareStoredScores(a, challenger, role, libraryIds) : null;
+  const liveResult = matchingResult(result, a, challenger, role);
   const shownPhase = viewPhase(storedResult, phase, liveResult);
   const displayResult = viewScores(storedResult, phase, result, liveResult);
 
@@ -384,9 +387,9 @@ export function Lab() {
     setError(null);
     frameStage();
     if (demo) {
-      const outcome = compareSampleVersions(a, challenger, field);
+      const outcome = compareSampleVersions(a, challenger, role);
       if (!outcome) {
-        setError(UNRATED_FIELD);
+        setError(UNRATED_SCORE);
         setPhase("setup");
         return;
       }
@@ -396,7 +399,7 @@ export function Lab() {
     }
     setPhase("running");
     try {
-      const outcome = await compareVersions(a, challenger, field);
+      const outcome = await compareVersions(a, challenger, role);
       setResult(outcome);
       setPhase("result");
     } catch (caught) {
@@ -429,14 +432,14 @@ export function Lab() {
     reset();
   };
 
-  const hint = labHint({ drafting, challenger, sameVersion, demo, fieldUnrated });
+  const hint = labHint({ drafting, challenger, sameVersion, demo, scoreUnrated });
 
   return (
     <section id="lab" className={SECTION}>
       <LabHeader>
         {demo
           ? "Put your current resume on one side and the edited version on the other. Ladder weighs them head to head, on six qualities."
-          : "A run judges this pair for the discipline you pick, without moving the ladder. ELO changes when you keep a draft."}
+          : "A run judges this pair overall or for your major, without moving the ladder. ELO changes when you keep a draft."}
       </LabHeader>
 
       <Reveal className="relative mt-12 overflow-hidden rounded-[36px] border border-bark/10 bg-gradient-to-b from-white/60 to-peach/40 p-5 sm:p-8 md:mt-16 md:p-10">
@@ -448,6 +451,7 @@ export function Lab() {
             <VersionChips
               label="Baseline version"
               versions={labVersions}
+              scoreOf={scoreOf}
               selectedId={a.id}
               onSelect={(v) => {
                 setAId(v.id);
@@ -473,6 +477,7 @@ export function Lab() {
                 <VersionChips
                   label="Challenger version"
                   versions={labVersions.filter((v) => v.id !== a.id)}
+                  scoreOf={scoreOf}
                   selectedId={challenger?.id}
                   onSelect={(v) => {
                     setDraftId(null);
@@ -489,7 +494,7 @@ export function Lab() {
           <Balance
             a={a}
             b={challenger}
-            field={field}
+            role={role}
             phase={shownPhase}
             pB={displayResult ? displayResult.pB : null}
             eloA={displayResult ? displayResult.eloA : null}
@@ -527,7 +532,7 @@ export function Lab() {
           </div>
 
           <div className="mt-4 flex flex-col items-center gap-5">
-            {storedResult || (demo && fieldUnrated) ? null : (
+            {storedResult || (demo && scoreUnrated) ? null : (
               <Magnetic>
                 <Button className="h-12 min-w-[12rem] px-8" disabled={!ready || shownPhase === "running"} onClick={run}>
                   {shownPhase === "running" ? "Weighing…" : shownPhase === "result" ? "Run it again" : "Run comparison"}
@@ -542,12 +547,15 @@ export function Lab() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <span className="text-[0.85rem] text-olive">Judge for</span>
               <Segmented
-                label="Discipline to judge for"
+                label="Score to judge"
                 size="sm"
-                options={FIELDS.map((item) => ({ id: item.id, label: item.label }))}
-                value={field}
+                options={[
+                  { id: "overall" as const, label: "Overall" },
+                  { id: "major" as const, label: viewTitle("major", major) },
+                ]}
+                value={scoreView}
                 onChange={(next) => {
-                  setField(next);
+                  setScoreView(next);
                   reset();
                 }}
               />

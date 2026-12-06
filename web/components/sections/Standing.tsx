@@ -1,7 +1,9 @@
 "use client";
 
 import { fieldLabel } from "@/lib/fields";
+import { viewStanding } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
+import { useLadder } from "../LadderProvider";
 
 const RELATION = {
   same: "Same band",
@@ -25,17 +27,23 @@ function ordinal(n: number): string {
 }
 
 export function Standing({ version }: { version: ResumeVersion }) {
-  const { standing } = version;
-  const discipline = fieldLabel(version.discipline);
+  const { scoreView, major } = useLadder();
+  const standing = viewStanding(version, scoreView);
   const peak = Math.max(1, ...standing.histogram.map((band) => band.count));
   const percentile =
     standing.percentile == null ? null : Math.round(standing.percentile * 100);
+  const place =
+    scoreView === "overall"
+      ? "resumes"
+      : `${fieldLabel(major).toLowerCase()} resumes`;
   const lead =
     standing.status === "placing"
       ? `Placing this resume · ${standing.matchesPlayed} of ${standing.matchBudget} matchups.`
-      : percentile == null
-        ? "You're the first placed resume in this pool."
-        : `About the ${ordinal(percentile)} percentile of ${discipline.toLowerCase()} resumes.`;
+      : standing.status === "unrated"
+        ? "Not rated on this ladder yet."
+        : percentile == null
+          ? "You're the first placed resume on this ladder."
+          : `About the ${ordinal(percentile)} percentile of ${place}.`;
 
   return (
     <div className="mt-5 rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-8">

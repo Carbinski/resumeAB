@@ -1,7 +1,7 @@
 import type { CategoryId } from "./categories";
 import type { FieldId } from "./fields";
 
-/** Headline Elo for the résumé's own discipline, plus each discipline ladder. */
+/** One ladder's Elo. Null until that ladder has actually placed the résumé. */
 export interface FieldScore {
   elo: number | null;
   status: "placing" | "provisional" | "rated" | "error" | null;
@@ -9,7 +9,7 @@ export interface FieldScore {
 }
 
 export interface RatingSnapshot {
-  /** Elo of this résumé's discipline once it has been placed. 1000 before that. */
+  /** Elo on the shared overall ladder. 1000 until that pool has placed the résumé. */
   ratings: { overall: number };
   fields: Record<FieldId, FieldScore>;
   /** Category strength on the same Elo scale. Empty when those scores were not saved. */
@@ -22,7 +22,7 @@ export interface NeighborCard {
 }
 
 export interface Standing {
-  status: "placing" | "provisional" | "rated" | "error";
+  status: "placing" | "provisional" | "rated" | "error" | "unrated";
   message: string | null;
   band: string;
   /** Share of other placed resumes strictly below this one, rounded to 5%. */
@@ -44,7 +44,10 @@ export interface ResumeVersion extends RatingSnapshot {
   uploadedAt: string;
   /** What changed in this version, in the user's words. */
   note: string;
+  /** Standing on the résumé's major ladder. */
   standing: Standing;
+  /** Standing on the shared overall ladder. */
+  overallStanding: Standing;
 }
 
 export interface Account {
@@ -59,7 +62,7 @@ export interface Account {
 export type ConnectionState = "none" | "outgoing" | "incoming" | "connected" | "self";
 
 export interface DisciplineScore {
-  id: FieldId;
+  id: FieldId | "overall";
   label: string;
   elo: number | null;
   status: "not_rated" | "unavailable" | "provisional" | "rated";
@@ -69,6 +72,8 @@ export interface PersonCard {
   id: string;
   name: string;
   company: string | null;
+  /** The major on that account. Empty only for a profile that predates majors. */
+  discipline: FieldId | "";
   connection: ConnectionState;
   scoresPublic: boolean;
   /** Present only for an accepted connection, a public profile, or yourself. */
