@@ -14,6 +14,7 @@ import { Odometer } from "../ui/Odometer";
 import { Reveal } from "../ui/Reveal";
 import { Segmented } from "../ui/Segmented";
 import { SectionHeader } from "../ui/SectionHeader";
+import { useSectionIndex } from "./sectionIndex";
 
 function scoreOptions(majorLabel: string) {
   return [
@@ -31,6 +32,7 @@ export function Rating() {
     [scoreView, major],
   );
   const [activeId, setActiveId] = useState<string | null>(null);
+  const sectionIndex = useSectionIndex("rating");
 
   const chartVersions = history.filter((version) => scoreOf(version) != null);
   const ladderCopy =
@@ -38,31 +40,7 @@ export function Rating() {
       ? "This score is the shared ladder. The comparison names no major. Move across the line, click a point to hold it, and click that point again to let go."
       : `This score is the ${title.toLowerCase()} ladder, shared by everyone in that major. Move across the line, click a point to hold it, and click that point again to let go.`;
 
-  if (history.length === 0) {
-    return (
-      <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
-        <SectionHeader
-          index="02"
-          label="Your rating"
-          title={
-            <>
-              Your ELO, <em className="text-clay">over time.</em>
-            </>
-          }
-        >
-          Upload a resume and it is rated overall and on your major, eight matchups each.
-        </SectionHeader>
-        <div className="mt-8">
-          <Segmented
-            label="Score"
-            options={scoreOptions(viewTitle("major", major))}
-            value={scoreView}
-            onChange={setScoreView}
-          />
-        </div>
-      </section>
-    );
-  }
+  if (history.length === 0) return null;
 
   const active = history.find((v) => v.id === activeId) ?? history[history.length - 1];
   const index = history.findIndex((v) => v.id === active.id);
@@ -79,7 +57,7 @@ export function Rating() {
   return (
     <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
       <SectionHeader
-        index="02"
+        index={sectionIndex}
         label="Your rating"
         title={<em className="text-clay">{title}</em>}
       >

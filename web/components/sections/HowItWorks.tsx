@@ -3,8 +3,10 @@
 import { motion } from "motion/react";
 import { CATEGORIES } from "@/lib/categories";
 import { useLadder } from "../LadderProvider";
+import { Button } from "../ui/Button";
 import { EASE, Reveal } from "../ui/Reveal";
 import { SectionHeader } from "../ui/SectionHeader";
+import { useSectionIndex } from "./sectionIndex";
 
 export function Marquee() {
   const items = CATEGORIES.map((c) => c.label);
@@ -146,12 +148,14 @@ const STEPS = [
 ];
 
 export function HowItWorks() {
-  const { user, hasLiveVersion } = useLadder();
+  const { user, hasLiveVersion, pickFile } = useLadder();
+  const sectionIndex = useSectionIndex("how");
   if (user && hasLiveVersion) return null;
+  const awaitingResume = user != null && !hasLiveVersion;
   return (
     <section id="how" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
       <SectionHeader
-        index="01"
+        index={sectionIndex}
         label="How it works"
         title={
           <>
@@ -171,6 +175,11 @@ export function HowItWorks() {
               </div>
               <h3 className="font-display mt-8 text-[2rem] leading-none text-ink">{s.title}</h3>
               <p className="mt-3 text-[0.95rem] leading-relaxed text-olive">{s.body}</p>
+              {awaitingResume && s.n === "01" ? (
+                <Button type="button" className="mt-6" onClick={pickFile}>
+                  Upload resume
+                </Button>
+              ) : null}
             </div>
           </Reveal>
         ))}

@@ -14,6 +14,7 @@ import { Duels, Verdict } from "../Results";
 import { Button, Magnetic } from "../ui/Button";
 import { EASE, Reveal } from "../ui/Reveal";
 import { SectionHeader } from "../ui/SectionHeader";
+import { useSectionIndex } from "./sectionIndex";
 import { Segmented } from "../ui/Segmented";
 import { StepTicker } from "../ui/StepTicker";
 
@@ -79,10 +80,10 @@ function scoreMissing(a: ResumeVersion, b: ResumeVersion, role: JudgeRole): bool
   return placedRoleScore(a, role) == null || placedRoleScore(b, role) == null;
 }
 
-function LabHeader({ children }: { children: React.ReactNode }) {
+function LabHeader({ index, children }: { index: string; children: React.ReactNode }) {
   return (
     <SectionHeader
-      index="04"
+      index={index}
       label="A/B lab"
       title={<>Change one thing. <em className="text-clay">See if it worked.</em></>}
     >
@@ -171,14 +172,9 @@ export function Lab() {
   const [phase, setPhase] = useState<Phase>("setup");
   const [result, setResult] = useState<CompareResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const sectionIndex = useSectionIndex("lab");
 
-  if (!current) {
-    return (
-      <section id="lab" className={SECTION}>
-        <LabHeader>Upload two versions and Ladder weighs them head to head.</LabHeader>
-      </section>
-    );
-  }
+  if (!current) return null;
 
   const labVersions = history;
   const libraryIds = new Set(labVersions.map((version) => version.id));
@@ -247,7 +243,7 @@ export function Lab() {
 
   return (
     <section id="lab" className={SECTION}>
-      <LabHeader>
+      <LabHeader index={sectionIndex}>
         {demo
           ? "Put your current resume on one side and the edited version on the other. Ladder weighs them head to head, on six qualities."
           : "A run judges this pair overall or for your major, without moving the ladder. Upload a new résumé from the top of the page."}

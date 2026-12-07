@@ -642,9 +642,9 @@ class Store:
             return _resume(row) if row else None
 
     def search_people(self, viewer_id: str, query: str, *, limit: int = 20) -> list[User]:
-        """Name search. Email is never selected into the response."""
+        """Name search. A blank query matches no one. Email is never selected into the response."""
         cleaned = strip_controls(query)
-        if len(cleaned) < 2:
+        if not cleaned:
             return []
         escaped = cleaned.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         with self._lock:

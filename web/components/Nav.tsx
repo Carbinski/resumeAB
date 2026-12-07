@@ -25,7 +25,9 @@ export function Wordmark({ className }: { className?: string }) {
 }
 
 export function Nav() {
-  const { user } = useLadder();
+  const { user, hasLiveVersion } = useLadder();
+  const links =
+    user && !hasLiveVersion ? LINKS.filter((link) => link.href === "#top" || link.href === "#people") : LINKS;
   const [open, setOpen] = useState(false);
   const signedIn = !!user;
   const [trackedSignIn, setTrackedSignIn] = useState(signedIn);
@@ -62,7 +64,7 @@ export function Nav() {
       <div ref={wrapRef} className="relative w-full max-w-[38rem]">
         <div className="glass rounded-full px-1.5 py-1.5 sm:px-2">
           <ul className="flex items-center gap-0.5 sm:gap-1">
-            {LINKS.map((l) => (
+            {links.map((l) => (
               <li key={l.href} className="flex min-w-0 flex-1">
                 <a href={l.href} className={itemClass}>
                   {l.label}

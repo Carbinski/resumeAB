@@ -105,7 +105,7 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
   return (
     <div
       id={id}
-      className="absolute top-[calc(100%+0.5rem)] right-0 z-50 max-h-[min(34rem,calc(100vh-5.5rem))] w-full overflow-y-auto rounded-[28px] border border-bark/10 bg-cream p-5 shadow-[0_24px_60px_-28px_rgba(42,34,28,0.45)]"
+      className="absolute top-[calc(100%+0.5rem)] right-0 z-50 max-h-[calc(100dvh-5.5rem)] w-full overflow-y-auto rounded-[28px] border border-bark/10 bg-cream p-5 shadow-[0_24px_60px_-28px_rgba(42,34,28,0.45)]"
     >
       <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">Profile</p>
       <h2 className="font-display mt-2 text-[1.8rem] leading-none text-ink">{user.nameOnResume}</h2>

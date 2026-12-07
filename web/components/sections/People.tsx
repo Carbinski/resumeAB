@@ -9,11 +9,12 @@ import {
   requestConnection,
   searchPeople,
 } from "@/lib/api";
-import { fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
-import type { ConnectionLists, PersonCard } from "@/lib/types";
+import { FIELDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
+import type { ConnectionLists, DisciplineScore, PersonCard } from "@/lib/types";
 import { useLadder } from "../LadderProvider";
 import { Button } from "../ui/Button";
 import { SectionHeader } from "../ui/SectionHeader";
+import { useSectionIndex } from "./sectionIndex";
 import { Segmented } from "../ui/Segmented";
 
 const emptyLists: ConnectionLists = { incoming: [], outgoing: [], connected: [] };
@@ -59,19 +60,40 @@ function sampleStanding(person: PersonCard): string {
   return "Private";
 }
 
-type PeopleView = "overall" | "major";
+type PeopleView = "overall" | FieldId;
 
-function personMajor(person: PersonCard): FieldId {
-  return isFieldId(person.discipline) ? person.discipline : "software";
+const PAGE_SIZE = 5;
+
+const SCORE_VIEWS: { id: PeopleView; label: string }[] = [
+  { id: "overall", label: "All majors" },
+  ...FIELDS.map((field) => ({ id: field.id, label: field.label })),
+];
+
+/** A placed Elo. Missing, unrated, and unavailable scores do not count. */
+function placedScore(person: PersonCard, id: FieldId): DisciplineScore | null {
+  const score = person.scores?.find((item) => item.id === id);
+  if (!score || score.elo == null) return null;
+  if (score.status !== "rated" && score.status !== "provisional") return null;
+  return score;
+}
+
+/** All majors uses the major on that account. A chosen major uses that ladder. */
+function majorScore(person: PersonCard, view: PeopleView): DisciplineScore | null {
+  if (view === "overall") {
+    return isFieldId(person.discipline) ? placedScore(person, person.discipline) : null;
+  }
+  return placedScore(person, view);
 }
 
 function scoreLine(person: PersonCard, view: PeopleView): string {
-  const major = personMajor(person);
-  const label = view === "overall" ? "Overall" : fieldLabel(major);
   if (!person.scores) return "Scores stay private until you connect";
-  const score = person.scores.find((item) => item.id === (view === "overall" ? "overall" : major));
-  if (!score || score.status === "not_rated") return `${label}: Not rated`;
-  if (score.elo == null || score.status === "unavailable") return `${label}: Not available`;
+  const score = majorScore(person, view);
+  const label = score
+    ? score.label
+    : view === "overall"
+      ? fieldLabel(person.discipline)
+      : fieldLabel(view);
+  if (!score || score.elo == null) return `${label}: Not rated`;
   const value = score.status === "provisional" ? `${score.elo} · provisional` : String(score.elo);
   return `${label}: ${value}`;
 }
@@ -133,8 +155,18 @@ function PersonRow({
   );
 }
 
+function byElo(view: PeopleView) {
+  return (a: PersonCard, b: PersonCard) => {
+    const left = majorScore(a, view)?.elo ?? 0;
+    const right = majorScore(b, view)?.elo ?? 0;
+    if (right !== left) return right - left;
+    return a.name.localeCompare(b.name);
+  };
+}
+
 export function People() {
   const { user } = useLadder();
+  const sectionIndex = useSectionIndex("people");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PersonCard[]>([]);
   const [lists, setLists] = useState<ConnectionLists>(emptyLists);
@@ -181,7 +213,7 @@ export function People() {
     try {
       await action();
       await refresh();
-      if (searched && query.trim().length >= 2) setResults(await searchPeople(query.trim()));
+      if (query.trim()) setResults(await searchPeople(query.trim()));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not update that connection.");
     } finally {
@@ -189,23 +221,39 @@ export function People() {
     }
   };
 
-  const search = async () => {
-    if (!user) {
-      setError("Sign in to find people.");
+  useEffect(() => {
+    if (!user) return;
+    const q = query.trim();
+    if (!q) {
+      setResults([]);
+      setSearched(false);
       return;
     }
-    if (query.trim().length < 2) {
-      setError("Type at least two letters of their name.");
-      return;
-    }
-    setError(null);
-    try {
-      setResults(await searchPeople(query.trim()));
-      setSearched(true);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not search.");
-    }
-  };
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      searchPeople(q)
+        .then((next) => {
+          if (cancelled) return;
+          setResults(next);
+          setSearched(true);
+        })
+        .catch((caught: unknown) => {
+          if (cancelled) return;
+          setError(caught instanceof Error ? caught.message : "Could not search.");
+        });
+    }, 200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query, user]);
+
+  const connected = lists.connected
+    .filter((person) => majorScore(person, view) != null)
+    .sort(byElo(view));
+  const visibleResults = results.filter(
+    (person) => person.scores == null || majorScore(person, view) != null,
+  );
 
   const rowProps = {
     view,
@@ -219,7 +267,7 @@ export function People() {
   return (
     <section id="people" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 pb-20 sm:px-8 md:pb-28">
       <SectionHeader
-        index="03"
+        index={sectionIndex}
         label="People"
         title={
           <>
@@ -228,56 +276,58 @@ export function People() {
         }
       >
         Search by the name on their résumé. A private account still appears, so you can
-        connect, and their scores stay hidden. You see overall and major scores for a
-        connection, and for anyone who made their scores public. Quality scores stay private.
+        connect, and their scores stay hidden. A connection shows the Elo for the major
+        on their account. Choose a major to keep only people who have a score there.
+        Quality scores stay private.
       </SectionHeader>
 
       {user ? (
         <div className="mt-10 grid gap-8">
-          <form
-            className="flex flex-wrap gap-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void search();
-            }}
-          >
-            <label className="min-w-[16rem] flex-1 text-[0.78rem] text-olive">
-              Find by name
-              <input
-                className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Name on their résumé"
-              />
-            </label>
-            <Button type="submit" className="self-end">
-              Search
-            </Button>
-          </form>
+          <label className="block text-[0.78rem] text-olive">
+            Find by name
+            <input
+              className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Name on their résumé"
+              autoComplete="off"
+            />
+          </label>
 
           <Segmented
+            className="w-full"
             label="Score to show"
-            options={[
-              { id: "overall", label: "Overall" },
-              { id: "major", label: "Major" },
-            ]}
+            options={SCORE_VIEWS}
             value={view}
             onChange={setView}
           />
 
-          {results.length > 0 ? (
+          {visibleResults.length > 0 ? (
             <ul className="grid gap-3">
-              {results.map((person) => (
+              {visibleResults.map((person) => (
                 <PersonRow key={person.id} person={person} {...rowProps} busy={busyId === person.id || busyId != null} />
               ))}
             </ul>
           ) : searched ? (
-            <p className="text-[0.9rem] text-olive">No one with that name.</p>
+            <p className="text-[0.9rem] text-olive">
+              {results.length > 0 ? `No one with a ${majorLabel(view)} score.` : "No one with that name."}
+            </p>
           ) : null}
 
+          <ConnectionGroup
+            key={view}
+            title="Connections"
+            people={connected}
+            empty={
+              lists.connected.length === 0
+                ? "No connections yet."
+                : `No connections with a ${majorLabel(view)} score.`
+            }
+            pageSize={PAGE_SIZE}
+            {...rowProps}
+          />
           <ConnectionGroup title="Requests" people={lists.incoming} empty="No incoming requests." {...rowProps} />
           <ConnectionGroup title="Waiting" people={lists.outgoing} empty="No requests waiting on someone else." {...rowProps} />
-          <ConnectionGroup title="Connections" people={lists.connected} empty="No connections yet." {...rowProps} />
         </div>
       ) : (
         <SamplePeople />
@@ -296,7 +346,9 @@ function SamplePeople() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<PeopleView>("overall");
   const needle = query.trim().toLowerCase();
-  const people = SAMPLE_PEOPLE.filter((person) => person.name.toLowerCase().includes(needle));
+  const named = SAMPLE_PEOPLE.filter((person) => person.name.toLowerCase().includes(needle));
+  const people =
+    view === "overall" ? named : named.filter((person) => majorScore(person, view) != null);
 
   return (
     <div className="mt-10 grid gap-8">
@@ -318,17 +370,17 @@ function SamplePeople() {
       </form>
 
       <Segmented
+        className="w-full"
         label="Score to show"
-        options={[
-          { id: "overall", label: "Overall" },
-          { id: "major", label: "Major" },
-        ]}
+        options={SCORE_VIEWS}
         value={view}
         onChange={setView}
       />
 
       {people.length === 0 ? (
-        <p className="text-[0.9rem] text-olive">No one with that name.</p>
+        <p className="text-[0.9rem] text-olive">
+          {named.length > 0 ? `No one with a ${majorLabel(view)} score.` : "No one with that name."}
+        </p>
       ) : (
         <ul className="grid gap-3">
           {people.map((person) => (
@@ -352,15 +404,21 @@ function SamplePeople() {
   );
 }
 
+function majorLabel(view: PeopleView): string {
+  return view === "overall" ? "major" : fieldLabel(view).toLowerCase();
+}
+
 function ConnectionGroup({
   title,
   people,
   empty,
+  pageSize,
   ...rowProps
 }: {
   title: string;
   people: PersonCard[];
   empty: string;
+  pageSize?: number;
   view: PeopleView;
   busy: boolean;
   onConnect: (id: string) => void;
@@ -368,17 +426,43 @@ function ConnectionGroup({
   onDecline: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
+  const [page, setPage] = useState(0);
+  const pages = pageSize ? Math.max(1, Math.ceil(people.length / pageSize)) : 1;
+  const current = Math.min(page, pages - 1);
+  if (current !== page) setPage(current);
+  const shown = pageSize ? people.slice(current * pageSize, (current + 1) * pageSize) : people;
+
   return (
     <div>
       <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">{title}</p>
       {people.length === 0 ? (
         <p className="mt-3 text-[0.9rem] text-olive">{empty}</p>
       ) : (
-        <ul className="mt-3 grid gap-3">
-          {people.map((person) => (
-            <PersonRow key={person.id} person={person} {...rowProps} />
-          ))}
-        </ul>
+        <>
+          <ul className="mt-3 grid gap-3">
+            {shown.map((person) => (
+              <PersonRow key={person.id} person={person} {...rowProps} />
+            ))}
+          </ul>
+          {pageSize && people.length > pageSize ? (
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <Button type="button" variant="outline" disabled={current === 0} onClick={() => setPage(current - 1)}>
+                Previous
+              </Button>
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+                {current + 1} / {pages}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={current >= pages - 1}
+                onClick={() => setPage(current + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   );
