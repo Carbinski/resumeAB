@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   acceptConnection,
   declineConnection,
@@ -98,6 +98,64 @@ function scoreLine(person: PersonCard, view: PeopleView): string {
   return `${label}: ${value}`;
 }
 
+function RemoveConnection({ busy, onRemove }: { busy: boolean; onRemove: () => void }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const removeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    removeRef.current?.focus();
+    const close = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        className="px-1 text-[0.95rem] tracking-[0.2em] text-olive transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label="Connection actions"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        disabled={busy}
+        onClick={() => setOpen((value) => !value)}
+      >
+        ...
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 z-20 mt-2 min-w-44 rounded-2xl border border-bark/10 bg-cream p-1.5 shadow-[0_16px_40px_-24px_rgba(42,34,28,0.45)]"
+        >
+          <button
+            ref={removeRef}
+            type="button"
+            role="menuitem"
+            className="w-full rounded-xl px-3 py-2 text-left text-[0.92rem] text-ink hover:bg-white/70"
+            onClick={() => {
+              setOpen(false);
+              onRemove();
+            }}
+          >
+            Remove connection
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function PersonRow({
   person,
   view,
@@ -146,9 +204,7 @@ function PersonRow({
           </Button>
         ) : null}
         {person.connection === "connected" ? (
-          <Button type="button" variant="outline" disabled={busy} onClick={() => onRemove(person.id)}>
-            Remove
-          </Button>
+          <RemoveConnection busy={busy} onRemove={() => onRemove(person.id)} />
         ) : null}
       </div>
     </li>
@@ -167,7 +223,8 @@ function byElo(view: PeopleView) {
 export function People() {
   const { user } = useLadder();
   const sectionIndex = useSectionIndex("people");
-  const [query, setQuery] = useState("");
+  const [connectionQuery, setConnectionQuery] = useState("");
+  const [addQuery, setAddQuery] = useState("");
   const [results, setResults] = useState<PersonCard[]>([]);
   const [lists, setLists] = useState<ConnectionLists>(emptyLists);
   const [view, setView] = useState<PeopleView>("overall");
@@ -180,7 +237,8 @@ export function People() {
     setSearchAccount(account);
     setResults([]);
     setSearched(false);
-    setQuery("");
+    setConnectionQuery("");
+    setAddQuery("");
   }
 
   const refresh = async () => {
@@ -213,7 +271,7 @@ export function People() {
     try {
       await action();
       await refresh();
-      if (query.trim()) setResults(await searchPeople(query.trim()));
+      if (addQuery.trim()) setResults(await searchPeople(addQuery.trim()));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not update that connection.");
     } finally {
@@ -223,7 +281,7 @@ export function People() {
 
   useEffect(() => {
     if (!user) return;
-    const q = query.trim();
+    const q = addQuery.trim();
     if (!q) {
       setResults([]);
       setSearched(false);
@@ -246,14 +304,19 @@ export function People() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, user]);
+  }, [addQuery, user]);
 
-  const connected = lists.connected
-    .filter((person) => majorScore(person, view) != null)
-    .sort(byElo(view));
-  const visibleResults = results.filter(
-    (person) => person.scores == null || majorScore(person, view) != null,
-  );
+  const connectionNeedle = connectionQuery.trim().toLowerCase();
+  const scored = lists.connected.filter((person) => majorScore(person, view) != null).sort(byElo(view));
+  const connected = connectionNeedle
+    ? scored.filter((person) => person.name.toLowerCase().includes(connectionNeedle))
+    : scored;
+  const connectionEmpty =
+    lists.connected.length === 0
+      ? "No connections yet."
+      : scored.length === 0
+        ? `No connections with a ${majorLabel(view)} score.`
+        : "No connections with that name.";
 
   const rowProps = {
     view,
@@ -275,25 +338,14 @@ export function People() {
           </>
         }
       >
-        Search by the name on their résumé. A private account still appears, so you can
-        connect, and their scores stay hidden. A connection shows the Elo for the major
-        on their account. Choose a major to keep only people who have a score there.
-        Quality scores stay private.
+        Choose a major, then search the people you are connected with. A connection shows
+        the Elo for the major on their account. To add someone, search under requests and
+        waiting. A private account still appears, so you can connect, and their scores stay
+        hidden. Quality scores stay private.
       </SectionHeader>
 
       {user ? (
         <div className="mt-10 grid gap-8">
-          <label className="block text-[0.78rem] text-olive">
-            Find by name
-            <input
-              className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Name on their résumé"
-              autoComplete="off"
-            />
-          </label>
-
           <Segmented
             className="w-full"
             label="Score to show"
@@ -302,32 +354,63 @@ export function People() {
             onChange={setView}
           />
 
-          {visibleResults.length > 0 ? (
-            <ul className="grid gap-3">
-              {visibleResults.map((person) => (
-                <PersonRow key={person.id} person={person} {...rowProps} busy={busyId === person.id || busyId != null} />
-              ))}
-            </ul>
-          ) : searched ? (
-            <p className="text-[0.9rem] text-olive">
-              {results.length > 0 ? `No one with a ${majorLabel(view)} score.` : "No one with that name."}
-            </p>
-          ) : null}
+          <label className="block text-[0.78rem] text-olive">
+            Search connections
+            <input
+              className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
+              value={connectionQuery}
+              onChange={(event) => setConnectionQuery(event.target.value)}
+              placeholder="Name on their résumé"
+              autoComplete="off"
+            />
+          </label>
 
           <ConnectionGroup
-            key={view}
+            key={`${view}:${connectionNeedle}`}
             title="Connections"
             people={connected}
-            empty={
-              lists.connected.length === 0
-                ? "No connections yet."
-                : `No connections with a ${majorLabel(view)} score.`
-            }
+            empty={connectionEmpty}
             pageSize={PAGE_SIZE}
             {...rowProps}
           />
-          <ConnectionGroup title="Requests" people={lists.incoming} empty="No incoming requests." {...rowProps} />
-          <ConnectionGroup title="Waiting" people={lists.outgoing} empty="No requests waiting on someone else." {...rowProps} />
+
+          <div className="grid gap-8 border-t border-bark/10 pt-8">
+            <label className="block text-[0.78rem] text-olive">
+              Add a connection
+              <input
+                className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
+                value={addQuery}
+                onChange={(event) => setAddQuery(event.target.value)}
+                placeholder="Name on their résumé"
+                autoComplete="off"
+              />
+            </label>
+
+            {searched ? (
+              <ConnectionGroup
+                key={addQuery.trim()}
+                people={results}
+                empty="No one with that name."
+                pageSize={PAGE_SIZE}
+                {...rowProps}
+              />
+            ) : null}
+
+            <ConnectionGroup
+              title="Requests"
+              people={lists.incoming}
+              empty="No incoming requests."
+              pageSize={PAGE_SIZE}
+              {...rowProps}
+            />
+            <ConnectionGroup
+              title="Waiting"
+              people={lists.outgoing}
+              empty="No requests waiting on someone else."
+              pageSize={PAGE_SIZE}
+              {...rowProps}
+            />
+          </div>
         </div>
       ) : (
         <SamplePeople />
@@ -352,23 +435,6 @@ function SamplePeople() {
 
   return (
     <div className="mt-10 grid gap-8">
-      <form
-        className="flex flex-wrap gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-        }}
-      >
-        <label className="min-w-[16rem] flex-1 text-[0.78rem] text-olive">
-          Find by name
-          <input
-            className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Name on their résumé"
-          />
-        </label>
-      </form>
-
       <Segmented
         className="w-full"
         label="Score to show"
@@ -376,6 +442,16 @@ function SamplePeople() {
         value={view}
         onChange={setView}
       />
+
+      <label className="block text-[0.78rem] text-olive">
+        Search connections
+        <input
+          className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Name on their résumé"
+        />
+      </label>
 
       {people.length === 0 ? (
         <p className="text-[0.9rem] text-olive">
@@ -415,7 +491,7 @@ function ConnectionGroup({
   pageSize,
   ...rowProps
 }: {
-  title: string;
+  title?: string;
   people: PersonCard[];
   empty: string;
   pageSize?: number;
@@ -434,12 +510,14 @@ function ConnectionGroup({
 
   return (
     <div>
-      <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">{title}</p>
+      {title ? (
+        <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">{title}</p>
+      ) : null}
       {people.length === 0 ? (
-        <p className="mt-3 text-[0.9rem] text-olive">{empty}</p>
+        <p className={title ? "mt-3 text-[0.9rem] text-olive" : "text-[0.9rem] text-olive"}>{empty}</p>
       ) : (
         <>
-          <ul className="mt-3 grid gap-3">
+          <ul className={title ? "mt-3 grid gap-3" : "grid gap-3"}>
             {shown.map((person) => (
               <PersonRow key={person.id} person={person} {...rowProps} />
             ))}
