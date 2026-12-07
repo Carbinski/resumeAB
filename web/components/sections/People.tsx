@@ -12,11 +12,52 @@ import {
 import { fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
 import type { ConnectionLists, PersonCard } from "@/lib/types";
 import { useLadder } from "../LadderProvider";
-import { Button, buttonClass } from "../ui/Button";
+import { Button } from "../ui/Button";
 import { SectionHeader } from "../ui/SectionHeader";
 import { Segmented } from "../ui/Segmented";
 
 const emptyLists: ConnectionLists = { incoming: [], outgoing: [], connected: [] };
+
+const SAMPLE_PEOPLE: PersonCard[] = [
+  {
+    id: "sample-maya-chen",
+    name: "Maya Chen",
+    company: "Northwind",
+    discipline: "software",
+    connection: "connected",
+    scoresPublic: false,
+    scores: [
+      { id: "overall", label: "Overall", elo: 1184, status: "rated" },
+      { id: "software", label: fieldLabel("software"), elo: 1144, status: "rated" },
+    ],
+  },
+  {
+    id: "sample-luis-ortega",
+    name: "Luis Ortega",
+    company: "Harbor Labs",
+    discipline: "software",
+    connection: "none",
+    scoresPublic: true,
+    scores: [
+      { id: "overall", label: "Overall", elo: 1096, status: "rated" },
+      { id: "software", label: fieldLabel("software"), elo: 1056, status: "rated" },
+    ],
+  },
+  {
+    id: "sample-priya-shah",
+    name: "Priya Shah",
+    company: "Fieldnote",
+    discipline: "software",
+    connection: "none",
+    scoresPublic: false,
+  },
+];
+
+function sampleStanding(person: PersonCard): string {
+  if (person.connection === "connected") return "Connected";
+  if (person.scoresPublic) return "Public";
+  return "Private";
+}
 
 type PeopleView = "overall" | "major";
 
@@ -189,16 +230,6 @@ export function People() {
         Search by the name on their résumé. A private account still appears, so you can
         connect, and their scores stay hidden. You see overall and major scores for a
         connection, and for anyone who made their scores public. Quality scores stay private.
-        {!user ? (
-          <div className="mt-6">
-            <a href="#account" className={buttonClass("ink")}>
-              Sign in
-            </a>
-            <p className="mt-3 text-[0.95rem] leading-relaxed">
-              Sign in to search, connect, and see a public or connected score.
-            </p>
-          </div>
-        ) : null}
       </SectionHeader>
 
       {user ? (
@@ -248,7 +279,9 @@ export function People() {
           <ConnectionGroup title="Waiting" people={lists.outgoing} empty="No requests waiting on someone else." {...rowProps} />
           <ConnectionGroup title="Connections" people={lists.connected} empty="No connections yet." {...rowProps} />
         </div>
-      ) : null}
+      ) : (
+        <SamplePeople />
+      )}
 
       {error ? (
         <p role="alert" className="mt-4 text-[0.9rem] text-clay">
@@ -256,6 +289,66 @@ export function People() {
         </p>
       ) : null}
     </section>
+  );
+}
+
+function SamplePeople() {
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState<PeopleView>("overall");
+  const needle = query.trim().toLowerCase();
+  const people = SAMPLE_PEOPLE.filter((person) => person.name.toLowerCase().includes(needle));
+
+  return (
+    <div className="mt-10 grid gap-8">
+      <form
+        className="flex flex-wrap gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <label className="min-w-[16rem] flex-1 text-[0.78rem] text-olive">
+          Find by name
+          <input
+            className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Name on their résumé"
+          />
+        </label>
+      </form>
+
+      <Segmented
+        label="Score to show"
+        options={[
+          { id: "overall", label: "Overall" },
+          { id: "major", label: "Major" },
+        ]}
+        value={view}
+        onChange={setView}
+      />
+
+      {people.length === 0 ? (
+        <p className="text-[0.9rem] text-olive">No one with that name.</p>
+      ) : (
+        <ul className="grid gap-3">
+          {people.map((person) => (
+            <li
+              key={person.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream/70 px-4 py-3"
+            >
+              <div className="min-w-0">
+                <p className="text-[0.98rem] text-ink">{person.name}</p>
+                <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
+                <p className="mt-1 font-mono text-[0.78rem] text-taupe">{scoreLine(person, view)}</p>
+              </div>
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+                {sampleStanding(person)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

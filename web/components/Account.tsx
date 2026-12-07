@@ -136,7 +136,7 @@ export function Account() {
 }
 
 function SignupCard() {
-  const { setUser, offline, refresh, demo } = useLadder();
+  const { setUser, offline, refresh } = useLadder();
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -146,22 +146,7 @@ function SignupCard() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const blockDemo = (message: string) => {
-    if (!demo) return false;
-    setError(message);
-    return true;
-  };
-
   const submit = async () => {
-    if (
-      blockDemo(
-        mode === "login"
-          ? "Leave sample history before logging in."
-          : "Leave sample history before creating an account.",
-      )
-    ) {
-      return;
-    }
     if (password.length < 8) {
       setError("Use at least 8 characters.");
       return;
@@ -203,11 +188,6 @@ function SignupCard() {
         {offline ? (
           <p className="mt-3 text-[0.86rem] text-clay" role="status">
             The rating service is not running.
-          </p>
-        ) : null}
-        {demo ? (
-          <p className="mt-3 text-[0.86rem] text-olive" role="status">
-            Sample history. Creating an account, logging in, and deleting stay off until you leave it.
           </p>
         ) : null}
 

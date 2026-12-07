@@ -3,7 +3,7 @@
 import { scaleLinear, scaleTime } from "d3-scale";
 import { area, curveMonotoneX, line } from "d3-shape";
 import { motion, useInView } from "motion/react";
-import { useId, useMemo, useRef } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { ELO_CENTER, formatDelta } from "@/lib/elo";
 import { formatDate } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
@@ -26,6 +26,7 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
   const inView = useInView(wrapRef, { once: true, margin: "0px 0px -15% 0px" });
   const gradId = useId().replace(/:/g, "");
   const svgRef = useRef<SVGSVGElement>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
 
   const compact = width < 520;
   const height = compact ? 290 : 380;
@@ -88,26 +89,46 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
   const ticks = y.ticks(4);
   const showCenter = ELO_CENTER > y.domain()[0] && ELO_CENTER < y.domain()[1];
 
-  const nearest = (clientX: number) => {
+  const nearestId = (clientX: number): string | null => {
     const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!rect || plotted.length === 0) return null;
     const cursor = clientX - rect.left;
     let best = plotted[0];
     let bestDistance = Infinity;
-    for (const v of plotted) {
-      const d = Math.abs(px(v) - cursor);
-      if (d < bestDistance) {
-        best = v;
-        bestDistance = d;
+    for (const version of plotted) {
+      const distance = Math.abs(px(version) - cursor);
+      if (distance < bestDistance) {
+        best = version;
+        bestDistance = distance;
       }
     }
-    if (best) onActive(best.id);
+    return best?.id ?? null;
+  };
+
+  const follow = (clientX: number) => {
+    if (pinnedId) return;
+    const id = nearestId(clientX);
+    if (id) onActive(id);
+  };
+
+  const togglePin = (clientX: number) => {
+    const id = nearestId(clientX);
+    if (!id) return;
+    if (pinnedId === id) {
+      setPinnedId(null);
+      onActive(id);
+      return;
+    }
+    setPinnedId(id);
+    onActive(id);
   };
 
   const step = (dir: 1 | -1) => {
     const i = plotted.findIndex((v) => v.id === active.id);
     const next = plotted[Math.min(plotted.length - 1, Math.max(0, i + dir))];
-    if (next) onActive(next.id);
+    if (!next) return;
+    if (pinnedId) setPinnedId(next.id);
+    onActive(next.id);
   };
 
   const tipW = Math.min(220, Math.max(140, width - 16));
@@ -126,8 +147,14 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
         aria-label={`${seriesLabel} ELO across ${plotted.length} resume versions. Currently ${activeScore} at ${active.label}.`}
         tabIndex={0}
         className="touch-pan-y outline-offset-8"
-        onPointerMove={(e) => nearest(e.clientX)}
-        onPointerLeave={() => onActive(null)}
+        onPointerMove={(e) => {
+          if (e.pointerType === "touch") return;
+          follow(e.clientX);
+        }}
+        onPointerLeave={() => {
+          if (!pinnedId) onActive(null);
+        }}
+        onClick={(e) => togglePin(e.clientX)}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") {
             e.preventDefault();
@@ -137,7 +164,6 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
             step(1);
           }
         }}
-        onBlur={() => onActive(null)}
       >
         <defs>
           <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
@@ -180,14 +206,6 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
               strokeDasharray="2 5"
               strokeLinecap="round"
             />
-            <text
-              x={width - m.right}
-              y={y(ELO_CENTER) - 8}
-              textAnchor="end"
-              className="fill-olive text-[10px] uppercase tracking-[0.14em]"
-            >
-              Average resume
-            </text>
           </g>
         )}
 

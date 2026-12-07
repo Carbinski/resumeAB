@@ -23,7 +23,7 @@ function profileFrom(user: Account | null): {
 }
 
 export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }) {
-  const { user, setUser, signOut, demo } = useLadder();
+  const { user, setUser, signOut } = useLadder();
   const initial = profileFrom(user);
   const [nameOnResume, setNameOnResume] = useState(initial.nameOnResume);
   const [company, setCompany] = useState(initial.company);
@@ -47,12 +47,6 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
 
   if (!user) return null;
 
-  const blockDemo = (message: string) => {
-    if (!demo) return false;
-    setError(message);
-    return true;
-  };
-
   const run = async (action: () => Promise<void>, fallback: string) => {
     setBusy(true);
     setError(null);
@@ -66,7 +60,6 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
   };
 
   const saveProfile = async () => {
-    if (blockDemo("Leave sample history before changing your account.")) return;
     if (!isFieldId(discipline)) {
       setError("Pick a major from the list.");
       return;
@@ -77,7 +70,6 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
   };
 
   const toggleScores = async () => {
-    if (blockDemo("Leave sample history before changing your account.")) return;
     const next = !scoresPublic;
     await run(async () => {
       const account = await setScoresPublic(next);
@@ -88,7 +80,6 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
 
   const leave = async () => {
     if (busy) return;
-    if (blockDemo("Leave sample history before logging out.")) return;
     setBusy(true);
     setError(null);
     setLogoutFailed(false);
@@ -104,7 +95,6 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
   };
 
   const remove = async () => {
-    if (blockDemo("Leave sample history before deleting an account.")) return;
     await run(async () => {
       await deleteAccount();
       signOut();
@@ -124,11 +114,6 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
         Company and major are copied onto the next upload. A résumé already stored keeps the
         major it was placed with.
       </p>
-      {demo ? (
-        <p className="mt-3 text-[0.86rem] text-olive" role="status">
-          Sample history. Saving, logging out, and deleting stay off until you leave it.
-        </p>
-      ) : null}
       <form
         onSubmit={(event) => {
           event.preventDefault();

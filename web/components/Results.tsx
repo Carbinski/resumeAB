@@ -33,12 +33,14 @@ export function Verdict({ result }: { result: CompareResult }) {
       </>
     ) : (
       <>
-        Too close to <em className="text-clay">call.</em>
+        <em className="text-clay">Tossup.</em>
       </>
     );
 
-  const advice =
-    verdict === "b"
+  const sameResume = result.a.id === result.b.id;
+  const advice = sameResume
+    ? "These are the same résumé, so every matchup is even."
+    : verdict === "b"
       ? "This change helped. It is worth keeping."
       : verdict === "a"
         ? "This change cost you points. Consider reverting it."
@@ -146,7 +148,7 @@ function DuelRow({
             verdict === "tie" ? "bg-stone text-olive" : "bg-ink text-cream",
           )}
         >
-          {verdict === "tie" ? "Even" : verdict === "b" ? "B wins" : "A wins"}
+          {verdict === "tie" ? "Tossup" : verdict === "b" ? "B wins" : "A wins"}
         </span>
       </div>
 

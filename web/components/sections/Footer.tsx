@@ -1,4 +1,7 @@
+"use client";
+
 import { BRAND } from "@/lib/brand";
+import { useLadder } from "../LadderProvider";
 import { GiantWordmark } from "../GiantWordmark";
 import { Wordmark } from "../Nav";
 
@@ -11,6 +14,8 @@ const LINKS = [
 ];
 
 export function Footer() {
+  const { user, hasLiveVersion } = useLadder();
+  const links = user && hasLiveVersion ? LINKS.filter((link) => link.href !== "#how") : LINKS;
   return (
     <footer className="hairline-t relative overflow-hidden bg-peach/50">
       <div className="mx-auto grid max-w-[1180px] gap-12 px-5 pt-16 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-14 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pt-24">
@@ -26,7 +31,7 @@ export function Footer() {
             On this page
           </p>
           <ul className="mt-4 flex flex-col gap-3 text-[1rem]">
-            {LINKS.map((l) => (
+            {links.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className="text-olive transition-colors hover:text-ink">
                   {l.label}

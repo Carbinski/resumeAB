@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   motion,
+  useAnimation,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -13,7 +14,8 @@ import { BRAND } from "@/lib/brand";
 import { CATEGORIES, type CategoryDef } from "@/lib/categories";
 import { beatsAverage, formatPercent } from "@/lib/elo";
 import { fieldLabel } from "@/lib/fields";
-import { categoryElo, placedFieldScore, placedOverall, previous, viewScore, viewStanding, viewTitle } from "@/lib/ratings";
+import { categoryElo, placedOverall, previous, viewScore, viewStanding, viewTitle } from "@/lib/ratings";
+import { LIVE_WINDOW, useLiveEdits, type TickDirection } from "@/lib/useLiveEdits";
 import { useWindowFileDrop } from "@/lib/useWindowFileDrop";
 import { cn } from "@/lib/cn";
 import { Dropzone } from "../Dropzone";
@@ -30,7 +32,6 @@ const INNER = { rx: 31, ry: 37 };
 const OUTER = { rx: 43, ry: 44 };
 const CATEGORY_ANGLES = [-150, -90, -30, 30, 90, 150];
 const TABLET_SIDE_COS = Math.cos((30 * Math.PI) / 180);
-const ROLE_ANGLES = [-176, -8];
 
 function ladderSentence(source: { company: string | null }, majorLabel: string, overall: boolean): string {
   const lead = source.company ? `${majorLabel} · ${source.company}` : majorLabel;
@@ -44,63 +45,30 @@ function polar(ring: { rx: number; ry: number }, deg: number) {
   return { left: 50 + ring.rx * Math.cos(a), top: 50 + ring.ry * Math.sin(a) };
 }
 
-type TickDirection = -1 | 0 | 1;
-
-const MAX_DRIFT = 14;
-
-function wanderDirection(offset: number): 1 | -1 {
-  if (offset >= MAX_DRIFT) return -1;
-  if (offset <= -MAX_DRIFT) return 1;
-  if (offset === 0) return Math.random() < 0.5 ? 1 : -1;
-  const toward: 1 | -1 = offset > 0 ? -1 : 1;
-  const pull = Math.min(1, Math.abs(offset) / MAX_DRIFT);
-  return Math.random() < 0.32 + pull * 0.58 ? toward : toward === 1 ? -1 : 1;
-}
-
-/** Steps a hero number a few points around its real score, then pulls it back. */
-function useScoreTick(base: number | null, active: boolean, stagger: number) {
-  const reduce = useReducedMotion();
-  const ticking = active && reduce === false && base != null;
-  const [state, setState] = useState<{ base: number | null; value: number | null; direction: TickDirection }>({
-    base,
-    value: base,
-    direction: 0,
-  });
-
-  useEffect(() => {
-    if (!ticking || base == null) return;
-    let current = base;
-    let timer = 0;
-    const stepOnce = () => {
-      const offset = current - base;
-      let direction = wanderDirection(offset);
-      const points = 2 + Math.floor(Math.random() * 4);
-      let next = current + direction * points;
-      const drifted = next - base;
-      if (Math.abs(drifted) > MAX_DRIFT) {
-        next = base + Math.sign(drifted) * MAX_DRIFT;
-        const delta = next - current;
-        if (delta === 0) {
-          direction = offset > 0 ? -1 : 1;
-          next = current + direction * Math.max(2, Math.min(points, Math.abs(offset) || 2));
-        } else {
-          direction = delta > 0 ? 1 : -1;
-        }
-      }
-      current = next;
-      setState({ base, value: current, direction });
-      timer = window.setTimeout(stepOnce, 3400 + Math.random() * 1600);
-    };
-    timer = window.setTimeout(stepOnce, 700 + stagger * 640);
-    return () => window.clearTimeout(timer);
-  }, [ticking, base, stagger]);
-
-  if (!ticking || state.base !== base) return { value: base, direction: 0 as TickDirection };
-  return { value: state.value, direction: state.direction };
-}
-
-function StepArrow({ direction, size = 9 }: { direction: TickDirection; size?: number }) {
-  if (direction === 0) return null;
+function StepArrow({
+  direction,
+  size = 9,
+  flat = false,
+}: {
+  direction: TickDirection;
+  size?: number;
+  flat?: boolean;
+}) {
+  if (direction === 0) {
+    if (!flat) return null;
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 8 8"
+        role="img"
+        aria-label="unchanged"
+        className="shrink-0 text-olive"
+      >
+        <path d="M1 4h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
   const up = direction > 0;
   return (
     <svg
@@ -162,18 +130,21 @@ function OrbitChip({
   );
 }
 
+function shifted(value: number | null, shift: number): number | null {
+  return value == null ? null : value + shift;
+}
+
 function CategoryChip({
   def,
   value,
-  tick,
-  stagger,
+  direction,
+  stepped,
 }: {
   def: CategoryDef;
   value: number | null;
-  tick: boolean;
-  stagger: number;
+  direction: TickDirection;
+  stepped: boolean;
 }) {
-  const shown = useScoreTick(value, tick, stagger);
   return (
     <div className="glass flex items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3 text-[0.78rem] sm:gap-2.5 sm:pr-4 sm:text-[0.85rem]">
       <span
@@ -184,44 +155,61 @@ function CategoryChip({
       </span>
       <span className="text-ink">{def.short}</span>
       <span className="inline-flex items-center gap-1 font-mono text-[0.72rem] text-olive">
-        {shown.value == null ? "—" : Math.round(shown.value)}
-        <StepArrow direction={shown.direction} />
+        {value == null ? (
+          "—"
+        ) : (
+          <Odometer value={value} digitWidth="w-[0.62em]" />
+        )}
+        <span className="inline-flex h-2 w-2 shrink-0 items-center justify-center">
+          <StepArrow direction={value == null ? 0 : direction} size={8} flat={stepped} />
+        </span>
       </span>
     </div>
   );
 }
 
-function DisciplineChip({
-  label,
-  value,
-  tick,
-  stagger,
+function ScoreCard({
+  dragging,
+  width,
+  tickValue,
+  tickDirection,
+  tickMessage,
+  trail,
 }: {
-  label: string;
-  value: number | null;
-  tick: boolean;
-  stagger: number;
+  dragging: boolean;
+  width?: number;
+  tickValue: number | null;
+  tickDirection: TickDirection;
+  tickMessage: string | null;
+  trail: number[];
 }) {
-  const shown = useScoreTick(value, tick, stagger);
-  return (
-    <div className="flex items-center gap-2.5 whitespace-nowrap rounded-full border border-bark/15 bg-cream/60 py-1.5 pl-3 pr-4 text-[0.85rem] backdrop-blur-sm">
-      <span className="h-1.5 w-1.5 rounded-full bg-clay" />
-      <span className="text-ink">{label}</span>
-      <span className="inline-flex items-center gap-1 font-mono text-[0.72rem] text-olive">
-        {shown.value == null ? "—" : Math.round(shown.value)}
-        <StepArrow direction={shown.direction} />
-      </span>
-    </div>
-  );
-}
-
-function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
   const { history, current, user, demo, scoreView, major } = useLadder();
-  const score = current ? viewScore(current, scoreView, major) : null;
-  const tick = useScoreTick(score, demo && score != null, 0);
-  const heading = scoreView === "overall" ? "Overall ELO" : `${viewTitle(scoreView, major)} ELO`;
-  const run = current ? viewStanding(current, scoreView) : null;
+  const heroView = demo ? "overall" : scoreView;
+  const score = current ? viewScore(current, heroView, major) : null;
+  const heading = heroView === "overall" ? "Overall ELO" : `${viewTitle(heroView, major)} ELO`;
+  const run = current ? viewStanding(current, heroView) : null;
   const rating = run?.status === "placing" || run?.status === "provisional";
+  const prev = previous(history);
+  const displayed = demo && score != null && tickValue != null ? tickValue : score;
+  const ticking = demo && score != null && displayed !== score;
+  const previousScore = prev ? viewScore(prev, heroView, major) : null;
+  const settled = previousScore == null || score == null ? null : score - previousScore;
+  const delta = ticking && displayed != null && score != null ? displayed - score : settled;
+  const since = prev?.label ?? "start";
+  const readout = useAnimation();
+  const tickReady = useRef(false);
+  useEffect(() => {
+    if (!demo || score == null) return;
+    if (!tickReady.current) {
+      tickReady.current = true;
+      return;
+    }
+    void readout.start({
+      y: [6, 0],
+      opacity: [0, 1],
+      transition: { duration: 0.35, ease: EASE },
+    });
+  }, [demo, displayed, readout, score, tickMessage]);
   if (!current || score == null) {
     const empty = !current
       ? user
@@ -253,18 +241,17 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
       </motion.div>
     );
   }
-  const prev = previous(history);
-  const displayed = tick.value ?? score;
-  const previousScore = prev ? viewScore(prev, scoreView, major) : null;
-  const delta = previousScore == null ? null : score - previousScore;
+  const shown = displayed ?? score;
   const series = history.flatMap((version) => {
-    const point = viewScore(version, scoreView, major);
+    const point = viewScore(version, heroView, major);
     return point == null ? [] : [point];
   });
 
+  const liveSeries = trail.length > 0 ? [...series, ...trail].slice(-LIVE_WINDOW) : series;
+
   return (
     <motion.div
-      className="glass relative z-20 w-[min(62vw,248px)] rounded-[30px] p-4 text-center sm:p-5"
+      className="@container glass relative z-20 w-[min(62vw,248px)] rounded-[30px] p-4 text-center sm:p-5"
       style={width ? { width } : undefined}
       initial={{ opacity: 0, y: 24, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: dragging ? 1.05 : 1 }}
@@ -272,44 +259,52 @@ function ScoreCard({ dragging, width }: { dragging: boolean; width?: number }) {
     >
       <p className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-olive">
         {heading}
-        {demo ? (
-          <span className="ml-2 font-normal normal-case tracking-normal text-taupe">Sample</span>
-        ) : null}
       </p>
-      <div className="relative mt-1 inline-flex">
+      <div className="mt-1 flex items-center justify-center gap-1.5">
         <Odometer
-          value={displayed}
-          className={cn(
-            "font-display leading-none text-ink",
-            width && width < 190 ? "text-[3.1rem]" : "text-[clamp(3.6rem,10vw,5.4rem)]",
-          )}
+          value={shown}
+          className="font-display text-[clamp(2.35rem,26cqw,4.4rem)] leading-none text-ink"
         />
-        <span className="absolute top-1/2 left-full ml-2 -translate-y-1/2">
-          <StepArrow direction={tick.direction} size={16} />
+        <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center">
+          <StepArrow direction={tickDirection} size={14} />
         </span>
       </div>
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-        {delta != null ? <DeltaChip delta={delta} /> : null}
-        <span className="text-[0.74rem] text-olive">since {prev?.label ?? "start"}</span>
+      <div className="mt-2">
+        {tickMessage ? (
+          <motion.p
+            animate={readout}
+            className="text-[0.8rem] leading-snug text-ink"
+            style={{ transformOrigin: "center" }}
+          >
+            {tickMessage}
+          </motion.p>
+        ) : (
+          <motion.div
+            animate={readout}
+            className="flex flex-wrap items-center justify-center gap-2"
+            style={{ transformOrigin: "center" }}
+          >
+            {delta != null ? <DeltaChip delta={delta} /> : null}
+            <span className="text-[0.74rem] text-olive">since {since}</span>
+          </motion.div>
+        )}
       </div>
-      {series.length > 0 ? (
+      {liveSeries.length > 0 ? (
         <div className="mt-3 flex justify-center">
-          <Sparkline values={series} width={150} height={34} />
+          <Sparkline values={liveSeries} width={150} height={34} className="max-w-[150px]" />
         </div>
       ) : null}
       <p className="mt-2 hidden text-[0.74rem] leading-snug text-olive lg:block">
-        Beats the average resume {formatPercent(beatsAverage(displayed))} of the time.
+        Beats the average resume {formatPercent(beatsAverage(shown))} of the time.
       </p>
     </motion.div>
   );
 }
 
 function OrbitStage({ dragging }: { dragging: boolean }) {
-  const { current, demo, major } = useLadder();
-  const orbitScores = [
-    { id: "overall", label: "Overall", value: current ? placedOverall(current) : null },
-    { id: "major", label: fieldLabel(major), value: current ? placedFieldScore(current, major) : null },
-  ];
+  const { current, demo } = useLadder();
+  const overall = current ? placedOverall(current) : null;
+  const live = useLiveEdits(overall, demo && overall != null);
   const reduce = useReducedMotion();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -330,7 +325,6 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
   const inner = crowded
     ? { rx: (chipCenter / stageWidth * 100 - 50) / TABLET_SIDE_COS, ry: 44 }
     : INNER;
-  const categoryAngles = CATEGORY_ANGLES;
 
   return (
     <div
@@ -372,13 +366,20 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
       ) : null}
 
       <div className="absolute inset-0 flex items-center justify-center">
-        <ScoreCard dragging={dragging} width={crowded ? cardWidth : undefined} />
+        <ScoreCard
+          dragging={dragging}
+          width={crowded ? cardWidth : undefined}
+          tickValue={live.overall}
+          tickDirection={live.direction}
+          tickMessage={live.message}
+          trail={live.trail}
+        />
       </div>
 
       {CATEGORIES.map((def, i) => (
         <OrbitChip
           key={def.id}
-          pos={polar(inner, categoryAngles[i])}
+          pos={polar(inner, CATEGORY_ANGLES[i])}
           depth={14 + (i % 3) * 6}
           index={i}
           mx={mx}
@@ -386,27 +387,9 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
         >
           <CategoryChip
             def={def}
-            value={current ? categoryElo(current, def.id) : null}
-            tick={demo}
-            stagger={i + 1}
-          />
-        </OrbitChip>
-      ))}
-      {orbitScores.map((item, i) => (
-        <OrbitChip
-          key={item.id}
-          pos={polar(OUTER, ROLE_ANGLES[i])}
-          depth={26 + i * 6}
-          index={CATEGORIES.length + i}
-          mx={mx}
-          my={my}
-          className="hidden md:block"
-        >
-          <DisciplineChip
-            label={item.label}
-            value={item.value}
-            tick={demo}
-            stagger={CATEGORIES.length + i + 1}
+            value={shifted(current ? categoryElo(current, def.id) : null, live.categories[def.id])}
+            direction={live.categoryDirection[def.id]}
+            stepped={live.message != null}
           />
         </OrbitChip>
       ))}
@@ -415,10 +398,9 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
 }
 
 export function Hero() {
-  const { proposeFile, pickFile, demo, enterDemo, exitDemo, user, hasLiveVersion, current, scoreView, major } =
-    useLadder();
+  const { proposeFile, pickFile, user, hasLiveVersion, current, scoreView, major } = useLadder();
   const dragging = useWindowFileDrop((file) => proposeFile(file));
-  const signedIn = !!user && !demo;
+  const signedIn = !!user;
   const showRating = signedIn && hasLiveVersion;
 
   return (
@@ -438,16 +420,6 @@ export function Hero() {
       />
 
       <div className="relative z-10 mx-auto max-w-[1180px] px-5 pb-16 pt-32 text-center sm:px-8 md:pt-40">
-        {demo ? (
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.15 }}
-            className="mx-auto mb-7 inline-flex items-center gap-2.5 rounded-full border border-bark/15 bg-cream/60 px-4 py-1.5 text-[0.78rem] text-olive backdrop-blur-sm"
-          >
-            Sample history
-          </motion.p>
-        ) : null}
         <h1 className="font-display mx-auto max-w-[15ch] text-[clamp(3.2rem,10.5vw,8.6rem)] leading-[0.9] text-ink">
           {["Know", "where", "your", "resume"].map((w, i) => (
             <Word key={w} i={i}>{w}</Word>
@@ -491,18 +463,11 @@ export function Hero() {
               Upload resume
             </button>
           ) : null}
-          {demo ? (
-            <button type="button" onClick={exitDemo} className={buttonClass("glass", "h-12 px-7")}>
-              Leave sample history
-            </button>
-          ) : hasLiveVersion ? null : (
-            <button type="button" onClick={enterDemo} className={buttonClass("glass", "h-12 px-7")}>
-              View sample history
-            </button>
+          {showRating ? null : (
+            <a href="#how" className={buttonClass("glass", "h-12 px-7")}>
+              How it works
+            </a>
           )}
-          <a href="#how" className={buttonClass("glass", "h-12 px-7")}>
-            How it works
-          </a>
         </motion.div>
 
         <div className="mt-6 sm:mt-10">

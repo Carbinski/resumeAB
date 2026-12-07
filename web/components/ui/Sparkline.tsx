@@ -3,6 +3,7 @@
 import { scaleLinear } from "d3-scale";
 import { curveMonotoneX, line } from "d3-shape";
 import { motion } from "motion/react";
+import { cn } from "@/lib/cn";
 
 export function Sparkline({
   values,
@@ -17,12 +18,15 @@ export function Sparkline({
   stroke?: string;
   className?: string;
 }) {
+  if (values.length === 0) return null;
   const pad = 3;
   const x = scaleLinear()
     .domain([0, Math.max(1, values.length - 1)])
     .range([pad, width - pad]);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
   const y = scaleLinear()
-    .domain([Math.min(...values), Math.max(...values)])
+    .domain([low, high === low ? low + 1 : high])
     .range([height - pad, pad]);
   const d =
     line<number>()
@@ -34,9 +38,7 @@ export function Sparkline({
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
-      className={className}
+      className={cn("h-auto w-full", className)}
       aria-hidden
     >
       <motion.path
@@ -47,7 +49,10 @@ export function Sparkline({
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.6 }}
+        transition={{
+          pathLength: { duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.6 },
+          default: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+        }}
       />
       <motion.circle
         cx={x(last)}

@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { CATEGORIES } from "@/lib/categories";
+import { useLadder } from "../LadderProvider";
 import { EASE, Reveal } from "../ui/Reveal";
 import { SectionHeader } from "../ui/SectionHeader";
 
@@ -145,6 +146,8 @@ const STEPS = [
 ];
 
 export function HowItWorks() {
+  const { user, hasLiveVersion } = useLadder();
+  if (user && hasLiveVersion) return null;
   return (
     <section id="how" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
       <SectionHeader

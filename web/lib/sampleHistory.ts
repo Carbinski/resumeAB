@@ -134,12 +134,12 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     fileName: "jordan-hale-projects.pdf",
     uploadedAt: "2026-05-02T15:00:00.000Z",
     note: "Rewrote both projects with numbers: a retrieval demo, and the latency Jordan cut.",
-    overall: 1066,
-    fields: jordanFields(1066),
-    categories: { impact: 1072, depth: 1118, leadership: 948, fit: 1054, trajectory: 1040, clarity: 1096 },
-    band: "1000–1100",
-    percentile: 0.5,
-    counts: [5, 13, 9, 5, 2],
+    overall: 1116,
+    fields: jordanFields(1116),
+    categories: { impact: 1148, depth: 1162, leadership: 1040, fit: 1124, trajectory: 1088, clarity: 1090 },
+    band: "1100–1250",
+    percentile: 0.62,
+    counts: [5, 12, 10, 8, 3],
     neighbors: [["Brightline", "same"], ["Fieldnote", "above"], ["Keel", "below"]],
   }),
   sample({
@@ -148,12 +148,12 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     fileName: "jordan-hale-internship.pdf",
     uploadedAt: "2026-06-21T15:00:00.000Z",
     note: "Added the summer internship: a ranking feature, and the offline eval Jordan ran.",
-    overall: 1152,
-    fields: jordanFields(1152),
-    categories: { impact: 1176, depth: 1194, leadership: 1028, fit: 1160, trajectory: 1182, clarity: 1136 },
+    overall: 1104,
+    fields: jordanFields(1104),
+    categories: { impact: 1096, depth: 1188, leadership: 1074, fit: 1088, trajectory: 1120, clarity: 1062 },
     band: "1100–1250",
-    percentile: 0.7,
-    counts: [6, 14, 11, 7, 3],
+    percentile: 0.58,
+    counts: [6, 13, 12, 7, 3],
     neighbors: [["Fieldnote", "same"], ["Halcyon", "above"], ["Brightline", "below"]],
   }),
   sample({
@@ -162,12 +162,12 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     fileName: "jordan-hale-one-page.pdf",
     uploadedAt: "2026-08-08T15:00:00.000Z",
     note: "Cut to a single page. Dropped the older club role and shortened every bullet.",
-    overall: 1228,
-    fields: jordanFields(1228),
-    categories: { impact: 1214, depth: 1238, leadership: 1122, fit: 1252, trajectory: 1220, clarity: 1308 },
+    overall: 1122,
+    fields: jordanFields(1122),
+    categories: { impact: 1110, depth: 1174, leadership: 1060, fit: 1136, trajectory: 1104, clarity: 1198 },
     band: "1100–1250",
-    percentile: 0.8,
-    counts: [6, 15, 13, 9, 4],
+    percentile: 0.64,
+    counts: [6, 14, 12, 8, 4],
     neighbors: [["Fieldnote", "same"], ["Halcyon", "above"], ["Brightline", "below"]],
   }),
   sample({
@@ -176,11 +176,11 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     fileName: "jordan-hale-final.pdf",
     uploadedAt: "2026-09-18T15:00:00.000Z",
     note: "Final before applications. The internship now says Jordan led the eval, which was the missing piece.",
-    overall: 1291,
-    fields: jordanFields(1291),
-    categories: { impact: 1302, depth: 1320, leadership: 1284, fit: 1306, trajectory: 1268, clarity: 1332 },
+    overall: 1274,
+    fields: jordanFields(1274),
+    categories: { impact: 1288, depth: 1304, leadership: 1260, fit: 1292, trajectory: 1244, clarity: 1310 },
     band: "1250+",
-    percentile: 0.9,
+    percentile: 0.88,
     counts: [7, 16, 14, 11, 5],
     neighbors: [["Halcyon", "same"], ["Northwind", "same"], ["Fieldnote", "below"]],
   }),
@@ -279,6 +279,25 @@ export function compareSampleVersions(
     eloA,
     eloB,
     orders: [agreedOrder("a", 1 - pB), agreedOrder("b", pB)],
+    categories,
+  };
+}
+
+/** The same résumé on both sides. Every matchup is even, with no judge call. */
+export function tiedComparison(a: ResumeVersion, b: ResumeVersion, role: JudgeRole): CompareResult {
+  const elo = placedRoleScore(a, role);
+  const categories: CategoryDuel[] = CATEGORIES.map((def) => {
+    const score = categoryElo(a, def.id) ?? elo ?? 1000;
+    return { id: def.id, pB: 0.5, eloA: score, eloB: score };
+  });
+  return {
+    a,
+    b,
+    role,
+    pB: 0.5,
+    eloA: elo,
+    eloB: elo,
+    orders: [agreedOrder("a", 0.5), agreedOrder("b", 0.5)],
     categories,
   };
 }

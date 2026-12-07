@@ -43,7 +43,7 @@ interface LadderState {
   confirmName: (label: string) => Promise<ResumeVersion | null>;
   cancelNaming: () => void;
   removeVersion: (id: string) => Promise<void>;
-  /** Publishes a lab draft. Rejects with a message to show; null in sample history. */
+  /** Publishes a stored draft onto the ladder. */
   addVersion: (version: ResumeVersion) => Promise<ResumeVersion | null>;
   resetUpload: () => void;
   pickFile: () => void;
@@ -53,10 +53,8 @@ interface LadderState {
   scoreRun: boolean;
   signOut: () => void;
   hasLiveVersion: boolean;
-  /** Sample history is on screen. Live account data stays and returns on exit. */
+  /** Sample history is the page while nobody is signed in. */
   demo: boolean;
-  enterDemo: () => void;
-  exitDemo: () => void;
 }
 
 const Ctx = createContext<LadderState | null>(null);
@@ -106,13 +104,6 @@ function useOpenOnTimeline(email: string | undefined) {
   }, [email, lenis, reduce]);
 }
 
-function setDemoQuery(on: boolean) {
-  const url = new URL(window.location.href);
-  if (on) url.searchParams.set("demo", "1");
-  else url.searchParams.delete("demo");
-  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-}
-
 function messageFrom(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
@@ -146,17 +137,14 @@ export function LadderProvider({
   initialHistory,
   initialUser,
   offline,
-  initialDemo = false,
   children,
 }: {
   initialHistory: ResumeVersion[];
   initialUser: Account | null;
   offline: boolean;
-  initialDemo?: boolean;
   children: ReactNode;
 }) {
   const [liveHistory, setLiveHistory] = useState(initialHistory);
-  const [demoRequested, setDemoRequested] = useState(initialDemo && initialHistory.length === 0);
   const [user, setUser] = useState(initialUser);
   const [scoreView, setScoreView] = useState<ScoreView>("overall");
   const [upload, setUpload] = useState<UploadStatus>({ phase: "idle" });
@@ -173,7 +161,7 @@ export function LadderProvider({
   }, []);
 
   const hasLiveVersion = liveHistory.length > 0;
-  const demo = demoRequested && !hasLiveVersion;
+  const demo = user == null;
   const history = demo ? SAMPLE_HISTORY : liveHistory;
   const current = history.length > 0 ? history[history.length - 1] : null;
   const major: FieldId = isFieldId(user?.discipline)
@@ -182,30 +170,9 @@ export function LadderProvider({
       ? current.discipline
       : "software";
 
-  useEffect(() => {
-    if (!hasLiveVersion) return;
-    if (new URLSearchParams(window.location.search).get("demo") !== "1") return;
-    setDemoQuery(false);
-  }, [hasLiveVersion]);
-
-  const enterDemo = useCallback(() => {
-    if (liveHistory.length > 0) return;
-    pendingFile.current = null;
-    setDemoRequested(true);
-    setUpload({ phase: "idle" });
-    setDemoQuery(true);
-  }, [liveHistory.length]);
-
-  const exitDemo = useCallback(() => {
-    setDemoRequested(false);
-    setUpload({ phase: "idle" });
-    setDemoQuery(false);
-  }, []);
-
   const refresh = useCallback(async () => {
-    if (demo) return;
     setLiveHistory(withoutRemoved(await getHistory()));
-  }, [demo, withoutRemoved]);
+  }, [withoutRemoved]);
 
   useEffect(() => {
     if (demo || !liveHistory.some(needsPoll)) return;
@@ -228,18 +195,8 @@ export function LadderProvider({
     return false;
   }, [user]);
 
-  const rejectDemo = useCallback(
-    (message: string) => {
-      if (!demo) return false;
-      setUpload({ phase: "error", message });
-      return true;
-    },
-    [demo],
-  );
-
   const proposeFile = useCallback(
     (file: File) => {
-      if (rejectDemo("Leave sample history before uploading.")) return;
       if (!requireAccount()) return;
       if (upload.phase === "processing") return;
       if (!isSupportedResume(file.name)) {
@@ -257,12 +214,11 @@ export function LadderProvider({
         suggested: labelFromFileName(file.name),
       });
     },
-    [rejectDemo, requireAccount, upload.phase],
+    [requireAccount, upload.phase],
   );
 
   const confirmName = useCallback(
     async (label: string) => {
-      if (rejectDemo("Leave sample history before uploading.")) return null;
       const file = pendingFile.current;
       const name = label.trim();
       if (!file || !name || confirming.current) return null;
@@ -293,7 +249,7 @@ export function LadderProvider({
         confirming.current = false;
       }
     },
-    [current, rejectDemo, requireAccount, withoutRemoved],
+    [current, requireAccount, withoutRemoved],
   );
 
   const cancelNaming = useCallback(() => {
@@ -302,24 +258,21 @@ export function LadderProvider({
   }, []);
 
   const removeVersion = useCallback(async (id: string) => {
-    if (rejectDemo("Leave sample history before removing a resume.")) return;
     await deleteVersion(id);
     removedIds.current.add(id);
     setLiveHistory((items) => items.filter((item) => item.id !== id));
     setUpload((state) =>
       state.phase === "done" && state.version.id === id ? { phase: "idle" } : state,
     );
-  }, [rejectDemo]);
+  }, []);
 
   const addVersion = useCallback(async (version: ResumeVersion) => {
-    if (rejectDemo("Leave sample history before saving a version.")) return null;
     const published = await publishVersion(version.id);
     setLiveHistory((items) => upsertVersion(items, published));
     return published;
-  }, [rejectDemo]);
+  }, []);
 
   const retryScore = useCallback(async () => {
-    if (rejectDemo("Leave sample history before rating a resume.")) return;
     const latest = current;
     if (!latest) return;
     const target = scoreView === "overall" ? "overall" : major;
@@ -332,7 +285,7 @@ export function LadderProvider({
     } finally {
       setScoreRun(false);
     }
-  }, [current, major, rejectDemo, scoreView]);
+  }, [current, major, scoreView]);
 
   const resetUpload = useCallback(() => {
     pendingFile.current = null;
@@ -348,10 +301,9 @@ export function LadderProvider({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const pickFile = useCallback(() => {
-    if (rejectDemo("Leave sample history before uploading.")) return;
     if (!requireAccount()) return;
     inputRef.current?.click();
-  }, [rejectDemo, requireAccount]);
+  }, [requireAccount]);
 
   const value = useMemo(
     () => ({
@@ -377,8 +329,6 @@ export function LadderProvider({
       signOut,
       hasLiveVersion,
       demo,
-      enterDemo,
-      exitDemo,
     }),
     [
       history,
@@ -401,8 +351,6 @@ export function LadderProvider({
       signOut,
       hasLiveVersion,
       demo,
-      enterDemo,
-      exitDemo,
     ],
   );
 

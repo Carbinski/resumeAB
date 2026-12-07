@@ -41,7 +41,7 @@ export function trackVerdict(label: string, pB: number): string {
   const verdict = verdictFor(pB);
   if (verdict === "b") return `${label}: B wins`;
   if (verdict === "a") return `${label}: A wins`;
-  return `${label}: too close`;
+  return `${label}: Tossup`;
 }
 
 /** Probability that A is stronger as seen by one reading order. */
