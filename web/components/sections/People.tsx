@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   acceptConnection,
   declineConnection,
@@ -9,13 +9,13 @@ import {
   requestConnection,
   searchPeople,
 } from "@/lib/api";
-import { FIELDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
+import { FIELD_IDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
 import type { ConnectionLists, DisciplineScore, PersonCard } from "@/lib/types";
+import { cn } from "@/lib/cn";
 import { useLadder } from "../LadderProvider";
 import { Button } from "../ui/Button";
 import { SectionHeader } from "../ui/SectionHeader";
 import { useSectionIndex } from "./sectionIndex";
-import { Segmented } from "../ui/Segmented";
 
 const emptyLists: ConnectionLists = { incoming: [], outgoing: [], connected: [] };
 
@@ -64,11 +64,6 @@ type PeopleView = "overall" | FieldId;
 
 const PAGE_SIZE = 5;
 
-const SCORE_VIEWS: { id: PeopleView; label: string }[] = [
-  { id: "overall", label: "All majors" },
-  ...FIELDS.map((field) => ({ id: field.id, label: field.label })),
-];
-
 /** A placed Elo. Missing, unrated, and unavailable scores do not count. */
 function placedScore(person: PersonCard, id: FieldId): DisciplineScore | null {
   const score = person.scores?.find((item) => item.id === id);
@@ -77,7 +72,7 @@ function placedScore(person: PersonCard, id: FieldId): DisciplineScore | null {
   return score;
 }
 
-/** All majors uses the major on that account. A chosen major uses that ladder. */
+/** Their major uses the major on that account. A chosen major uses that ladder. */
 function majorScore(person: PersonCard, view: PeopleView): DisciplineScore | null {
   if (view === "overall") {
     return isFieldId(person.discipline) ? placedScore(person, person.discipline) : null;
@@ -96,6 +91,215 @@ function scoreLine(person: PersonCard, view: PeopleView): string {
   if (!score || score.elo == null) return `${label}: Not rated`;
   const value = score.status === "provisional" ? `${score.elo} · provisional` : String(score.elo);
   return `${label}: ${value}`;
+}
+
+function placedCount(people: readonly PersonCard[], view: PeopleView): number {
+  return people.reduce((count, person) => count + (majorScore(person, view) ? 1 : 0), 0);
+}
+
+/** The signed-in major once, then the rest in field order. */
+function majorChoices(userMajor: FieldId | ""): FieldId[] {
+  if (!isFieldId(userMajor)) return [...FIELD_IDS];
+  return [userMajor, ...FIELD_IDS.filter((id) => id !== userMajor)];
+}
+
+function MajorChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      className={cn("size-4 shrink-0 text-olive transition-transform duration-200", open && "rotate-180")}
+      fill="none"
+    >
+      <path
+        d="M5 7.5 10 12.5 15 7.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function MajorFilter({
+  view,
+  onChange,
+  people,
+  userMajor = "",
+}: {
+  view: PeopleView;
+  onChange: (view: PeopleView) => void;
+  people: readonly PersonCard[];
+  userMajor?: FieldId | "";
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const label = view === "overall" ? "Their major" : fieldLabel(view);
+
+  useEffect(() => {
+    if (!open) return;
+    selectedRef.current?.focus();
+    const close = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const choose = (next: PeopleView) => {
+    onChange(next);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const move = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("[role='menuitemradio']")];
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    const next = index < 0 ? 0 : (index + step + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+  };
+
+  const options: { id: PeopleView; label: string; note?: string; yours?: boolean }[] = [
+    {
+      id: "overall",
+      label: "Their major",
+      note: "Score in the major on their account",
+    },
+    ...majorChoices(userMajor).map((id) => ({
+      id,
+      label: fieldLabel(id),
+      yours: id === userMajor,
+    })),
+  ];
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[0.78rem] text-olive">Major</span>
+        {view === "overall" ? null : (
+          <button
+            type="button"
+            className="text-[0.78rem] text-olive transition-colors hover:text-ink"
+            onClick={() => {
+              onChange("overall");
+              setOpen(false);
+            }}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={cn(
+          "mt-1.5 flex w-full items-center justify-between gap-3 rounded-2xl border bg-cream/70 px-4 py-3 text-left text-[0.95rem] text-ink outline-none",
+          open ? "border-clay" : "border-bark/15",
+        )}
+        aria-label={`Major, ${label}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="min-w-0 truncate">{label}</span>
+        <MajorChevron open={open} />
+      </button>
+      {open ? (
+        <div
+          id={menuId}
+          role="menu"
+          aria-label="Major"
+          onKeyDown={move}
+          className="absolute right-0 z-20 mt-2 max-h-[min(32rem,70vh)] w-full overflow-y-auto rounded-2xl border border-bark/10 bg-cream p-1.5 shadow-[0_16px_40px_-24px_rgba(42,34,28,0.45)]"
+        >
+          {options.map((option, index) => {
+            const selected = option.id === view;
+            const count = placedCount(people, option.id);
+            const quiet = count === 0 && !selected;
+            return (
+              <div key={option.id}>
+                {index === 1 ? <div className="my-1 h-px bg-bark/10" role="separator" /> : null}
+                <button
+                  ref={selected ? selectedRef : undefined}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={selected}
+                  className={cn("w-full rounded-xl px-3 py-2 text-left hover:bg-white/70", selected && "bg-white/80")}
+                  onClick={() => choose(option.id)}
+                >
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className={cn("min-w-0", quiet ? "text-olive" : "text-ink")}>
+                      <span className="text-[0.92rem]">{option.label}</span>
+                      {option.yours ? (
+                        <span className="ml-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-taupe">
+                          Yours
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className={cn("shrink-0 font-mono text-[0.72rem]", quiet ? "text-olive" : "text-taupe")}>
+                      {count}
+                    </span>
+                  </span>
+                  {option.note ? (
+                    <span className="mt-1 block text-[0.78rem] leading-snug text-olive">{option.note}</span>
+                  ) : null}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PeopleToolbar({
+  query,
+  onQuery,
+  view,
+  onView,
+  people,
+  userMajor = "",
+}: {
+  query: string;
+  onQuery: (value: string) => void;
+  view: PeopleView;
+  onView: (view: PeopleView) => void;
+  people: readonly PersonCard[];
+  userMajor?: FieldId | "";
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-end">
+      <label className="block text-[0.78rem] text-olive">
+        Search connections
+        <input
+          className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
+          value={query}
+          onChange={(event) => onQuery(event.target.value)}
+          placeholder="Name on their résumé"
+          autoComplete="off"
+        />
+      </label>
+      <MajorFilter view={view} onChange={onView} people={people} userMajor={userMajor} />
+    </div>
+  );
 }
 
 function RemoveConnection({ busy, onRemove }: { busy: boolean; onRemove: () => void }) {
@@ -338,32 +542,22 @@ export function People() {
           </>
         }
       >
-        Choose a major, then search the people you are connected with. A connection shows
-        the Elo for the major on their account. To add someone, search under requests and
-        waiting. A private account still appears, so you can connect, and their scores stay
-        hidden. Quality scores stay private.
+        Each connection shows the Elo for the major on their account. The major menu
+        narrows the list to one ladder. To add someone, search under requests and waiting.
+        A private account still appears, so you can connect, and their scores stay hidden.
+        Quality scores stay private.
       </SectionHeader>
 
       {user ? (
         <div className="mt-10 grid gap-8">
-          <Segmented
-            className="w-full"
-            label="Score to show"
-            options={SCORE_VIEWS}
-            value={view}
-            onChange={setView}
+          <PeopleToolbar
+            query={connectionQuery}
+            onQuery={setConnectionQuery}
+            view={view}
+            onView={setView}
+            people={lists.connected}
+            userMajor={user.discipline}
           />
-
-          <label className="block text-[0.78rem] text-olive">
-            Search connections
-            <input
-              className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
-              value={connectionQuery}
-              onChange={(event) => setConnectionQuery(event.target.value)}
-              placeholder="Name on their résumé"
-              autoComplete="off"
-            />
-          </label>
 
           <ConnectionGroup
             key={`${view}:${connectionNeedle}`}
@@ -435,23 +629,13 @@ function SamplePeople() {
 
   return (
     <div className="mt-10 grid gap-8">
-      <Segmented
-        className="w-full"
-        label="Score to show"
-        options={SCORE_VIEWS}
-        value={view}
-        onChange={setView}
+      <PeopleToolbar
+        query={query}
+        onQuery={setQuery}
+        view={view}
+        onView={setView}
+        people={SAMPLE_PEOPLE}
       />
-
-      <label className="block text-[0.78rem] text-olive">
-        Search connections
-        <input
-          className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Name on their résumé"
-        />
-      </label>
 
       {people.length === 0 ? (
         <p className="text-[0.9rem] text-olive">
