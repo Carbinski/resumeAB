@@ -41,7 +41,7 @@ The six quality categories (Impact, Technical depth, Leadership, Role fit, Traje
 
 [`proxy.ts`](proxy.ts) and the ladder route log one `[site]` line per request. The path has no query string, and résumé ids in the API path are written as `:id`. Next.js's own development request log is off (`logging.incomingRequests` in [`next.config.ts`](next.config.ts)) because it includes the query string.
 
-The `/api/ladder` route refuses cross-site writes, caps uploads just over the 20 MB file limit (`MAX_UPLOAD_MB` in [`lib/brand.ts`](lib/brand.ts), which must match `resume_ab/api.py`), and passes the client address to the API from the last `X-Forwarded-For` entry. See the root README for what the HTTPS proxy in front must send.
+The `/api/ladder` route refuses cross-site writes, caps uploads just over the 20 MB file limit (`MAX_UPLOAD_MB` in [`lib/brand.ts`](lib/brand.ts), which must match `resume_ab/api.py`), and passes the client address to the API from the last `X-Forwarded-For` entry. `scripts/address-gate.mjs` is what makes that entry the visitor for a direct connection. See the root README for what the HTTPS proxy in front must send.
 
 ## Design notes
 

@@ -1,11 +1,12 @@
-# HTTPS for Ladder on one machine, in front of `next start` on 127.0.0.1:3000
-# (scripts/start.sh). Replace ladder.example.com with your domain; Caddy gets
-# and renews the certificate and redirects HTTP to HTTPS.
+# HTTPS for Ladder on one machine, in front of the address gate on
+# 127.0.0.1:3000 (scripts/start.sh). Replace ladder.example.com with your
+# domain; Caddy gets and renews the certificate and redirects HTTP to HTTPS.
 #
 # Caddy's defaults already give the site what it needs:
-#   - X-Forwarded-For ends with the address Caddy saw, which the per-IP login
-#     and signup limits read. Do not add another proxy or CDN in front without
-#     changing clientAddress in web/app/api/ladder/[...path]/route.ts.
+#   - X-Forwarded-For ends with the address Caddy saw. The gate keeps that
+#     last entry because Caddy connects from loopback. Do not add another
+#     proxy or CDN in front without changing clientAddress in
+#     web/app/api/ladder/[...path]/route.ts to skip that proxy's addresses.
 #   - Host is passed through and X-Forwarded-Proto is set, so the Origin check
 #     and Secure cookies work.
 #   - No request body limit (uploads are capped at 20 MB by the site) and no
