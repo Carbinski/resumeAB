@@ -10,7 +10,7 @@ uv sync --frozen               # add --no-dev on the server
 cp .env.example .env  # then set TYPESAFE_API_KEY
 ```
 
-After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. CI (`.github/workflows/ci.yml`) checks the lockfile, runs the tests on Python 3.11 and 3.12, lints, type-checks and builds the site, and audits both dependency trees.
+After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. CI (`.github/workflows/ci.yml`) checks the lockfile, runs the tests on Python 3.11 and 3.12, lints, type-checks and builds the site, and audits both dependency trees. `scripts/check.sh` runs the lockfile, test, lint, build, and type-check steps on the Python you have installed.
 
 ## Supported formats
 
@@ -30,6 +30,21 @@ Production on one machine is `scripts/start.sh`. Build the site first (`cd web &
 Set `TYPESAFE_API_KEY` in `.env` before uploading. Each published résumé is compared with at most eight opponents on a shared overall ladder, and eight more on its major, in both reading orders. Interns and new grads share those ladders. Synthetic calibration résumés are seeded automatically and never appear on the public board.
 
 For debugging extraction and redaction, `LADDER_TEXT_LOG=1` appends each upload's extracted text (before redaction) and redacted text to `data/logs/resume-text.log`. It is off by default. That log rotates at 8 MiB, keeps three older files, stays on the API machine, and is not copied to the process output. The browser never receives it. Deleting a version or an account removes its records from the current and rotated files. With the log off, the API warns at startup if files from an earlier run are still there; delete them with `rm data/logs/resume-text.log*`.
+
+### Logging and analytics
+
+The API writes one access line per request (`GET /versions 200 12ms`) and the site writes `[site]` lines for page loads and proxied calls. Query strings are not logged, so a people search does not put a name in the log. uvicorn's own access log is off for that reason. `GET /health` is skipped. A `GET /versions` slower than 500ms is logged as `slow` and, at most once a minute, stored as `request.slow`.
+
+Product counts live in the `events` table of `ladder.db`: page and section views, signups, uploads, placements (pool, status, match count, age), compares, and judge errors. A row is a name plus short labels. It does not store résumé text, file names, emails, passwords, or search queries. Deleting an account deletes the rows tied to it. Rows older than 90 days are deleted, and the table keeps at most 100,000. The browser sends page and section views to `POST /events` and skips that when Do Not Track or Global Privacy Control is set. The Content Security Policy stays on this origin.
+
+Read the counts on the machine:
+
+```bash
+python -m resume_ab.analytics          # last 7 days, JSON on stdout
+python -m resume_ab.analytics --days 30
+```
+
+Set `LADDER_ANALYTICS_TOKEN` to at least 16 characters to also open `GET /analytics` on the API port (`127.0.0.1` only). Call it with `Authorization: Bearer <token>`. The site proxy does not forward that header. A missing or short token leaves the route as a 404. The JSON includes request timings for the current API process; those reset on restart, and the access log is the history.
 
 ### Limits and the proxy in front
 
