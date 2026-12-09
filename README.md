@@ -10,7 +10,7 @@ uv sync --frozen               # add --no-dev on the server
 cp .env.example .env  # then set TYPESAFE_API_KEY
 ```
 
-After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. CI (`.github/workflows/ci.yml`) checks the lockfile, runs Ruff and the tests on Python 3.12 (tests also run on 3.11), lints, type-checks and builds the site, and audits both dependency trees. `scripts/check.sh` runs the lockfile, Ruff, test, lint, build, and type-check steps on the Python you have installed.
+After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. CI (`.github/workflows/ci.yml`) checks the lockfile, runs Ruff and the tests on Python 3.12 (tests also run on 3.11), lints, type-checks and builds the site, and audits both dependency trees in their own jobs. Dependabot (`.github/dependabot.yml`) opens one grouped pull request a week for GitHub Actions, `web/package-lock.json`, and `uv.lock`. The Python update changes the lockfile and leaves the version floors in `pyproject.toml`. `scripts/check.sh` runs the lockfile, Ruff, test, lint, build, and type-check steps on the Python you have installed.
 
 ## Supported formats
 
