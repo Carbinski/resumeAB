@@ -1,9 +1,9 @@
 name: CI
 
-# scripts/check.sh runs the lockfile, Ruff, pytest, lint, build, and tsc
-# steps below on one Python. This workflow also covers Python 3.11,
-# scripts/smoke.sh, and the two audit jobs. An advisory fails only its
-# audit job.
+# scripts/check.sh runs the secret check, lockfile, Ruff, pytest, lint,
+# build, and tsc steps below on one Python. This workflow also covers
+# Python 3.11, scripts/smoke.sh, and the two audit jobs. An advisory
+# fails only its audit job.
 
 on:
   push:
@@ -18,6 +18,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: scripts/check-secrets.sh
+
   api:
     name: API (Python ${{ matrix.python }})
     runs-on: ubuntu-latest

@@ -10,7 +10,7 @@ cd .. && scripts/check.sh
 
 `scripts/check.sh` checks `uv.lock`, runs Ruff (`ruff check` and `ruff format --check`), runs pytest, then lints, builds, and type-checks the site. Type-checking runs after the build because Next generates route types then. The script uses whatever Python `uv` has installed. GitHub Actions (`.github/workflows/ci.yml`) runs those same steps on Python 3.11 and 3.12. It audits both dependency trees in their own jobs, so a new advisory does not hide a test or build failure. Dependabot opens one grouped pull request a week for GitHub Actions, the site's npm lockfile, and `uv.lock`.
 
-Tests use the fake judge in `tests/fakes.py`. They do not need `TYPESAFE_API_KEY`.
+Tests use the fake judge in `tests/fakes.py`. They do not need `TYPESAFE_API_KEY`. Do not commit `.env`, and do not add `TYPESAFE_API_KEY` or `LADDER_*` as GitHub Actions secrets. `scripts/check-secrets.sh` fails if `.env` is tracked or a workflow reads one of those secrets. `scripts/smoke.sh` sets a dummy key.
 
 `tests/test_web_contract.py` reads the TypeScript for the upload cap, the majors, the six judge prompts, and the Elo scale. Change both sides together. Field blurbs in `web/lib/fields.ts` and `FIELD_DESCRIPTIONS` in `resume_ab/categories.py` are separate sentences and stay out of that test.
 
