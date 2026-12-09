@@ -6,6 +6,7 @@ import { viewScore, viewStanding, viewTitle, type ScoreView } from "@/lib/rating
 import { Anatomy } from "../Anatomy";
 import { EloChart } from "../EloChart";
 import { ResumeLibrary } from "../ResumeLibrary";
+import { ResumeNameForm } from "../ResumeNameForm";
 import { useLadder } from "../LadderProvider";
 import { Standing } from "./Standing";
 import { Button } from "../ui/Button";
@@ -24,7 +25,7 @@ function scoreOptions(majorLabel: string) {
 }
 
 export function Rating() {
-  const { history, scoreView, setScoreView, major, retryScore, scoreRun, removeVersion, demo } =
+  const { history, scoreView, setScoreView, major, retryScore, scoreRun, removeVersion, renameResume, demo } =
     useLadder();
   const title = viewTitle(scoreView, major);
   const scoreOf = useCallback(
@@ -32,7 +33,17 @@ export function Rating() {
     [scoreView, major],
   );
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [renameFor, setRenameFor] = useState<string | null>(null);
+  const [renameBusy, setRenameBusy] = useState(false);
+  const [renameError, setRenameError] = useState<string | null>(null);
   const sectionIndex = useSectionIndex("rating");
+  const selectedId = history.find((version) => version.id === activeId)?.id ?? history.at(-1)?.id ?? null;
+  const [trackedId, setTrackedId] = useState(selectedId);
+  if (trackedId !== selectedId) {
+    setTrackedId(selectedId);
+    setRenameFor(null);
+    setRenameError(null);
+  }
 
   const chartVersions = history.filter((version) => scoreOf(version) != null);
   const ladderCopy =
@@ -53,6 +64,21 @@ export function Rating() {
   const latest = history[history.length - 1];
   const latestRun = viewStanding(latest, scoreView);
   const running = scoreRun || latestRun.status === "placing";
+  const renaming = !demo && renameFor === active.id;
+
+  const saveName = async (label: string) => {
+    const id = active.id;
+    setRenameBusy(true);
+    setRenameError(null);
+    try {
+      await renameResume(id, label);
+      setRenameFor((current) => (current === id ? null : current));
+    } catch (caught) {
+      setRenameError(caught instanceof Error ? caught.message : "Could not rename that resume.");
+    } finally {
+      setRenameBusy(false);
+    }
+  };
 
   return (
     <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
@@ -68,9 +94,46 @@ export function Rating() {
         <Reveal className="glass min-w-0 rounded-[32px] p-5 sm:p-8 lg:col-span-8">
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
-                {title} · {active.label}
-              </p>
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="min-w-0 truncate text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
+                  {title} · {active.label}
+                </p>
+                {demo || renaming ? null : (
+                  <button
+                    type="button"
+                    aria-label={`Rename ${active.label}`}
+                    onClick={() => {
+                      setRenameError(null);
+                      setRenameFor(active.id);
+                    }}
+                    className="inline-flex min-h-11 items-center rounded-full px-2 text-[0.78rem] text-olive underline decoration-bark/25 underline-offset-4 hover:text-ink"
+                  >
+                    Rename
+                  </button>
+                )}
+              </div>
+              {!demo && renaming ? (
+                <div className="mt-4 max-w-xl">
+                  <ResumeNameForm
+                    key={active.id}
+                    fileName={active.fileName}
+                    suggested={active.label}
+                    heading="Rename this resume"
+                    submitLabel={renameBusy ? "Saving…" : "Save"}
+                    busy={renameBusy}
+                    onConfirm={(label) => void saveName(label)}
+                    onCancel={() => {
+                      setRenameError(null);
+                      setRenameFor(null);
+                    }}
+                  />
+                  {renameError ? (
+                    <p role="alert" className="mt-2 text-[0.86rem] text-clay">
+                      {renameError}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               <div className="mt-1 flex max-w-full flex-wrap items-end gap-x-4 gap-y-2">
                 {activeScore == null ? (
                   <p className="font-display text-[clamp(4rem,9vw,6.4rem)] leading-none text-ink">—</p>
@@ -150,6 +213,7 @@ export function Rating() {
             await removeVersion(id);
             setActiveId((current) => (current === id ? null : current));
           }}
+          onRename={renameResume}
         />
       )}
       <Standing version={active} />

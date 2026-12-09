@@ -12,7 +12,15 @@ import {
 } from "react";
 import { useLenis } from "lenis/react";
 import { useReducedMotion } from "motion/react";
-import { deleteVersion, getHistory, isSupportedResume, publishVersion, rateField, uploadResume } from "@/lib/api";
+import {
+  deleteVersion,
+  getHistory,
+  isSupportedResume,
+  publishVersion,
+  rateField,
+  renameVersion,
+  uploadResume,
+} from "@/lib/api";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { isFieldId, type FieldId } from "@/lib/fields";
 import { labelFromFileName } from "@/lib/labels";
@@ -43,6 +51,8 @@ interface LadderState {
   confirmName: (label: string) => Promise<ResumeVersion | null>;
   cancelNaming: () => void;
   removeVersion: (id: string) => Promise<void>;
+  /** Changes the name shown for one uploaded résumé. The score stays put. */
+  renameResume: (id: string, label: string) => Promise<void>;
   /** Publishes a stored draft onto the ladder. */
   addVersion: (version: ResumeVersion) => Promise<ResumeVersion | null>;
   resetUpload: () => void;
@@ -116,6 +126,24 @@ function replaceVersion(items: ResumeVersion[], version: ResumeVersion): ResumeV
   return items.map((item) => (item.id === version.id ? version : item));
 }
 
+/** Keep a name that was just saved when an older history response arrives. */
+function withPendingNames(next: ResumeVersion[], pending: Map<string, string>): ResumeVersion[] {
+  if (pending.size === 0) return next;
+  const ids = new Set(next.map((version) => version.id));
+  for (const id of pending.keys()) {
+    if (!ids.has(id)) pending.delete(id);
+  }
+  return next.map((version) => {
+    const label = pending.get(version.id);
+    if (label == null) return version;
+    if (version.label === label) {
+      pending.delete(version.id);
+      return version;
+    }
+    return { ...version, label };
+  });
+}
+
 function upsertVersion(items: ResumeVersion[], version: ResumeVersion): ResumeVersion[] {
   return items.some((item) => item.id === version.id) ? replaceVersion(items, version) : [...items, version];
 }
@@ -153,12 +181,18 @@ export function LadderProvider({
   const pendingFile = useRef<File | null>(null);
   const confirming = useRef(false);
   const removedIds = useRef(new Set<string>());
+  const pendingNames = useRef(new Map<string, string>());
 
   const withoutRemoved = useCallback((next: ResumeVersion[]) => {
     const hidden = removedIds.current;
     if (hidden.size === 0) return next;
     return next.filter((version) => !hidden.has(version.id));
   }, []);
+
+  const applyServerHistory = useCallback(
+    (next: ResumeVersion[]) => withPendingNames(withoutRemoved(next), pendingNames.current),
+    [withoutRemoved],
+  );
 
   const hasLiveVersion = liveHistory.length > 0;
   const demo = user == null;
@@ -171,22 +205,22 @@ export function LadderProvider({
       : "software";
 
   const refresh = useCallback(async () => {
-    setLiveHistory(withoutRemoved(await getHistory()));
-  }, [withoutRemoved]);
+    setLiveHistory(applyServerHistory(await getHistory()));
+  }, [applyServerHistory]);
 
   useEffect(() => {
     if (demo || !liveHistory.some(needsPoll)) return;
     const timer = setInterval(() => {
       void getHistory()
         .then((next) => {
-          const visible = withoutRemoved(next);
+          const visible = applyServerHistory(next);
           setLiveHistory(visible);
           setUpload((state) => refreshedUpload(state, visible));
         })
         .catch(() => undefined);
     }, 2000);
     return () => clearInterval(timer);
-  }, [demo, liveHistory, withoutRemoved]);
+  }, [demo, liveHistory, applyServerHistory]);
 
   const requireAccount = useCallback(() => {
     if (user) return true;
@@ -240,7 +274,7 @@ export function LadderProvider({
         pendingFile.current = null;
         setUpload({ phase: "error", message: messageFrom(error, "Something went wrong.") });
         try {
-          setLiveHistory(withoutRemoved(await getHistory()));
+          setLiveHistory(applyServerHistory(await getHistory()));
         } catch {
           // The dropzone already shows the upload error.
         }
@@ -249,7 +283,7 @@ export function LadderProvider({
         confirming.current = false;
       }
     },
-    [current, requireAccount, withoutRemoved],
+    [applyServerHistory, current, requireAccount],
   );
 
   const cancelNaming = useCallback(() => {
@@ -260,9 +294,19 @@ export function LadderProvider({
   const removeVersion = useCallback(async (id: string) => {
     await deleteVersion(id);
     removedIds.current.add(id);
+    pendingNames.current.delete(id);
     setLiveHistory((items) => items.filter((item) => item.id !== id));
     setUpload((state) =>
       state.phase === "done" && state.version.id === id ? { phase: "idle" } : state,
+    );
+  }, []);
+
+  const renameResume = useCallback(async (id: string, label: string) => {
+    const version = await renameVersion(id, label);
+    pendingNames.current.set(id, version.label);
+    setLiveHistory((items) => replaceVersion(items, version));
+    setUpload((state) =>
+      state.phase === "done" && state.version.id === id ? { ...state, version } : state,
     );
   }, []);
 
@@ -294,6 +338,7 @@ export function LadderProvider({
   const signOut = useCallback(() => {
     pendingFile.current = null;
     removedIds.current.clear();
+    pendingNames.current.clear();
     setUser(null);
     setLiveHistory([]);
     setUpload({ phase: "idle" });
@@ -320,6 +365,7 @@ export function LadderProvider({
       confirmName,
       cancelNaming,
       removeVersion,
+      renameResume,
       addVersion,
       resetUpload,
       pickFile,
@@ -342,6 +388,7 @@ export function LadderProvider({
       confirmName,
       cancelNaming,
       removeVersion,
+      renameResume,
       addVersion,
       resetUpload,
       pickFile,

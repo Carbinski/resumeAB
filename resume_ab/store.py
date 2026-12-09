@@ -986,6 +986,32 @@ class Store:
             self._conn.commit()
             return self._resume_by_id(resume_id)
 
+    def rename_resume(self, user_id: str, resume_id: str, label: str) -> Resume | None:
+        """Replace the name of one live résumé owned by ``user_id``.
+
+        A blank name is refused. Synthetic anchors and other people's résumés
+        are left alone. The text, the note, and every match stay as they are.
+        """
+        with self._lock:
+            row = self._conn.execute(
+                """
+                SELECT * FROM resumes
+                WHERE id = ? AND user_id = ? AND tombstoned = 0 AND is_synthetic = 0
+                """,
+                (resume_id, user_id),
+            ).fetchone()
+            if row is None:
+                return None
+            cleaned = _clean_label(label)
+            if cleaned is None:
+                raise ValueError("empty label")
+            self._conn.execute(
+                "UPDATE resumes SET label = ? WHERE id = ? AND user_id = ?",
+                (cleaned, resume_id, user_id),
+            )
+            self._conn.commit()
+            return self._resume_by_id(resume_id)
+
     def delete_resume(self, user_id: str, resume_id: str) -> bool:
         """Tombstone one résumé owned by ``user_id``.
 
