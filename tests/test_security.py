@@ -197,10 +197,14 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
 
     stranger = TestClient(client.app)
     assert stranger.delete(f"/versions/{mine['id']}").status_code == 401
+    assert stranger.patch(f"/versions/{mine['id']}", json={"label": "Stolen"}).status_code == 401
     _signup(stranger, "grace@example.test", "Harbor")
     theirs = _upload(stranger, "two.txt", SECOND, label="Theirs", note="Grace private note", draft="true")
 
     assert stranger.delete(f"/versions/{mine['id']}").status_code == 404
+    assert stranger.patch(f"/versions/{mine['id']}", json={"label": "Stolen"}).status_code == 404
+    assert stranger.patch(f"/versions/{mine['id']}", json={"label": " "}).status_code == 404
+    assert store.get_resume(mine["id"]).label == "Mine"
     assert stranger.post(f"/versions/{mine['id']}/publish").status_code == 404
     assert stranger.post(f"/versions/{mine['id']}/fields/software").status_code == 404
     compared = stranger.post(
@@ -216,8 +220,10 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
     anchor = store.get_resume(anchor_id)
     assert anchor is not None and anchor.redacted_text
     snippet = anchor.redacted_text[:80]
+    anchor_label = anchor.label
     for response in (
         client.delete(f"/versions/{anchor_id}"),
+        client.patch(f"/versions/{anchor_id}", json={"label": "Stolen"}),
         client.post(f"/versions/{anchor_id}/publish"),
         client.post(f"/versions/{anchor_id}/fields/software"),
         client.post("/compare", json={"aId": mine["id"], "bId": anchor_id, "role": "overall"}),
@@ -225,6 +231,7 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
         assert response.status_code == 404
         assert snippet not in response.text
     assert store.get_resume(anchor_id).redacted_text == anchor.redacted_text
+    assert store.get_resume(anchor_id).label == anchor_label
     assert len(judge.calls) == calls_before
 
     store._conn.execute(
@@ -232,9 +239,14 @@ def test_other_people_and_anchors_cannot_be_read_or_removed(tmp_path: Path):
         (store.get_resume(mine["id"]).user_id, anchor_id),
     )
     store._conn.commit()
-    assert store.publish(store.get_resume(mine["id"]).user_id, anchor_id) is None
-    assert store.delete_resume(store.get_resume(mine["id"]).user_id, anchor_id) is False
+    owner_id = store.get_resume(mine["id"]).user_id
+    assert store.publish(owner_id, anchor_id) is None
+    assert store.delete_resume(owner_id, anchor_id) is False
+    assert store.rename_resume(owner_id, anchor_id, "Stolen") is None
+    assert store.rename_resume(owner_id, anchor_id, " ") is None
+    assert client.patch(f"/versions/{anchor_id}", json={"label": "Stolen"}).status_code == 404
     assert store.get_resume(anchor_id).redacted_text == anchor.redacted_text
+    assert store.get_resume(anchor_id).label == anchor_label
 
 
 def test_uploads_keep_no_file_and_names_stay_one_segment(tmp_path: Path):

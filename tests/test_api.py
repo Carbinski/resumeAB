@@ -431,6 +431,130 @@ def test_named_upload_and_delete_one_resume(tmp_path: Path):
     assert capped.json()["label"] == "L" * 80
 
 
+def test_rename_after_upload_keeps_the_score(tmp_path: Path):
+    client, judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+
+    uploaded = client.post(
+        "/versions",
+        files={"file": ("summer-intern.txt", RESUME.encode(), "text/plain")},
+        data={"label": "v1", "note": "First pass", "draft": "false"},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    before = uploaded.json()
+    resume_id = before["id"]
+    stored = store.get_resume(resume_id)
+    assert stored is not None
+    digest = stored.content_sha256
+    text = stored.redacted_text
+    matches = store._conn.execute(
+        "SELECT COUNT(*) AS n FROM matches WHERE left_sha = ? OR right_sha = ?",
+        (digest, digest),
+    ).fetchone()["n"]
+    calls = len(judge.calls)
+
+    renamed = client.patch(f"/versions/{resume_id}", json={"label": "  Summer intern  "})
+    assert renamed.status_code == 200, renamed.text
+    body = renamed.json()
+    assert body["label"] == "Summer intern"
+    assert body["id"] == resume_id
+    assert body["note"] == "First pass"
+    assert body["fileName"] == before["fileName"]
+    assert body["uploadedAt"] == before["uploadedAt"]
+    assert body["ratings"] == before["ratings"]
+    assert body["standing"]["status"] == before["standing"]["status"]
+    fresh = store.get_resume(resume_id)
+    assert fresh is not None
+    assert fresh.label == "Summer intern"
+    assert fresh.redacted_text == text
+    assert fresh.content_sha256 == digest
+    assert fresh.published
+    assert not fresh.tombstoned
+    still = store._conn.execute(
+        "SELECT COUNT(*) AS n FROM matches WHERE left_sha = ? OR right_sha = ?",
+        (digest, digest),
+    ).fetchone()["n"]
+    assert still == matches
+    assert len(judge.calls) == calls
+    assert [item["label"] for item in client.get("/versions").json()] == ["Summer intern"]
+
+    same = client.patch(f"/versions/{resume_id}", json={"label": "Summer intern"})
+    assert same.status_code == 200
+    assert same.json()["label"] == "Summer intern"
+
+    for blank in ("", "   ", "\n\t", "\x00"):
+        refused = client.patch(f"/versions/{resume_id}", json={"label": blank})
+        assert refused.status_code == 400, blank
+        assert refused.json()["detail"] == "Name this résumé."
+    assert store.get_resume(resume_id).label == "Summer intern"
+
+    messy = client.patch(f"/versions/{resume_id}", json={"label": "Fall\r\nterm\x00"})
+    assert messy.status_code == 200, messy.text
+    assert messy.json()["label"] == "Fallterm"
+    assert "\n" not in messy.json()["label"]
+
+    capped = client.patch(f"/versions/{resume_id}", json={"label": "N" * 90})
+    assert capped.status_code == 200, capped.text
+    assert capped.json()["label"] == "N" * 80
+
+    huge = client.patch(f"/versions/{resume_id}", json={"label": "n" * 2_001})
+    assert huge.status_code == 422
+    missing = client.patch(f"/versions/{resume_id}", json={})
+    assert missing.status_code == 422
+    assert store.get_resume(resume_id).label == "N" * 80
+
+    stranger = TestClient(client.app)
+    assert stranger.patch(f"/versions/{resume_id}", json={"label": "Stolen"}).status_code == 401
+    _signup(stranger, "grace@example.test", "Harbor")
+    assert stranger.patch(f"/versions/{resume_id}", json={"label": "Stolen"}).status_code == 404
+    assert stranger.patch(f"/versions/{resume_id}", json={"label": " "}).status_code == 404
+    assert store.get_resume(resume_id).label == "N" * 80
+
+    anchor = store.get_resume("anchor-intern-0")
+    assert anchor is not None
+    assert client.patch("/versions/anchor-intern-0", json={"label": "Stolen"}).status_code == 404
+    assert client.patch("/versions/does-not-exist", json={"label": "Nope"}).status_code == 404
+    assert store.get_resume("anchor-intern-0").label == anchor.label
+    assert store.get_resume("anchor-intern-0").redacted_text == anchor.redacted_text
+
+    freed = client.post(
+        "/versions",
+        files={"file": ("next.txt", _variant("next"), "text/plain")},
+        data={"draft": "false"},
+    )
+    assert freed.status_code == 200, freed.text
+    assert freed.json()["label"] == "v1"
+
+    duplicate = client.post(
+        "/versions",
+        files={"file": ("copy.txt", _variant("copy"), "text/plain")},
+        data={"label": "N" * 80, "draft": "false"},
+    )
+    assert duplicate.status_code == 200, duplicate.text
+    assert duplicate.json()["label"] == "N" * 80
+
+    draft = client.post(
+        "/versions",
+        files={"file": ("campus-rewrite.txt", _variant("draft"), "text/plain")},
+        data={"label": "Scratch", "draft": "true"},
+    )
+    assert draft.status_code == 200, draft.text
+    draft_id = draft.json()["id"]
+    renamed_draft = client.patch(f"/versions/{draft_id}", json={"label": "Campus rewrite"})
+    assert renamed_draft.status_code == 200, renamed_draft.text
+    assert renamed_draft.json()["label"] == "Campus rewrite"
+    assert draft_id not in {item["id"] for item in client.get("/versions").json()}
+    published = client.post(f"/versions/{draft_id}/publish")
+    assert published.status_code == 200, published.text
+    assert published.json()["label"] == "Campus rewrite"
+
+    deleted = client.delete(f"/versions/{resume_id}")
+    assert deleted.status_code == 200
+    assert client.patch(f"/versions/{resume_id}", json={"label": "Gone"}).status_code == 404
+    gone = store.get_resume(resume_id)
+    assert gone is not None and gone.label in (None, "")
+
+
 def _variant(marker: str) -> bytes:
     return RESUME.replace(
         "- Built a queue for index rebuilds used by two campus departments.",

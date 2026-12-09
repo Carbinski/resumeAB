@@ -157,6 +157,10 @@ class ScoresBody(BaseModel):
     public: bool
 
 
+class RenameBody(BaseModel):
+    label: str = Field(max_length=_MAX_FIELD)
+
+
 class CompareBody(BaseModel):
     aId: str = Field(max_length=80)
     bId: str = Field(max_length=80)
@@ -423,6 +427,16 @@ def create_app(
         if resume.published:
             _start_ladders(store, spawn, resume)
         return version_payload(store, store.get_resume(resume.id) or resume)
+
+    @app.patch("/versions/{resume_id}")
+    def rename_version(resume_id: str, body: RenameBody, user: User = Depends(current_user)) -> dict:
+        try:
+            resume = store.rename_resume(user.id, resume_id, body.label)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Name this résumé.") from None
+        if resume is None:
+            raise HTTPException(status_code=404, detail="Résumé not found.")
+        return version_payload(store, resume)
 
     @app.delete("/versions/{resume_id}")
     def delete_version(resume_id: str, user: User = Depends(current_user)) -> dict:
