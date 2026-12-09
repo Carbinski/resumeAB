@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { logAccess, publicPagePath } from "./lib/accessLog";
 
 function isHttps(request: NextRequest): boolean {
   if (request.nextUrl.protocol === "https:") return true;
@@ -24,6 +25,7 @@ function contentSecurityPolicy(nonce: string, request: NextRequest): string {
 }
 
 export function proxy(request: NextRequest) {
+  logAccess(request.method, publicPagePath(request.nextUrl.pathname));
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const policy = contentSecurityPolicy(nonce, request);
 

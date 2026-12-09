@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 import { MAX_UPLOAD_BYTES as MAX_FILE_BYTES, TOO_BIG_MESSAGE } from "@/lib/brand";
+import { logAccess, publicApiPath } from "@/lib/accessLog";
 
 const ORIGIN = process.env.LADDER_API_ORIGIN ?? "http://127.0.0.1:8000";
 const SESSION_COOKIE = "ladder_session";
@@ -101,7 +102,14 @@ function reply(detail: string, status: number): Response {
 }
 
 async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const started = Date.now();
   const { path } = await context.params;
+  const response = await forward(request, path);
+  logAccess(request.method, publicApiPath(path), response.status, Date.now() - started);
+  return response;
+}
+
+async function forward(request: NextRequest, path: string[]): Promise<Response> {
   let origin: URL;
   try {
     origin = new URL(ORIGIN);
@@ -128,6 +136,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (cookie) headers.set("cookie", cookie);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
+  // Authorization stays off this hop. GET /analytics is for the API port on this machine.
   const address = clientAddress(request);
   if (address) headers.set(CLIENT_IP_HEADER, address);
 

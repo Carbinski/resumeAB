@@ -30,6 +30,10 @@ SIGNUP_PER_ADDRESS = Rule("signup-address", 10, 60 * 60)
 UPLOADS_PER_USER = Rule("upload", 30, 60 * 60)
 COMPARES_PER_USER = Rule("compare", 60, 60 * 60)
 DISCIPLINE_RATINGS_PER_USER = Rule("discipline", 30, 60 * 60)
+# Page and section beacons. A shared campus address can open the page many times;
+# the global cap is what stops one process from filling the event table.
+EVENTS_PER_ADDRESS = Rule("events", 2000, 10 * 60)
+EVENTS_GLOBAL = Rule("events-global", 20_000, 60 * 60)
 
 
 class RateLimiter:
