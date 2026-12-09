@@ -444,6 +444,11 @@ export function People() {
     setConnectionQuery("");
     setAddQuery("");
   }
+  const addNeedle = addQuery.trim();
+  if (user && !addNeedle && (results.length > 0 || searched)) {
+    setResults([]);
+    setSearched(false);
+  }
 
   const refresh = async () => {
     if (!user) {
@@ -486,11 +491,7 @@ export function People() {
   useEffect(() => {
     if (!user) return;
     const q = addQuery.trim();
-    if (!q) {
-      setResults([]);
-      setSearched(false);
-      return;
-    }
+    if (!q) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       searchPeople(q)
