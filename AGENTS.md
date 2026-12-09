@@ -13,3 +13,5 @@ cd .. && scripts/check.sh
 Tests use the fake judge in `tests/fakes.py`. They do not need `TYPESAFE_API_KEY`.
 
 `tests/test_web_contract.py` reads the TypeScript for the upload cap, the majors, the six judge prompts, and the Elo scale. Change both sides together. Field blurbs in `web/lib/fields.ts` and `FIELD_DESCRIPTIONS` in `resume_ab/categories.py` are separate sentences and stay out of that test.
+
+`web/lib/payloads.ts` is the account, version, and compare JSON from the fake judge. `tests/test_payload_contract.py` fails when the API returns something else. The `satisfies` checks in that file fail the site type-check when `web/lib/types.ts` disagrees. Update the fixture and the types together.

@@ -1,0 +1,515 @@
+// Payloads from GET /me, POST /versions, and POST /compare.
+// tests/test_payload_contract.py fails when the API no longer returns these.
+// `satisfies` fails the site build when web/lib/types.ts disagrees.
+
+import type { Account, CompareResult, ResumeVersion } from "./types";
+
+export const accountPayload = {
+  "email": "ada@example.test",
+  "nameOnResume": "Ada Lovelace",
+  "company": "Northwind",
+  "discipline": "software",
+  "scoresPublic": false
+} satisfies Account;
+
+export const versionPayload = {
+  "id": "version-a",
+  "discipline": "software",
+  "company": "Northwind",
+  "label": "v2",
+  "fileName": "two.txt",
+  "uploadedAt": "2026-01-01T00:00:00+00:00",
+  "note": "Added a metric",
+  "ratings": {
+    "overall": 1021
+  },
+  "fields": {
+    "software": {
+      "elo": 1021,
+      "status": "rated",
+      "message": null
+    },
+    "aerospace": {
+      "elo": null,
+      "status": null,
+      "message": null
+    },
+    "biomedical": {
+      "elo": null,
+      "status": null,
+      "message": null
+    },
+    "mechanical": {
+      "elo": null,
+      "status": null,
+      "message": null
+    },
+    "electrical": {
+      "elo": null,
+      "status": null,
+      "message": null
+    },
+    "civil": {
+      "elo": null,
+      "status": null,
+      "message": null
+    },
+    "chemical": {
+      "elo": null,
+      "status": null,
+      "message": null
+    },
+    "computer": {
+      "elo": null,
+      "status": null,
+      "message": null
+    }
+  },
+  "categories": {
+    "clarity": 1094,
+    "depth": 1094,
+    "fit": 1094,
+    "impact": 1094,
+    "leadership": 1094,
+    "trajectory": 1094
+  },
+  "overallStanding": {
+    "status": "rated",
+    "message": null,
+    "band": "1000–1100",
+    "percentile": 0.0,
+    "histogram": [
+      {
+        "id": "under-900",
+        "label": "Under 900",
+        "count": 0
+      },
+      {
+        "id": "900–1000",
+        "label": "900–1000",
+        "count": 0
+      },
+      {
+        "id": "1000–1100",
+        "label": "1000–1100",
+        "count": 2
+      },
+      {
+        "id": "1100–1250",
+        "label": "1100–1250",
+        "count": 0
+      },
+      {
+        "id": "1250+",
+        "label": "1250+",
+        "count": 0
+      }
+    ],
+    "neighbors": [
+      {
+        "company": "Northwind",
+        "relation": "same"
+      }
+    ],
+    "matchesPlayed": 4,
+    "matchBudget": 8
+  },
+  "standing": {
+    "status": "rated",
+    "message": null,
+    "band": "1000–1100",
+    "percentile": 0.0,
+    "histogram": [
+      {
+        "id": "under-900",
+        "label": "Under 900",
+        "count": 0
+      },
+      {
+        "id": "900–1000",
+        "label": "900–1000",
+        "count": 0
+      },
+      {
+        "id": "1000–1100",
+        "label": "1000–1100",
+        "count": 2
+      },
+      {
+        "id": "1100–1250",
+        "label": "1100–1250",
+        "count": 0
+      },
+      {
+        "id": "1250+",
+        "label": "1250+",
+        "count": 0
+      }
+    ],
+    "neighbors": [
+      {
+        "company": "Northwind",
+        "relation": "same"
+      }
+    ],
+    "matchesPlayed": 4,
+    "matchBudget": 8
+  }
+} satisfies ResumeVersion;
+
+export const comparePayload = {
+  "a": {
+    "id": "version-a",
+    "discipline": "software",
+    "company": "Northwind",
+    "label": "v1",
+    "fileName": "one.txt",
+    "uploadedAt": "2026-01-01T00:00:00+00:00",
+    "note": "First version",
+    "ratings": {
+      "overall": 1021
+    },
+    "fields": {
+      "software": {
+        "elo": 1021,
+        "status": "rated",
+        "message": null
+      },
+      "aerospace": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "biomedical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "mechanical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "electrical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "civil": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "chemical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "computer": {
+        "elo": null,
+        "status": null,
+        "message": null
+      }
+    },
+    "categories": {
+      "clarity": 1059,
+      "depth": 1059,
+      "fit": 1059,
+      "impact": 1059,
+      "leadership": 1059,
+      "trajectory": 1059
+    },
+    "overallStanding": {
+      "status": "rated",
+      "message": null,
+      "band": "1000–1100",
+      "percentile": 0.0,
+      "histogram": [
+        {
+          "id": "under-900",
+          "label": "Under 900",
+          "count": 0
+        },
+        {
+          "id": "900–1000",
+          "label": "900–1000",
+          "count": 0
+        },
+        {
+          "id": "1000–1100",
+          "label": "1000–1100",
+          "count": 2
+        },
+        {
+          "id": "1100–1250",
+          "label": "1100–1250",
+          "count": 0
+        },
+        {
+          "id": "1250+",
+          "label": "1250+",
+          "count": 0
+        }
+      ],
+      "neighbors": [
+        {
+          "company": "Northwind",
+          "relation": "same"
+        }
+      ],
+      "matchesPlayed": 4,
+      "matchBudget": 8
+    },
+    "standing": {
+      "status": "rated",
+      "message": null,
+      "band": "1000–1100",
+      "percentile": 0.0,
+      "histogram": [
+        {
+          "id": "under-900",
+          "label": "Under 900",
+          "count": 0
+        },
+        {
+          "id": "900–1000",
+          "label": "900–1000",
+          "count": 0
+        },
+        {
+          "id": "1000–1100",
+          "label": "1000–1100",
+          "count": 2
+        },
+        {
+          "id": "1100–1250",
+          "label": "1100–1250",
+          "count": 0
+        },
+        {
+          "id": "1250+",
+          "label": "1250+",
+          "count": 0
+        }
+      ],
+      "neighbors": [
+        {
+          "company": "Northwind",
+          "relation": "same"
+        }
+      ],
+      "matchesPlayed": 4,
+      "matchBudget": 8
+    }
+  },
+  "b": {
+    "id": "version-b",
+    "discipline": "software",
+    "company": "Northwind",
+    "label": "v2",
+    "fileName": "two.txt",
+    "uploadedAt": "2026-01-01T00:00:00+00:00",
+    "note": "Added a metric",
+    "ratings": {
+      "overall": 1021
+    },
+    "fields": {
+      "software": {
+        "elo": 1021,
+        "status": "rated",
+        "message": null
+      },
+      "aerospace": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "biomedical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "mechanical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "electrical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "civil": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "chemical": {
+        "elo": null,
+        "status": null,
+        "message": null
+      },
+      "computer": {
+        "elo": null,
+        "status": null,
+        "message": null
+      }
+    },
+    "categories": {
+      "clarity": 1094,
+      "depth": 1094,
+      "fit": 1094,
+      "impact": 1094,
+      "leadership": 1094,
+      "trajectory": 1094
+    },
+    "overallStanding": {
+      "status": "rated",
+      "message": null,
+      "band": "1000–1100",
+      "percentile": 0.0,
+      "histogram": [
+        {
+          "id": "under-900",
+          "label": "Under 900",
+          "count": 0
+        },
+        {
+          "id": "900–1000",
+          "label": "900–1000",
+          "count": 0
+        },
+        {
+          "id": "1000–1100",
+          "label": "1000–1100",
+          "count": 2
+        },
+        {
+          "id": "1100–1250",
+          "label": "1100–1250",
+          "count": 0
+        },
+        {
+          "id": "1250+",
+          "label": "1250+",
+          "count": 0
+        }
+      ],
+      "neighbors": [
+        {
+          "company": "Northwind",
+          "relation": "same"
+        }
+      ],
+      "matchesPlayed": 4,
+      "matchBudget": 8
+    },
+    "standing": {
+      "status": "rated",
+      "message": null,
+      "band": "1000–1100",
+      "percentile": 0.0,
+      "histogram": [
+        {
+          "id": "under-900",
+          "label": "Under 900",
+          "count": 0
+        },
+        {
+          "id": "900–1000",
+          "label": "900–1000",
+          "count": 0
+        },
+        {
+          "id": "1000–1100",
+          "label": "1000–1100",
+          "count": 2
+        },
+        {
+          "id": "1100–1250",
+          "label": "1100–1250",
+          "count": 0
+        },
+        {
+          "id": "1250+",
+          "label": "1250+",
+          "count": 0
+        }
+      ],
+      "neighbors": [
+        {
+          "company": "Northwind",
+          "relation": "same"
+        }
+      ],
+      "matchesPlayed": 4,
+      "matchBudget": 8
+    }
+  },
+  "role": "software",
+  "pB": 0.44999999999999996,
+  "eloA": 1021,
+  "eloB": 1021,
+  "orders": [
+    {
+      "left": "a",
+      "choice": "left",
+      "probabilities": {
+        "left": 0.55,
+        "right": 0.44999999999999996
+      },
+      "confidence": 0.10000000000000009,
+      "noul": 0.55,
+      "model": "scripted-judge"
+    },
+    {
+      "left": "b",
+      "choice": "right",
+      "probabilities": {
+        "left": 0.44999999999999996,
+        "right": 0.55
+      },
+      "confidence": 0.10000000000000009,
+      "noul": 0.44999999999999996,
+      "model": "scripted-judge"
+    }
+  ],
+  "categories": [
+    {
+      "id": "impact",
+      "pB": 0.44999999999999996,
+      "eloA": 1021,
+      "eloB": 986
+    },
+    {
+      "id": "depth",
+      "pB": 0.44999999999999996,
+      "eloA": 1021,
+      "eloB": 986
+    },
+    {
+      "id": "leadership",
+      "pB": 0.44999999999999996,
+      "eloA": 1021,
+      "eloB": 986
+    },
+    {
+      "id": "fit",
+      "pB": 0.44999999999999996,
+      "eloA": 1021,
+      "eloB": 986
+    },
+    {
+      "id": "trajectory",
+      "pB": 0.44999999999999996,
+      "eloA": 1021,
+      "eloB": 986
+    },
+    {
+      "id": "clarity",
+      "pB": 0.44999999999999996,
+      "eloA": 1021,
+      "eloB": 986
+    }
+  ]
+} satisfies CompareResult;
