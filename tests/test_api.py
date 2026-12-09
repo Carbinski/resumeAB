@@ -187,6 +187,57 @@ class _CategoryFailJudge(ScriptedJudge):
         return super().compare(left, right, role_description, categories=categories)
 
 
+class _CategoryGate(ScriptedJudge):
+    """Holds the quality-score comparison until released. Ladder matches finish immediately."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.started = threading.Event()
+        self.release = threading.Event()
+
+    def compare(self, left, right, role_description, *, categories: bool = False):
+        if categories:
+            self.started.set()
+            if not self.release.wait(15):
+                raise TimeoutError("category gate was not released")
+        return super().compare(left, right, role_description, categories=categories)
+
+
+def test_category_scores_land_before_the_major_is_rated(tmp_path: Path):
+    """A rated major is what makes the page stop polling, so scores must already be stored."""
+    judge = _CategoryGate()
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    store.seed_anchors()
+    client = TestClient(create_app(store, judge, sync=False))
+    _signup(client, "ada@example.test", "Northwind")
+    try:
+        response = client.post(
+            "/versions",
+            files={"file": ("resume.txt", RESUME.encode(), "text/plain")},
+            data={"draft": "false"},
+        )
+        assert response.status_code == 200, response.text
+        assert judge.started.wait(10), "category scoring never started"
+        deadline = time.monotonic() + 0.4
+        while time.monotonic() < deadline:
+            body = client.get("/versions").json()[0]
+            assert body["standing"]["status"] != "rated"
+            assert body["categories"] == {}
+            time.sleep(0.05)
+        judge.release.set()
+        deadline = time.monotonic() + 10
+        body = client.get("/versions").json()[0]
+        while time.monotonic() < deadline:
+            body = client.get("/versions").json()[0]
+            if body["standing"]["status"] == "rated" and set(body["categories"]) == CATEGORIES:
+                break
+            time.sleep(0.05)
+        assert body["standing"]["status"] == "rated"
+        assert set(body["categories"]) == CATEGORIES
+    finally:
+        judge.release.set()
+
+
 def test_category_failure_leaves_a_rated_version_without_scores(tmp_path: Path):
     store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
     store.seed_anchors()

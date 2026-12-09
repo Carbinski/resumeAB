@@ -34,13 +34,14 @@ export function Anatomy({
   });
   const scored = rows.filter((row): row is typeof row & { value: number } => row.value != null);
   if (scored.length === 0) {
+    const pending = version.standing.status === "placing" || version.standing.status === "provisional";
     return (
       <div>
         <h3 className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
           Anatomy of {version.label}
         </h3>
         <p className="mt-4 text-[0.9rem] leading-relaxed text-olive">
-          Quality scores could not be loaded.
+          {pending ? "Quality scores are still being calculated." : "Quality scores could not be loaded."}
         </p>
       </div>
     );

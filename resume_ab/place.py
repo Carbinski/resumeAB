@@ -71,6 +71,12 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
         except Exception as error:
             log.warning("category scoring failed for %s: %s", resume_id, type(error).__name__)
 
+    # Quality scores are part of this placement. The page stops polling once
+    # the ladder is rated, so mark it rated only after those scores are stored
+    # (or the attempt has failed). Doing it earlier leaves the anatomy panel
+    # on "could not be loaded" until a refresh.
+    store.set_status(resume_id, pool_id, "rated", None)
+
 
 def score_categories(store: Store, judge: Judge, resume_id: str, pool_id: str | None = None) -> None:
     """Category Elos for one published résumé.
@@ -119,8 +125,11 @@ def _store_categories(
     prior: dict[str, float] | None = None,
 ) -> None:
     scores = prior or {}
-    for category_id, probability in aggregate_categories(result).items():
-        store.set_category(resume_id, category_id, elo_after(scores.get(category_id, base), probability))
+    stored = {
+        category_id: elo_after(scores.get(category_id, base), probability)
+        for category_id, probability in aggregate_categories(result).items()
+    }
+    store.set_categories(resume_id, stored)
 
 
 def _score_against_anchor(store: Store, judge: Judge, resume: Resume, pool_id: str) -> None:
@@ -203,7 +212,11 @@ def _play(
     pool_id: str,
     role_description: str | None,
 ) -> bool:
-    """Play matchups until the budget or early stop. False when the résumé's text went away."""
+    """Play matchups until the budget or early stop. False when the résumé's text went away.
+
+    Leaves the ladder at ``placing`` or ``provisional``. ``place_resume`` marks it
+    rated after category scores are stored.
+    """
     outcomes: list[float] = []
     attempted: set[str] = set()
 
@@ -262,7 +275,6 @@ def _play(
             break
 
     store.refit(pool_id)
-    store.set_status(resume_id, pool_id, "rated", None)
     return True
 
 
