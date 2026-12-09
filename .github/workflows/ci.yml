@@ -1,5 +1,8 @@
 name: CI
 
+# scripts/check.sh runs the lockfile, pytest, lint, build, and tsc steps
+# below on one Python. This workflow also covers Python 3.11 and the audits.
+
 on:
   push:
     branches: [main]
