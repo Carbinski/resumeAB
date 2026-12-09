@@ -39,7 +39,9 @@ def _string_list(source: str, name: str) -> tuple[str, ...]:
     values = tuple(re.findall(r'"([^"\\]*)"', body))
     leftover = re.sub(r'"[^"\\]*"|[, \n]', "", body)
     if not values or leftover:
-        raise AssertionError(f"{name} has an entry this check does not read: {leftover!r}")
+        raise AssertionError(
+            f"{name} has an entry this check does not read: {leftover!r}"
+        )
     return values
 
 
@@ -89,7 +91,9 @@ def _template(source: str, name: str) -> str:
 def test_upload_cap_matches_the_api():
     source = _source("brand.ts")
     cap = _export_number(source, "MAX_UPLOAD_MB")
-    rendered = _template(source, "TOO_BIG_MESSAGE").replace("${MAX_UPLOAD_MB}", str(cap))
+    rendered = _template(source, "TOO_BIG_MESSAGE").replace(
+        "${MAX_UPLOAD_MB}", str(cap)
+    )
     assert "${" not in rendered
     assert cap == MAX_UPLOAD_MB
     assert rendered == _TOO_BIG

@@ -38,7 +38,7 @@ def description_for_pool(pool_id: str) -> str | None:
     prefix = "field:"
     if not pool_id.startswith(prefix):
         return None
-    return FIELD_DESCRIPTIONS.get(pool_id[len(prefix):])
+    return FIELD_DESCRIPTIONS.get(pool_id[len(prefix) :])
 
 
 def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> None:
@@ -61,7 +61,9 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
     except Exception as error:
         log.warning("placement failed for %s: %s", resume_id, type(error).__name__)
         # Client-visible placement errors stay generic so résumé text cannot leak.
-        store.set_status(resume_id, pool_id, "error", "The judge could not score this résumé.")
+        store.set_status(
+            resume_id, pool_id, "error", "The judge could not score this résumé."
+        )
         track(store, "judge.error", user_id=resume.user_id, kind="placement")
         return
     if not finished:
@@ -72,7 +74,9 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
         try:
             score_categories(store, judge, resume_id, pool_id)
         except Exception as error:
-            log.warning("category scoring failed for %s: %s", resume_id, type(error).__name__)
+            log.warning(
+                "category scoring failed for %s: %s", resume_id, type(error).__name__
+            )
             track(store, "judge.error", user_id=resume.user_id, kind="category")
 
     # Quality scores are part of this placement. The page stops polling once
@@ -82,7 +86,9 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
     store.set_status(resume_id, pool_id, "rated", None)
 
 
-def score_categories(store: Store, judge: Judge, resume_id: str, pool_id: str | None = None) -> None:
+def score_categories(
+    store: Store, judge: Judge, resume_id: str, pool_id: str | None = None
+) -> None:
     """Category Elos for one published résumé.
 
     Later versions move off the previous résumé's scores. The first version
@@ -108,8 +114,14 @@ def score_categories(store: Store, judge: Judge, resume_id: str, pool_id: str | 
             categories=True,
         )
         scores = store.category_scores(previous.id)
-        previous_pool = field_pool(previous.discipline) if previous.discipline in FIELD_IDS else ""
-        membership = store.memberships_for(previous.id).get(previous_pool) if previous_pool else None
+        previous_pool = (
+            field_pool(previous.discipline) if previous.discipline in FIELD_IDS else ""
+        )
+        membership = (
+            store.memberships_for(previous.id).get(previous_pool)
+            if previous_pool
+            else None
+        )
         fallback = membership.elo if membership else 1000.0
         _store_categories(store, resume_id, result, fallback, scores)
         return
@@ -136,10 +148,16 @@ def _store_categories(
     store.set_categories(resume_id, stored)
 
 
-def _score_against_anchor(store: Store, judge: Judge, resume: Resume, pool_id: str) -> None:
+def _score_against_anchor(
+    store: Store, judge: Judge, resume: Resume, pool_id: str
+) -> None:
     membership = store.memberships_for(resume.id).get(pool_id)
     base = membership.elo if membership else 1000.0
-    anchors = [candidate for candidate in store.candidates(pool_id) if candidate.anchor_slot is not None]
+    anchors = [
+        candidate
+        for candidate in store.candidates(pool_id)
+        if candidate.anchor_slot is not None
+    ]
     chosen = _select_category_anchor(anchors, base)
     anchor = store.get_resume(chosen.id) if chosen is not None else None
     if anchor is None or anchor.redacted_text is None:
@@ -191,10 +209,14 @@ def run_compare(
 ) -> CompareResult:
     if left.redacted_text is None or right.redacted_text is None:
         raise ValueError("That version's text has been removed.")
-    cached = store.comparison_payload(pool_key, left.content_sha256, right.content_sha256)
+    cached = store.comparison_payload(
+        pool_key, left.content_sha256, right.content_sha256
+    )
     if cached is not None:
         return _load_result(cached)
-    flipped = store.comparison_payload(pool_key, right.content_sha256, left.content_sha256)
+    flipped = store.comparison_payload(
+        pool_key, right.content_sha256, left.content_sha256
+    )
     if flipped is not None:
         loaded = _load_result(flipped)
         return CompareResult(first=loaded.second, second=loaded.first)
@@ -205,7 +227,9 @@ def run_compare(
         role_description,
         categories=categories,
     )
-    store.save_comparison(pool_key, left.content_sha256, right.content_sha256, _dump_result(result))
+    store.save_comparison(
+        pool_key, left.content_sha256, right.content_sha256, _dump_result(result)
+    )
     return result
 
 

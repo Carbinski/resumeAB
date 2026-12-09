@@ -28,7 +28,9 @@ def versions_payload(store: Store, resumes: list[Resume]) -> list[dict]:
     return [version_payload(store, resume, pools) for resume in resumes]
 
 
-def version_payload(store: Store, resume: Resume, pools: dict[str, list[Person]] | None = None) -> dict:
+def version_payload(
+    store: Store, resume: Resume, pools: dict[str, list[Person]] | None = None
+) -> dict:
     """``pools`` caches pool members by pool id across calls in one response."""
     discipline = resume.discipline if resume.discipline in FIELD_IDS else ""
     memberships = store.memberships_for(resume.id)
@@ -122,7 +124,9 @@ def person_card(store: Store, viewer, other) -> dict:
     made their scores public. A private stranger is still a card, so they can
     be asked to connect.
     """
-    state = "self" if viewer.id == other.id else store.connection_state(viewer.id, other.id)
+    state = (
+        "self" if viewer.id == other.id else store.connection_state(viewer.id, other.id)
+    )
     allowed = state in {"self", "connected"} or bool(other.scores_public)
     card = {
         "id": other.id,
@@ -157,7 +161,9 @@ def public_scores(store: Store, user_id: str) -> list[dict]:
     scores = [_public_score(OVERALL_POOL, "Overall", memberships.get(OVERALL_POOL))]
     for field_id in FIELD_IDS:
         scores.append(
-            _public_score(field_id, FIELD_LABELS[field_id], memberships.get(field_pool(field_id)))
+            _public_score(
+                field_id, FIELD_LABELS[field_id], memberships.get(field_pool(field_id))
+            )
         )
     return scores
 
@@ -207,7 +213,10 @@ def _standing(
     others = [
         person.elo
         for person in people
-        if person.placed and not person.synthetic and not person.tombstoned and person.id != resume.id
+        if person.placed
+        and not person.synthetic
+        and not person.tombstoned
+        and person.id != resume.id
     ]
     me = Person(
         id=resume.id,

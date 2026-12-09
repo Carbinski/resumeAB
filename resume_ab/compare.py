@@ -35,8 +35,12 @@ def build_questions(*, has_role: bool, categories: bool = False) -> dict:
         )
     else:
         choice = "Which resume is stronger?"
-        noul = "The resume in `resume_left` is stronger than the resume in `resume_right`."
-    dating = " Treat `present_date` as today's date when judging recency and date ranges."
+        noul = (
+            "The resume in `resume_left` is stronger than the resume in `resume_right`."
+        )
+    dating = (
+        " Treat `present_date` as today's date when judging recency and date ranges."
+    )
     choice += dating
     noul += dating
     questions: dict = {
@@ -73,7 +77,9 @@ def call_jev(state: dict, questions: dict) -> tuple[str, dict, float, dict[str, 
     were included. Every question still goes out in this single request.
     """
     with TypeSafeClient() as client:
-        response = client.system_one(state=state, questions=questions, model="jev-latest")
+        response = client.system_one(
+            state=state, questions=questions, model="jev-latest"
+        )
     if len(response.nouls) != 1:
         raise ValueError("expected one Noul answer")
     choices = {key: value.model_dump() for key, value in response.choices.items()}
@@ -96,7 +102,9 @@ def compare_resumes(
     categories: bool = False,
 ) -> CompareResult:
     """Runs both orders to expose position bias. Results are left unaggregated on purpose."""
-    questions = build_questions(has_role=role_description is not None, categories=categories)
+    questions = build_questions(
+        has_role=role_description is not None, categories=categories
+    )
     today = date.today()
 
     def one_order(shown_left: Document, shown_right: Document) -> OrderResult:

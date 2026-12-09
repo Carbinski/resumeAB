@@ -32,7 +32,11 @@ def select_opponents(
     Two anchors (the weakest slot and the strongest), one clearly weaker
     résumé, one clearly stronger, then the closest remaining ratings.
     """
-    pool = [candidate for candidate in candidates if candidate.id != self_id and candidate.id not in already]
+    pool = [
+        candidate
+        for candidate in candidates
+        if candidate.id != self_id and candidate.id not in already
+    ]
     if not pool or limit < 1:
         return []
 
@@ -50,7 +54,9 @@ def select_opponents(
         key=lambda candidate: candidate.anchor_slot or 0,
     )
     reals = [candidate for candidate in pool if candidate.anchor_slot is None]
-    spread = max(candidate.elo for candidate in pool) - min(candidate.elo for candidate in pool)
+    spread = max(candidate.elo for candidate in pool) - min(
+        candidate.elo for candidate in pool
+    )
     if spread < FLAT_RANGE and len(anchors) >= 2:
         # Hold two seats for other people so a flat ladder still connects them.
         real_slots = min(2, len(reals), max(0, limit - 2))
@@ -64,14 +70,33 @@ def select_opponents(
         add(anchors[0])
         add(anchors[-1])
 
-    weaker = [candidate for candidate in pool if candidate.id not in picked_ids and candidate.elo <= self_elo - CROSS_GAP]
-    stronger = [candidate for candidate in pool if candidate.id not in picked_ids and candidate.elo >= self_elo + CROSS_GAP]
-    add(max(weaker, key=lambda candidate: candidate.elo) if weaker else _extreme(pool, picked_ids, strongest=False))
-    add(min(stronger, key=lambda candidate: candidate.elo) if stronger else _extreme(pool, picked_ids, strongest=True))
+    weaker = [
+        candidate
+        for candidate in pool
+        if candidate.id not in picked_ids and candidate.elo <= self_elo - CROSS_GAP
+    ]
+    stronger = [
+        candidate
+        for candidate in pool
+        if candidate.id not in picked_ids and candidate.elo >= self_elo + CROSS_GAP
+    ]
+    add(
+        max(weaker, key=lambda candidate: candidate.elo)
+        if weaker
+        else _extreme(pool, picked_ids, strongest=False)
+    )
+    add(
+        min(stronger, key=lambda candidate: candidate.elo)
+        if stronger
+        else _extreme(pool, picked_ids, strongest=True)
+    )
 
     nearest = sorted(
         (candidate for candidate in pool if candidate.id not in picked_ids),
-        key=lambda candidate: (abs(candidate.elo - self_elo), candidate.anchor_slot is not None),
+        key=lambda candidate: (
+            abs(candidate.elo - self_elo),
+            candidate.anchor_slot is not None,
+        ),
     )
     for candidate in nearest:
         if len(picked) >= limit:
@@ -80,11 +105,17 @@ def select_opponents(
     return [candidate.id for candidate in picked]
 
 
-def _extreme(pool: list[Candidate], picked_ids: set[str], *, strongest: bool) -> Candidate | None:
+def _extreme(
+    pool: list[Candidate], picked_ids: set[str], *, strongest: bool
+) -> Candidate | None:
     remaining = [candidate for candidate in pool if candidate.id not in picked_ids]
     if not remaining:
         return None
-    return max(remaining, key=lambda candidate: candidate.elo) if strongest else min(remaining, key=lambda candidate: candidate.elo)
+    return (
+        max(remaining, key=lambda candidate: candidate.elo)
+        if strongest
+        else min(remaining, key=lambda candidate: candidate.elo)
+    )
 
 
 def _spread_indexes(count: int, limit: int) -> list[int]:

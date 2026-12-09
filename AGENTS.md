@@ -8,7 +8,7 @@ cd web && npm ci          # once, or after a lockfile change
 cd .. && scripts/check.sh
 ```
 
-`scripts/check.sh` checks `uv.lock`, runs pytest, then lints, builds, and type-checks the site. Type-checking runs after the build because Next generates route types then. The script uses whatever Python `uv` has installed. GitHub Actions (`.github/workflows/ci.yml`) runs those same steps on Python 3.11 and 3.12, and it also audits both dependency trees.
+`scripts/check.sh` checks `uv.lock`, runs Ruff (`ruff check` and `ruff format --check`), runs pytest, then lints, builds, and type-checks the site. Type-checking runs after the build because Next generates route types then. The script uses whatever Python `uv` has installed. GitHub Actions (`.github/workflows/ci.yml`) runs those same steps on Python 3.11 and 3.12, and it also audits both dependency trees.
 
 Tests use the fake judge in `tests/fakes.py`. They do not need `TYPESAFE_API_KEY`.
 

@@ -13,7 +13,9 @@ def _pool(people: int, seed: int = 3):
     truth = [rng.gauss(0, 1.2) for _ in range(count)]
     observations = []
     for person in range(10, count):
-        opponents = rng.sample(range(10), 4) + rng.sample(range(10, count), min(4, person - 10))
+        opponents = rng.sample(range(10), 4) + rng.sample(
+            range(10, count), min(4, person - 10)
+        )
         for opponent in opponents:
             p = 1 / (1 + math.exp(truth[opponent] - truth[person]))
             observations.append((person, opponent, min(0.99, max(0.01, p))))

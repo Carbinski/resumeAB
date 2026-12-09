@@ -187,7 +187,9 @@ _EVENT_NAME = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*$")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _BLOB_NAME = re.compile(r"[A-Za-z0-9._-]{1,80}")
 _ORIGINAL_NAME = re.compile(
-    r"[0-9a-f]{32}(?:" + "|".join(re.escape(suffix) for suffix in sorted(SUPPORTED_SUFFIXES)) + ")"
+    r"[0-9a-f]{32}(?:"
+    + "|".join(re.escape(suffix) for suffix in sorted(SUPPORTED_SUFFIXES))
+    + ")"
 )
 _DUMMY_PASSWORD_HASH: str | None = None
 
@@ -228,7 +230,11 @@ def clean_file_name(name: str | None) -> str:
 
 
 def _password_bytes(password: str) -> bytes | None:
-    if not isinstance(password, str) or not password or len(password) > _MAX_PASSWORD_CHARS:
+    if (
+        not isinstance(password, str)
+        or not password
+        or len(password) > _MAX_PASSWORD_CHARS
+    ):
         return None
     try:
         encoded = password.encode("utf-8")
@@ -454,7 +460,9 @@ class Store:
         self._add_column("resumes", "discipline", "TEXT")
 
     def _add_column(self, table: str, name: str, ddl: str) -> None:
-        columns = {row["name"] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+        columns = {
+            row["name"] for row in self._conn.execute(f"PRAGMA table_info({table})")
+        }
         if name in columns:
             return
         self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
@@ -467,7 +475,9 @@ class Store:
         again, or two people on one template) then could never both record a
         match with the same opponent, so the second one was rated on nothing.
         """
-        row = self._conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'matches'").fetchone()
+        row = self._conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'matches'"
+        ).fetchone()
         if row is None or "left_sha, right_sha)" not in row["sql"]:
             return
         self._conn.executescript(f"BEGIN;\n{_MATCHES_BY_ID}\nCOMMIT;")
@@ -479,14 +489,22 @@ class Store:
         Runs before the API serves, so ``incoming/`` only holds files left by a
         crash mid-upload.
         """
-        rows = self._conn.execute("SELECT file_path FROM resumes WHERE file_path IS NOT NULL").fetchall()
+        rows = self._conn.execute(
+            "SELECT file_path FROM resumes WHERE file_path IS NOT NULL"
+        ).fetchall()
         for row in rows:
             self._unlink(row["file_path"])
         if rows:
-            self._conn.execute("UPDATE resumes SET file_path = NULL WHERE file_path IS NOT NULL")
+            self._conn.execute(
+                "UPDATE resumes SET file_path = NULL WHERE file_path IS NOT NULL"
+            )
             self._conn.commit()
         incoming = self.blob_dir / "incoming"
-        leftovers = [path for path in self.blob_dir.iterdir() if _ORIGINAL_NAME.fullmatch(path.name)]
+        leftovers = [
+            path
+            for path in self.blob_dir.iterdir()
+            if _ORIGINAL_NAME.fullmatch(path.name)
+        ]
         if incoming.is_dir():
             leftovers.extend(incoming.iterdir())
         for path in leftovers:
@@ -499,7 +517,9 @@ class Store:
                 resume_id = f"anchor-{spec.level}-{spec.slot}"
                 text = redact(spec.text)
                 digest = content_sha256(text)
-                row = self._conn.execute("SELECT content_sha256 FROM resumes WHERE id = ?", (resume_id,)).fetchone()
+                row = self._conn.execute(
+                    "SELECT content_sha256 FROM resumes WHERE id = ?", (resume_id,)
+                ).fetchone()
                 if row is None:
                     self._conn.execute(
                         """
@@ -584,7 +604,9 @@ class Store:
                 ),
             )
             self._conn.commit()
-            row = self._conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            row = self._conn.execute(
+                "SELECT * FROM users WHERE id = ?", (user_id,)
+            ).fetchone()
             return _user(row)
 
     def authenticate(self, email: str, password: str) -> User | None:
@@ -659,7 +681,9 @@ class Store:
             ).fetchone()
             return _resume(row) if row else None
 
-    def search_people(self, viewer_id: str, query: str, *, limit: int = 20) -> list[User]:
+    def search_people(
+        self, viewer_id: str, query: str, *, limit: int = 20
+    ) -> list[User]:
         """Name search. A blank query matches no one. Email is never selected into the response."""
         cleaned = strip_controls(query)
         if not cleaned:
@@ -752,7 +776,11 @@ class Store:
                 "SELECT * FROM connections WHERE user_low = ? AND user_high = ?",
                 (low, high),
             ).fetchone()
-            if row is None or row["status"] != "pending" or row["requester_id"] == actor_id:
+            if (
+                row is None
+                or row["status"] != "pending"
+                or row["requester_id"] == actor_id
+            ):
                 return False
             self._conn.execute(
                 """
@@ -772,7 +800,11 @@ class Store:
                 "SELECT * FROM connections WHERE user_low = ? AND user_high = ?",
                 (low, high),
             ).fetchone()
-            if row is None or row["status"] != "pending" or row["requester_id"] != other_id:
+            if (
+                row is None
+                or row["status"] != "pending"
+                or row["requester_id"] != other_id
+            ):
                 return False
             self._conn.execute(
                 "DELETE FROM connections WHERE user_low = ? AND user_high = ?",
@@ -807,9 +839,15 @@ class Store:
                 "SELECT * FROM connections WHERE user_low = ? OR user_high = ?",
                 (user_id, user_id),
             ).fetchall()
-            grouped: dict[str, list[User]] = {"incoming": [], "outgoing": [], "connected": []}
+            grouped: dict[str, list[User]] = {
+                "incoming": [],
+                "outgoing": [],
+                "connected": [],
+            }
             for row in rows:
-                other_id = row["user_high"] if row["user_low"] == user_id else row["user_low"]
+                other_id = (
+                    row["user_high"] if row["user_low"] == user_id else row["user_low"]
+                )
                 other = self._conn.execute(
                     "SELECT * FROM users WHERE id = ? AND deleted_at IS NULL",
                     (other_id,),
@@ -943,7 +981,9 @@ class Store:
                     )
                     self._purge_overflow(user.id, protect=resume.id)
                 if published and not resume.published:
-                    stored_label = provided or self._label_or_next(user.id, resume.label)
+                    stored_label = provided or self._label_or_next(
+                        user.id, resume.label
+                    )
                     self._conn.execute(
                         "UPDATE resumes SET published = 1, label = ?, note = ? WHERE id = ?",
                         (stored_label, note or resume.note, resume.id),
@@ -954,7 +994,9 @@ class Store:
                 return self._resume_by_id(resume.id), restored
 
             resume_id = uuid.uuid4().hex
-            stored_label = provided or (self._next_label(user.id) if published else None)
+            stored_label = provided or (
+                self._next_label(user.id) if published else None
+            )
             self._conn.execute(
                 """
                 INSERT INTO resumes (
@@ -1042,7 +1084,12 @@ class Store:
                 "SELECT user_id, is_synthetic, tombstoned FROM resumes WHERE id = ?",
                 (resume_id,),
             ).fetchone()
-            if row is None or row["is_synthetic"] or row["user_id"] != user_id or row["tombstoned"]:
+            if (
+                row is None
+                or row["is_synthetic"]
+                or row["user_id"] != user_id
+                or row["tombstoned"]
+            ):
                 return False
             self._conn.execute(
                 """
@@ -1094,7 +1141,9 @@ class Store:
             (resume_id, pool_id, status),
         )
 
-    def ensure_membership(self, resume_id: str, pool_id: str, *, status: str = "placing") -> Membership:
+    def ensure_membership(
+        self, resume_id: str, pool_id: str, *, status: str = "placing"
+    ) -> Membership:
         with self._lock:
             self._insert_membership(resume_id, pool_id, status)
             self._conn.commit()
@@ -1112,7 +1161,9 @@ class Store:
             ).fetchall()
             return {row["pool_id"]: _membership(row) for row in rows}
 
-    def set_status(self, resume_id: str, pool_id: str, status: str, error: str | None = None) -> None:
+    def set_status(
+        self, resume_id: str, pool_id: str, status: str, error: str | None = None
+    ) -> None:
         with self._lock:
             self._conn.execute(
                 "UPDATE memberships SET status = ?, error = ? WHERE resume_id = ? AND pool_id = ?",
@@ -1176,7 +1227,17 @@ class Store:
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (pool_id, left_id, right_id) DO NOTHING
                 """,
-                (uuid.uuid4().hex, pool_id, left_id, right_id, left_sha, right_sha, p_left, model, _now()),
+                (
+                    uuid.uuid4().hex,
+                    pool_id,
+                    left_id,
+                    right_id,
+                    left_sha,
+                    right_sha,
+                    p_left,
+                    model,
+                    _now(),
+                ),
             )
             self._conn.commit()
 
@@ -1209,14 +1270,21 @@ class Store:
             for row in rows:
                 if row["left_id"] not in index or row["right_id"] not in index:
                     continue
-                observations.append((index[row["left_id"]], index[row["right_id"]], row["p_left"]))
+                observations.append(
+                    (index[row["left_id"]], index[row["right_id"]], row["p_left"])
+                )
                 counts[row["left_id"]] += 1
                 counts[row["right_id"]] += 1
-            ratings = fit_elo(len(ids), observations, start=[row["elo"] for row in members])
+            ratings = fit_elo(
+                len(ids), observations, start=[row["elo"] for row in members]
+            )
             with self._lock:
                 self._conn.executemany(
                     "UPDATE memberships SET elo = ?, match_count = ? WHERE resume_id = ? AND pool_id = ?",
-                    [(elo, counts[resume_id], resume_id, pool_id) for resume_id, elo in zip(ids, ratings)],
+                    [
+                        (elo, counts[resume_id], resume_id, pool_id)
+                        for resume_id, elo in zip(ids, ratings)
+                    ],
                 )
                 self._conn.commit()
 
@@ -1246,7 +1314,9 @@ class Store:
     def has_categories(self, resume_id: str) -> bool:
         return bool(self.category_scores(resume_id))
 
-    def comparison_payload(self, pool_key: str, left_sha: str, right_sha: str) -> str | None:
+    def comparison_payload(
+        self, pool_key: str, left_sha: str, right_sha: str
+    ) -> str | None:
         with self._lock:
             row = self._conn.execute(
                 "SELECT payload FROM comparisons WHERE pool_key = ? AND left_sha = ? AND right_sha = ?",
@@ -1254,7 +1324,9 @@ class Store:
             ).fetchone()
             return row["payload"] if row else None
 
-    def save_comparison(self, pool_key: str, left_sha: str, right_sha: str, payload: str) -> None:
+    def save_comparison(
+        self, pool_key: str, left_sha: str, right_sha: str, payload: str
+    ) -> None:
         with self._lock:
             self._conn.execute(
                 """
@@ -1288,9 +1360,14 @@ class Store:
             self._conn.commit()
 
     def _prune_events(self) -> None:
-        cutoff = (datetime.now(timezone.utc) - timedelta(days=_EVENT_KEEP_DAYS)).isoformat()
+        cutoff = (
+            datetime.now(timezone.utc) - timedelta(days=_EVENT_KEEP_DAYS)
+        ).isoformat()
         self._conn.execute("DELETE FROM events WHERE at < ?", (cutoff,))
-        extra = self._conn.execute("SELECT COUNT(*) AS n FROM events").fetchone()["n"] - _EVENT_KEEP_ROWS
+        extra = (
+            self._conn.execute("SELECT COUNT(*) AS n FROM events").fetchone()["n"]
+            - _EVENT_KEEP_ROWS
+        )
         if extra > 0:
             self._conn.execute(
                 "DELETE FROM events WHERE id IN (SELECT id FROM events ORDER BY id ASC LIMIT ?)",
@@ -1301,7 +1378,8 @@ class Store:
         """When each judge result stored after ``since`` was saved, as Unix times."""
         with self._lock:
             rows = self._conn.execute(
-                "SELECT created_at FROM comparisons WHERE created_at > ?", (since.isoformat(),)
+                "SELECT created_at FROM comparisons WHERE created_at > ?",
+                (since.isoformat(),),
             ).fetchall()
         return [datetime.fromisoformat(row["created_at"]).timestamp() for row in rows]
 
@@ -1333,7 +1411,9 @@ class Store:
             return [(row["resume_id"], row["pool_id"]) for row in rows]
 
     def _resume_by_id(self, resume_id: str) -> Resume | None:
-        row = self._conn.execute("SELECT * FROM resumes WHERE id = ?", (resume_id,)).fetchone()
+        row = self._conn.execute(
+            "SELECT * FROM resumes WHERE id = ?", (resume_id,)
+        ).fetchone()
         return _resume(row) if row else None
 
     def _next_label(self, user_id: str) -> str:

@@ -86,7 +86,11 @@ def _payloads(tmp_path: Path) -> str:
     assert second.status_code == 200, second.text
     compared = client.post(
         "/compare",
-        json={"aId": first.json()["id"], "bId": second.json()["id"], "role": "software"},
+        json={
+            "aId": first.json()["id"],
+            "bId": second.json()["id"],
+            "role": "software",
+        },
     )
     assert compared.status_code == 200, compared.text
     return (

@@ -7,7 +7,13 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from resume_ab.api import create_app
-from resume_ab.budget import DAY_SECONDS, SPENT_MESSAGE, BudgetedJudge, JudgeBudgetSpent, daily_comparisons
+from resume_ab.budget import (
+    DAY_SECONDS,
+    SPENT_MESSAGE,
+    BudgetedJudge,
+    JudgeBudgetSpent,
+    daily_comparisons,
+)
 from resume_ab.load import Document
 from resume_ab.store import Store
 from tests.fakes import ScriptedJudge
@@ -70,7 +76,13 @@ def test_earlier_comparisons_count_and_old_ones_do_not():
 def test_the_ceiling_reads_the_environment(monkeypatch):
     monkeypatch.delenv("LADDER_DAILY_COMPARISONS", raising=False)
     assert daily_comparisons() == 2500
-    for raw, expected in (("400", 400), ("0", 0), ("-3", 2500), ("lots", 2500), (" ", 2500)):
+    for raw, expected in (
+        ("400", 400),
+        ("0", 0),
+        ("-3", 2500),
+        ("lots", 2500),
+        (" ", 2500),
+    ):
         monkeypatch.setenv("LADDER_DAILY_COMPARISONS", raw)
         assert daily_comparisons() == expected
 
@@ -91,13 +103,24 @@ def test_a_spent_budget_gives_people_a_clear_answer(tmp_path: Path):
     assert refused.json()["detail"] == SPENT_MESSAGE
     assert int(refused.headers["retry-after"]) > 0
     # A pair the judge already scored is served from the cache.
-    assert client.post("/compare", json={**body, "aId": second["id"], "bId": first["id"]}).status_code == 200
+    assert (
+        client.post(
+            "/compare", json={**body, "aId": second["id"], "bId": first["id"]}
+        ).status_code
+        == 200
+    )
 
     published = client.post(f"/versions/{first['id']}/publish").json()
-    assert published["standing"] == {**published["standing"], "status": "error", "message": SPENT_MESSAGE}
+    assert published["standing"] == {
+        **published["standing"],
+        "status": "error",
+        "message": SPENT_MESSAGE,
+    }
 
 
-def test_the_default_app_counts_comparisons_from_before_a_restart(tmp_path: Path, monkeypatch):
+def test_the_default_app_counts_comparisons_from_before_a_restart(
+    tmp_path: Path, monkeypatch
+):
     from resume_ab.api import build_default_app
 
     data = tmp_path / "data"

@@ -13,14 +13,24 @@ from resume_ab.log import Cache, append_match, build_record
 from typesafe_sdk import TypeSafeError
 
 
-def run_compare(a: Path, b: Path, jd_path: Path | None = None, use_cache: bool = True) -> int:
+def run_compare(
+    a: Path, b: Path, jd_path: Path | None = None, use_cache: bool = True
+) -> int:
     try:
         resume_a = load_resume(a)
         resume_b = load_resume(b)
         jd_text = load_job_description(jd_path).text if jd_path else None
         cache = Cache() if use_cache else None
-        cached = cache.get(resume_a.text, resume_b.text, jd_text) if cache is not None else None
-        result = cached if cached is not None else compare_resumes(resume_a, resume_b, jd_text)
+        cached = (
+            cache.get(resume_a.text, resume_b.text, jd_text)
+            if cache is not None
+            else None
+        )
+        result = (
+            cached
+            if cached is not None
+            else compare_resumes(resume_a, resume_b, jd_text)
+        )
     except (FileNotFoundError, LoadError, TypeSafeError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1

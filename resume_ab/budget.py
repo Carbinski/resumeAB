@@ -23,7 +23,9 @@ log = logging.getLogger(__name__)
 
 DAY_SECONDS = 24 * 3600
 DEFAULT_DAILY_COMPARISONS = 2500
-SPENT_MESSAGE = "Ladder has reached its scoring limit for today. Try again in a few hours."
+SPENT_MESSAGE = (
+    "Ladder has reached its scoring limit for today. Try again in a few hours."
+)
 
 
 class JudgeBudgetSpent(Exception):
@@ -98,7 +100,9 @@ class BudgetedJudge:
             self._spent_logged = False
             self._calls.append(now)
             if used + 1 == self._warn_at:
-                log.warning("%s of %s daily judge comparisons are used.", used + 1, self.per_day)
+                log.warning(
+                    "%s of %s daily judge comparisons are used.", used + 1, self.per_day
+                )
         return self._judge.compare(left, right, role_description, categories=categories)
 
     def _prune(self, now: float) -> None:

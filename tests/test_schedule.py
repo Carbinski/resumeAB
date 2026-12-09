@@ -7,7 +7,9 @@ def _anchors(elo: float = 1000) -> list[Candidate]:
 
 def test_flat_ladder_spreads_across_anchors_and_keeps_a_seat_for_a_person():
     pool = _anchors() + [Candidate(id="person", elo=1000, anchor_slot=None)]
-    chosen = select_opponents(self_id="me", self_elo=1000, candidates=pool, already=set(), limit=8)
+    chosen = select_opponents(
+        self_id="me", self_elo=1000, candidates=pool, already=set(), limit=8
+    )
 
     assert len(chosen) == 8
     assert "a0" in chosen
@@ -41,9 +43,14 @@ def test_wide_ladder_picks_both_sides_and_nearby_ratings():
         Candidate("mid", 1000, None),
         Candidate("other", 1010, None),
     ]
-    chosen = select_opponents(self_id="me", self_elo=1000, candidates=pool, already=set(), limit=8)
+    chosen = select_opponents(
+        self_id="me", self_elo=1000, candidates=pool, already=set(), limit=8
+    )
 
-    assert chosen[:2] == ["low-anchor", "high-anchor"] or {"low-anchor", "high-anchor"} <= set(chosen)
+    assert chosen[:2] == ["low-anchor", "high-anchor"] or {
+        "low-anchor",
+        "high-anchor",
+    } <= set(chosen)
     assert "weak" in chosen
     assert "strong" in chosen
     assert "near" in chosen

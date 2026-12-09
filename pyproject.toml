@@ -25,11 +25,27 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "ruff>=0.17.6",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+src = ["resume_ab", "tests"]
+
+[tool.ruff.lint]
+# Pyflakes and pycodestyle errors: unused imports, undefined names, and syntax.
+# Current Ruff defaults also include Bugbear and pyupgrade. Those flag FastAPI's
+# Depends() defaults and the handlers that keep a judge or analytics failure
+# from failing the request.
+select = ["E4", "E7", "E9", "F"]
 
 [tool.setuptools]
 packages = ["resume_ab"]

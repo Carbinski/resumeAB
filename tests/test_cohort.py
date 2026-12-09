@@ -1,4 +1,10 @@
-from resume_ab.cohort import Person, band_label, histogram, neighbors_for, rounded_percentile
+from resume_ab.cohort import (
+    Person,
+    band_label,
+    histogram,
+    neighbors_for,
+    rounded_percentile,
+)
 
 
 def _person(person_id: str, elo: float, company: str | None = None) -> Person:
@@ -31,7 +37,9 @@ def test_neighbors_are_everyone_nearby_in_the_discipline_pool():
         _person("far", 1400, "Way Up"),
         Person(id="anchor", elo=1050, level="intern", company="Hidden", synthetic=True),
         Person(id="gone", elo=1050, level="intern", company="Deleted", tombstoned=True),
-        Person(id="unplaced", elo=1050, level="intern", company="Waiting", placed=False),
+        Person(
+            id="unplaced", elo=1050, level="intern", company="Waiting", placed=False
+        ),
     ]
     cards = neighbors_for(me, people)
 

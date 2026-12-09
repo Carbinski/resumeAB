@@ -58,7 +58,9 @@ def _client(tmp_path: Path) -> tuple[TestClient, ScriptedJudge, Store]:
     return TestClient(app), judge, store
 
 
-def _signup(client: TestClient, email: str, company: str, discipline: str = "software") -> None:
+def _signup(
+    client: TestClient, email: str, company: str, discipline: str = "software"
+) -> None:
     response = client.post(
         "/auth/signup",
         json={
@@ -72,7 +74,9 @@ def _signup(client: TestClient, email: str, company: str, discipline: str = "sof
     assert response.status_code == 200, response.text
 
 
-def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(tmp_path: Path):
+def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(
+    tmp_path: Path,
+):
     text_log = configure_text_log(tmp_path / "data")
     client, judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
@@ -173,7 +177,9 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
         assert later["categories"][category_id] == round(elo)
         assert later["categories"][category_id] != body["categories"][category_id]
 
-    second_category_calls = [call for call in judge.calls[calls_after_first:] if call[2]]
+    second_category_calls = [
+        call for call in judge.calls[calls_after_first:] if call[2]
+    ]
     assert len(second_category_calls) == 1
     assert second_category_calls[0][0] == second_resume.redacted_text
     assert second_category_calls[0][1] == stored.redacted_text
@@ -229,7 +235,10 @@ def test_category_scores_land_before_the_major_is_rated(tmp_path: Path):
         body = client.get("/versions").json()[0]
         while time.monotonic() < deadline:
             body = client.get("/versions").json()[0]
-            if body["standing"]["status"] == "rated" and set(body["categories"]) == CATEGORIES:
+            if (
+                body["standing"]["status"] == "rated"
+                and set(body["categories"]) == CATEGORIES
+            ):
                 break
             time.sleep(0.05)
         assert body["standing"]["status"] == "rated"
@@ -254,7 +263,9 @@ def test_category_failure_leaves_a_rated_version_without_scores(tmp_path: Path):
     assert body["categories"] == {}
 
 
-def test_second_version_learns_categories_and_a_unique_company_is_visible(tmp_path: Path):
+def test_second_version_learns_categories_and_a_unique_company_is_visible(
+    tmp_path: Path,
+):
     client, judge, _store = _client(tmp_path)
     _signup(client, "ada@example.test", "Only Clinic")
     first = client.post(
@@ -273,7 +284,14 @@ def test_second_version_learns_categories_and_a_unique_company_is_visible(tmp_pa
     assert second.status_code == 200, second.text
     body = second.json()
     assert body["label"] == "v2"
-    assert set(body["categories"]) == {"impact", "depth", "leadership", "fit", "trajectory", "clarity"}
+    assert set(body["categories"]) == {
+        "impact",
+        "depth",
+        "leadership",
+        "fit",
+        "trajectory",
+        "clarity",
+    }
     category_calls = [call for call in judge.calls[calls_after_first:] if call[2]]
     assert len(category_calls) == 1
     assert len(judge.calls) - calls_after_first <= MATCH_BUDGET * 2 + 1
@@ -338,9 +356,13 @@ def test_login_and_private_versions(tmp_path: Path):
     )
     assert denied.status_code == 401
 
-    wrong = client.post("/auth/login", json={"email": "ada@example.test", "password": "nope-nope"})
+    wrong = client.post(
+        "/auth/login", json={"email": "ada@example.test", "password": "nope-nope"}
+    )
     assert wrong.status_code == 401
-    ok = client.post("/auth/login", json={"email": "ada@example.test", "password": "correct-horse"})
+    ok = client.post(
+        "/auth/login", json={"email": "ada@example.test", "password": "correct-horse"}
+    )
     assert ok.status_code == 200
     assert ok.json()["discipline"] == "software"
 
@@ -416,7 +438,9 @@ def test_named_upload_and_delete_one_resume(tmp_path: Path):
     published = client.post(f"/versions/{draft.json()['id']}/publish")
     assert published.status_code == 200, published.text
     assert published.json()["label"] == "Campus rewrite"
-    assert [item["label"] for item in client.get("/versions").json()] == ["Campus rewrite"]
+    assert [item["label"] for item in client.get("/versions").json()] == [
+        "Campus rewrite"
+    ]
 
     longer = RESUME.replace(
         "Software engineer intern",
@@ -453,7 +477,9 @@ def test_rename_after_upload_keeps_the_score(tmp_path: Path):
     ).fetchone()["n"]
     calls = len(judge.calls)
 
-    renamed = client.patch(f"/versions/{resume_id}", json={"label": "  Summer intern  "})
+    renamed = client.patch(
+        f"/versions/{resume_id}", json={"label": "  Summer intern  "}
+    )
     assert renamed.status_code == 200, renamed.text
     body = renamed.json()
     assert body["label"] == "Summer intern"
@@ -476,7 +502,9 @@ def test_rename_after_upload_keeps_the_score(tmp_path: Path):
     ).fetchone()["n"]
     assert still == matches
     assert len(judge.calls) == calls
-    assert [item["label"] for item in client.get("/versions").json()] == ["Summer intern"]
+    assert [item["label"] for item in client.get("/versions").json()] == [
+        "Summer intern"
+    ]
 
     same = client.patch(f"/versions/{resume_id}", json={"label": "Summer intern"})
     assert same.status_code == 200
@@ -504,16 +532,30 @@ def test_rename_after_upload_keeps_the_score(tmp_path: Path):
     assert store.get_resume(resume_id).label == "N" * 80
 
     stranger = TestClient(client.app)
-    assert stranger.patch(f"/versions/{resume_id}", json={"label": "Stolen"}).status_code == 401
+    assert (
+        stranger.patch(f"/versions/{resume_id}", json={"label": "Stolen"}).status_code
+        == 401
+    )
     _signup(stranger, "grace@example.test", "Harbor")
-    assert stranger.patch(f"/versions/{resume_id}", json={"label": "Stolen"}).status_code == 404
-    assert stranger.patch(f"/versions/{resume_id}", json={"label": " "}).status_code == 404
+    assert (
+        stranger.patch(f"/versions/{resume_id}", json={"label": "Stolen"}).status_code
+        == 404
+    )
+    assert (
+        stranger.patch(f"/versions/{resume_id}", json={"label": " "}).status_code == 404
+    )
     assert store.get_resume(resume_id).label == "N" * 80
 
     anchor = store.get_resume("anchor-intern-0")
     assert anchor is not None
-    assert client.patch("/versions/anchor-intern-0", json={"label": "Stolen"}).status_code == 404
-    assert client.patch("/versions/does-not-exist", json={"label": "Nope"}).status_code == 404
+    assert (
+        client.patch("/versions/anchor-intern-0", json={"label": "Stolen"}).status_code
+        == 404
+    )
+    assert (
+        client.patch("/versions/does-not-exist", json={"label": "Nope"}).status_code
+        == 404
+    )
     assert store.get_resume("anchor-intern-0").label == anchor.label
     assert store.get_resume("anchor-intern-0").redacted_text == anchor.redacted_text
 
@@ -540,7 +582,9 @@ def test_rename_after_upload_keeps_the_score(tmp_path: Path):
     )
     assert draft.status_code == 200, draft.text
     draft_id = draft.json()["id"]
-    renamed_draft = client.patch(f"/versions/{draft_id}", json={"label": "Campus rewrite"})
+    renamed_draft = client.patch(
+        f"/versions/{draft_id}", json={"label": "Campus rewrite"}
+    )
     assert renamed_draft.status_code == 200, renamed_draft.text
     assert renamed_draft.json()["label"] == "Campus rewrite"
     assert draft_id not in {item["id"] for item in client.get("/versions").json()}
@@ -550,7 +594,10 @@ def test_rename_after_upload_keeps_the_score(tmp_path: Path):
 
     deleted = client.delete(f"/versions/{resume_id}")
     assert deleted.status_code == 200
-    assert client.patch(f"/versions/{resume_id}", json={"label": "Gone"}).status_code == 404
+    assert (
+        client.patch(f"/versions/{resume_id}", json={"label": "Gone"}).status_code
+        == 404
+    )
     gone = store.get_resume(resume_id)
     assert gone is not None and gone.label in (None, "")
 
@@ -783,7 +830,9 @@ def test_unrated_discipline_does_not_borrow_the_headline_elo(tmp_path: Path):
     assert isinstance(placed_body["eloA"], int)
 
 
-def test_unknown_discipline_is_rejected_and_a_second_rate_does_not_call_the_judge(tmp_path: Path):
+def test_unknown_discipline_is_rejected_and_a_second_rate_does_not_call_the_judge(
+    tmp_path: Path,
+):
     client, judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
     uploaded = client.post(
@@ -868,7 +917,9 @@ def test_focus_column_migration_is_safe_to_repeat(tmp_path: Path):
     store.close()
 
 
-def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_public(tmp_path: Path):
+def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_public(
+    tmp_path: Path,
+):
     client, _judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
     uploaded = client.post(
@@ -914,7 +965,9 @@ def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_pub
     assert accepted.json()["connection"] == "connected"
     visible = grace.get(f"/people/{ada_id}").json()
     software = next(score for score in visible["scores"] if score["id"] == "software")
-    overall_score = next(score for score in visible["scores"] if score["id"] == "overall")
+    overall_score = next(
+        score for score in visible["scores"] if score["id"] == "overall"
+    )
     aerospace = next(score for score in visible["scores"] if score["id"] == "aerospace")
     assert visible["discipline"] == "software"
     assert software["elo"] == headline
@@ -924,7 +977,10 @@ def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_pub
     assert aerospace["status"] == "not_rated"
     assert "categories" not in visible
     friend = grace.get("/people", params={"q": "Ada"}).json()[0]
-    assert next(score["elo"] for score in friend["scores"] if score["id"] == "software") == headline
+    assert (
+        next(score["elo"] for score in friend["scores"] if score["id"] == "software")
+        == headline
+    )
 
     withdrawn = client.delete(f"/people/{grace_id}")
     assert withdrawn.status_code == 200
@@ -943,7 +999,11 @@ def test_friends_see_discipline_scores_only_after_they_connect_or_scores_are_pub
     assert "scores" in public_search
 
     client.delete("/me")
-    assert grace.get("/people/connections").json() == {"incoming": [], "outgoing": [], "connected": []}
+    assert grace.get("/people/connections").json() == {
+        "incoming": [],
+        "outgoing": [],
+        "connected": [],
+    }
     assert grace.get("/people", params={"q": "Ada"}).json() == []
 
 
@@ -984,12 +1044,16 @@ def test_crossed_connection_requests_end_as_one_accepted_pair(tmp_path: Path):
 
 
 def _me_id(store: Store, email: str) -> str:
-    row = store._conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
+    row = store._conn.execute(
+        "SELECT id FROM users WHERE email = ?", (email,)
+    ).fetchone()
     assert row is not None
     return row["id"]
 
 
-def test_placement_limit_rejects_a_bad_env_and_keeps_the_default(monkeypatch: pytest.MonkeyPatch):
+def test_placement_limit_rejects_a_bad_env_and_keeps_the_default(
+    monkeypatch: pytest.MonkeyPatch,
+):
     monkeypatch.delenv("LADDER_MAX_PLACEMENTS", raising=False)
     assert placement_limit() == 2
     monkeypatch.setenv("LADDER_MAX_PLACEMENTS", "4")
@@ -1047,7 +1111,10 @@ class _GatedJudge:
 
 
 def text_for(index: int) -> str:
-    return RESUME + f"\n- Project {index} shipped a campus tool used by {index + 12} students.\n"
+    return (
+        RESUME
+        + f"\n- Project {index} shipped a campus tool used by {index + 12} students.\n"
+    )
 
 
 def test_a_burst_of_uploads_cannot_open_one_judge_thread_per_resume(tmp_path: Path):
@@ -1088,7 +1155,9 @@ def test_a_burst_of_uploads_cannot_open_one_judge_thread_per_resume(tmp_path: Pa
         statuses: dict[str, str] = {}
         while time.monotonic() < deadline:
             listed = {row["id"]: row for row in client.get("/versions").json()}
-            statuses = {resume_id: listed[resume_id]["standing"]["status"] for resume_id in ids}
+            statuses = {
+                resume_id: listed[resume_id]["standing"]["status"] for resume_id in ids
+            }
             if statuses and all(status == "rated" for status in statuses.values()):
                 break
             time.sleep(0.05)
@@ -1138,7 +1207,12 @@ def test_uploading_a_purged_version_again_restores_its_text(tmp_path: Path):
     assert again.id == first.id
     assert again.redacted_text == text_for(0)
     assert again.published and again.label == "v1"
-    live = [row for row in store._conn.execute("SELECT id FROM resumes WHERE user_id = ? AND purged = 0", (user.id,))]
+    live = [
+        row
+        for row in store._conn.execute(
+            "SELECT id FROM resumes WHERE user_id = ? AND purged = 0", (user.id,)
+        )
+    ]
     assert len(live) == 20
 
     duplicate, stored = _add(store, user, text_for(0), published=True)
@@ -1165,7 +1239,9 @@ def test_matches_from_an_older_database_move_to_the_id_key(tmp_path: Path):
     from resume_ab.store import SCHEMA
 
     database = tmp_path / "ladder.db"
-    old_schema = SCHEMA.replace("UNIQUE (pool_id, left_id, right_id)", "UNIQUE (pool_id, left_sha, right_sha)")
+    old_schema = SCHEMA.replace(
+        "UNIQUE (pool_id, left_id, right_id)", "UNIQUE (pool_id, left_sha, right_sha)"
+    )
     assert old_schema != SCHEMA
     connection = sqlite3.connect(database)
     connection.executescript(old_schema)
@@ -1180,13 +1256,27 @@ def test_matches_from_an_older_database_move_to_the_id_key(tmp_path: Path):
     connection.close()
 
     store = Store(database, tmp_path / "blobs")
-    sql = store._conn.execute("SELECT sql FROM sqlite_master WHERE name = 'matches'").fetchone()[0]
+    sql = store._conn.execute(
+        "SELECT sql FROM sqlite_master WHERE name = 'matches'"
+    ).fetchone()[0]
     assert "left_id, right_id)" in sql
     store.save_match(
-        pool_id="intern", left_id="second", left_sha="a" * 64, right_id="anchor", right_sha="b" * 64, p_left=0.6, model="m"
+        pool_id="intern",
+        left_id="second",
+        left_sha="a" * 64,
+        right_id="anchor",
+        right_sha="b" * 64,
+        p_left=0.6,
+        model="m",
     )
-    rows = store._conn.execute("SELECT id, left_id, p_left FROM matches ORDER BY left_id").fetchall()
-    assert [(row["id"], row["left_id"], row["p_left"]) for row in rows][0] == ("m1", "first", 0.7)
+    rows = store._conn.execute(
+        "SELECT id, left_id, p_left FROM matches ORDER BY left_id"
+    ).fetchall()
+    assert [(row["id"], row["left_id"], row["p_left"]) for row in rows][0] == (
+        "m1",
+        "first",
+        0.7,
+    )
     assert len(rows) == 2
     store.close()
     Store(database, tmp_path / "blobs").close()
@@ -1206,7 +1296,9 @@ class _DeletingJudge(ScriptedJudge):
         return result
 
 
-def test_deleting_a_version_mid_placement_stops_its_text_reaching_the_judge(tmp_path: Path):
+def test_deleting_a_version_mid_placement_stops_its_text_reaching_the_judge(
+    tmp_path: Path,
+):
     store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
     store.seed_anchors()
     judge = _DeletingJudge()
@@ -1214,7 +1306,10 @@ def test_deleting_a_version_mid_placement_stops_its_text_reaching_the_judge(tmp_
     _signup(client, "ada@example.test", "Northwind")
     user = store.authenticate("ada@example.test", "correct-horse")
     assert user is not None
-    judge.on_first_call = lambda: [store.delete_resume(user.id, resume.id) for resume in store.list_published(user.id)]
+    judge.on_first_call = lambda: [
+        store.delete_resume(user.id, resume.id)
+        for resume in store.list_published(user.id)
+    ]
 
     response = client.post(
         "/versions",
@@ -1238,7 +1333,9 @@ def test_the_version_list_reads_each_pool_once(tmp_path: Path, monkeypatch):
         assert response.status_code == 200, response.text
     reads: list[str] = []
     original = store.pool_rows
-    monkeypatch.setattr(store, "pool_rows", lambda pool_id: reads.append(pool_id) or original(pool_id))
+    monkeypatch.setattr(
+        store, "pool_rows", lambda pool_id: reads.append(pool_id) or original(pool_id)
+    )
     listed = client.get("/versions")
     assert listed.status_code == 200
     assert len(listed.json()) == 3
@@ -1249,7 +1346,10 @@ def test_unsupported_files_are_refused_before_anything_is_written(tmp_path: Path
     client, judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
     for name in ("resume.exe", "resume", "resume.doc"):
-        response = client.post("/versions", files={"file": (name, RESUME.encode(), "application/octet-stream")})
+        response = client.post(
+            "/versions",
+            files={"file": (name, RESUME.encode(), "application/octet-stream")},
+        )
         assert response.status_code == 400
         assert response.json()["detail"] == "Use a .pdf, .docx, .tex, or .txt résumé."
     incoming = store.blob_dir / "incoming"
@@ -1262,7 +1362,13 @@ def test_a_malformed_pdf_is_a_clean_400(tmp_path: Path):
     _signup(client, "ada@example.test", "Northwind")
     response = client.post(
         "/versions",
-        files={"file": ("resume.pdf", b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 9 0 R >>\ntrailer << /Root 1 0 R >>", "application/pdf")},
+        files={
+            "file": (
+                "resume.pdf",
+                b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 9 0 R >>\ntrailer << /Root 1 0 R >>",
+                "application/pdf",
+            )
+        },
     )
     assert response.status_code == 400
     assert response.json()["detail"] == "Could not read that résumé."

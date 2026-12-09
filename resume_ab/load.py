@@ -13,7 +13,9 @@ from zipfile import ZipFile
 import docx
 from docx.table import Table
 from pylatexenc.latex2text import LatexNodes2Text, MacroTextSpec
-from pylatexenc.latex2text import get_default_latex_context_db as get_default_text_context_db
+from pylatexenc.latex2text import (
+    get_default_latex_context_db as get_default_text_context_db,
+)
 from pylatexenc.latexwalker import get_default_latex_context_db
 from pylatexenc.macrospec import MacroSpec
 from pypdf import PdfReader
@@ -78,7 +80,9 @@ def _read_source(path: Path) -> str:
     if "\x00" in text:
         raise UnreadableDocument(f"Binary data in text file {path}")
     if len(text) > _MAX_SOURCE_CHARS:
-        raise DocumentTooLarge(f"Text file {path} is longer than {_MAX_SOURCE_CHARS} characters")
+        raise DocumentTooLarge(
+            f"Text file {path} is longer than {_MAX_SOURCE_CHARS} characters"
+        )
     return text
 
 
@@ -118,7 +122,10 @@ def _read_docx(path: Path) -> str:
     # how much a crafted archive can inflate.
     with ZipFile(path) as archive:
         entries = archive.infolist()
-    if len(entries) > _MAX_DOCX_ENTRIES or sum(entry.file_size for entry in entries) > _MAX_DOCX_UNPACKED_BYTES:
+    if (
+        len(entries) > _MAX_DOCX_ENTRIES
+        or sum(entry.file_size for entry in entries) > _MAX_DOCX_UNPACKED_BYTES
+    ):
         raise DocumentTooLarge(f"Word document {path} unpacks too large")
     document = docx.Document(str(path))
     # Word resume templates often put the name and contact line in the page header.
@@ -179,7 +186,9 @@ SUPPORTED_SUFFIXES = frozenset(_FORMATS)
 def _load_document(path: Path, kind: str) -> Document:
     suffix = path.suffix.lower()
     if suffix == ".doc":
-        raise UnsupportedInputType(f"Legacy .doc {kind} files are not supported; save {path} as .docx")
+        raise UnsupportedInputType(
+            f"Legacy .doc {kind} files are not supported; save {path} as .docx"
+        )
     if suffix not in _FORMATS:
         raise UnsupportedInputType(
             f"Unsupported {kind} type: {path.suffix or '(none)'} (expected one of {', '.join(_FORMATS)})"
@@ -195,9 +204,13 @@ def _load_document(path: Path, kind: str) -> Document:
     except Exception as error:
         # Parsers raise far more than their documented errors on crafted files
         # (KeyError, RecursionError, zlib.error, ...). Every one means unreadable.
-        raise UnreadableDocument(f"Could not read {kind} {path}: {type(error).__name__}") from error
+        raise UnreadableDocument(
+            f"Could not read {kind} {path}: {type(error).__name__}"
+        ) from error
     if not text.strip():
-        hint = " Image-only (scanned) PDFs need OCR first." if source_type == "pdf" else ""
+        hint = (
+            " Image-only (scanned) PDFs need OCR first." if source_type == "pdf" else ""
+        )
         raise EmptyDocument(f"No text found in {kind} {path}.{hint}")
     return Document(text, source_type)
 
@@ -209,7 +222,9 @@ def load_resumes(folder: Path) -> list[tuple[Path, Document]]:
     paths = sorted(
         path
         for path in folder.iterdir()
-        if path.is_file() and path.suffix.lower() in _FORMATS and not path.name.startswith("~$")
+        if path.is_file()
+        and path.suffix.lower() in _FORMATS
+        and not path.name.startswith("~$")
     )
     return [(path, _load_document(path, "resume")) for path in paths]
 

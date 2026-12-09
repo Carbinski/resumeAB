@@ -16,7 +16,8 @@ def test_nearest_anchor_is_the_category_opponent():
 
 def test_middle_anchor_when_nothing_is_close():
     anchors = [
-        Candidate(id=f"a{slot}", elo=700 + slot * 20, anchor_slot=slot) for slot in range(9)
+        Candidate(id=f"a{slot}", elo=700 + slot * 20, anchor_slot=slot)
+        for slot in range(9)
     ]
     anchors.append(Candidate("a9", 1500, 9))
     chosen = _select_category_anchor(anchors, 1200)

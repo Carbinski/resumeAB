@@ -17,7 +17,16 @@ from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -31,7 +40,12 @@ from resume_ab.analytics import (
     configure_process_logging,
     track,
 )
-from resume_ab.budget import DAY_SECONDS, BudgetedJudge, JudgeBudgetSpent, daily_comparisons
+from resume_ab.budget import (
+    DAY_SECONDS,
+    BudgetedJudge,
+    JudgeBudgetSpent,
+    daily_comparisons,
+)
 from resume_ab.categories import FIELD_DESCRIPTIONS
 from resume_ab.cohort import FIELD_IDS, OVERALL_POOL, field_pool
 from resume_ab.judge import JevJudge, Judge
@@ -67,8 +81,20 @@ from resume_ab.present import (
     versions_payload,
 )
 from resume_ab.redact import redact
-from resume_ab.store import Resume, Store, User, clean_file_name, strip_controls, write_contained
-from resume_ab.textlog import configure_text_log, log_resume_text, purge_resume_text, text_log_files
+from resume_ab.store import (
+    Resume,
+    Store,
+    User,
+    clean_file_name,
+    strip_controls,
+    write_contained,
+)
+from resume_ab.textlog import (
+    configure_text_log,
+    log_resume_text,
+    purge_resume_text,
+    text_log_files,
+)
 
 status_log = logging.getLogger("resume_ab")
 access_log = logging.getLogger("resume_ab.access")
@@ -132,8 +158,12 @@ class BodyLimit:
             await self.app(scope, receive, send)
             return
         declared = dict(scope["headers"]).get(b"content-length")
-        if declared is not None and (not declared.isdigit() or int(declared) > self.limit):
-            response = JSONResponse(status_code=413, content={"detail": "That request is too large."})
+        if declared is not None and (
+            not declared.isdigit() or int(declared) > self.limit
+        ):
+            response = JSONResponse(
+                status_code=413, content={"detail": "That request is too large."}
+            )
             await response(scope, receive, send)
             return
         received = 0
@@ -215,7 +245,9 @@ class AccessLog:
         try:
             await self.app(scope, receive, send_logged)
         finally:
-            _log_request(scope, self.stats, status, (time.perf_counter() - started) * 1000)
+            _log_request(
+                scope, self.stats, status, (time.perf_counter() - started) * 1000
+            )
 
 
 def create_app(
@@ -260,7 +292,9 @@ def create_app(
         if sync:
             job()
         else:
-            threading.Thread(target=job, name=f"place-{resume_id[:8]}", daemon=True).start()
+            threading.Thread(
+                target=job, name=f"place-{resume_id[:8]}", daemon=True
+            ).start()
 
     def release(resume_id: str, pool_id: str) -> None:
         nxt: tuple[str, str] | None = None
@@ -307,7 +341,12 @@ def create_app(
         return store.user_for_token(raw)
 
     def cookie_flags() -> dict:
-        return {"httponly": True, "samesite": "lax", "secure": secure_cookie, "path": "/"}
+        return {
+            "httponly": True,
+            "samesite": "lax",
+            "secure": secure_cookie,
+            "path": "/",
+        }
 
     def set_session(request: Request, response: Response, user: User) -> None:
         # Signing in replaces whatever session this browser held.
@@ -341,9 +380,13 @@ def create_app(
         response.delete_cookie(_COOKIE, **cookie_flags())
 
     @app.exception_handler(RequestValidationError)
-    async def invalid_request(_request: Request, _exc: RequestValidationError) -> JSONResponse:
+    async def invalid_request(
+        _request: Request, _exc: RequestValidationError
+    ) -> JSONResponse:
         # Validation errors echo the submitted value, including passwords.
-        return JSONResponse(status_code=422, content={"detail": "Check the fields and try again."})
+        return JSONResponse(
+            status_code=422, content={"detail": "Check the fields and try again."}
+        )
 
     @app.get("/health")
     def health() -> dict:
@@ -370,7 +413,9 @@ def create_app(
                 discipline=discipline,
             )
         except sqlite3.IntegrityError as error:
-            raise HTTPException(status_code=409, detail="An account with that email already exists.") from error
+            raise HTTPException(
+                status_code=409, detail="An account with that email already exists."
+            ) from error
         set_session(request, response, user)
         track(store, "auth.signup", user_id=user.id, discipline=discipline)
         return user_payload(user)
@@ -451,7 +496,9 @@ def create_app(
         user: User = Depends(current_user),
     ) -> dict:
         if len(note) > _MAX_FIELD or len(label) > _MAX_FIELD:
-            raise HTTPException(status_code=400, detail="That name or note is too long.")
+            raise HTTPException(
+                status_code=400, detail="That name or note is too long."
+            )
         filename = clean_file_name(file.filename)
         suffix = Path(filename).suffix.lower()
         if suffix not in SUPPORTED_SUFFIXES:
@@ -461,13 +508,19 @@ def create_app(
         if not data:
             raise HTTPException(status_code=400, detail="That file is empty.")
         try:
-            temporary = write_contained(store.blob_dir / "incoming", f"{secrets.token_hex(16)}{suffix}", data)
+            temporary = write_contained(
+                store.blob_dir / "incoming", f"{secrets.token_hex(16)}{suffix}", data
+            )
         except ValueError:
-            raise HTTPException(status_code=400, detail="Could not read that résumé.") from None
+            raise HTTPException(
+                status_code=400, detail="Could not read that résumé."
+            ) from None
         try:
             document = load_resume(temporary)
         except LoadError as error:
-            raise HTTPException(status_code=400, detail=_public_load_error(error)) from error
+            raise HTTPException(
+                status_code=400, detail=_public_load_error(error)
+            ) from error
         finally:
             temporary.unlink(missing_ok=True)
         if len(document.text) > _MAX_TEXT:
@@ -491,7 +544,9 @@ def create_app(
                 label=label,
             )
         except ValueError:
-            raise HTTPException(status_code=400, detail="Could not store that résumé.") from None
+            raise HTTPException(
+                status_code=400, detail="Could not store that résumé."
+            ) from None
         _log_text(user, filename, document.text, redacted, resume.id)
         track(
             store,
@@ -506,7 +561,9 @@ def create_app(
         return version_payload(store, store.get_resume(resume.id) or resume)
 
     @app.patch("/versions/{resume_id}")
-    def rename_version(resume_id: str, body: RenameBody, user: User = Depends(current_user)) -> dict:
+    def rename_version(
+        resume_id: str, body: RenameBody, user: User = Depends(current_user)
+    ) -> dict:
         try:
             resume = store.rename_resume(user.id, resume_id, body.label)
         except ValueError:
@@ -537,7 +594,9 @@ def create_app(
         return version_payload(store, fresh)
 
     @app.post("/versions/{resume_id}/fields/{field}")
-    def rate_field(resume_id: str, field: str, user: User = Depends(current_user)) -> dict:
+    def rate_field(
+        resume_id: str, field: str, user: User = Depends(current_user)
+    ) -> dict:
         if field == OVERALL_POOL:
             pool_id = OVERALL_POOL
         elif field in FIELD_IDS:
@@ -546,9 +605,13 @@ def create_app(
             raise HTTPException(status_code=404, detail="Unknown discipline.")
         resume = _owned(store, user, resume_id)
         if not resume.published:
-            raise HTTPException(status_code=400, detail="Publish this résumé before rating it.")
+            raise HTTPException(
+                status_code=400, detail="Publish this résumé before rating it."
+            )
         if resume.redacted_text is None:
-            raise HTTPException(status_code=400, detail="That version's text has been removed.")
+            raise HTTPException(
+                status_code=400, detail="That version's text has been removed."
+            )
         membership = store.memberships_for(resume.id).get(pool_id)
         if membership is None or membership.status == "error":
             enforce(DISCIPLINE_RATINGS_PER_USER, user.id)
@@ -592,7 +655,9 @@ def create_app(
         try:
             store.request_connection(user.id, other.id)
         except ValueError:
-            raise HTTPException(status_code=400, detail="You cannot connect to yourself.") from None
+            raise HTTPException(
+                status_code=400, detail="You cannot connect to yourself."
+            ) from None
         track(store, "people.connect", user_id=user.id, action="request")
         return person_card(store, user, other)
 
@@ -616,7 +681,9 @@ def create_app(
     def remove_connection(user_id: str, user: User = Depends(current_user)) -> dict:
         other = store.get_user(user_id)
         if other is None or not store.remove_connection(user.id, other.id):
-            raise HTTPException(status_code=404, detail="No connection with that person.")
+            raise HTTPException(
+                status_code=404, detail="No connection with that person."
+            )
         track(store, "people.connect", user_id=user.id, action="remove")
         return person_card(store, user, other)
 
@@ -627,7 +694,9 @@ def create_app(
         left = _owned(store, user, body.aId)
         right = _owned(store, user, body.bId)
         if left.redacted_text is None or right.redacted_text is None:
-            raise HTTPException(status_code=400, detail="That version's text has been removed.")
+            raise HTTPException(
+                status_code=400, detail="That version's text has been removed."
+            )
         enforce(COMPARES_PER_USER, user.id)
         role = body.role or "overall"
         description: str | None
@@ -659,17 +728,23 @@ def create_app(
         except JudgeBudgetSpent as error:
             track(store, "judge.error", user_id=user.id, kind="budget")
             raise HTTPException(
-                status_code=503, detail=str(error), headers={"Retry-After": str(error.retry_after)}
+                status_code=503,
+                detail=str(error),
+                headers={"Retry-After": str(error.retry_after)},
             ) from error
         except Exception as error:
             track(store, "judge.error", user_id=user.id, kind="compare")
-            raise HTTPException(status_code=502, detail=_public_judge_error(error)) from error
+            raise HTTPException(
+                status_code=502, detail=_public_judge_error(error)
+            ) from error
         scope = "jd" if pool_key.startswith("jd:") else response_role
         track(store, "compare", user_id=user.id, scope=scope, cached=cached)
         return comparison_payload(store, left, right, result, role=response_role)
 
     @app.post("/events")
-    def record_event(body: EventBody, request: Request, user: User | None = Depends(optional_user)) -> dict:
+    def record_event(
+        body: EventBody, request: Request, user: User | None = Depends(optional_user)
+    ) -> dict:
         address_wait = limiter.hit(EVENTS_PER_ADDRESS, visitor_address(request))
         if address_wait is not None:
             raise _too_many(address_wait)
@@ -681,7 +756,12 @@ def create_app(
         if body.name == "section.view":
             if body.section not in SECTIONS:
                 raise HTTPException(status_code=400, detail="Unknown section.")
-            track(store, body.name, user_id=user.id if user else None, section=body.section)
+            track(
+                store,
+                body.name,
+                user_id=user.id if user else None,
+                section=body.section,
+            )
         else:
             track(store, body.name, user_id=user.id if user else None)
         return {"ok": True}
@@ -690,7 +770,11 @@ def create_app(
     def analytics(request: Request, days: int = 7) -> JSONResponse:
         token = app.state.analytics_token
         header = request.headers.get("authorization", "")
-        presented = header.removeprefix("Bearer ").strip() if header.startswith("Bearer ") else ""
+        presented = (
+            header.removeprefix("Bearer ").strip()
+            if header.startswith("Bearer ")
+            else ""
+        )
         if not token or not presented or not secrets.compare_digest(presented, token):
             raise HTTPException(status_code=404, detail="Not found.")
         summary = store.analytics_summary(days)
@@ -733,28 +817,38 @@ def _public_path(scope: Scope) -> str:
     return redacted[:160]
 
 
-def _log_request(scope: Scope, stats: RequestStats, status: int, elapsed_ms: float) -> None:
+def _log_request(
+    scope: Scope, stats: RequestStats, status: int, elapsed_ms: float
+) -> None:
     method = scope.get("method") if isinstance(scope.get("method"), str) else "GET"
     path = _public_path(scope)
     if path == "/health":
         return
     try:
         stats.record(method, path, status, elapsed_ms)
-        slow = method == "GET" and path == "/versions" and elapsed_ms >= SLOW_VERSIONS_MS
+        slow = (
+            method == "GET" and path == "/versions" and elapsed_ms >= SLOW_VERSIONS_MS
+        )
         if slow:
             access_log.warning("slow %s %s %s %.0fms", method, path, status, elapsed_ms)
             if stats.take_slow_sample():
                 app = scope.get("app")
                 event_store = getattr(getattr(app, "state", None), "store", None)
                 if event_store is not None:
-                    track(event_store, "request.slow", age_ms=min(86_400_000, max(0, int(elapsed_ms))))
+                    track(
+                        event_store,
+                        "request.slow",
+                        age_ms=min(86_400_000, max(0, int(elapsed_ms))),
+                    )
         else:
             access_log.info("%s %s %s %.0fms", method, path, status, elapsed_ms)
     except Exception:
         access_log.warning("access log failed")
 
 
-def _record_placement(store: Store, resume_id: str, pool_id: str, started: float) -> None:
+def _record_placement(
+    store: Store, resume_id: str, pool_id: str, started: float
+) -> None:
     try:
         label = _pool_label(pool_id)
         if label is None:
@@ -764,15 +858,31 @@ def _record_placement(store: Store, resume_id: str, pool_id: str, started: float
         status = membership.status if membership is not None else "missing"
         if status not in {"placing", "provisional", "rated", "error", "missing"}:
             status = "error"
-        matches = max(0, min(32, membership.match_count if membership is not None else 0))
+        matches = max(
+            0, min(32, membership.match_count if membership is not None else 0)
+        )
         age_ms = min(86_400_000, max(0, int((time.perf_counter() - started) * 1000)))
         reason = _placement_reason(membership.error if membership is not None else None)
-        props: dict[str, object] = {"pool": label, "status": status, "matches": matches, "age_ms": age_ms}
+        props: dict[str, object] = {
+            "pool": label,
+            "status": status,
+            "matches": matches,
+            "age_ms": age_ms,
+        }
         if status == "error":
             props["reason"] = reason
-        track(store, "placement.finished", user_id=resume.user_id if resume is not None else None, **props)
+        track(
+            store,
+            "placement.finished",
+            user_id=resume.user_id if resume is not None else None,
+            **props,
+        )
         status_log.info(
-            "placement pool=%s status=%s matches=%s age_ms=%s", label, status, matches, age_ms
+            "placement pool=%s status=%s matches=%s age_ms=%s",
+            label,
+            status,
+            matches,
+            age_ms,
         )
     except Exception:
         status_log.warning("placement analytics failed")
@@ -796,10 +906,15 @@ def _placement_reason(message: str | None) -> str:
     return "judge"
 
 
-def _comparison_cached(store: Store, pool_key: str, left: Resume, right: Resume) -> bool:
+def _comparison_cached(
+    store: Store, pool_key: str, left: Resume, right: Resume
+) -> bool:
     if store.comparison_payload(pool_key, left.content_sha256, right.content_sha256):
         return True
-    return store.comparison_payload(pool_key, right.content_sha256, left.content_sha256) is not None
+    return (
+        store.comparison_payload(pool_key, right.content_sha256, left.content_sha256)
+        is not None
+    )
 
 
 def _too_many(wait: int) -> HTTPException:
@@ -810,9 +925,21 @@ def _too_many(wait: int) -> HTTPException:
     )
 
 
-def _log_text(user: User, filename: str, extracted: str, redacted: str, resume_id: str | None = None) -> None:
+def _log_text(
+    user: User,
+    filename: str,
+    extracted: str,
+    redacted: str,
+    resume_id: str | None = None,
+) -> None:
     for stage, text in (("extracted", extracted), ("redacted", redacted)):
-        log_resume_text(stage=stage, filename=filename, text=text, user_id=user.id, resume_id=resume_id)
+        log_resume_text(
+            stage=stage,
+            filename=filename,
+            text=text,
+            user_id=user.id,
+            resume_id=resume_id,
+        )
 
 
 def _clean_discipline(value: str) -> str:
@@ -825,14 +952,18 @@ def _clean_discipline(value: str) -> str:
 def _company(company: str | None) -> str | None:
     cleaned = strip_controls(company or "")
     if len(cleaned) > 80:
-        raise HTTPException(status_code=400, detail="Company names need to be under 80 characters.")
+        raise HTTPException(
+            status_code=400, detail="Company names need to be under 80 characters."
+        )
     return cleaned or None
 
 
 def _resume_name(value: str) -> str:
     cleaned = strip_controls(value)
     if len(cleaned) < 2:
-        raise HTTPException(status_code=400, detail="Enter the name as it appears on your resume.")
+        raise HTTPException(
+            status_code=400, detail="Enter the name as it appears on your resume."
+        )
     return cleaned[:120]
 
 
@@ -931,7 +1062,11 @@ def build_default_app() -> FastAPI:
     # The log holds résumé text before redaction, so it is opt-in.
     text_log = _env_flag("LADDER_TEXT_LOG", False)
     log_path = configure_text_log(data, enabled=text_log)
-    log_note = f"Résumé text logs: {log_path}" if text_log else "Résumé text log is off (LADDER_TEXT_LOG=1 turns it on)."
+    log_note = (
+        f"Résumé text logs: {log_path}"
+        if text_log
+        else "Résumé text log is off (LADDER_TEXT_LOG=1 turns it on)."
+    )
     leftovers = [] if text_log else text_log_files()
     if leftovers:
         status_log.warning(
@@ -944,7 +1079,9 @@ def build_default_app() -> FastAPI:
     if os.environ.get("TYPESAFE_API_KEY", "").strip():
         status_log.warning("TYPESAFE_API_KEY is set. %s", log_note)
     else:
-        status_log.warning("TYPESAFE_API_KEY is not set. Matchups will fail. %s", log_note)
+        status_log.warning(
+            "TYPESAFE_API_KEY is not set. Matchups will fail. %s", log_note
+        )
     store = Store(data / "ladder.db", data / "blobs")
     store.seed_anchors()
     secure_cookie = _env_flag("LADDER_SECURE_COOKIES", False)
@@ -956,15 +1093,21 @@ def build_default_app() -> FastAPI:
         since = datetime.now(timezone.utc) - timedelta(seconds=DAY_SECONDS)
         judge = BudgetedJudge(judge, per_day, already=store.comparison_times(since))
         status_log.warning(
-            "At most %s judge comparisons per 24 hours; %s used so far.", per_day, judge.used()
+            "At most %s judge comparisons per 24 hours; %s used so far.",
+            per_day,
+            judge.used(),
         )
     else:
-        status_log.warning("LADDER_DAILY_COMPARISONS=0: judge comparisons have no daily ceiling.")
+        status_log.warning(
+            "LADDER_DAILY_COMPARISONS=0: judge comparisons have no daily ceiling."
+        )
     token = analytics_token_from_env()
     if token:
         status_log.info("GET /analytics is on for this process.")
     else:
-        status_log.info("GET /analytics is off. python -m resume_ab.analytics reads the database.")
+        status_log.info(
+            "GET /analytics is off. python -m resume_ab.analytics reads the database."
+        )
     return create_app(
         store,
         judge,

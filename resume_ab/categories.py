@@ -4,14 +4,20 @@ from __future__ import annotations
 
 # (id, prompt). Role fit has a second wording when no job description is in the state.
 PROMPTS: tuple[tuple[str, str], ...] = (
-    ("impact", "Which resume shows more concrete, measurable impact from the candidate's work?"),
+    (
+        "impact",
+        "Which resume shows more concrete, measurable impact from the candidate's work?",
+    ),
     ("depth", "Which resume shows deeper technical skill on harder problems?"),
     (
         "leadership",
         "Which resume shows stronger leadership and ownership of outcomes?",
     ),
     ("fit", "Which resume is a closer match to the role in `role_description`?"),
-    ("trajectory", "Which resume shows stronger growth and more recent, relevant work?"),
+    (
+        "trajectory",
+        "Which resume shows stronger growth and more recent, relevant work?",
+    ),
     ("clarity", "Which resume communicates its strengths more clearly?"),
 )
 

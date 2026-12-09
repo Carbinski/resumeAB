@@ -58,7 +58,9 @@ class _PrivateRotatingHandler(RotatingFileHandler):
 
     def handleError(self, record: logging.LogRecord) -> None:
         # The default prints the record, which is the résumé text, to stderr.
-        sys.stderr.write(f"Could not write the résumé text log ({sys.exc_info()[0].__name__}).\n")
+        sys.stderr.write(
+            f"Could not write the résumé text log ({sys.exc_info()[0].__name__}).\n"
+        )
 
     @staticmethod
     def _restrict(filename: str) -> None:
@@ -159,21 +161,31 @@ def text_log_files() -> list[Path]:
     if _target is None:
         return []
     path, backups = _target
-    files = [path, *(path.with_name(f"{path.name}.{index}") for index in range(1, backups + 1))]
+    files = [
+        path,
+        *(path.with_name(f"{path.name}.{index}") for index in range(1, backups + 1)),
+    ]
     return [file for file in files if file.is_file()]
 
 
-def purge_resume_text(*, user_id: str | None = None, resume_id: str | None = None) -> int:
+def purge_resume_text(
+    *, user_id: str | None = None, resume_id: str | None = None
+) -> int:
     """Drop every record for ``user_id`` or ``resume_id`` from the log and its rotations.
 
     Returns how many records were removed. Records written before ids were
     added cannot be attributed and stay until rotation drops them.
     """
-    wanted = {(key, value) for key, value in (("user", user_id), ("id", resume_id)) if value}
+    wanted = {
+        (key, value) for key, value in (("user", user_id), ("id", resume_id)) if value
+    }
     if not wanted or _target is None:
         return 0
     path, backups = _target
-    files = [path, *(path.with_name(f"{path.name}.{index}") for index in range(1, backups + 1))]
+    files = [
+        path,
+        *(path.with_name(f"{path.name}.{index}") for index in range(1, backups + 1)),
+    ]
     handler = _file_handler()
     if handler is not None:
         handler.acquire()
@@ -196,7 +208,9 @@ def _purge_file(file: Path, wanted: set[tuple[str, str]]) -> int:
         return 0
     descriptor, temporary = tempfile.mkstemp(dir=file.parent, prefix=f".{file.name}.")
     try:
-        with os.fdopen(descriptor, "w", encoding="utf-8", errors="surrogateescape", newline="") as stream:
+        with os.fdopen(
+            descriptor, "w", encoding="utf-8", errors="surrogateescape", newline=""
+        ) as stream:
             stream.write(kept)
             stream.flush()
             os.fsync(stream.fileno())
@@ -214,7 +228,9 @@ def _without_records(content: str, wanted: set[tuple[str, str]]) -> tuple[str, i
     position = 0
     while position < len(content):
         line_end = content.find("\n", position)
-        header = _HEADER.fullmatch(content, position, line_end) if line_end != -1 else None
+        header = (
+            _HEADER.fullmatch(content, position, line_end) if line_end != -1 else None
+        )
         if header is None:
             # Not a record this module wrote. Keep the rest rather than guess.
             kept.append(content[position:])

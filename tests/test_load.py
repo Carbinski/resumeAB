@@ -77,7 +77,10 @@ def test_a_five_page_pdf_gets_past_the_page_check(tmp_path: Path):
 
 @pytest.mark.parametrize(
     "data",
-    [b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 9 0 R >>\ntrailer << /Root 1 0 R >>", b"not a pdf at all"],
+    [
+        b"%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 9 0 R >>\ntrailer << /Root 1 0 R >>",
+        b"not a pdf at all",
+    ],
 )
 def test_a_broken_pdf_is_unreadable_not_a_crash(tmp_path: Path, data: bytes):
     path = tmp_path / "resume.pdf"

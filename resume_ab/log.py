@@ -80,7 +80,9 @@ class Cache:
                     if line.strip():
                         self._index(json.loads(line))
 
-    def get(self, left_text: str, right_text: str, jd_text: str | None) -> CompareResult | None:
+    def get(
+        self, left_text: str, right_text: str, jd_text: str | None
+    ) -> CompareResult | None:
         """Result for this pair in either left/right order, oriented as asked."""
         left, right = content_sha256(left_text), content_sha256(right_text)
         jd = None if jd_text is None else content_sha256(jd_text)

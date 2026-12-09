@@ -1,8 +1,8 @@
 name: CI
 
-# scripts/check.sh runs the lockfile, pytest, lint, build, and tsc steps
-# below on one Python. This workflow also covers Python 3.11, the audits,
-# and scripts/smoke.sh.
+# scripts/check.sh runs the lockfile, Ruff, pytest, lint, build, and tsc
+# steps below on one Python. This workflow also covers Python 3.11, the
+# audits, and scripts/smoke.sh.
 
 on:
   push:
@@ -38,6 +38,11 @@ jobs:
       - name: Lockfile matches pyproject.toml
         run: uv lock --check
       - run: uv sync --frozen
+      - name: Ruff
+        if: matrix.python == '3.12'
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
       - run: uv run --frozen pytest -q
       - name: Audit locked dependencies
         if: matrix.python == '3.12'

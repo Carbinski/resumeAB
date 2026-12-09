@@ -41,7 +41,17 @@ CONNECT_ACTIONS = frozenset({"request", "accept", "decline", "remove"})
 CLIENT_EVENTS = frozenset({"page.view", "section.view"})
 _AGE_CAP = 86_400_000
 _GROUP_KEYS = frozenset(
-    {"section", "discipline", "source", "status", "pool", "kind", "action", "cached", "age_ms"}
+    {
+        "section",
+        "discipline",
+        "source",
+        "status",
+        "pool",
+        "kind",
+        "action",
+        "cached",
+        "age_ms",
+    }
 )
 
 # Each event lists the only keys it may carry. Missing keys are allowed.
@@ -107,7 +117,9 @@ def analytics_token_from_env() -> str | None:
     return raw
 
 
-def track(store: object, name: str, *, user_id: str | None = None, **props: object) -> None:
+def track(
+    store: object, name: str, *, user_id: str | None = None, **props: object
+) -> None:
     """Record one event. A bad name or a full disk must not fail the request that caused it."""
     try:
         cleaned = clean_props(name, props)
@@ -163,9 +175,13 @@ def summarize(conn: sqlite3.Connection, *, days: int) -> dict:
     empty = not _has_events(conn)
     totals = {} if empty else _totals(conn, since)
     placements = {
-        "byStatus": {} if empty else _grouped(conn, since, "placement.finished", "status"),
+        "byStatus": {}
+        if empty
+        else _grouped(conn, since, "placement.finished", "status"),
         "byPool": {} if empty else _grouped(conn, since, "placement.finished", "pool"),
-        "medianAgeMs": None if empty else _median(conn, since, "placement.finished", "age_ms"),
+        "medianAgeMs": None
+        if empty
+        else _median(conn, since, "placement.finished", "age_ms"),
     }
     slow_count = 0 if empty else totals.get("request.slow", 0)
     return {
@@ -175,15 +191,25 @@ def summarize(conn: sqlite3.Connection, *, days: int) -> dict:
         "note": NOTE,
         "totals": totals,
         "sections": {} if empty else _grouped(conn, since, "section.view", "section"),
-        "signupsByDiscipline": {} if empty else _grouped(conn, since, "auth.signup", "discipline"),
-        "uploadsBySource": {} if empty else _grouped(conn, since, "resume.upload", "source"),
+        "signupsByDiscipline": {}
+        if empty
+        else _grouped(conn, since, "auth.signup", "discipline"),
+        "uploadsBySource": {}
+        if empty
+        else _grouped(conn, since, "resume.upload", "source"),
         "placements": placements,
-        "compares": {"cached": 0, "judged": 0} if empty else _compare_counts(conn, since),
-        "connections": {} if empty else _grouped(conn, since, "people.connect", "action"),
+        "compares": {"cached": 0, "judged": 0}
+        if empty
+        else _compare_counts(conn, since),
+        "connections": {}
+        if empty
+        else _grouped(conn, since, "people.connect", "action"),
         "judgeErrors": {} if empty else _grouped(conn, since, "judge.error", "kind"),
         "slowVersionReads": {
             "count": slow_count,
-            "medianAgeMs": None if empty else _median(conn, since, "request.slow", "age_ms"),
+            "medianAgeMs": None
+            if empty
+            else _median(conn, since, "request.slow", "age_ms"),
         },
     }
 
@@ -203,7 +229,9 @@ def _totals(conn: sqlite3.Connection, since: str) -> dict[str, int]:
     return {str(row["name"]): int(row["n"]) for row in rows}
 
 
-def _grouped(conn: sqlite3.Connection, since: str, name: str, key: str) -> dict[str, int]:
+def _grouped(
+    conn: sqlite3.Connection, since: str, name: str, key: str
+) -> dict[str, int]:
     if key not in _GROUP_KEYS:
         raise ValueError(key)
     column = f"json_extract(props, '$.{key}')"
@@ -312,7 +340,13 @@ class RequestStats:
                 }
                 for (method, path), row in self._routes.items()
             ]
-        items.sort(key=lambda item: (-int(item["count"]), str(item["path"]), str(item["method"])))
+        items.sort(
+            key=lambda item: (
+                -int(item["count"]),
+                str(item["path"]),
+                str(item["method"]),
+            )
+        )
         return items
 
 
@@ -329,7 +363,9 @@ def _load_dotenv(path: Path = Path(".env")) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     _load_dotenv()
-    parser = argparse.ArgumentParser(description="Summarize first-party Ladder analytics.")
+    parser = argparse.ArgumentParser(
+        description="Summarize first-party Ladder analytics."
+    )
     parser.add_argument("--days", type=int, default=7)
     args = parser.parse_args(argv)
     data = Path(os.environ.get("LADDER_DATA", "data"))

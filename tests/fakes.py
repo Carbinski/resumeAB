@@ -28,7 +28,9 @@ class ScriptedJudge:
         )
 
 
-def _order(left_text: str, right_text: str, probability: float, categories: bool) -> OrderResult:
+def _order(
+    left_text: str, right_text: str, probability: float, categories: bool
+) -> OrderResult:
     choice = {
         "choice": "left" if probability >= 0.5 else "right",
         "probabilities": {"left": probability, "right": 1 - probability},

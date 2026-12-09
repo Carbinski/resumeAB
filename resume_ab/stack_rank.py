@@ -24,7 +24,9 @@ from typesafe_sdk import TypeSafeError
 @dataclass(frozen=True)
 class Matchups:
     names: list[str]
-    matrix: list[list[float | None]]  # matrix[i][j] = P(names[i] beats names[j]); diagonal is None
+    matrix: list[
+        list[float | None]
+    ]  # matrix[i][j] = P(names[i] beats names[j]); diagonal is None
 
     def mean_win_probability(self, i: int) -> float:
         opponents = [p for p in self.matrix[i] if p is not None]
@@ -32,7 +34,9 @@ class Matchups:
 
     def ranking(self) -> list[int]:
         """Indices into ``names``, strongest first."""
-        return sorted(range(len(self.names)), key=self.mean_win_probability, reverse=True)
+        return sorted(
+            range(len(self.names)), key=self.mean_win_probability, reverse=True
+        )
 
     def elo_ratings(self) -> list[float]:
         """Elo rating per entry in ``names``, fit to every pair in the matrix at once."""
@@ -56,7 +60,9 @@ def build_matchups(
     Pairs already in ``cache`` are reused instead of calling the API; ``None`` disables reuse.
     """
     if len(resumes) < 2:
-        raise ValueError(f"need at least two resumes to build a matchup matrix, got {len(resumes)}")
+        raise ValueError(
+            f"need at least two resumes to build a matchup matrix, got {len(resumes)}"
+        )
 
     matrix: list[list[float | None]] = [[None] * len(resumes) for _ in resumes]
     pairs = list(combinations(range(len(resumes)), 2))
@@ -64,7 +70,9 @@ def build_matchups(
     for count, (i, j) in enumerate(pairs, start=1):
         (left_path, left), (right_path, right) = resumes[i], resumes[j]
         label = f"[{count}/{len(pairs)}] {left_path.name} vs {right_path.name}"
-        result = cache.get(left.text, right.text, jd_text) if cache is not None else None
+        result = (
+            cache.get(left.text, right.text, jd_text) if cache is not None else None
+        )
         if result is not None:
             cached_count += 1
             print(f"{label} (cached in {cache.path})", file=sys.stderr)
@@ -190,7 +198,9 @@ def run(folder: Path, jd_path: Path | None = None, use_cache: bool = True) -> in
         resumes = load_resumes(folder)
         jd_text = load_job_description(jd_path).text if jd_path else None
         cache = Cache() if use_cache else None
-        matchups = build_matchups(resumes, str(jd_path) if jd_path else None, jd_text, cache)
+        matchups = build_matchups(
+            resumes, str(jd_path) if jd_path else None, jd_text, cache
+        )
     except (FileNotFoundError, LoadError, TypeSafeError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
@@ -198,7 +208,9 @@ def run(folder: Path, jd_path: Path | None = None, use_cache: bool = True) -> in
     console = Console()
     output = format_matchups(matchups)
     if not sys.stdout.isatty():
-        natural_width = console.measure(output, options=console.options.update_width(10_000))
+        natural_width = console.measure(
+            output, options=console.options.update_width(10_000)
+        )
         console.size = (max(console.width, natural_width.maximum), console.height)
     console.print(output)
     return 0
@@ -207,7 +219,8 @@ def run(folder: Path, jd_path: Path | None = None, use_cache: bool = True) -> in
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="resume_ab.stack_rank")
     parser.add_argument(
-        "folder", help="Folder containing supported resume files (.txt, .pdf, .docx, .tex)"
+        "folder",
+        help="Folder containing supported resume files (.txt, .pdf, .docx, .tex)",
     )
     parser.add_argument("--jd", metavar="FILE", help="Job description file")
     parser.add_argument(
