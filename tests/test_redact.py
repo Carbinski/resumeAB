@@ -48,3 +48,47 @@ def test_backstop_removes_an_unconfirmed_name_on_the_first_line():
     assert "Jordan Lee" not in cleaned
     assert "Software Engineer Intern" in cleaned
     assert "Wrote tests" in cleaned
+
+
+def test_removes_ssn_dob_and_international_phones_and_keeps_metrics():
+    text = """Ada Lovelace
++44 20 7946 0958
+0044 20 7946 0958
++33 1 42 68 53 00
++447911123456
+SSN 123-45-6789
+Social Security Number: 123 45 6789
+Date of birth: 10 December 1999
+DOB: 01/02/2000
+
+Experience
+- Intern at Northwind Labs. Cut p95 latency from 900ms to 240ms.
+- Built a pipeline that served 12000 requests a day and grew revenue +20 000 000.
+- Shipped the export on 10 December 2019. The page returned in about 1.5 seconds.
+"""
+    cleaned = redact(text, name="Ada Lovelace")
+    assert "7946" not in cleaned
+    assert "42 68 53" not in cleaned
+    assert "447911123456" not in cleaned
+    assert "123-45-6789" not in cleaned
+    assert "123 45 6789" not in cleaned
+    assert "123456789" not in cleaned
+    assert "December 1999" not in cleaned
+    assert "01/02/2000" not in cleaned
+    assert "Northwind Labs" in cleaned
+    assert "12000" in cleaned
+    assert "900ms" in cleaned
+    assert "240ms" in cleaned
+    assert "+20 000 000" in cleaned
+    assert "10 December 2019" in cleaned
+    assert "1.5 seconds" in cleaned
+
+
+def test_calibration_resumes_keep_the_work_and_lose_the_contact_line():
+    from resume_ab.anchors import all_anchors
+
+    for spec in all_anchors():
+        cleaned = redact(spec.text)
+        assert "Experience" in cleaned
+        assert "555-" not in cleaned
+        assert "@" not in cleaned
