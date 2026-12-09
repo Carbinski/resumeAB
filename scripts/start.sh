@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Production pair for one machine: the API on 127.0.0.1, then Next.js in front.
-# Terminate HTTPS in front of the Next.js port. Local development stays on the
-# README commands (`python -m resume_ab.api` and `npm run dev`).
+# Production for one machine: the API on 127.0.0.1, Next.js on a loopback port,
+# and the address gate on PORT in front of Next.js. Terminate HTTPS in front of
+# the gate. Local development stays on the README commands
+# (`python -m resume_ab.api` and `npm run dev`).
 
 set -euo pipefail
 
@@ -33,9 +34,20 @@ fi
 export LADDER_HOST="127.0.0.1"
 export LADDER_PORT="${LADDER_PORT:-8000}"
 export PORT="${PORT:-3000}"
+export LADDER_NEXT_PORT="${LADDER_NEXT_PORT:-3001}"
+export LADDER_NEXT_HOST="127.0.0.1"
+export LADDER_WEB_HOST="${LADDER_WEB_HOST:-127.0.0.1}"
 export LADDER_DATA="${LADDER_DATA:-data}"
-if [[ ! "$LADDER_PORT" =~ ^[0-9]+$ || ! "$PORT" =~ ^[0-9]+$ ]]; then
-  echo "LADDER_PORT and PORT must be numbers." >&2
+if [[ ! "$LADDER_PORT" =~ ^[0-9]+$ || ! "$PORT" =~ ^[0-9]+$ || ! "$LADDER_NEXT_PORT" =~ ^[0-9]+$ ]]; then
+  echo "LADDER_PORT, PORT, and LADDER_NEXT_PORT must be numbers." >&2
+  exit 1
+fi
+if [[ "$LADDER_NEXT_PORT" == "$PORT" || "$LADDER_NEXT_PORT" == "$LADDER_PORT" ]]; then
+  echo "LADDER_NEXT_PORT must be different from PORT and LADDER_PORT." >&2
+  exit 1
+fi
+if [[ ! "$LADDER_WEB_HOST" =~ ^[A-Za-z0-9.:-]+$ ]]; then
+  echo "LADDER_WEB_HOST must be a host name or address." >&2
   exit 1
 fi
 export LADDER_API_ORIGIN="${LADDER_API_ORIGIN:-http://127.0.0.1:${LADDER_PORT}}"
@@ -66,7 +78,8 @@ if [[ ! -d "$root/web/.next" ]]; then
 fi
 
 api_pid=""
-web_pid=""
+next_pid=""
+gate_pid=""
 
 stop_pid() {
   local pid_name="$1"
@@ -80,7 +93,8 @@ stop_pid() {
 
 cleanup() {
   trap - EXIT HUP INT TERM
-  stop_pid web_pid
+  stop_pid gate_pid
+  stop_pid next_pid
   stop_pid api_pid
 }
 trap cleanup EXIT
@@ -108,13 +122,60 @@ if [[ "$ready" != 1 ]]; then
   exit 1
 fi
 
-# The judge key stays on the API process. Next.js only proxies to it.
+# The judge key stays on the API process. Next.js only proxies to it, and the
+# gate is the only process on PORT. Next's own port stays on loopback.
 (
   cd "$root/web"
   unset TYPESAFE_API_KEY
-  exec "$root/web/node_modules/.bin/next" start --hostname 127.0.0.1 --port "$PORT"
+  exec "$root/web/node_modules/.bin/next" start --hostname 127.0.0.1 --port "$LADDER_NEXT_PORT"
 ) &
-web_pid=$!
+next_pid=$!
+
+next_ready=0
+for _ in $(seq 1 150); do
+  if ! kill -0 "$next_pid" 2>/dev/null; then
+    echo "The site process exited before it was ready." >&2
+    exit 1
+  fi
+  if "$python_bin" -c "import socket; s=socket.create_connection(('127.0.0.1', ${LADDER_NEXT_PORT}), 1); s.close()" >/dev/null 2>&1; then
+    next_ready=1
+    break
+  fi
+  sleep 0.2
+done
+if [[ "$next_ready" != 1 ]]; then
+  echo "The site did not listen on 127.0.0.1:${LADDER_NEXT_PORT}." >&2
+  exit 1
+fi
+
+(
+  unset TYPESAFE_API_KEY
+  exec node "$root/scripts/address-gate.mjs"
+) &
+gate_pid=$!
+
+gate_probe="$LADDER_WEB_HOST"
+if [[ "$gate_probe" == "0.0.0.0" ]]; then
+  gate_probe="127.0.0.1"
+elif [[ "$gate_probe" == "::" ]]; then
+  gate_probe="::1"
+fi
+gate_ready=0
+for _ in $(seq 1 50); do
+  if ! kill -0 "$gate_pid" 2>/dev/null; then
+    echo "The address gate exited before it was ready." >&2
+    exit 1
+  fi
+  if "$python_bin" -c "import socket; s=socket.create_connection(('${gate_probe}', ${PORT}), 1); s.close()" >/dev/null 2>&1; then
+    gate_ready=1
+    break
+  fi
+  sleep 0.1
+done
+if [[ "$gate_ready" != 1 ]]; then
+  echo "The address gate did not listen on ${LADDER_WEB_HOST}:${PORT}." >&2
+  exit 1
+fi
 
 status=0
 while true; do
@@ -123,9 +184,14 @@ while true; do
     status=1
     break
   fi
-  if ! kill -0 "$web_pid" 2>/dev/null; then
-    wait "$web_pid" || status=$?
-    web_pid=""
+  if ! kill -0 "$next_pid" 2>/dev/null; then
+    echo "The site process exited." >&2
+    status=1
+    break
+  fi
+  if ! kill -0 "$gate_pid" 2>/dev/null; then
+    wait "$gate_pid" || status=$?
+    gate_pid=""
     break
   fi
   sleep 1

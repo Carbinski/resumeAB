@@ -59,10 +59,11 @@ function isCrossSiteWrite(request: NextRequest): boolean {
 }
 
 /**
- * The address of whoever connected to the nearest hop. `next start` fills in
- * x-forwarded-for from the socket when no reverse proxy set it, and a single
- * reverse proxy appends the address it saw, so the last entry is never
- * client-chosen. The API only trusts this header from loopback.
+ * The address of whoever connected to the nearest hop. The address gate in
+ * front of `next start` leaves this header unset when it is missing, replaces
+ * it with the socket address when that socket is not loopback, and keeps the
+ * last entry when the socket is the local HTTPS proxy. The API only trusts
+ * the header from loopback.
  */
 function clientAddress(request: NextRequest): string | null {
   const last = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
