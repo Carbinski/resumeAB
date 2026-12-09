@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 
+from resume_ab.analytics import track
 from resume_ab.budget import JudgeBudgetSpent
 from resume_ab.categories import FIELD_DESCRIPTIONS
 from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, field_pool
@@ -55,11 +56,13 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
         finished = _play(store, judge, resume_id, pool_id, role_description)
     except JudgeBudgetSpent as error:
         store.set_status(resume_id, pool_id, "error", str(error))
+        track(store, "judge.error", user_id=resume.user_id, kind="budget")
         return
     except Exception as error:
         log.warning("placement failed for %s: %s", resume_id, type(error).__name__)
         # Client-visible placement errors stay generic so résumé text cannot leak.
         store.set_status(resume_id, pool_id, "error", "The judge could not score this résumé.")
+        track(store, "judge.error", user_id=resume.user_id, kind="placement")
         return
     if not finished:
         store.set_status(resume_id, pool_id, "error", _TEXT_GONE)
@@ -70,6 +73,7 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
             score_categories(store, judge, resume_id, pool_id)
         except Exception as error:
             log.warning("category scoring failed for %s: %s", resume_id, type(error).__name__)
+            track(store, "judge.error", user_id=resume.user_id, kind="category")
 
     # Quality scores are part of this placement. The page stops polling once
     # the ladder is rated, so mark it rated only after those scores are stored

@@ -445,6 +445,11 @@ export function People() {
     setConnectionQuery("");
     setAddQuery("");
   }
+  const addNeedle = addQuery.trim();
+  if (user && !addNeedle && (results.length > 0 || searched)) {
+    setResults([]);
+    setSearched(false);
+  }
 
   const refresh = async () => {
     if (!user) {
