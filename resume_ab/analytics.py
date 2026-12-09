@@ -269,7 +269,10 @@ class RequestStats:
         self._routes: dict[tuple[str, str], _Route] = {}
         self._max_routes = max_routes
         self._slow_gap = slow_gap_seconds
-        self._slow_at = 0.0
+        # None means no sample yet. Zero would look like a sample at boot, and
+        # a fresh process whose monotonic clock is still under the gap would
+        # drop the first slow read.
+        self._slow_at: float | None = None
 
     def record(self, method: str, path: str, status: int, elapsed_ms: float) -> None:
         key = (method, path)
@@ -291,7 +294,7 @@ class RequestStats:
         """True at most once per gap, so a slow poll loop cannot fill the event table."""
         moment = time.monotonic() if now is None else now
         with self._lock:
-            if moment - self._slow_at < self._slow_gap:
+            if self._slow_at is not None and moment - self._slow_at < self._slow_gap:
                 return False
             self._slow_at = moment
             return True

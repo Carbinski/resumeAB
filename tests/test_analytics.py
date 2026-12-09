@@ -7,7 +7,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from resume_ab.analytics import analytics_token_from_env, configure_process_logging, main, summarize
+from resume_ab.analytics import (
+    RequestStats,
+    analytics_token_from_env,
+    configure_process_logging,
+    main,
+    summarize,
+)
 from resume_ab.api import SLOW_VERSIONS_MS, create_app
 from resume_ab.limits import EVENTS_PER_ADDRESS, Rule
 from resume_ab.store import Store, _EVENT_KEEP_ROWS
@@ -153,6 +159,13 @@ def test_summary_requires_the_token_and_omits_identifiers(tmp_path: Path, caplog
     assert user_id not in response.text
     assert "ada@example.test" not in response.text
     assert all(item["path"] != "/health" for item in body["requests"])
+
+
+def test_the_first_slow_sample_counts_when_the_clock_just_started():
+    stats = RequestStats(slow_gap_seconds=60)
+    assert stats.take_slow_sample(now=1.0) is True
+    assert stats.take_slow_sample(now=30.0) is False
+    assert stats.take_slow_sample(now=61.0) is True
 
 
 def test_slow_version_reads_are_sampled(tmp_path: Path, monkeypatch, caplog):
