@@ -7,6 +7,7 @@ export function ResumeNameForm({
   fileName,
   suggested,
   submitLabel,
+  heading = "Name this resume",
   busy = false,
   onConfirm,
   onCancel,
@@ -14,6 +15,7 @@ export function ResumeNameForm({
   fileName: string;
   suggested: string;
   submitLabel: string;
+  heading?: string;
   busy?: boolean;
   onConfirm: (label: string) => void;
   onCancel: () => void;
@@ -34,7 +36,7 @@ export function ResumeNameForm({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="grid min-w-0 flex-1 gap-1.5 text-left">
           <span className="text-[0.72rem] font-medium uppercase tracking-[0.14em] text-olive">
-            Name this resume
+            {heading}
           </span>
           <input
             name="label"

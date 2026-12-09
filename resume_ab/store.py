@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
@@ -19,6 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from resume_ab.analytics import summarize
 from resume_ab.anchors import all_anchors
 from resume_ab.load import SUPPORTED_SUFFIXES, content_sha256
 from resume_ab.rating import fit_elo
@@ -119,6 +121,15 @@ CREATE TABLE IF NOT EXISTS comparisons (
     created_at TEXT NOT NULL,
     PRIMARY KEY (pool_key, left_sha, right_sha)
 );
+
+-- Counts and short labels only. Résumé text, file names, emails, and queries stay out.
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    name TEXT NOT NULL,
+    user_id TEXT,
+    props TEXT NOT NULL
+);
 """
 
 # Run after the migrations so every column and constraint they name exists.
@@ -130,6 +141,9 @@ CREATE INDEX IF NOT EXISTS memberships_pool ON memberships (pool_id);
 CREATE INDEX IF NOT EXISTS matches_left ON matches (pool_id, left_id);
 CREATE INDEX IF NOT EXISTS matches_right ON matches (pool_id, right_id);
 CREATE INDEX IF NOT EXISTS comparisons_created ON comparisons (created_at);
+CREATE INDEX IF NOT EXISTS events_at ON events (at);
+CREATE INDEX IF NOT EXISTS events_user ON events (user_id);
+CREATE INDEX IF NOT EXISTS events_name_at ON events (name, at);
 """
 
 _MATCHES_BY_ID = """
@@ -166,6 +180,10 @@ _SCRYPT_P = 5
 _SCRYPT_ACCEPTED = {(_SCRYPT_N, _SCRYPT_R, _SCRYPT_P), (2**14, 8, 1)}
 _SESSIONS_PER_USER = 20
 _TEXTS_PER_USER = 20
+# Analytics rows are small, and a public beacon must not grow the database without a bound.
+_EVENT_KEEP_DAYS = 90
+_EVENT_KEEP_ROWS = 100_000
+_EVENT_NAME = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)*$")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _BLOB_NAME = re.compile(r"[A-Za-z0-9._-]{1,80}")
 _ORIGINAL_NAME = re.compile(
@@ -877,6 +895,7 @@ class Store:
                 """,
                 (f"deleted-{user_id}@invalid", _now(), "scrypt$deleted", user_id),
             )
+            self._conn.execute("DELETE FROM events WHERE user_id = ?", (user_id,))
             self._conn.commit()
 
     def add_resume(
@@ -982,6 +1001,32 @@ class Store:
             self._conn.execute(
                 "UPDATE resumes SET published = 1, label = ? WHERE id = ?",
                 (label, resume_id),
+            )
+            self._conn.commit()
+            return self._resume_by_id(resume_id)
+
+    def rename_resume(self, user_id: str, resume_id: str, label: str) -> Resume | None:
+        """Replace the name of one live résumé owned by ``user_id``.
+
+        A blank name is refused. Synthetic anchors and other people's résumés
+        are left alone. The text, the note, and every match stay as they are.
+        """
+        with self._lock:
+            row = self._conn.execute(
+                """
+                SELECT * FROM resumes
+                WHERE id = ? AND user_id = ? AND tombstoned = 0 AND is_synthetic = 0
+                """,
+                (resume_id, user_id),
+            ).fetchone()
+            if row is None:
+                return None
+            cleaned = _clean_label(label)
+            if cleaned is None:
+                raise ValueError("empty label")
+            self._conn.execute(
+                "UPDATE resumes SET label = ? WHERE id = ? AND user_id = ?",
+                (cleaned, resume_id, user_id),
             )
             self._conn.commit()
             return self._resume_by_id(resume_id)
@@ -1183,15 +1228,18 @@ class Store:
             ).fetchall()
             return {row["category_id"]: row["elo"] for row in rows}
 
-    def set_category(self, resume_id: str, category_id: str, elo: float) -> None:
+    def set_categories(self, resume_id: str, scores: dict[str, float]) -> None:
+        """Replace this résumé's quality scores in one commit, so a reader never sees a partial set."""
+        if not scores:
+            return
         with self._lock:
-            self._conn.execute(
+            self._conn.executemany(
                 """
                 INSERT INTO category_scores (resume_id, category_id, elo)
                 VALUES (?, ?, ?)
                 ON CONFLICT (resume_id, category_id) DO UPDATE SET elo = excluded.elo
                 """,
-                (resume_id, category_id, elo),
+                [(resume_id, category_id, elo) for category_id, elo in scores.items()],
             )
             self._conn.commit()
 
@@ -1217,6 +1265,37 @@ class Store:
                 (pool_key, left_sha, right_sha, payload, _now()),
             )
             self._conn.commit()
+
+    def analytics_summary(self, days: int) -> dict:
+        with self._lock:
+            return summarize(self._conn, days=days)
+
+    def record_event(self, name: str, *, user_id: str | None, props: dict) -> None:
+        """Append one analytics row. ``props`` is a small JSON object of labels and counts."""
+        if not _EVENT_NAME.fullmatch(name):
+            raise ValueError("bad event name")
+        if user_id is not None and (len(user_id) > 64 or not user_id.isalnum()):
+            raise ValueError("bad event user")
+        payload = json.dumps(props, sort_keys=True, separators=(",", ":"))
+        if len(payload) > 500:
+            raise ValueError("bad event props")
+        with self._lock:
+            self._conn.execute(
+                "INSERT INTO events (at, name, user_id, props) VALUES (?, ?, ?, ?)",
+                (_now(), name, user_id, payload),
+            )
+            self._prune_events()
+            self._conn.commit()
+
+    def _prune_events(self) -> None:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=_EVENT_KEEP_DAYS)).isoformat()
+        self._conn.execute("DELETE FROM events WHERE at < ?", (cutoff,))
+        extra = self._conn.execute("SELECT COUNT(*) AS n FROM events").fetchone()["n"] - _EVENT_KEEP_ROWS
+        if extra > 0:
+            self._conn.execute(
+                "DELETE FROM events WHERE id IN (SELECT id FROM events ORDER BY id ASC LIMIT ?)",
+                (extra,),
+            )
 
     def comparison_times(self, since: datetime) -> list[float]:
         """When each judge result stored after ``since`` was saved, as Unix times."""

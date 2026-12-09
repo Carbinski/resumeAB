@@ -123,6 +123,11 @@ export function deleteVersion(id: string): Promise<{ ok: boolean }> {
   return request(`/versions/${id}`, { method: "DELETE" });
 }
 
+export function renameVersion(id: string, label: string): Promise<ResumeVersion> {
+  const name = label.trim().slice(0, LABEL_MAX);
+  return request(`/versions/${id}`, { method: "PATCH", body: JSON.stringify({ label: name }) });
+}
+
 export interface UploadOptions {
   label?: string;
   note?: string;

@@ -15,6 +15,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Chrome and curl often use 127.0.0.1 while `next dev` binds localhost.
   allowedDevOrigins: ["127.0.0.1"],
+  // Next's development request log includes the query string. People search would
+  // write a name there. The `[site]` lines in proxy.ts and the ladder route are the log.
+  logging: { incomingRequests: false },
   poweredByHeader: false,
   // No page uses next/image. This turns /_next/image into a 404 instead of an open optimizer.
   images: { unoptimized: true },

@@ -12,6 +12,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -19,15 +20,25 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from resume_ab.analytics import (
+    CLIENT_EVENTS,
+    SECTIONS,
+    RequestStats,
+    analytics_token_from_env,
+    configure_process_logging,
+    track,
+)
 from resume_ab.budget import DAY_SECONDS, BudgetedJudge, JudgeBudgetSpent, daily_comparisons
 from resume_ab.categories import FIELD_DESCRIPTIONS
 from resume_ab.cohort import FIELD_IDS, OVERALL_POOL, field_pool
 from resume_ab.judge import JevJudge, Judge
 from resume_ab.limits import (
     COMPARES_PER_USER,
+    EVENTS_GLOBAL,
+    EVENTS_PER_ADDRESS,
     LOGIN_FAILURES_PER_EMAIL,
     LOGIN_PER_ADDRESS,
     DISCIPLINE_RATINGS_PER_USER,
@@ -56,10 +67,16 @@ from resume_ab.present import (
     versions_payload,
 )
 from resume_ab.redact import redact
-from resume_ab.store import Store, User, clean_file_name, strip_controls, write_contained
+from resume_ab.store import Resume, Store, User, clean_file_name, strip_controls, write_contained
 from resume_ab.textlog import configure_text_log, log_resume_text, purge_resume_text, text_log_files
 
 status_log = logging.getLogger("resume_ab")
+access_log = logging.getLogger("resume_ab.access")
+# GET /versions is polled while a résumé is placing. Slower than this is the
+# signal that the store lock is stalling the page.
+SLOW_VERSIONS_MS = 500
+_HEX_ID = re.compile(r"(?<=/)[0-9a-fA-F]{16,}(?=/|$)")
+_SAFE_PATH = re.compile(r"/[A-Za-z0-9._:/-]{0,160}")
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MAX_UPLOAD_MB = 20
@@ -157,11 +174,48 @@ class ScoresBody(BaseModel):
     public: bool
 
 
+class RenameBody(BaseModel):
+    label: str = Field(max_length=_MAX_FIELD)
+
+
 class CompareBody(BaseModel):
     aId: str = Field(max_length=80)
     bId: str = Field(max_length=80)
     role: str = Field(default="overall", max_length=40)
     jd: str | None = Field(default=None, max_length=20_000)
+
+
+class EventBody(BaseModel):
+    # Unknown keys are refused so a beacon cannot store a résumé or an email.
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(max_length=40)
+    section: str | None = Field(default=None, max_length=32)
+
+
+class AccessLog:
+    """One line per request: method, route template, status, milliseconds. No query or body."""
+
+    def __init__(self, app: ASGIApp, stats: RequestStats) -> None:
+        self.app = app
+        self.stats = stats
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = time.perf_counter()
+        status = 500
+
+        async def send_logged(message: Message) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = int(message["status"])
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_logged)
+        finally:
+            _log_request(scope, self.stats, status, (time.perf_counter() - started) * 1000)
 
 
 def create_app(
@@ -173,12 +227,18 @@ def create_app(
     secure_cookie: bool = False,
     max_placements: int | None = None,
     rate_limiter: RateLimiter | None = None,
+    analytics_token: str | None = None,
+    request_stats: RequestStats | None = None,
 ) -> FastAPI:
     judge = judge or JevJudge()
     # The site proxies every path segment, so interactive docs and the schema would be public.
     app = FastAPI(title="Ladder", docs_url=None, redoc_url=None, openapi_url=None)
+    stats = request_stats or RequestStats()
     app.add_middleware(BodyLimit)
+    app.add_middleware(AccessLog, stats=stats)
     app.state.store = store
+    app.state.request_stats = stats
+    app.state.analytics_token = analytics_token or ""
     app.state.judge = judge
     limiter = rate_limiter or RateLimiter()
     app.state.rate_limiter = limiter
@@ -190,9 +250,11 @@ def create_app(
 
     def start(resume_id: str, pool_id: str) -> None:
         def job() -> None:
+            started = time.perf_counter()
             try:
                 place_resume(store, judge, resume_id, pool_id)
             finally:
+                _record_placement(store, resume_id, pool_id, started)
                 release(resume_id, pool_id)
 
         if sync:
@@ -310,6 +372,7 @@ def create_app(
         except sqlite3.IntegrityError as error:
             raise HTTPException(status_code=409, detail="An account with that email already exists.") from error
         set_session(request, response, user)
+        track(store, "auth.signup", user_id=user.id, discipline=discipline)
         return user_payload(user)
 
     @app.post("/auth/login")
@@ -322,16 +385,21 @@ def create_app(
         user = store.authenticate(email, body.password)
         if user is None:
             limiter.record(LOGIN_FAILURES_PER_EMAIL, email)
+            track(store, "auth.login_failed")
             raise HTTPException(status_code=401, detail="Email or password is wrong.")
         set_session(request, response, user)
+        track(store, "auth.login", user_id=user.id)
         return user_payload(user)
 
     @app.post("/auth/logout")
     def logout(request: Request, response: Response) -> dict:
         raw = request.cookies.get(_COOKIE)
+        user = store.user_for_token(raw) if raw else None
         if raw:
             store.delete_session(raw)
         clear_session(response)
+        if user is not None:
+            track(store, "auth.logout", user_id=user.id)
         return {"ok": True}
 
     @app.get("/me")
@@ -340,17 +408,20 @@ def create_app(
 
     @app.patch("/me")
     def update_me(body: ProfileBody, user: User = Depends(current_user)) -> dict:
+        discipline = _clean_discipline(body.discipline)
         updated = store.update_user(
             user.id,
             name_on_resume=_resume_name(body.nameOnResume),
             company=_company(body.company),
-            discipline=_clean_discipline(body.discipline),
+            discipline=discipline,
         )
+        track(store, "account.update", user_id=user.id, discipline=discipline)
         return user_payload(updated)
 
     @app.patch("/me/scores")
     def update_scores(body: ScoresBody, user: User = Depends(current_user)) -> dict:
         updated = store.set_scores_public(user.id, body.public)
+        track(store, "scores.visibility", user_id=user.id, public=body.public)
         return user_payload(updated)
 
     @app.delete("/me")
@@ -359,6 +430,8 @@ def create_app(
         store.delete_account(user.id)
         purge_resume_text(user_id=user.id)
         clear_session(response)
+        # The rows tied to this account are gone. Keep an anonymous count of the deletion.
+        track(store, "account.delete")
         return {"ok": True}
 
     @app.get("/versions")
@@ -408,7 +481,7 @@ def create_app(
             )
         is_draft = draft.strip().lower() in {"1", "true", "yes"}
         try:
-            resume, _stored = store.add_resume(
+            resume, stored = store.add_resume(
                 user=user,
                 file_name=filename,
                 source_type=document.source_type,
@@ -420,22 +493,45 @@ def create_app(
         except ValueError:
             raise HTTPException(status_code=400, detail="Could not store that résumé.") from None
         _log_text(user, filename, document.text, redacted, resume.id)
+        track(
+            store,
+            "resume.upload",
+            user_id=user.id,
+            source=document.source_type,
+            draft=is_draft,
+            stored=stored,
+        )
         if resume.published:
             _start_ladders(store, spawn, resume)
         return version_payload(store, store.get_resume(resume.id) or resume)
+
+    @app.patch("/versions/{resume_id}")
+    def rename_version(resume_id: str, body: RenameBody, user: User = Depends(current_user)) -> dict:
+        try:
+            resume = store.rename_resume(user.id, resume_id, body.label)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Name this résumé.") from None
+        if resume is None:
+            raise HTTPException(status_code=404, detail="Résumé not found.")
+        return version_payload(store, resume)
 
     @app.delete("/versions/{resume_id}")
     def delete_version(resume_id: str, user: User = Depends(current_user)) -> dict:
         if not store.delete_resume(user.id, resume_id):
             raise HTTPException(status_code=404, detail="Résumé not found.")
         purge_resume_text(resume_id=resume_id)
+        track(store, "resume.delete", user_id=user.id)
         return {"ok": True}
 
     @app.post("/versions/{resume_id}/publish")
     def publish(resume_id: str, user: User = Depends(current_user)) -> dict:
+        existing = store.get_resume(resume_id)
+        was_published = existing is not None and existing.published
         resume = store.publish(user.id, resume_id)
         if resume is None:
             raise HTTPException(status_code=404, detail="Résumé not found.")
+        if not was_published:
+            track(store, "resume.publish", user_id=user.id)
         _start_ladders(store, spawn, resume)
         fresh = store.get_resume(resume.id) or resume
         return version_payload(store, fresh)
@@ -462,12 +558,15 @@ def create_app(
             else:
                 store.ensure_membership(resume.id, pool_id)
             spawn(resume.id, pool_id)
+            track(store, "resume.rate", user_id=user.id, field=field)
         fresh = store.get_resume(resume.id) or resume
         return version_payload(store, fresh)
 
     @app.get("/people")
     def search_people(q: str = "", user: User = Depends(current_user)) -> list:
         people = store.search_people(user.id, q)
+        if q.strip():
+            track(store, "people.search", user_id=user.id, results=len(people))
         return [person_card(store, user, person) for person in people]
 
     @app.get("/people/connections")
@@ -494,6 +593,7 @@ def create_app(
             store.request_connection(user.id, other.id)
         except ValueError:
             raise HTTPException(status_code=400, detail="You cannot connect to yourself.") from None
+        track(store, "people.connect", user_id=user.id, action="request")
         return person_card(store, user, other)
 
     @app.post("/people/{user_id}/accept")
@@ -501,6 +601,7 @@ def create_app(
         other = store.get_user(user_id)
         if other is None or not store.accept_connection(user.id, other.id):
             raise HTTPException(status_code=404, detail="No request from that person.")
+        track(store, "people.connect", user_id=user.id, action="accept")
         return person_card(store, user, other)
 
     @app.post("/people/{user_id}/decline")
@@ -508,6 +609,7 @@ def create_app(
         other = store.get_user(user_id)
         if other is None or not store.decline_connection(user.id, other.id):
             raise HTTPException(status_code=404, detail="No request from that person.")
+        track(store, "people.connect", user_id=user.id, action="decline")
         return person_card(store, user, other)
 
     @app.delete("/people/{user_id}")
@@ -515,6 +617,7 @@ def create_app(
         other = store.get_user(user_id)
         if other is None or not store.remove_connection(user.id, other.id):
             raise HTTPException(status_code=404, detail="No connection with that person.")
+        track(store, "people.connect", user_id=user.id, action="remove")
         return person_card(store, user, other)
 
     @app.post("/compare")
@@ -542,6 +645,7 @@ def create_app(
             response_role = "overall"
         else:
             raise HTTPException(status_code=400, detail="Unknown discipline.")
+        cached = _comparison_cached(store, pool_key, left, right)
         try:
             result = run_compare(
                 store,
@@ -553,12 +657,45 @@ def create_app(
                 categories=True,
             )
         except JudgeBudgetSpent as error:
+            track(store, "judge.error", user_id=user.id, kind="budget")
             raise HTTPException(
                 status_code=503, detail=str(error), headers={"Retry-After": str(error.retry_after)}
             ) from error
         except Exception as error:
+            track(store, "judge.error", user_id=user.id, kind="compare")
             raise HTTPException(status_code=502, detail=_public_judge_error(error)) from error
+        scope = "jd" if pool_key.startswith("jd:") else response_role
+        track(store, "compare", user_id=user.id, scope=scope, cached=cached)
         return comparison_payload(store, left, right, result, role=response_role)
+
+    @app.post("/events")
+    def record_event(body: EventBody, request: Request, user: User | None = Depends(optional_user)) -> dict:
+        address_wait = limiter.hit(EVENTS_PER_ADDRESS, visitor_address(request))
+        if address_wait is not None:
+            raise _too_many(address_wait)
+        global_wait = limiter.hit(EVENTS_GLOBAL, "all")
+        if global_wait is not None:
+            raise _too_many(global_wait)
+        if body.name not in CLIENT_EVENTS:
+            raise HTTPException(status_code=400, detail="Unknown event.")
+        if body.name == "section.view":
+            if body.section not in SECTIONS:
+                raise HTTPException(status_code=400, detail="Unknown section.")
+            track(store, body.name, user_id=user.id if user else None, section=body.section)
+        else:
+            track(store, body.name, user_id=user.id if user else None)
+        return {"ok": True}
+
+    @app.get("/analytics")
+    def analytics(request: Request, days: int = 7) -> JSONResponse:
+        token = app.state.analytics_token
+        header = request.headers.get("authorization", "")
+        presented = header.removeprefix("Bearer ").strip() if header.startswith("Bearer ") else ""
+        if not token or not presented or not secrets.compare_digest(presented, token):
+            raise HTTPException(status_code=404, detail="Not found.")
+        summary = store.analytics_summary(days)
+        summary["requests"] = stats.snapshot()
+        return JSONResponse(summary, headers={"cache-control": "no-store"})
 
     return app
 
@@ -580,6 +717,89 @@ def _is_loopback(host: str) -> bool:
         return ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
+
+
+def _public_path(scope: Scope) -> str:
+    route = scope.get("route")
+    path = getattr(route, "path", None)
+    if isinstance(path, str) and path:
+        return path
+    raw = scope.get("path") or "/"
+    if not isinstance(raw, str):
+        return "/"
+    redacted = _HEX_ID.sub(":id", raw.split("?", 1)[0])
+    if _SAFE_PATH.fullmatch(redacted) is None:
+        return "/"
+    return redacted[:160]
+
+
+def _log_request(scope: Scope, stats: RequestStats, status: int, elapsed_ms: float) -> None:
+    method = scope.get("method") if isinstance(scope.get("method"), str) else "GET"
+    path = _public_path(scope)
+    if path == "/health":
+        return
+    try:
+        stats.record(method, path, status, elapsed_ms)
+        slow = method == "GET" and path == "/versions" and elapsed_ms >= SLOW_VERSIONS_MS
+        if slow:
+            access_log.warning("slow %s %s %s %.0fms", method, path, status, elapsed_ms)
+            if stats.take_slow_sample():
+                app = scope.get("app")
+                event_store = getattr(getattr(app, "state", None), "store", None)
+                if event_store is not None:
+                    track(event_store, "request.slow", age_ms=min(86_400_000, max(0, int(elapsed_ms))))
+        else:
+            access_log.info("%s %s %s %.0fms", method, path, status, elapsed_ms)
+    except Exception:
+        access_log.warning("access log failed")
+
+
+def _record_placement(store: Store, resume_id: str, pool_id: str, started: float) -> None:
+    try:
+        label = _pool_label(pool_id)
+        if label is None:
+            return
+        membership = store.memberships_for(resume_id).get(pool_id)
+        resume = store.get_resume(resume_id)
+        status = membership.status if membership is not None else "missing"
+        if status not in {"placing", "provisional", "rated", "error", "missing"}:
+            status = "error"
+        matches = max(0, min(32, membership.match_count if membership is not None else 0))
+        age_ms = min(86_400_000, max(0, int((time.perf_counter() - started) * 1000)))
+        reason = _placement_reason(membership.error if membership is not None else None)
+        props: dict[str, object] = {"pool": label, "status": status, "matches": matches, "age_ms": age_ms}
+        if status == "error":
+            props["reason"] = reason
+        track(store, "placement.finished", user_id=resume.user_id if resume is not None else None, **props)
+        status_log.info(
+            "placement pool=%s status=%s matches=%s age_ms=%s", label, status, matches, age_ms
+        )
+    except Exception:
+        status_log.warning("placement analytics failed")
+
+
+def _pool_label(pool_id: str) -> str | None:
+    if pool_id == OVERALL_POOL:
+        return OVERALL_POOL
+    prefix = "field:"
+    field = pool_id[len(prefix) :] if pool_id.startswith(prefix) else ""
+    if field in FIELD_IDS:
+        return field
+    return None
+
+
+def _placement_reason(message: str | None) -> str:
+    if message and "scoring limit" in message:
+        return "budget"
+    if message and "no longer stored" in message:
+        return "missing"
+    return "judge"
+
+
+def _comparison_cached(store: Store, pool_key: str, left: Resume, right: Resume) -> bool:
+    if store.comparison_payload(pool_key, left.content_sha256, right.content_sha256):
+        return True
+    return store.comparison_payload(pool_key, right.content_sha256, left.content_sha256) is not None
 
 
 def _too_many(wait: int) -> HTTPException:
@@ -705,6 +925,7 @@ def _env_flag(name: str, default: bool) -> bool:
 
 
 def build_default_app() -> FastAPI:
+    configure_process_logging()
     _load_dotenv()
     data = Path(os.environ.get("LADDER_DATA", "data"))
     # The log holds résumé text before redaction, so it is opt-in.
@@ -739,6 +960,11 @@ def build_default_app() -> FastAPI:
         )
     else:
         status_log.warning("LADDER_DAILY_COMPARISONS=0: judge comparisons have no daily ceiling.")
+    token = analytics_token_from_env()
+    if token:
+        status_log.info("GET /analytics is on for this process.")
+    else:
+        status_log.info("GET /analytics is off. python -m resume_ab.analytics reads the database.")
     return create_app(
         store,
         judge,
@@ -746,6 +972,7 @@ def build_default_app() -> FastAPI:
         resume_jobs=True,
         secure_cookie=secure_cookie,
         max_placements=limit,
+        analytics_token=token,
     )
 
 
@@ -766,11 +993,14 @@ def __getattr__(name: str) -> FastAPI:
 def main() -> None:
     import uvicorn
 
+    # uvicorn's own access log includes the query string. People search would
+    # write a name there, so this process logs the route template instead.
     uvicorn.run(
         build_default_app(),
         host=os.environ.get("LADDER_HOST", "127.0.0.1"),
         port=int(os.environ.get("LADDER_PORT", "8000")),
         reload=False,
+        access_log=False,
     )
 
 

@@ -37,7 +37,9 @@ The six quality categories (Impact, Technical depth, Leadership, Role fit, Traje
 
 ## Security headers
 
-[`proxy.ts`](proxy.ts) sets a per-request nonce Content Security Policy on every page: scripts must carry the nonce, and fetches, images and fonts stay on this origin. A third-party script, font or analytics endpoint needs its origin added there first. [`next.config.ts`](next.config.ts) sends the static headers (HSTS in production, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies) and turns off the image optimizer, which the page does not use.
+[`proxy.ts`](proxy.ts) sets a per-request nonce Content Security Policy on every page: scripts must carry the nonce, and fetches, images and fonts stay on this origin. A third-party script, font or analytics endpoint needs its origin added there first. Page views and section views are first-party: [`components/SiteAnalytics.tsx`](components/SiteAnalytics.tsx) posts them to `/api/ladder/events`, which stays inside `connect-src 'self'`. Browsers that send Do Not Track or Global Privacy Control skip that beacon. [`next.config.ts`](next.config.ts) sends the static headers (HSTS in production, `nosniff`, `X-Frame-Options: DENY`, referrer and permissions policies) and turns off the image optimizer, which the page does not use.
+
+[`proxy.ts`](proxy.ts) and the ladder route log one `[site]` line per request. The path has no query string, and résumé ids in the API path are written as `:id`. Next.js's own development request log is off (`logging.incomingRequests` in [`next.config.ts`](next.config.ts)) because it includes the query string.
 
 The `/api/ladder` route refuses cross-site writes, caps uploads just over the 20 MB file limit (`MAX_UPLOAD_MB` in [`lib/brand.ts`](lib/brand.ts), which must match `resume_ab/api.py`), and passes the client address to the API from the last `X-Forwarded-For` entry. See the root README for what the HTTPS proxy in front must send.
 
