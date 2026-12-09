@@ -435,6 +435,7 @@ export function People() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
+  const [trackedQuery, setTrackedQuery] = useState("");
   const account = user?.email ?? "";
   const [searchAccount, setSearchAccount] = useState(account);
   if (searchAccount !== account) {
@@ -483,14 +484,19 @@ export function People() {
     }
   };
 
+  const query = addQuery.trim();
+  if (trackedQuery !== query) {
+    setTrackedQuery(query);
+    if (!query) {
+      setResults([]);
+      setSearched(false);
+    }
+  }
+
   useEffect(() => {
     if (!user) return;
     const q = addQuery.trim();
-    if (!q) {
-      setResults([]);
-      setSearched(false);
-      return;
-    }
+    if (!q) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
       searchPeople(q)
