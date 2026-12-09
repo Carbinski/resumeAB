@@ -1,7 +1,8 @@
 """Strip contact details from résumé text before it is stored or judged.
 
 This is a local pass: no model call, no network. It removes the name the
-account holder typed, emails, phone numbers, URLs, and street addresses.
+account holder typed, emails, phone numbers, URLs, street addresses, US
+Social Security numbers, and a date of birth written next to a label.
 Employers, schools, titles, and bullets stay, because the judge and the
 public card both need them.
 """
@@ -11,13 +12,37 @@ from __future__ import annotations
 import re
 
 _EMAIL = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
+# US numbers, compact E.164, and grouped international numbers (a leading +
+# or 00). Separators are spaces or tabs, not newlines, so two numbers on
+# successive lines are not one match. A match is kept unless it contains
+# 10 to 17 digits, so a metric such as "+20 000 000" is not treated as a phone.
+# 17 covers an international prefix 00 plus a 15-digit E.164 number.
 _PHONE = re.compile(
     r"(?<!\w)(?:"
     r"\+\d{1,3}[\s.\-]?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}"
+    r"|\+\d{10,15}"
+    r"|00\d{10,15}"
+    r"|(?:\+|00)[ \t.]?\d{1,3}(?:[ \t.\-]\(?\d{1,8}\)?){2,6}"
     r"|\(\d{3}\)\s*\d{3}[\s.\-]?\d{4}"
     r"|\d{3}[\s.\-]\d{3}[\s.\-]\d{4}"
     r"|\b\d{10}\b"
     r")(?!\w)"
+)
+# Dashed form with or without a label, plus a labeled run of nine digits.
+# Unlabeled nine-digit runs stay: they collide with ids in project bullets.
+_SSN = re.compile(
+    r"(?i)(?<!\d)(?:"
+    r"\b(?:ssn|social security(?: number)?)\b[:\s#-]*\d{3}[-\s]?\d{2}[-\s]?\d{4}"
+    r"|\d{3}-\d{2}-\d{4}"
+    r")(?!\d)"
+)
+_DOB = re.compile(
+    r"(?i)\b(?:date of birth|d\.?o\.?b\.?|born on)\b[:\s-]*"
+    r"(?:"
+    r"\d{1,2}[/-]\d{1,2}[/-]\d{2,4}"
+    r"|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}"
+    r"|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}"
+    r")"
 )
 _URL = re.compile(
     r"(?i)(?:https?://|www\.)\S+|\b(?:linkedin\.com|github\.com|gitlab\.com)/\S+"
@@ -74,6 +99,13 @@ _NAME_STOP = {
 }
 
 
+def _strip_phone(match: re.Match[str]) -> str:
+    digits = re.sub(r"\D", "", match.group())
+    if 10 <= len(digits) <= 17:
+        return ""
+    return match.group()
+
+
 def redact(text: str, *, name: str | None = None) -> str:
     """Return ``text`` with contact details removed."""
     cleaned = text.replace("\r\n", "\n").replace("\r", "\n")
@@ -82,7 +114,9 @@ def redact(text: str, *, name: str | None = None) -> str:
     cleaned = _MAILTO.sub("", cleaned)
     cleaned = _EMAIL.sub("", cleaned)
     cleaned = _URL.sub("", cleaned)
-    cleaned = _PHONE.sub("", cleaned)
+    cleaned = _PHONE.sub(_strip_phone, cleaned)
+    cleaned = _SSN.sub("", cleaned)
+    cleaned = _DOB.sub("", cleaned)
     cleaned = _ZIP_AFTER_STATE.sub(r"\1", cleaned)
     kept = [line for line in cleaned.split("\n") if not _STREET.match(line)]
     cleaned = "\n".join(kept)
