@@ -1183,15 +1183,18 @@ class Store:
             ).fetchall()
             return {row["category_id"]: row["elo"] for row in rows}
 
-    def set_category(self, resume_id: str, category_id: str, elo: float) -> None:
+    def set_categories(self, resume_id: str, scores: dict[str, float]) -> None:
+        """Replace this résumé's quality scores in one commit, so a reader never sees a partial set."""
+        if not scores:
+            return
         with self._lock:
-            self._conn.execute(
+            self._conn.executemany(
                 """
                 INSERT INTO category_scores (resume_id, category_id, elo)
                 VALUES (?, ?, ?)
                 ON CONFLICT (resume_id, category_id) DO UPDATE SET elo = excluded.elo
                 """,
-                (resume_id, category_id, elo),
+                [(resume_id, category_id, elo) for category_id, elo in scores.items()],
             )
             self._conn.commit()
 
