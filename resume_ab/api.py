@@ -72,7 +72,7 @@ from resume_ab.load import (
     content_sha256,
     load_resume,
 )
-from resume_ab.place import place_resume, run_compare
+from resume_ab.place import place_resume, rescore_categories, run_compare
 from resume_ab.present import (
     comparison_payload,
     person_card,
@@ -262,6 +262,9 @@ def create_app(
     analytics_token: str | None = None,
     request_stats: RequestStats | None = None,
 ) -> FastAPI:
+    # Cached comparisons already hold the probabilities. Re-pin before any
+    # placement thread reads the old quality scores as its starting point.
+    rescore_categories(store)
     judge = judge or JevJudge()
     # The site proxies every path segment, so interactive docs and the schema would be public.
     app = FastAPI(title="Ladder", docs_url=None, redoc_url=None, openapi_url=None)

@@ -66,12 +66,12 @@ export const versionPayload = {
     }
   },
   "categories": {
-    "clarity": 1094,
-    "depth": 1094,
-    "fit": 1094,
-    "impact": 1094,
-    "leadership": 1094,
-    "trajectory": 1094
+    "clarity": 1021,
+    "depth": 1021,
+    "fit": 1021,
+    "impact": 1021,
+    "leadership": 1021,
+    "trajectory": 1021
   },
   "overallStanding": {
     "status": "rated",
@@ -212,12 +212,12 @@ export const comparePayload = {
       }
     },
     "categories": {
-      "clarity": 1059,
-      "depth": 1059,
-      "fit": 1059,
-      "impact": 1059,
-      "leadership": 1059,
-      "trajectory": 1059
+      "clarity": 1021,
+      "depth": 1021,
+      "fit": 1021,
+      "impact": 1021,
+      "leadership": 1021,
+      "trajectory": 1021
     },
     "overallStanding": {
       "status": "rated",
@@ -356,12 +356,12 @@ export const comparePayload = {
       }
     },
     "categories": {
-      "clarity": 1094,
-      "depth": 1094,
-      "fit": 1094,
-      "impact": 1094,
-      "leadership": 1094,
-      "trajectory": 1094
+      "clarity": 1021,
+      "depth": 1021,
+      "fit": 1021,
+      "impact": 1021,
+      "leadership": 1021,
+      "trajectory": 1021
     },
     "overallStanding": {
       "status": "rated",

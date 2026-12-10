@@ -1115,6 +1115,17 @@ class Store:
             ).fetchall()
             return [_resume(row) for row in rows]
 
+    def published_owner_ids(self) -> list[str]:
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT DISTINCT user_id FROM resumes
+                WHERE published = 1 AND tombstoned = 0 AND user_id IS NOT NULL
+                ORDER BY user_id
+                """
+            ).fetchall()
+            return [row["user_id"] for row in rows]
+
     def get_resume(self, resume_id: str) -> Resume | None:
         with self._lock:
             return self._resume_by_id(resume_id)
@@ -1202,6 +1213,28 @@ class Store:
                 row["right_id"] if row["left_id"] == resume_id else row["left_id"]
                 for row in rows
             }
+
+    def match_outcomes(self, pool_id: str, resume_id: str) -> list[tuple[str, float]]:
+        """``(opponent_id, P(resume beats opponent))`` for matches in this pool.
+
+        Stored rows keep the lower content hash on the left, so ``p_left`` is
+        not always this résumé's win probability.
+        """
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT left_id, right_id, p_left FROM matches
+                WHERE pool_id = ? AND (left_id = ? OR right_id = ?)
+                """,
+                (pool_id, resume_id, resume_id),
+            ).fetchall()
+        outcomes: list[tuple[str, float]] = []
+        for row in rows:
+            if row["left_id"] == resume_id:
+                outcomes.append((row["right_id"], row["p_left"]))
+            else:
+                outcomes.append((row["left_id"], 1.0 - row["p_left"]))
+        return outcomes
 
     def save_match(
         self,
@@ -1323,6 +1356,20 @@ class Store:
                 (pool_key, left_sha, right_sha),
             ).fetchone()
             return row["payload"] if row else None
+
+    def comparisons_touching(
+        self, pool_key: str, sha: str
+    ) -> list[tuple[str, str, str]]:
+        """``(left_sha, right_sha, payload)`` for cached comparisons involving ``sha``."""
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT left_sha, right_sha, payload FROM comparisons
+                WHERE pool_key = ? AND (left_sha = ? OR right_sha = ?)
+                """,
+                (pool_key, sha, sha),
+            ).fetchall()
+            return [(row["left_sha"], row["right_sha"], row["payload"]) for row in rows]
 
     def save_comparison(
         self, pool_key: str, left_sha: str, right_sha: str, payload: str

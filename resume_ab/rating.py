@@ -17,6 +17,98 @@ def elo_after(base: float, probability: float) -> float:
     return base + ELO_SCALE * math.log10(clipped / (1 - clipped))
 
 
+# One comparison is a noisy Elo. Keep each quality inside this band of the headline
+# so a confident answer cannot sit hundreds of points above the résumé.
+CATEGORY_CAP = 200.0
+
+
+def category_center(
+    overall_elo: float | None, overall_placed: bool, field_elo: float | None
+) -> float:
+    """Elo the six qualities are centered on.
+
+    The questions name no major, so a placed overall ladder is the headline.
+    The major Elo stands in until that ladder has a rating.
+    """
+    if overall_placed and overall_elo is not None:
+        return overall_elo
+    if field_elo is not None:
+        return field_elo
+    if overall_elo is not None:
+        return overall_elo
+    return ELO_CENTER
+
+
+def pin_category_scores(center: float, residuals: dict[str, float]) -> dict[str, float]:
+    """Put residuals on ``center``, each inside ±``CATEGORY_CAP``, mean on ``center``."""
+    if not residuals:
+        return {}
+    values = {key: float(value) for key, value in residuals.items()}
+    for _ in range(32):
+        mean = sum(values.values()) / len(values)
+        centered = {key: value - mean for key, value in values.items()}
+        clipped = {
+            key: min(CATEGORY_CAP, max(-CATEGORY_CAP, value))
+            for key, value in centered.items()
+        }
+        values = clipped
+        if all(abs(clipped[key] - centered[key]) <= 1e-9 for key in clipped):
+            break
+    return {
+        key: center + min(CATEGORY_CAP, max(-CATEGORY_CAP, value))
+        for key, value in values.items()
+    }
+
+
+def category_scores_from(
+    center: float, probabilities: dict[str, float]
+) -> dict[str, float]:
+    """Quality Elos whose average is ``center``.
+
+    Distance from ``center`` is how that quality's win probability differed
+    from the other five. The part they share is already in the headline.
+    """
+    if not probabilities:
+        return {}
+    strengths = {
+        key: elo_after(0.0, probability) for key, probability in probabilities.items()
+    }
+    mean = sum(strengths.values()) / len(strengths)
+    return pin_category_scores(
+        center, {key: value - mean for key, value in strengths.items()}
+    )
+
+
+def advance_category_scores(
+    center: float, prior: dict[str, float], probabilities: dict[str, float]
+) -> dict[str, float]:
+    """Move each quality off ``prior``, then pin the average back to ``center``."""
+    if not probabilities:
+        return {}
+    updated = {
+        key: elo_after(prior.get(key, center), probability)
+        for key, probability in probabilities.items()
+    }
+    mean = sum(updated.values()) / len(updated)
+    return pin_category_scores(
+        center, {key: value - mean for key, value in updated.items()}
+    )
+
+
+def shown_category_scores(center: float, scores: dict[str, float]) -> dict[str, float]:
+    """Recenter stored qualities on ``center`` and keep them inside the cap.
+
+    Rows scored before this calibration, and rows whose comparison was not
+    cached, still display as a breakdown of the headline.
+    """
+    if not scores:
+        return {}
+    mean = sum(scores.values()) / len(scores)
+    return pin_category_scores(
+        center, {key: value - mean for key, value in scores.items()}
+    )
+
+
 def fit_elo(
     count: int,
     observations: list[Observation],

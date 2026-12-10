@@ -9,8 +9,8 @@ from fastapi.testclient import TestClient
 from resume_ab.api import create_app, placement_limit
 from resume_ab.categories import FIELD_DESCRIPTIONS
 from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, OVERALL_POOL, field_pool
-from resume_ab.place import _select_category_anchor
-from resume_ab.rating import elo_after
+from resume_ab.place import rescore_categories, select_category_anchor
+from resume_ab.present import version_payload
 from resume_ab.store import Store
 from resume_ab.textlog import configure_text_log
 from tests.fakes import ScriptedJudge
@@ -119,7 +119,7 @@ def test_upload_redacts_before_the_judge_and_stays_under_the_match_budget(
     assert "Northwind Labs" in redacted_log
 
 
-def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Path):
+def test_category_scores_sit_on_the_headline(tmp_path: Path):
     client, judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")
     first = client.post(
@@ -134,27 +134,32 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     assert stored is not None and stored.user_id is not None
     assert store.previous_published(stored.user_id, stored.created_at) is None
     assert set(body["categories"]) == CATEGORIES
+    _assert_categories_match_headline(store, resume_id, body)
 
-    membership = store.memberships_for(resume_id)[field_pool("software")]
-    scores = store.category_scores(resume_id)
-    assert set(scores) == CATEGORIES
-    for category_id, elo in scores.items():
-        assert elo == pytest.approx(elo_after(membership.elo, judge.probability))
-        assert body["categories"][category_id] == round(elo)
-
+    pool_id = field_pool("software")
+    outcomes = []
+    for opponent_id, probability in store.match_outcomes(pool_id, resume_id):
+        opponent = store.get_resume(opponent_id)
+        if opponent is not None and opponent.anchor_slot is not None:
+            outcomes.append((opponent_id, probability))
+    assert outcomes
+    assert all(
+        probability == pytest.approx(judge.probability) for _id, probability in outcomes
+    )
+    anchors = [
+        candidate
+        for candidate in store.candidates(pool_id)
+        if candidate.anchor_slot is not None
+    ]
+    headline = store.memberships_for(resume_id)[OVERALL_POOL].elo
+    expected = select_category_anchor(anchors, headline, outcomes)
+    assert expected is not None
+    anchor = store.get_resume(expected.id)
+    assert anchor is not None and anchor.is_synthetic
     category_calls = [call for call in judge.calls if call[2]]
     assert len(category_calls) == 1
     left, right, _categories = category_calls[0]
     assert left == stored.redacted_text
-    anchors = [
-        candidate
-        for candidate in store.candidates(field_pool("software"))
-        if candidate.anchor_slot is not None
-    ]
-    expected = _select_category_anchor(anchors, membership.elo)
-    assert expected is not None
-    anchor = store.get_resume(expected.id)
-    assert anchor is not None and anchor.is_synthetic
     assert right == anchor.redacted_text
     assert right != stored.redacted_text
 
@@ -170,12 +175,7 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     assert set(later["categories"]) == CATEGORIES
     second_resume = store.get_resume(later["id"])
     assert second_resume is not None and second_resume.redacted_text is not None
-    moved = store.category_scores(later["id"])
-    assert set(moved) == CATEGORIES
-    for category_id, elo in moved.items():
-        assert elo == pytest.approx(elo_after(scores[category_id], judge.probability))
-        assert later["categories"][category_id] == round(elo)
-        assert later["categories"][category_id] != body["categories"][category_id]
+    _assert_categories_match_headline(store, later["id"], later)
 
     second_category_calls = [
         call for call in judge.calls[calls_after_first:] if call[2]
@@ -184,6 +184,48 @@ def test_first_version_scores_categories_and_the_second_moves_them(tmp_path: Pat
     assert second_category_calls[0][0] == second_resume.redacted_text
     assert second_category_calls[0][1] == stored.redacted_text
     assert len(judge.calls) - calls_after_first <= MATCH_BUDGET * 2 + 1
+
+
+def _assert_categories_match_headline(store: Store, resume_id: str, body: dict) -> None:
+    headline = store.memberships_for(resume_id)[OVERALL_POOL].elo
+    scores = store.category_scores(resume_id)
+    assert set(scores) == CATEGORIES
+    assert sum(scores.values()) / len(scores) == pytest.approx(headline)
+    for elo in scores.values():
+        assert elo == pytest.approx(headline)
+        assert abs(elo - headline) <= 200
+    assert all(
+        value == body["ratings"]["overall"] for value in body["categories"].values()
+    )
+
+
+def test_inflated_categories_recenter_and_rescore_from_the_cache(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    uploaded = client.post(
+        "/versions",
+        files={"file": ("resume.txt", RESUME.encode(), "text/plain")},
+        data={"draft": "false"},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    resume_id = uploaded.json()["id"]
+    inflated = {category_id: 1500.0 for category_id in CATEGORIES}
+    inflated["impact"] = 1800.0
+    store.set_categories(resume_id, inflated)
+    resume = store.get_resume(resume_id)
+    assert resume is not None
+    shown = version_payload(store, resume)
+    headline = shown["ratings"]["overall"]
+    assert shown["categories"]["impact"] == headline + 200
+    for category_id, value in shown["categories"].items():
+        if category_id == "impact":
+            continue
+        assert value == headline - 40
+
+    rescore_categories(store)
+    _assert_categories_match_headline(
+        store, resume_id, client.get("/versions").json()[0]
+    )
 
 
 class _CategoryFailJudge(ScriptedJudge):
