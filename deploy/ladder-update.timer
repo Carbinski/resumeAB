@@ -1,0 +1,23 @@
+# How the one production machine notices new commits on main. Copy this
+# file to /etc/systemd/system/ladder-update.timer. It is the only trigger.
+# There is no GitHub Actions deploy, webhook, or container pull.
+#
+#   systemctl daemon-reload
+#   systemctl enable --now ladder-update.timer
+#
+# The first run is a couple of minutes after boot. The next run is five
+# minutes after the previous one finishes. scripts/update.sh exits without
+# restarting when origin/main is already checked out, and a second run
+# exits while an update is still in progress.
+
+[Unit]
+Description=Check origin/main for a Ladder update
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+AccuracySec=30s
+Unit=ladder-update.service
+
+[Install]
+WantedBy=timers.target

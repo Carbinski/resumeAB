@@ -1,0 +1,33 @@
+# Fast-forward the production checkout to origin/main and restart
+# ladder.service. Copy this file to
+# /etc/systemd/system/ladder-update.service. Set the same User and
+# /path/to/checkout as ladder.service. Edit the copy, so the checkout
+# stays clean. The timer starts this unit. Do not enable this service
+# on its own, and do not enable anything from the git checkout.
+#
+# The User needs a read-only deploy key for git fetch. Restarting the app
+# unit needs root, and the timer has no terminal. /etc/sudoers.d/ladder-update,
+# with the account and the path of systemctl on that machine:
+#
+#   Defaults:ladder !requiretty
+#   ladder ALL=(root) NOPASSWD: /usr/bin/systemctl restart ladder.service
+#
+# git, uv, npm, and systemctl must be on the PATH systemd gives this user.
+# If uv is installed in ~/.local/bin, add that directory with Environment=PATH=.
+# LADDER_PORT and PORT are read from .env, matching scripts/start.sh.
+# If the app unit is renamed, set Environment=LADDER_SERVICE= to that name.
+
+[Unit]
+Description=Fast-forward Ladder to origin/main
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ladder
+WorkingDirectory=/path/to/checkout
+ExecStart=/path/to/checkout/scripts/update.sh
+Nice=10
+# A site build can take several minutes. Keep the start timeout off so
+# systemd does not kill the update after the checkout has already moved.
+TimeoutStartSec=infinity
