@@ -10,11 +10,12 @@ import {
   searchPeople,
 } from "@/lib/api";
 import { FIELD_IDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
-import type { ConnectionLists, DisciplineScore, PersonCard } from "@/lib/types";
+import type { Account, ConnectionLists, DisciplineScore, PersonCard, ResumeVersion } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { useLadder } from "../LadderProvider";
 import { Button } from "../ui/Button";
 import { SectionHeader } from "../ui/SectionHeader";
+import { FriendsPlot, type PlotPoint } from "./FriendsPlot";
 import { useSectionIndex } from "./sectionIndex";
 
 const emptyLists: ConnectionLists = { incoming: [], outgoing: [], connected: [] };
@@ -23,7 +24,7 @@ const SAMPLE_PEOPLE: PersonCard[] = [
   {
     id: "sample-maya-chen",
     name: "Maya Chen",
-    company: "Northwind",
+    company: "NVIDIA",
     discipline: "software",
     connection: "connected",
     scoresPublic: false,
@@ -35,13 +36,25 @@ const SAMPLE_PEOPLE: PersonCard[] = [
   {
     id: "sample-luis-ortega",
     name: "Luis Ortega",
-    company: "Harbor Labs",
+    company: "Boeing",
     discipline: "software",
     connection: "none",
     scoresPublic: true,
     scores: [
       { id: "overall", label: "Overall", elo: 1096, status: "rated" },
-      { id: "software", label: fieldLabel("software"), elo: 1056, status: "rated" },
+      { id: "software", label: fieldLabel("software"), elo: 1056, status: "provisional" },
+    ],
+  },
+  {
+    id: "sample-jonah-adeyemi",
+    name: "Jonah Adeyemi",
+    company: null,
+    discipline: "software",
+    connection: "connected",
+    scoresPublic: false,
+    scores: [
+      { id: "overall", label: "Overall", elo: 1012, status: "rated" },
+      { id: "software", label: fieldLabel("software"), elo: 972, status: "rated" },
     ],
   },
   {
@@ -424,8 +437,59 @@ function byElo(view: PeopleView) {
   };
 }
 
+function friendPoint(person: PersonCard, view: PeopleView): PlotPoint | null {
+  const score = majorScore(person, view);
+  if (!score || score.elo == null) return null;
+  return {
+    id: person.id,
+    name: person.name,
+    company: person.company,
+    elo: score.elo,
+    provisional: score.status === "provisional",
+    scoreLabel: score.label,
+  };
+}
+
+function selfPlotPoint(user: Account, version: ResumeVersion, view: PeopleView): PlotPoint | null {
+  const field = view === "overall" ? user.discipline : view;
+  if (!isFieldId(field)) return null;
+  const entry = version.fields[field];
+  if (entry?.elo == null) return null;
+  if (entry.status !== "rated" && entry.status !== "provisional") return null;
+  return {
+    id: "you",
+    name: user.nameOnResume || "You",
+    company: user.company,
+    elo: entry.elo,
+    provisional: entry.status === "provisional",
+    scoreLabel: fieldLabel(field),
+    self: true,
+  };
+}
+
+function PeopleChart({
+  people,
+  view,
+  empty,
+  self = null,
+}: {
+  people: readonly PersonCard[];
+  view: PeopleView;
+  empty: string;
+  self?: PlotPoint | null;
+}) {
+  const points: PlotPoint[] = [];
+  for (const person of people) {
+    const point = friendPoint(person, view);
+    if (point) points.push(point);
+  }
+  if (self) points.push(self);
+  const eloCaption = view === "overall" ? "Elo in their major" : fieldLabel(view);
+  return <FriendsPlot points={points} empty={empty} eloCaption={eloCaption} />;
+}
+
 export function People() {
-  const { user } = useLadder();
+  const { user, current } = useLadder();
   const sectionIndex = useSectionIndex("people");
   const [connectionQuery, setConnectionQuery] = useState("");
   const [addQuery, setAddQuery] = useState("");
@@ -530,8 +594,10 @@ export function People() {
     lists.connected.length === 0
       ? "No connections yet."
       : scored.length === 0
-        ? `No connections with a ${majorLabel(view)} score.`
+        ? `No connections with ${indefinite(majorLabel(view))} score.`
         : "No connections with that name.";
+
+  const mine = user && current ? selfPlotPoint(user, current, view) : null;
 
   const rowProps = {
     view,
@@ -553,10 +619,11 @@ export function People() {
           </>
         }
       >
-        Each connection shows the Elo for the major on their account. The major menu
-        narrows the list to one ladder. To add someone, search under requests and waiting.
-        A private account still appears, so you can connect, and their scores stay hidden.
-        Quality scores stay private.
+        Each connection shows the Elo for the major on their account. The chart places
+        that Elo against an estimate of how widely their company is known. The major menu
+        narrows both. To add someone, search under requests and waiting. A private account
+        still appears, so you can connect, and their scores stay hidden. Quality scores
+        stay private.
       </SectionHeader>
 
       {user ? (
@@ -570,14 +637,29 @@ export function People() {
             userMajor={user.discipline}
           />
 
-          <ConnectionGroup
-            key={`${view}:${connectionNeedle}`}
-            title="Connections"
+          <PeopleChart
             people={connected}
-            empty={connectionEmpty}
-            pageSize={PAGE_SIZE}
-            {...rowProps}
+            view={view}
+            empty={
+              lists.connected.length === 0
+                ? "Connect with someone to plot their Elo."
+                : connectionNeedle
+                  ? "No connections with that name."
+                  : `No ${majorLabel(view)} scores to plot.`
+            }
+            self={mine}
           />
+
+          {connected.length > 0 || mine ? (
+            <ConnectionGroup
+              key={`${view}:${connectionNeedle}`}
+              title="Connections"
+              people={connected}
+              empty={connectionEmpty}
+              pageSize={PAGE_SIZE}
+              {...rowProps}
+            />
+          ) : null}
 
           <div className="grid gap-8 border-t border-bark/10 pt-8">
             <label className="block text-[0.78rem] text-olive">
@@ -648,11 +730,17 @@ function SamplePeople() {
         people={SAMPLE_PEOPLE}
       />
 
-      {people.length === 0 ? (
-        <p className="text-[0.9rem] text-olive">
-          {named.length > 0 ? `No one with a ${majorLabel(view)} score.` : "No one with that name."}
-        </p>
-      ) : (
+      <PeopleChart
+        people={people}
+        view={view}
+        empty={
+          named.length > 0
+            ? `No one with ${indefinite(majorLabel(view))} score.`
+            : "No one with that name."
+        }
+      />
+
+      {people.length === 0 ? null : (
         <ul className="grid gap-3">
           {people.map((person) => (
             <li
@@ -677,6 +765,10 @@ function SamplePeople() {
 
 function majorLabel(view: PeopleView): string {
   return view === "overall" ? "major" : fieldLabel(view).toLowerCase();
+}
+
+function indefinite(phrase: string): string {
+  return `${/^[aeiou]/i.test(phrase) ? "an" : "a"} ${phrase}`;
 }
 
 function ConnectionGroup({
