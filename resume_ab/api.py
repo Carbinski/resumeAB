@@ -40,6 +40,7 @@ from resume_ab.analytics import (
     configure_process_logging,
     track,
 )
+from resume_ab.archive import ParsedArchive, archive_budget
 from resume_ab.budget import (
     DAY_SECONDS,
     BudgetedJudge,
@@ -261,6 +262,7 @@ def create_app(
     rate_limiter: RateLimiter | None = None,
     analytics_token: str | None = None,
     request_stats: RequestStats | None = None,
+    archive: ParsedArchive | None = None,
 ) -> FastAPI:
     # Cached comparisons already hold the probabilities. Re-pin before any
     # placement thread reads the old quality scores as its starting point.
@@ -477,6 +479,8 @@ def create_app(
         # This also ends every session the account had.
         store.delete_account(user.id)
         purge_resume_text(user_id=user.id)
+        if archive is not None:
+            archive.purge(user_id=user.id)
         clear_session(response)
         # The rows tied to this account are gone. Keep an anonymous count of the deletion.
         track(store, "account.delete")
@@ -551,6 +555,10 @@ def create_app(
                 status_code=400, detail="Could not store that résumé."
             ) from None
         _log_text(user, filename, document.text, redacted, resume.id)
+        # The original file is already gone. This copy is the parsed text,
+        # and only when the archive is on and still under its byte cap.
+        if archive is not None:
+            archive.keep(user_id=user.id, resume_id=resume.id, text=document.text)
         track(
             store,
             "resume.upload",
@@ -580,6 +588,8 @@ def create_app(
         if not store.delete_resume(user.id, resume_id):
             raise HTTPException(status_code=404, detail="Résumé not found.")
         purge_resume_text(resume_id=resume_id)
+        if archive is not None:
+            archive.purge(user_id=user.id, resume_id=resume_id)
         track(store, "resume.delete", user_id=user.id)
         return {"ok": True}
 
@@ -1079,6 +1089,28 @@ def build_default_app() -> FastAPI:
             log_path.parent,
             log_path,
         )
+    keep_parsed = _env_flag("LADDER_KEEP_PARSED", False)
+    archive = ParsedArchive(data, enabled=keep_parsed, max_bytes=archive_budget())
+    if keep_parsed:
+        status_log.warning(
+            "Parsed résumé archive is on: %s/%s bytes in %s.",
+            archive.used,
+            archive.max_bytes,
+            archive.root,
+        )
+    else:
+        status_log.warning(
+            "Parsed résumé archive is off (LADDER_KEEP_PARSED=1 turns it on)."
+        )
+        kept = archive.files()
+        if kept:
+            status_log.warning(
+                "%s parsed résumé file(s) remain in %s. They hold résumé text before "
+                "redaction; delete them unless you still need them: rm -r %s",
+                len(kept),
+                archive.root,
+                archive.root,
+            )
     if os.environ.get("TYPESAFE_API_KEY", "").strip():
         status_log.warning("TYPESAFE_API_KEY is set. %s", log_note)
     else:
@@ -1119,6 +1151,7 @@ def build_default_app() -> FastAPI:
         secure_cookie=secure_cookie,
         max_placements=limit,
         analytics_token=token,
+        archive=archive,
     )
 
 
