@@ -1,0 +1,34 @@
+# Ladder on one machine: the API, Next.js, and the address gate
+# (scripts/start.sh). Copy this file to /etc/systemd/system/ladder.service.
+# Replace User=ladder and every /path/to/checkout with the account that owns
+# the production checkout and the path of that checkout. Edit the copy, so
+# the checkout stays clean. Then:
+#
+#   systemctl daemon-reload
+#   systemctl enable --now ladder.service
+#
+# This file does not enable itself. start.sh reads .env from the checkout
+# (shell values win). Put LADDER_PORT and PORT there. Do not set
+# EnvironmentFile, and do not put TYPESAFE_API_KEY in this unit.
+# Caddy (deploy/Caddyfile) or nginx (deploy/nginx.conf) is a separate
+# service and keeps the public port.
+
+[Unit]
+Description=Ladder API, site, and address gate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ladder
+WorkingDirectory=/path/to/checkout
+ExecStart=/path/to/checkout/scripts/start.sh
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+# The API, Next.js, and the address gate are one cgroup, so a restart
+# stops all three. Caddy or nginx is a different unit and stays up.
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
