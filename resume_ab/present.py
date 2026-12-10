@@ -16,7 +16,7 @@ from resume_ab.cohort import (
     rounded_percentile,
 )
 from resume_ab.compare import CompareResult, aggregate_categories, aggregate_result
-from resume_ab.rating import elo_after
+from resume_ab.rating import category_center, elo_after, shown_category_scores
 from resume_ab.store import Membership, Resume, Store
 
 _PLACED = frozenset({"provisional", "rated"})
@@ -57,10 +57,9 @@ def version_payload(
         "note": resume.note,
         "ratings": {"overall": round(overall_elo)},
         "fields": _fields(memberships),
-        "categories": {
-            category_id: round(score)
-            for category_id, score in store.category_scores(resume.id).items()
-        },
+        "categories": _shown_categories(
+            store, resume, overall, overall_placed, primary
+        ),
         "overallStanding": _standing(
             resume,
             overall,
@@ -235,6 +234,28 @@ def _standing(
         "neighbors": [_neighbor(card) for card in cards],
         "matchesPlayed": overall.match_count if overall else 0,
         "matchBudget": MATCH_BUDGET,
+    }
+
+
+def _shown_categories(
+    store: Store,
+    resume: Resume,
+    overall: Membership | None,
+    overall_placed: bool,
+    field: Membership | None,
+) -> dict[str, int]:
+    """Quality Elos centered on the headline the page is showing."""
+    raw = store.category_scores(resume.id)
+    if not raw:
+        return {}
+    center = category_center(
+        overall.elo if overall is not None else None,
+        overall_placed,
+        field.elo if field is not None else None,
+    )
+    return {
+        category_id: round(score)
+        for category_id, score in shown_category_scores(center, raw).items()
     }
 
 

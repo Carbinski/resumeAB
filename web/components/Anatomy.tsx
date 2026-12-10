@@ -98,8 +98,14 @@ export function Anatomy({
       </ul>
 
       <p className="mt-6 text-[0.84rem] leading-relaxed text-olive">
-        <span className="text-ink">{strongest.def.label}</span> is carrying this version.{" "}
-        <span className="text-ink">{weakest.def.label}</span> has the most room to grow.
+        {strongest.def.id === weakest.def.id ? (
+          "These qualities sit with this version's ELO."
+        ) : (
+          <>
+            <span className="text-ink">{strongest.def.label}</span> is carrying this version.{" "}
+            <span className="text-ink">{weakest.def.label}</span> has the most room to grow.
+          </>
+        )}
       </p>
     </div>
   );

@@ -8,7 +8,7 @@ import logging
 from resume_ab.analytics import track
 from resume_ab.budget import JudgeBudgetSpent
 from resume_ab.categories import FIELD_DESCRIPTIONS
-from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, field_pool
+from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, OVERALL_POOL, field_pool
 from resume_ab.compare import (
     CompareResult,
     OrderResult,
@@ -17,7 +17,11 @@ from resume_ab.compare import (
 )
 from resume_ab.judge import Judge
 from resume_ab.load import Document
-from resume_ab.rating import elo_after
+from resume_ab.rating import (
+    advance_category_scores,
+    category_center,
+    category_scores_from,
+)
 from resume_ab.schedule import Candidate, select_opponents
 from resume_ab.store import Resume, Store
 
@@ -28,9 +32,8 @@ _TEXT_GONE = "This résumé's text is no longer stored."
 EARLY_STOP_GAP = 0.08
 EARLY_STOP_AFTER = 4
 PROVISIONAL_AFTER = 2
-# An anchor within this many Elo points is close enough to calibrate categories.
-# Farther than this, the middle calibration anchor is the opponent instead.
-CATEGORY_ANCHOR_GAP = 150
+_CATEGORY_POOL = "categories"
+_PLACED = frozenset({"provisional", "rated"})
 
 
 def description_for_pool(pool_id: str) -> str | None:
@@ -89,10 +92,13 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
 def score_categories(
     store: Store, judge: Judge, resume_id: str, pool_id: str | None = None
 ) -> None:
-    """Category Elos for one published résumé.
+    """Quality scores for one published résumé.
 
-    Later versions move off the previous résumé's scores. The first version
-    is compared once with a calibration anchor in ``pool_id``.
+    The six scores are a breakdown of the headline Elo: their average is that
+    Elo, and each stays within 200 points of it. The first version is compared
+    once with the calibration anchor it most nearly tied. Later versions move
+    off the previous résumé's scores, then the average is pinned to the new
+    headline.
     """
     resume = store.get_resume(resume_id)
     if resume is None or resume.user_id is None or resume.redacted_text is None:
@@ -110,20 +116,10 @@ def score_categories(
             resume,
             previous,
             role_description=None,
-            pool_key="categories",
+            pool_key=_CATEGORY_POOL,
             categories=True,
         )
-        scores = store.category_scores(previous.id)
-        previous_pool = (
-            field_pool(previous.discipline) if previous.discipline in FIELD_IDS else ""
-        )
-        membership = (
-            store.memberships_for(previous.id).get(previous_pool)
-            if previous_pool
-            else None
-        )
-        fallback = membership.elo if membership else 1000.0
-        _store_categories(store, resume_id, result, fallback, scores)
+        _store_categories(store, resume, result, store.category_scores(previous.id))
         return
 
     if pool_id is None:
@@ -133,34 +129,97 @@ def score_categories(
     _score_against_anchor(store, judge, resume, pool_id)
 
 
+def rescore_categories(store: Store) -> None:
+    """Rebuild stored quality scores from cached comparisons. No judge calls.
+
+    A version with no cached comparison keeps its rows. The page recenters
+    those on the headline when it renders.
+    """
+    for user_id in store.published_owner_ids():
+        try:
+            _rescore_user(store, user_id)
+        except Exception as error:
+            log.warning("category rescore failed: %s", type(error).__name__)
+
+
+def _rescore_user(store: Store, user_id: str) -> None:
+    prior: dict[str, float] | None = None
+    versions = store.list_published(user_id)
+    for index, resume in enumerate(versions):
+        previous = versions[index - 1] if index else None
+        result = _cached_category_result(store, resume, previous)
+        if result is None:
+            stored = store.category_scores(resume.id)
+            prior = stored or prior
+            continue
+        _store_categories(
+            store,
+            resume,
+            result,
+            prior if previous is not None else None,
+        )
+        prior = store.category_scores(resume.id) or prior
+
+
+def _cached_category_result(
+    store: Store, resume: Resume, previous: Resume | None
+) -> CompareResult | None:
+    """The categorized comparison that scored ``resume``, if it was cached."""
+    opponent_sha = previous.content_sha256 if previous is not None else None
+    for left_sha, right_sha, payload in store.comparisons_touching(
+        _CATEGORY_POOL, resume.content_sha256
+    ):
+        if left_sha != resume.content_sha256:
+            continue
+        if opponent_sha is not None and right_sha != opponent_sha:
+            continue
+        return _load_result(payload)
+    return None
+
+
 def _store_categories(
     store: Store,
-    resume_id: str,
+    resume: Resume,
     result: CompareResult,
-    base: float,
     prior: dict[str, float] | None = None,
 ) -> None:
-    scores = prior or {}
-    stored = {
-        category_id: elo_after(scores.get(category_id, base), probability)
-        for category_id, probability in aggregate_categories(result).items()
-    }
-    store.set_categories(resume_id, stored)
+    probabilities = aggregate_categories(result)
+    center = _center_for(store, resume)
+    if prior:
+        stored = advance_category_scores(center, prior, probabilities)
+    else:
+        stored = category_scores_from(center, probabilities)
+    store.set_categories(resume.id, stored)
+
+
+def _center_for(store: Store, resume: Resume) -> float:
+    memberships = store.memberships_for(resume.id)
+    overall = memberships.get(OVERALL_POOL)
+    field = None
+    if resume.discipline in FIELD_IDS:
+        field = memberships.get(field_pool(resume.discipline))
+    return category_center(
+        overall.elo if overall is not None else None,
+        overall is not None and overall.status in _PLACED,
+        field.elo if field is not None else None,
+    )
 
 
 def _score_against_anchor(
     store: Store, judge: Judge, resume: Resume, pool_id: str
 ) -> None:
     membership = store.memberships_for(resume.id).get(pool_id)
-    base = membership.elo if membership else 1000.0
+    elo = membership.elo if membership is not None else 1000.0
     anchors = [
         candidate
         for candidate in store.candidates(pool_id)
         if candidate.anchor_slot is not None
     ]
-    chosen = _select_category_anchor(anchors, base)
-    anchor = store.get_resume(chosen.id) if chosen is not None else None
-    if anchor is None or anchor.redacted_text is None:
+    ordered = ordered_category_anchors(
+        anchors, elo, store.match_outcomes(pool_id, resume.id)
+    )
+    anchor = _first_with_text(store, ordered)
+    if anchor is None:
         raise ValueError("No calibration résumé is available for category scores.")
     result = run_compare(
         store,
@@ -168,33 +227,66 @@ def _score_against_anchor(
         resume,
         anchor,
         role_description=None,
-        pool_key="categories",
+        pool_key=_CATEGORY_POOL,
         categories=True,
     )
-    _store_categories(store, resume.id, result, base)
+    _store_categories(store, resume, result)
 
 
-def _select_category_anchor(anchors: list[Candidate], elo: float) -> Candidate | None:
-    """Nearest anchor inside CATEGORY_ANCHOR_GAP, else the middle calibration slot."""
-    ranked = sorted(
-        (candidate for candidate in anchors if candidate.anchor_slot is not None),
-        key=lambda candidate: candidate.anchor_slot or 0,
-    )
+def _first_with_text(store: Store, ordered: list[Candidate]) -> Resume | None:
+    for candidate in ordered:
+        anchor = store.get_resume(candidate.id)
+        if anchor is not None and anchor.redacted_text is not None:
+            return anchor
+    return None
+
+
+def ordered_category_anchors(
+    anchors: list[Candidate],
+    elo: float,
+    outcomes: list[tuple[str, float]] | None = None,
+) -> list[Candidate]:
+    """Calibration résumés, peer first.
+
+    ``outcomes`` are ``(anchor_id, P(this résumé wins))`` from placement.
+    While every anchor is still near 1000, Elo distance is noise and the
+    match probability is what says which document was a peer. With no
+    placement yet, the nearest Elo is the fallback, and a tie prefers the
+    stronger slot.
+    """
+    ranked = [candidate for candidate in anchors if candidate.anchor_slot is not None]
     if not ranked:
-        return None
-    middle = ranked[len(ranked) // 2]
-    middle_slot = middle.anchor_slot or 0
-    nearest = min(
-        ranked,
-        key=lambda candidate: (
-            abs(candidate.elo - elo),
-            abs((candidate.anchor_slot or 0) - middle_slot),
-            candidate.anchor_slot or 0,
-        ),
-    )
-    if abs(nearest.elo - elo) <= CATEGORY_ANCHOR_GAP:
-        return nearest
-    return middle
+        return []
+    by_id = {candidate.id: candidate for candidate in ranked}
+    played = [
+        (by_id[anchor_id], probability)
+        for anchor_id, probability in outcomes or ()
+        if anchor_id in by_id
+    ]
+    if played:
+        played.sort(key=_by_toss_up)
+        return [candidate for candidate, _probability in played]
+    ranked.sort(key=lambda candidate: _by_nearest(candidate, elo))
+    return ranked
+
+
+def select_category_anchor(
+    anchors: list[Candidate],
+    elo: float,
+    outcomes: list[tuple[str, float]] | None = None,
+) -> Candidate | None:
+    """The anchor ``ordered_category_anchors`` would compare against."""
+    ordered = ordered_category_anchors(anchors, elo, outcomes)
+    return ordered[0] if ordered else None
+
+
+def _by_toss_up(item: tuple[Candidate, float]) -> tuple[float, int, str]:
+    candidate, probability = item
+    return (abs(probability - 0.5), -(candidate.anchor_slot or 0), candidate.id)
+
+
+def _by_nearest(candidate: Candidate, elo: float) -> tuple[float, int, str]:
+    return (abs(candidate.elo - elo), -(candidate.anchor_slot or 0), candidate.id)
 
 
 def run_compare(
