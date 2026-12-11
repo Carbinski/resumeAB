@@ -9,6 +9,7 @@ import {
   employerBandIndex,
   type EmployerBandId,
 } from "@/lib/employers";
+import { FIELD_BY_ID, FIELD_IDS, type FieldId } from "@/lib/fields";
 import { useElementWidth } from "@/lib/useElementWidth";
 
 export interface PlotPoint {
@@ -18,6 +19,8 @@ export interface PlotPoint {
   elo: number;
   provisional: boolean;
   scoreLabel: string;
+  /** Major whose Elo and employer row this point uses. Also the point color. */
+  major: FieldId;
   self?: boolean;
 }
 
@@ -65,7 +68,7 @@ export function FriendsPlot({
     top: 20,
     right: compact ? 14 : 22,
     bottom: 52,
-    left: compact ? 136 : 158,
+    left: compact ? 152 : 176,
   };
 
   const geometry = useMemo(() => {
@@ -81,7 +84,7 @@ export function FriendsPlot({
     const innerLeft = margin.left;
     const innerRight = width - margin.right;
     const placed: Placed[] = points.map((point) => {
-      const band = employerBand(point.company);
+      const band = employerBand(point.company, point.major);
       return {
         ...point,
         bandId: band.id,
@@ -166,6 +169,7 @@ export function FriendsPlot({
   };
 
   const title = points.some((point) => point.self) ? "You and friends" : "Friends";
+  const majors = FIELD_IDS.filter((id) => points.some((point) => point.major === id));
 
   return (
     <figure className="rounded-[32px] border border-bark/10 bg-white/40 p-4 sm:p-6">
@@ -274,6 +278,7 @@ export function FriendsPlot({
           {placed.map((point) => {
             const company = shownCompany(point.company);
             const selected = active?.id === point.id;
+            const color = FIELD_BY_ID[point.major].color;
             return (
               <button
                 key={point.id}
@@ -298,16 +303,19 @@ export function FriendsPlot({
                   className={cn(
                     "rounded-full border-2",
                     point.self ? "size-3.5" : "size-2.5",
-                    selected
-                      ? "border-clay bg-clay"
-                      : point.self
-                        ? "border-clay bg-cream"
-                        : "border-ink bg-cream",
                     point.provisional && !selected && "border-dashed",
                   )}
+                  style={{
+                    backgroundColor: point.self && !selected ? "transparent" : color,
+                    borderColor: point.provisional && !selected ? "#2A221C" : color,
+                    boxShadow: selected ? "0 0 0 2px #F7F6F5, 0 0 0 4px #2A221C" : undefined,
+                  }}
                 />
                 {point.self ? (
-                  <span className="pointer-events-none absolute left-full top-1/2 ml-1.5 -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.14em] text-clay">
+                  <span
+                    className="pointer-events-none absolute left-full top-1/2 ml-1.5 -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.14em]"
+                    style={{ color }}
+                  >
                     You
                   </span>
                 ) : null}
@@ -316,6 +324,21 @@ export function FriendsPlot({
           })}
         </div>
       </div>
+
+      {majors.length > 0 ? (
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-2" aria-label="Majors">
+          {majors.map((id) => (
+            <li key={id} className="flex items-center gap-2 text-[0.78rem] text-olive">
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: FIELD_BY_ID[id].color }}
+                aria-hidden="true"
+              />
+              {FIELD_BY_ID[id].label}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div aria-live="polite" className="mt-3 min-h-28">
         {active ? (
@@ -328,9 +351,10 @@ export function FriendsPlot({
       </div>
 
       <p className="mt-3 max-w-2xl text-[0.82rem] leading-relaxed text-olive">
-        Employer standing is an estimate from a short list of company names. The ten rows run from a
-        household name down to no company. A name that is not on the list shares one row. The card
-        shows the company they typed.
+        Each row is one step down in how strong that employer is for this major, from the places
+        that define the field to no company. A famous name can sit well below the top. Color is the
+        major. A name that is not placed for that major shares “Not ranked.” The card shows the
+        company they typed.
       </p>
     </figure>
   );
@@ -350,7 +374,12 @@ function PlotDetail({
     <div className="rounded-2xl bg-cream/70 px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-[0.98rem] text-ink">{point.self ? "You" : point.name}</p>
-        <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+        <p className="flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+          <span
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: FIELD_BY_ID[point.major].color }}
+            aria-hidden="true"
+          />
           {point.scoreLabel}
         </p>
       </div>

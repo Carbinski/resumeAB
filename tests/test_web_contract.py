@@ -129,34 +129,45 @@ def test_employer_bands_are_ten_rows():
     source = _source("employers.ts")
     bands = _array_objects(source, "EMPLOYER_BANDS")
     assert tuple(_quoted(band, "id") for band in bands) == (
-        "household",
-        "defining",
-        "major",
-        "national",
+        "defines",
+        "extreme",
+        "high",
+        "selective",
+        "competitive",
         "established",
-        "recognized",
         "known",
-        "specialized",
+        "broad",
         "unlisted",
         "none",
     )
     assert len({_quoted(band, "label") for band in bands}) == 10
+    band_ids = {_quoted(band, "id") for band in bands}
     seen: dict[str, str] = {}
     groups = {
-        "household": "EMPLOYER_HOUSEHOLD",
-        "defining": "EMPLOYER_DEFINING",
-        "major": "EMPLOYER_MAJOR",
-        "national": "EMPLOYER_NATIONAL",
+        "extreme": "EMPLOYER_EXTREME",
+        "high": "EMPLOYER_HIGH",
+        "selective": "EMPLOYER_SELECTIVE",
+        "competitive": "EMPLOYER_COMPETITIVE",
         "established": "EMPLOYER_ESTABLISHED",
-        "recognized": "EMPLOYER_RECOGNIZED",
         "known": "EMPLOYER_KNOWN",
-        "specialized": "EMPLOYER_SPECIALIZED",
+        "broad": "EMPLOYER_BROAD",
     }
     for band_id, name in groups.items():
         for company in _string_list(source, name):
             assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", company), company
             assert company not in seen, company
             seen[company] = band_id
+    placed: set[tuple[str, str]] = set()
+    for row in _array_objects(source, "EMPLOYER_OVERRIDES"):
+        company = _quoted(row, "name")
+        major = _quoted(row, "major")
+        band_id = _quoted(row, "band")
+        assert company in seen, company
+        assert major in FIELD_IDS, major
+        assert band_id in band_ids, band_id
+        key = (major, company)
+        assert key not in placed, key
+        placed.add(key)
     froms: set[str] = set()
     for alias in _array_objects(source, "EMPLOYER_ALIASES"):
         src = _quoted(alias, "from")
