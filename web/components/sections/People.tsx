@@ -49,12 +49,12 @@ const SAMPLE_PEOPLE: PersonCard[] = [
     id: "sample-jonah-adeyemi",
     name: "Jonah Adeyemi",
     company: null,
-    discipline: "software",
+    discipline: "aerospace",
     connection: "connected",
     scoresPublic: false,
     scores: [
       { id: "overall", label: "Overall", elo: 1012, status: "rated" },
-      { id: "software", label: fieldLabel("software"), elo: 972, status: "rated" },
+      { id: "aerospace", label: fieldLabel("aerospace"), elo: 972, status: "rated" },
     ],
   },
   {
@@ -437,9 +437,15 @@ function byElo(view: PeopleView) {
   };
 }
 
+function plottedMajor(person: PersonCard, view: PeopleView): FieldId | null {
+  if (view === "overall") return isFieldId(person.discipline) ? person.discipline : null;
+  return view;
+}
+
 function friendPoint(person: PersonCard, view: PeopleView): PlotPoint | null {
   const score = majorScore(person, view);
-  if (!score || score.elo == null) return null;
+  const major = plottedMajor(person, view);
+  if (!score || score.elo == null || !major) return null;
   return {
     id: person.id,
     name: person.name,
@@ -447,6 +453,7 @@ function friendPoint(person: PersonCard, view: PeopleView): PlotPoint | null {
     elo: score.elo,
     provisional: score.status === "provisional",
     scoreLabel: score.label,
+    major,
   };
 }
 
@@ -463,6 +470,7 @@ function selfPlotPoint(user: Account, version: ResumeVersion, view: PeopleView):
     elo: entry.elo,
     provisional: entry.status === "provisional",
     scoreLabel: fieldLabel(field),
+    major: field,
     self: true,
   };
 }
@@ -620,10 +628,10 @@ export function People() {
         }
       >
         Each connection shows the Elo for the major on their account. The chart places
-        that Elo against an estimate of how widely their company is known. The major menu
-        narrows both. To add someone, search under requests and waiting. A private account
-        still appears, so you can connect, and their scores stay hidden. Quality scores
-        stay private.
+        that Elo against how strong their company is for that major, one step at a time.
+        Color is the major. The major menu narrows both. To add someone, search under
+        requests and waiting. A private account still appears, so you can connect, and
+        their scores stay hidden. Quality scores stay private.
       </SectionHeader>
 
       {user ? (

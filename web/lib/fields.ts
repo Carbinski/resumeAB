@@ -15,6 +15,8 @@ export interface FieldDef {
   id: FieldId;
   label: string;
   blurb: string;
+  /** Point color on the friends chart. Distinct on cream, one per major. */
+  color: string;
 }
 
 export const FIELDS: readonly FieldDef[] = [
@@ -22,41 +24,49 @@ export const FIELDS: readonly FieldDef[] = [
     id: "software",
     label: "Software engineering",
     blurb: "Building and shipping software.",
+    color: "#BC7767",
   },
   {
     id: "aerospace",
     label: "Aerospace engineering",
     blurb: "Structures, flight systems, guidance, and vehicles.",
+    color: "#3D4F7C",
   },
   {
     id: "biomedical",
     label: "Biomedical engineering",
     blurb: "Devices, clinical or lab data, and healthcare technology.",
+    color: "#8A4D6A",
   },
   {
     id: "mechanical",
     label: "Mechanical engineering",
     blurb: "Mechanisms, CAD, manufacturing, and hardware.",
+    color: "#8A6232",
   },
   {
     id: "electrical",
     label: "Electrical engineering",
     blurb: "Circuits, embedded systems, power, and electronics.",
+    color: "#2F6F8F",
   },
   {
     id: "civil",
     label: "Civil engineering",
     blurb: "Infrastructure, structures, transportation, and construction.",
+    color: "#4F6B45",
   },
   {
     id: "chemical",
     label: "Chemical engineering",
     blurb: "Process design, reactions, and production systems.",
+    color: "#C47B2B",
   },
   {
     id: "computer",
     label: "Computer engineering",
     blurb: "Hardware, embedded systems, and architecture.",
+    color: "#8C4A3A",
   },
 ] as const;
 

@@ -8,18 +8,18 @@ import {
 } from "../web/lib/employers.ts";
 
 describe("employer bands", () => {
-  test("ten rows, from a household name down to no company", () => {
+  test("ten rows, each one step below the last", () => {
     assert.deepEqual(
       EMPLOYER_BANDS.map((band) => band.id),
       [
-        "household",
-        "defining",
-        "major",
-        "national",
+        "defines",
+        "extreme",
+        "high",
+        "selective",
+        "competitive",
         "established",
-        "recognized",
         "known",
-        "specialized",
+        "broad",
         "unlisted",
         "none",
       ],
@@ -27,21 +27,33 @@ describe("employer bands", () => {
     assert.equal(new Set(EMPLOYER_BANDS.map((band) => band.label)).size, 10);
   });
 
+  test("fame is not the top, and a major can move the row", () => {
+    assert.equal(employerBand("Coca-Cola").id, "established");
+    assert.equal(employerBand("Coke", "software").id, "established");
+    assert.equal(employerBand("Coca-Cola", "chemical").id, "competitive");
+    assert.equal(employerBand("NVIDIA Corporation", "software").id, "defines");
+    assert.equal(employerBand("NVIDIA", "aerospace").id, "extreme");
+    assert.equal(employerBand("NASA", "aerospace").id, "defines");
+    assert.equal(employerBand("NASA", "software").id, "high");
+    assert.equal(employerBand("The Boeing Company", "software").id, "selective");
+    assert.equal(employerBand("Boeing", "aerospace").id, "extreme");
+    assert.equal(employerBand("ExxonMobil", "chemical").id, "defines");
+    assert.equal(employerBand("Exxon Mobil").id, "competitive");
+  });
+
   test("punctuation, suffixes, and aliases resolve to a listed band", () => {
     const cases: ReadonlyArray<readonly [string | null, string]> = [
-      ["NVIDIA Corporation", "household"],
-      ["Alphabet", "household"],
-      ["Meta Platforms, Inc.", "household"],
-      ["McDonald's", "household"],
-      ["J.P. Morgan Chase & Co.", "major"],
-      ["McKinsey & Company", "major"],
-      ["The Boeing Company", "major"],
-      ["Pratt & Whitney", "major"],
-      ["AT&T", "national"],
-      ["T-Mobile", "national"],
-      ["GE Aerospace", "national"],
-      ["UnitedHealth Group", "major"],
-      ["Thermo Fisher Scientific", "major"],
+      ["Alphabet", "high"],
+      ["Meta Platforms, Inc.", "high"],
+      ["McDonald's", "broad"],
+      ["J.P. Morgan Chase & Co.", "high"],
+      ["McKinsey & Company", "high"],
+      ["Pratt & Whitney", "selective"],
+      ["AT&T", "broad"],
+      ["T-Mobile", "broad"],
+      ["GE Aerospace", "selective"],
+      ["UnitedHealth Group", "selective"],
+      ["Thermo Fisher Scientific", "selective"],
       ["Fieldnote", "unlisted"],
       ["Northwind", "unlisted"],
       ["", "none"],
