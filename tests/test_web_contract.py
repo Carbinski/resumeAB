@@ -123,3 +123,46 @@ def test_judge_prompts_match_the_api():
     objects = _array_objects(_source("categories.ts"), "CATEGORIES")
     site = tuple((_quoted(obj, "id"), _quoted(obj, "judgePrompt")) for obj in objects)
     assert site == PROMPTS
+
+
+def test_employer_bands_are_ten_rows():
+    source = _source("employers.ts")
+    bands = _array_objects(source, "EMPLOYER_BANDS")
+    assert tuple(_quoted(band, "id") for band in bands) == (
+        "household",
+        "defining",
+        "major",
+        "national",
+        "established",
+        "recognized",
+        "known",
+        "specialized",
+        "unlisted",
+        "none",
+    )
+    assert len({_quoted(band, "label") for band in bands}) == 10
+    seen: dict[str, str] = {}
+    groups = {
+        "household": "EMPLOYER_HOUSEHOLD",
+        "defining": "EMPLOYER_DEFINING",
+        "major": "EMPLOYER_MAJOR",
+        "national": "EMPLOYER_NATIONAL",
+        "established": "EMPLOYER_ESTABLISHED",
+        "recognized": "EMPLOYER_RECOGNIZED",
+        "known": "EMPLOYER_KNOWN",
+        "specialized": "EMPLOYER_SPECIALIZED",
+    }
+    for band_id, name in groups.items():
+        for company in _string_list(source, name):
+            assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", company), company
+            assert company not in seen, company
+            seen[company] = band_id
+    froms: set[str] = set()
+    for alias in _array_objects(source, "EMPLOYER_ALIASES"):
+        src = _quoted(alias, "from")
+        dst = _quoted(alias, "to")
+        assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", src), src
+        assert src not in froms, src
+        froms.add(src)
+        assert src not in seen, src
+        assert dst in seen, dst

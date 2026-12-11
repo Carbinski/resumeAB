@@ -39,6 +39,7 @@ fi
 echo "== Site =="
 (
   cd "$root/web"
+  node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test ../scripts/employers.test.ts
   npm run lint
   npm run build
   npx tsc --noEmit

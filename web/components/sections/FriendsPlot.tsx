@@ -1,0 +1,389 @@
+"use client";
+
+import { scaleLinear, scalePoint } from "d3-scale";
+import { useId, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { cn } from "@/lib/cn";
+import {
+  EMPLOYER_BANDS,
+  employerBand,
+  employerBandIndex,
+  type EmployerBandId,
+} from "@/lib/employers";
+import { useElementWidth } from "@/lib/useElementWidth";
+
+export interface PlotPoint {
+  id: string;
+  name: string;
+  company: string | null;
+  elo: number;
+  provisional: boolean;
+  scoreLabel: string;
+  self?: boolean;
+}
+
+const ELO_LO = 800;
+const ELO_HI = 1500;
+
+function eloDomain(values: readonly number[]): [number, number] {
+  if (values.length === 0) return [ELO_LO, ELO_HI];
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  return [
+    Math.min(ELO_LO, Math.floor((lo - 50) / 50) * 50),
+    Math.max(ELO_HI, Math.ceil((hi + 50) / 50) * 50),
+  ];
+}
+
+function shownCompany(company: string | null): string | null {
+  const trimmed = company?.trim() ?? "";
+  return trimmed ? trimmed : null;
+}
+
+interface Placed extends PlotPoint {
+  bandId: EmployerBandId;
+  bandLabel: string;
+  x: number;
+  y: number;
+}
+
+export function FriendsPlot({
+  points,
+  empty,
+  eloCaption,
+}: {
+  points: readonly PlotPoint[];
+  empty: string;
+  eloCaption: string;
+}) {
+  const [wrapRef, width] = useElementWidth<HTMLDivElement>(720);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [pinned, setPinned] = useState(false);
+  const baseId = useId();
+  const compact = width > 0 && width < 640;
+  const height = compact ? 500 : 540;
+  const margin = {
+    top: 20,
+    right: compact ? 14 : 22,
+    bottom: 52,
+    left: compact ? 136 : 158,
+  };
+
+  const geometry = useMemo(() => {
+    if (width < 40) return null;
+    const [lo, hi] = eloDomain(points.map((point) => point.elo));
+    const x = scaleLinear()
+      .domain([lo, hi])
+      .range([margin.left, width - margin.right]);
+    const y = scalePoint<EmployerBandId>()
+      .domain(EMPLOYER_BANDS.map((band) => band.id))
+      .range([margin.top, height - margin.bottom])
+      .padding(0.45);
+    const innerLeft = margin.left;
+    const innerRight = width - margin.right;
+    const placed: Placed[] = points.map((point) => {
+      const band = employerBand(point.company);
+      return {
+        ...point,
+        bandId: band.id,
+        bandLabel: band.label,
+        x: x(point.elo),
+        y: y(band.id) ?? margin.top,
+      };
+    });
+    const groups = new Map<string, Placed[]>();
+    for (const point of placed) {
+      const key = `${point.bandId}:${Math.round(point.x)}`;
+      const group = groups.get(key);
+      if (group) group.push(point);
+      else groups.set(key, [point]);
+    }
+    for (const group of groups.values()) {
+      group.sort((a, b) => a.id.localeCompare(b.id));
+      const mid = (group.length - 1) / 2;
+      for (const [index, point] of group.entries()) {
+        point.x = Math.min(innerRight, Math.max(innerLeft, point.x + (index - mid) * 18));
+      }
+    }
+    placed.sort((a, b) => a.elo - b.elo || a.name.localeCompare(b.name));
+    return { placed, x, y, ticks: x.ticks(compact ? 4 : 5) };
+  }, [points, width, height, margin.left, margin.right, margin.top, margin.bottom, compact]);
+
+  const placed = geometry?.placed ?? [];
+  const active = placed.find((point) => point.id === activeId) ?? null;
+  const nearby =
+    active == null
+      ? []
+      : placed.filter(
+          (point) =>
+            point.id !== active.id && Math.hypot(point.x - active.x, point.y - active.y) < 30,
+        );
+
+  const pin = (id: string) => {
+    if (pinned && activeId === id) {
+      setPinned(false);
+      setActiveId(null);
+      return;
+    }
+    setPinned(true);
+    setActiveId(id);
+  };
+
+  const focusPoint = (id: string) => {
+    document.getElementById(`${baseId}-${id}`)?.focus();
+  };
+
+  const move = (from: Placed, dx: number, dy: number) => {
+    const ordered =
+      dx !== 0
+        ? placed
+        : [...placed].sort(
+            (a, b) => employerBandIndex(a.bandId) - employerBandIndex(b.bandId) || b.elo - a.elo,
+          );
+    const index = ordered.findIndex((point) => point.id === from.id);
+    const step = dx !== 0 ? dx : -dy;
+    const next = ordered[Math.min(ordered.length - 1, Math.max(0, index + step))];
+    if (!next || next.id === from.id) return;
+    setPinned(true);
+    setActiveId(next.id);
+    focusPoint(next.id);
+  };
+
+  const showCenter =
+    geometry != null && geometry.x.domain()[0] < 1000 && geometry.x.domain()[1] > 1000;
+
+  const onKey = (event: ReactKeyboardEvent<HTMLButtonElement>, point: Placed) => {
+    const dx = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const dy = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setPinned(false);
+      setActiveId(null);
+      return;
+    }
+    if (!dx && !dy) return;
+    event.preventDefault();
+    move(point, dx, dy);
+  };
+
+  const title = points.some((point) => point.self) ? "You and friends" : "Friends";
+
+  return (
+    <figure className="rounded-[32px] border border-bark/10 bg-white/40 p-4 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <figcaption className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
+          {title}
+        </figcaption>
+        <p className="text-[0.78rem] text-olive">{eloCaption}</p>
+      </div>
+
+      <div
+        ref={wrapRef}
+        className="relative mt-2"
+        style={{ height }}
+        onMouseLeave={(event) => {
+          if (pinned) return;
+          const next = event.relatedTarget;
+          if (next instanceof Node && event.currentTarget.contains(next)) return;
+          if (event.currentTarget.contains(document.activeElement)) return;
+          setActiveId(null);
+        }}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("button")) return;
+          setPinned(false);
+          setActiveId(null);
+        }}
+      >
+        {geometry ? (
+          <svg
+            width={width}
+            height={height}
+            viewBox={`0 0 ${width} ${height}`}
+            aria-hidden="true"
+            className="absolute inset-0"
+          >
+            {EMPLOYER_BANDS.map((band) => {
+              const row = geometry.y(band.id) ?? 0;
+              return (
+                <g key={band.id}>
+                  <line
+                    x1={margin.left}
+                    x2={width - margin.right}
+                    y1={row}
+                    y2={row}
+                    stroke="#403926"
+                    strokeOpacity={0.08}
+                  />
+                  <text
+                    x={margin.left - 10}
+                    y={row}
+                    dy="0.32em"
+                    textAnchor="end"
+                    className="fill-olive font-mono text-[10px]"
+                  >
+                    {band.label}
+                  </text>
+                </g>
+              );
+            })}
+            {showCenter ? (
+              <line
+                x1={geometry.x(1000)}
+                x2={geometry.x(1000)}
+                y1={margin.top}
+                y2={height - margin.bottom}
+                stroke="#403926"
+                strokeOpacity={0.35}
+                strokeDasharray="2 5"
+                strokeLinecap="round"
+              />
+            ) : null}
+            {geometry.ticks.map((tick) => (
+              <g key={tick}>
+                {tick === 1000 ? null : (
+                  <line
+                    x1={geometry.x(tick)}
+                    x2={geometry.x(tick)}
+                    y1={margin.top}
+                    y2={height - margin.bottom}
+                    stroke="#403926"
+                    strokeOpacity={0.08}
+                  />
+                )}
+                <text
+                  x={geometry.x(tick)}
+                  y={height - margin.bottom + 20}
+                  textAnchor="middle"
+                  className="fill-olive font-mono text-[10px]"
+                >
+                  {tick}
+                </text>
+              </g>
+            ))}
+            <text
+              x={width - margin.right}
+              y={height - 8}
+              textAnchor="end"
+              className="fill-taupe font-mono text-[10px]"
+            >
+              Elo
+            </text>
+          </svg>
+        ) : null}
+
+        <div role="group" aria-label={`${title}. ${eloCaption}. ${points.length} plotted.`}>
+          {placed.map((point) => {
+            const company = shownCompany(point.company);
+            const selected = active?.id === point.id;
+            return (
+              <button
+                key={point.id}
+                id={`${baseId}-${point.id}`}
+                type="button"
+                className="absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
+                style={{ left: point.x, top: point.y, zIndex: selected || point.self ? 2 : 1 }}
+                aria-pressed={pinned && selected}
+                aria-label={`${point.self ? "You, " : ""}${point.name}, ${point.scoreLabel} ${point.elo}${
+                  point.provisional ? ", provisional" : ""
+                }, ${company ?? "no company listed"}, ${point.bandLabel}`}
+                onMouseEnter={() => {
+                  if (!pinned) setActiveId(point.id);
+                }}
+                onFocus={() => {
+                  if (!pinned) setActiveId(point.id);
+                }}
+                onClick={() => pin(point.id)}
+                onKeyDown={(event) => onKey(event, point)}
+              >
+                <span
+                  className={cn(
+                    "rounded-full border-2",
+                    point.self ? "size-3.5" : "size-2.5",
+                    selected
+                      ? "border-clay bg-clay"
+                      : point.self
+                        ? "border-clay bg-cream"
+                        : "border-ink bg-cream",
+                    point.provisional && !selected && "border-dashed",
+                  )}
+                />
+                {point.self ? (
+                  <span className="pointer-events-none absolute left-full top-1/2 ml-1.5 -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.14em] text-clay">
+                    You
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div aria-live="polite" className="mt-3 min-h-28">
+        {active ? (
+          <PlotDetail point={active} nearby={nearby} onPick={pin} />
+        ) : (
+          <p className="text-[0.9rem] text-olive">
+            {points.length === 0 ? empty : "Select a point to see the Elo and the company they listed."}
+          </p>
+        )}
+      </div>
+
+      <p className="mt-3 max-w-2xl text-[0.82rem] leading-relaxed text-olive">
+        Employer standing is an estimate from a short list of company names. The ten rows run from a
+        household name down to no company. A name that is not on the list shares one row. The card
+        shows the company they typed.
+      </p>
+    </figure>
+  );
+}
+
+function PlotDetail({
+  point,
+  nearby,
+  onPick,
+}: {
+  point: Placed;
+  nearby: readonly Placed[];
+  onPick: (id: string) => void;
+}) {
+  const company = shownCompany(point.company);
+  return (
+    <div className="rounded-2xl bg-cream/70 px-4 py-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="text-[0.98rem] text-ink">{point.self ? "You" : point.name}</p>
+        <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+          {point.scoreLabel}
+        </p>
+      </div>
+      {point.self && point.name !== "You" ? (
+        <p className="mt-1 text-[0.86rem] text-olive">{point.name}</p>
+      ) : null}
+      <p className="font-display mt-1 text-[2.4rem] leading-none text-ink">
+        {point.elo}
+        {point.provisional ? (
+          <span className="ml-3 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+            Provisional
+          </span>
+        ) : null}
+      </p>
+      <p className="mt-2 text-[0.9rem] text-olive">{company ?? "No company listed"}</p>
+      <p className="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+        {point.bandLabel}
+      </p>
+      {nearby.length > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="text-[0.78rem] text-olive">Also here</p>
+          {nearby.map((other) => (
+            <button
+              key={other.id}
+              type="button"
+              className="rounded-full border border-bark/15 px-3 py-1 text-[0.82rem] text-ink hover:border-clay"
+              onClick={() => onPick(other.id)}
+            >
+              {other.self ? "You" : other.name}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
