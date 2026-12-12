@@ -1,14 +1,10 @@
 "use client";
 
-import { scaleLinear, scalePoint } from "d3-scale";
+import { scaleLinear } from "d3-scale";
 import { useId, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
-import {
-  EMPLOYER_BANDS,
-  employerBand,
-  employerBandIndex,
-  type EmployerBandId,
-} from "@/lib/employers";
+import { jobPrestige, prestigeDomain } from "@/lib/employers";
+import { FIELD_BY_ID, FIELD_IDS, type FieldId } from "@/lib/fields";
 import { useElementWidth } from "@/lib/useElementWidth";
 
 export interface PlotPoint {
@@ -18,6 +14,8 @@ export interface PlotPoint {
   elo: number;
   provisional: boolean;
   scoreLabel: string;
+  /** Major whose Elo and job prestige this point uses. Also the point color. */
+  major: FieldId;
   self?: boolean;
 }
 
@@ -40,8 +38,7 @@ function shownCompany(company: string | null): string | null {
 }
 
 interface Placed extends PlotPoint {
-  bandId: EmployerBandId;
-  bandLabel: string;
+  prestige: number;
   x: number;
   y: number;
 }
@@ -50,10 +47,12 @@ export function FriendsPlot({
   points,
   empty,
   eloCaption,
+  extraPrestige = {},
 }: {
   points: readonly PlotPoint[];
   empty: string;
   eloCaption: string;
+  extraPrestige?: Readonly<Record<string, number>>;
 }) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(720);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -65,34 +64,45 @@ export function FriendsPlot({
     top: 20,
     right: compact ? 14 : 22,
     bottom: 52,
-    left: compact ? 136 : 158,
+    left: compact ? 44 : 52,
   };
 
   const geometry = useMemo(() => {
     if (width < 40) return null;
-    const [lo, hi] = eloDomain(points.map((point) => point.elo));
+    const scored: { point: PlotPoint; prestige: number }[] = [];
+    let blank = 0;
+    let waiting = 0;
+    for (const point of points) {
+      if (!shownCompany(point.company)) {
+        blank += 1;
+        continue;
+      }
+      const prestige = jobPrestige(point.company, point.major, extraPrestige);
+      if (prestige == null) {
+        waiting += 1;
+        continue;
+      }
+      scored.push({ point, prestige });
+    }
+    const [lo, hi] = eloDomain(scored.map((item) => item.point.elo));
+    const [prestigeLo, prestigeHi] = prestigeDomain(scored.map((item) => item.prestige));
     const x = scaleLinear()
       .domain([lo, hi])
       .range([margin.left, width - margin.right]);
-    const y = scalePoint<EmployerBandId>()
-      .domain(EMPLOYER_BANDS.map((band) => band.id))
-      .range([margin.top, height - margin.bottom])
-      .padding(0.45);
+    const y = scaleLinear()
+      .domain([prestigeLo, prestigeHi])
+      .range([height - margin.bottom, margin.top]);
     const innerLeft = margin.left;
     const innerRight = width - margin.right;
-    const placed: Placed[] = points.map((point) => {
-      const band = employerBand(point.company);
-      return {
-        ...point,
-        bandId: band.id,
-        bandLabel: band.label,
-        x: x(point.elo),
-        y: y(band.id) ?? margin.top,
-      };
-    });
+    const placed: Placed[] = scored.map(({ point, prestige }) => ({
+      ...point,
+      prestige,
+      x: x(point.elo),
+      y: y(prestige),
+    }));
     const groups = new Map<string, Placed[]>();
     for (const point of placed) {
-      const key = `${point.bandId}:${Math.round(point.x)}`;
+      const key = `${point.prestige}:${Math.round(point.x)}`;
       const group = groups.get(key);
       if (group) group.push(point);
       else groups.set(key, [point]);
@@ -105,10 +115,32 @@ export function FriendsPlot({
       }
     }
     placed.sort((a, b) => a.elo - b.elo || a.name.localeCompare(b.name));
-    return { placed, x, y, ticks: x.ticks(compact ? 4 : 5) };
-  }, [points, width, height, margin.left, margin.right, margin.top, margin.bottom, compact]);
+    return {
+      placed,
+      x,
+      y,
+      ticks: x.ticks(compact ? 4 : 5),
+      prestigeTicks: y.ticks(compact ? 4 : 5).map((tick) => Math.round(tick)),
+      blank,
+      waiting,
+    };
+  }, [
+    points,
+    extraPrestige,
+    width,
+    height,
+    margin.left,
+    margin.right,
+    margin.top,
+    margin.bottom,
+    compact,
+  ]);
 
   const placed = geometry?.placed ?? [];
+  if (geometry && activeId && !placed.some((point) => point.id === activeId)) {
+    setActiveId(null);
+    setPinned(false);
+  }
   const active = placed.find((point) => point.id === activeId) ?? null;
   const nearby =
     active == null
@@ -136,9 +168,7 @@ export function FriendsPlot({
     const ordered =
       dx !== 0
         ? placed
-        : [...placed].sort(
-            (a, b) => employerBandIndex(a.bandId) - employerBandIndex(b.bandId) || b.elo - a.elo,
-          );
+        : [...placed].sort((a, b) => b.prestige - a.prestige || b.elo - a.elo);
     const index = ordered.findIndex((point) => point.id === from.id);
     const step = dx !== 0 ? dx : -dy;
     const next = ordered[Math.min(ordered.length - 1, Math.max(0, index + step))];
@@ -166,6 +196,8 @@ export function FriendsPlot({
   };
 
   const title = points.some((point) => point.self) ? "You and friends" : "Friends";
+  const majors = FIELD_IDS.filter((id) => placed.some((point) => point.major === id));
+  const offAxis = (geometry?.blank ?? 0) + (geometry?.waiting ?? 0);
 
   return (
     <figure className="rounded-[32px] border border-bark/10 bg-white/40 p-4 sm:p-6">
@@ -201,10 +233,10 @@ export function FriendsPlot({
             aria-hidden="true"
             className="absolute inset-0"
           >
-            {EMPLOYER_BANDS.map((band) => {
-              const row = geometry.y(band.id) ?? 0;
+            {geometry.prestigeTicks.map((tick) => {
+              const row = geometry.y(tick);
               return (
-                <g key={band.id}>
+                <g key={tick}>
                   <line
                     x1={margin.left}
                     x2={width - margin.right}
@@ -220,7 +252,7 @@ export function FriendsPlot({
                     textAnchor="end"
                     className="fill-olive font-mono text-[10px]"
                   >
-                    {band.label}
+                    {tick}
                   </text>
                 </g>
               );
@@ -267,13 +299,22 @@ export function FriendsPlot({
             >
               Elo
             </text>
+            <text
+              x={margin.left}
+              y={12}
+              textAnchor="start"
+              className="fill-taupe font-mono text-[10px]"
+            >
+              Job prestige
+            </text>
           </svg>
         ) : null}
 
-        <div role="group" aria-label={`${title}. ${eloCaption}. ${points.length} plotted.`}>
+        <div role="group" aria-label={`${title}. ${eloCaption}. ${placed.length} plotted.`}>
           {placed.map((point) => {
             const company = shownCompany(point.company);
             const selected = active?.id === point.id;
+            const color = FIELD_BY_ID[point.major].color;
             return (
               <button
                 key={point.id}
@@ -284,7 +325,7 @@ export function FriendsPlot({
                 aria-pressed={pinned && selected}
                 aria-label={`${point.self ? "You, " : ""}${point.name}, ${point.scoreLabel} ${point.elo}${
                   point.provisional ? ", provisional" : ""
-                }, ${company ?? "no company listed"}, ${point.bandLabel}`}
+                }, ${company ?? "no company listed"}, prestige ${point.prestige}`}
                 onMouseEnter={() => {
                   if (!pinned) setActiveId(point.id);
                 }}
@@ -298,16 +339,19 @@ export function FriendsPlot({
                   className={cn(
                     "rounded-full border-2",
                     point.self ? "size-3.5" : "size-2.5",
-                    selected
-                      ? "border-clay bg-clay"
-                      : point.self
-                        ? "border-clay bg-cream"
-                        : "border-ink bg-cream",
                     point.provisional && !selected && "border-dashed",
                   )}
+                  style={{
+                    backgroundColor: point.self && !selected ? "transparent" : color,
+                    borderColor: point.provisional && !selected ? "#2A221C" : color,
+                    boxShadow: selected ? "0 0 0 2px #F7F6F5, 0 0 0 4px #2A221C" : undefined,
+                  }}
                 />
                 {point.self ? (
-                  <span className="pointer-events-none absolute left-full top-1/2 ml-1.5 -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.14em] text-clay">
+                  <span
+                    className="pointer-events-none absolute left-full top-1/2 ml-1.5 -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.14em]"
+                    style={{ color }}
+                  >
                     You
                   </span>
                 ) : null}
@@ -317,20 +361,51 @@ export function FriendsPlot({
         </div>
       </div>
 
+      {majors.length > 0 ? (
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-2" aria-label="Majors">
+          {majors.map((id) => (
+            <li key={id} className="flex items-center gap-2 text-[0.78rem] text-olive">
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: FIELD_BY_ID[id].color }}
+                aria-hidden="true"
+              />
+              {FIELD_BY_ID[id].label}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       <div aria-live="polite" className="mt-3 min-h-28">
         {active ? (
           <PlotDetail point={active} nearby={nearby} onPick={pin} />
         ) : (
           <p className="text-[0.9rem] text-olive">
-            {points.length === 0 ? empty : "Select a point to see the Elo and the company they listed."}
+            {points.length === 0
+              ? empty
+              : placed.length === 0
+                ? "Nothing here has a company with a cached prestige score."
+                : "Select a point to see the Elo, the company they listed, and the prestige number."}
           </p>
         )}
       </div>
 
+      {offAxis > 0 ? (
+        <p className="mt-2 text-[0.82rem] text-olive">
+          {geometry?.blank
+            ? "A blank company stays off the scale. "
+            : null}
+          {geometry?.waiting
+            ? "A company with no cached score stays off the axis until it is scored."
+            : null}
+        </p>
+      ) : null}
+
       <p className="mt-3 max-w-2xl text-[0.82rem] leading-relaxed text-olive">
-        Employer standing is an estimate from a short list of company names. The ten rows run from a
-        household name down to no company. A name that is not on the list shares one row. The card
-        shows the company they typed.
+        Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top.
+        The axis is fitted to the scores on this chart. Color is the major. A blank
+        company stays off the scale. A company with no cached score stays off the axis
+        until it is scored. The card shows the company they typed and the prestige number.
       </p>
     </figure>
   );
@@ -350,7 +425,12 @@ function PlotDetail({
     <div className="rounded-2xl bg-cream/70 px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-[0.98rem] text-ink">{point.self ? "You" : point.name}</p>
-        <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+        <p className="flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+          <span
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: FIELD_BY_ID[point.major].color }}
+            aria-hidden="true"
+          />
           {point.scoreLabel}
         </p>
       </div>
@@ -367,7 +447,7 @@ function PlotDetail({
       </p>
       <p className="mt-2 text-[0.9rem] text-olive">{company ?? "No company listed"}</p>
       <p className="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
-        {point.bandLabel}
+        Prestige {point.prestige}
       </p>
       {nearby.length > 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">

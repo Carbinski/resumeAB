@@ -1,0 +1,41 @@
+"""Prestige mapping and cache keys. These tests do not call Jev."""
+
+from resume_ab.prestige import (
+    cache_key,
+    canonical_employer,
+    map_hundred,
+    map_ten,
+    normalize_employer,
+)
+
+
+def test_normalize_matches_the_chart_keys():
+    assert normalize_employer("McKinsey & Company") == "mckinsey"
+    assert normalize_employer("Johnson & Johnson") == "johnson and johnson"
+    assert normalize_employer("AT&T Inc.") == "at and t"
+    assert normalize_employer("Google, L.L.C.") == "google"
+    assert normalize_employer("  The Boeing Company  ") == "boeing"
+    assert canonical_employer("Alphabet") == "google"
+    assert canonical_employer("Coke") == "coca cola"
+    assert canonical_employer("NVIDIA Corporation") == "nvidia"
+
+
+def test_blank_company_has_no_cache_key():
+    assert cache_key("", "software") is None
+    assert cache_key("   ", "software") is None
+    assert cache_key(None, "software") is None
+    assert cache_key("NVIDIA", "software") == "nvidia|software"
+
+
+def test_hundred_level_index_maps_onto_1_to_100():
+    assert map_hundred(0) == 1
+    assert map_hundred(99) == 100
+    assert map_hundred(48.4) == 49
+
+
+def test_ten_level_score_maps_onto_1_to_100():
+    assert map_ten(0) == 1
+    assert map_ten(9) == 100
+    mid = map_ten(4)
+    assert 1 <= mid <= 100
+    assert map_ten(4) < map_ten(8)
