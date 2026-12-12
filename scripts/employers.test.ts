@@ -2,67 +2,63 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import {
-  EMPLOYER_BANDS,
-  employerBand,
+  PRESTIGE_MAX,
+  PRESTIGE_MIN,
+  bundledPrestige,
+  jobPrestige,
   normalizeEmployer,
+  prestigeDomain,
+  prestigeKey,
 } from "../web/lib/employers.ts";
 
-describe("employer bands", () => {
-  test("ten rows, each one step below the last", () => {
-    assert.deepEqual(
-      EMPLOYER_BANDS.map((band) => band.id),
-      [
-        "defines",
-        "extreme",
-        "high",
-        "selective",
-        "competitive",
-        "established",
-        "known",
-        "broad",
-        "unlisted",
-        "none",
-      ],
-    );
-    assert.equal(new Set(EMPLOYER_BANDS.map((band) => band.label)).size, 10);
-  });
-
-  test("fame is not the top, and a major can move the row", () => {
-    assert.equal(employerBand("Coca-Cola").id, "established");
-    assert.equal(employerBand("Coke", "software").id, "established");
-    assert.equal(employerBand("Coca-Cola", "chemical").id, "competitive");
-    assert.equal(employerBand("NVIDIA Corporation", "software").id, "defines");
-    assert.equal(employerBand("NVIDIA", "aerospace").id, "extreme");
-    assert.equal(employerBand("NASA", "aerospace").id, "defines");
-    assert.equal(employerBand("NASA", "software").id, "high");
-    assert.equal(employerBand("The Boeing Company", "software").id, "selective");
-    assert.equal(employerBand("Boeing", "aerospace").id, "extreme");
-    assert.equal(employerBand("ExxonMobil", "chemical").id, "defines");
-    assert.equal(employerBand("Exxon Mobil").id, "competitive");
-  });
-
-  test("punctuation, suffixes, and aliases resolve to a listed band", () => {
-    const cases: ReadonlyArray<readonly [string | null, string]> = [
-      ["Alphabet", "high"],
-      ["Meta Platforms, Inc.", "high"],
-      ["McDonald's", "broad"],
-      ["J.P. Morgan Chase & Co.", "high"],
-      ["McKinsey & Company", "high"],
-      ["Pratt & Whitney", "selective"],
-      ["AT&T", "broad"],
-      ["T-Mobile", "broad"],
-      ["GE Aerospace", "selective"],
-      ["UnitedHealth Group", "selective"],
-      ["Thermo Fisher Scientific", "selective"],
-      ["Fieldnote", "unlisted"],
-      ["Northwind", "unlisted"],
-      ["", "none"],
-      ["   ", "none"],
-      [null, "none"],
-    ];
-    for (const [company, band] of cases) {
-      assert.equal(employerBand(company).id, band, JSON.stringify(company));
+describe("job prestige scale", () => {
+  test("the scale is the integers from 1 to 100", () => {
+    assert.equal(PRESTIGE_MIN, 1);
+    assert.equal(PRESTIGE_MAX, 100);
+    for (const [key, score] of Object.entries(bundledPrestige())) {
+      assert.match(key, /^[a-z0-9]+(?: [a-z0-9]+)*\|[a-z]+$/);
+      assert.equal(Number.isInteger(score), true, key);
+      assert.ok(score >= PRESTIGE_MIN && score <= PRESTIGE_MAX, key);
     }
+  });
+
+  test("a blank company stays off the scale", () => {
+    assert.equal(jobPrestige("", "software"), null);
+    assert.equal(jobPrestige("   ", "software"), null);
+    assert.equal(jobPrestige(null, "software"), null);
+    assert.equal(prestigeKey("", "software"), null);
+  });
+
+  test("a company with no cached score stays off the axis", () => {
+    assert.equal(jobPrestige("Northwind Unscored LLC", "software"), null);
+  });
+
+  test("a cached score is the prestige for that company and major", () => {
+    const scores = bundledPrestige();
+    const nvidia = scores["nvidia|software"];
+    const boeing = scores["boeing|software"];
+    if (nvidia != null) {
+      assert.equal(jobPrestige("NVIDIA Corporation", "software"), nvidia);
+      assert.equal(jobPrestige("NVIDIA", "software"), nvidia);
+    }
+    if (boeing != null) {
+      assert.equal(jobPrestige("The Boeing Company", "software"), boeing);
+    }
+    const coke = scores["coca cola|software"];
+    if (coke != null) {
+      assert.equal(jobPrestige("Coke", "software"), coke);
+      assert.equal(jobPrestige("Coca-Cola", "software"), coke);
+    }
+  });
+
+  test("the axis is fitted to the scores and stays inside 1 to 100", () => {
+    assert.deepEqual(prestigeDomain([]), [1, 100]);
+    const [lo, hi] = prestigeDomain([48, 90]);
+    assert.ok(lo >= 1 && hi <= 100);
+    assert.ok(lo <= 48 && hi >= 90);
+    const [oneLo, oneHi] = prestigeDomain([12]);
+    assert.ok(oneLo >= 1 && oneHi <= 100);
+    assert.ok(oneLo <= 12 && oneHi >= 12);
   });
 
   test("a legal suffix does not eat the name", () => {

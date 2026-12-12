@@ -5,10 +5,12 @@ import {
   acceptConnection,
   declineConnection,
   loadConnections,
+  loadPrestige,
   removeConnection,
   requestConnection,
   searchPeople,
 } from "@/lib/api";
+import { jobPrestige, prestigeKey } from "@/lib/employers";
 import { FIELD_IDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
 import type { Account, ConnectionLists, DisciplineScore, PersonCard, ResumeVersion } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -480,11 +482,13 @@ function PeopleChart({
   view,
   empty,
   self = null,
+  live = false,
 }: {
   people: readonly PersonCard[];
   view: PeopleView;
   empty: string;
   self?: PlotPoint | null;
+  live?: boolean;
 }) {
   const points: PlotPoint[] = [];
   for (const person of people) {
@@ -492,8 +496,32 @@ function PeopleChart({
     if (point) points.push(point);
   }
   if (self) points.push(self);
+  const [extraPrestige, setExtraPrestige] = useState<Record<string, number>>({});
+  const missing = points
+    .filter((point) => point.company?.trim() && jobPrestige(point.company, point.major, extraPrestige) == null)
+    .map((point) => ({ company: point.company!.trim(), major: point.major, key: prestigeKey(point.company, point.major) }));
+  const missingKey = missing.map((item) => item.key).join(",");
+
+  useEffect(() => {
+    if (!live || missing.length === 0) return;
+    let cancelled = false;
+    loadPrestige(missing.map((item) => ({ company: item.company, major: item.major })))
+      .then((scores) => {
+        if (cancelled || Object.keys(scores).length === 0) return;
+        setExtraPrestige((current) => ({ ...current, ...scores }));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // missingKey changes when the visible companies or the cached scores change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, missingKey]);
+
   const eloCaption = view === "overall" ? "Elo in their major" : fieldLabel(view);
-  return <FriendsPlot points={points} empty={empty} eloCaption={eloCaption} />;
+  return (
+    <FriendsPlot points={points} empty={empty} eloCaption={eloCaption} extraPrestige={extraPrestige} />
+  );
 }
 
 export function People() {
@@ -628,7 +656,7 @@ export function People() {
         }
       >
         Each connection shows the Elo for the major on their account. The chart places
-        that Elo against how strong their company is for that major, one step at a time.
+        that Elo against the job prestige of their company in that major, from 1 to 100.
         Color is the major. The major menu narrows both. To add someone, search under
         requests and waiting. A private account still appears, so you can connect, and
         their scores stay hidden. Quality scores stay private.
@@ -656,6 +684,7 @@ export function People() {
                   : `No ${majorLabel(view)} scores to plot.`
             }
             self={mine}
+            live
           />
 
           {connected.length > 0 || mine ? (

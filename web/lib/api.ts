@@ -90,6 +90,15 @@ export function setScoresPublic(publicScores: boolean): Promise<Account> {
   return request("/me/scores", { method: "PATCH", body: JSON.stringify({ public: publicScores }) });
 }
 
+export function loadPrestige(
+  items: readonly { company: string; major: string }[],
+): Promise<Record<string, number>> {
+  return request<{ scores: Record<string, number> }>("/prestige", {
+    method: "POST",
+    body: JSON.stringify({ items }),
+  }).then((body) => body.scores ?? {});
+}
+
 export function searchPeople(query: string): Promise<PersonCard[]> {
   const params = new URLSearchParams({ q: query });
   return request(`/people?${params.toString()}`);

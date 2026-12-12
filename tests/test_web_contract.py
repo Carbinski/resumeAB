@@ -125,55 +125,25 @@ def test_judge_prompts_match_the_api():
     assert site == PROMPTS
 
 
-def test_employer_bands_are_ten_rows():
+def test_job_prestige_is_a_numeric_scale():
     source = _source("employers.ts")
-    bands = _array_objects(source, "EMPLOYER_BANDS")
-    assert tuple(_quoted(band, "id") for band in bands) == (
-        "defines",
-        "extreme",
-        "high",
-        "selective",
-        "competitive",
-        "established",
-        "known",
-        "broad",
-        "unlisted",
-        "none",
-    )
-    assert len({_quoted(band, "label") for band in bands}) == 10
-    band_ids = {_quoted(band, "id") for band in bands}
-    seen: dict[str, str] = {}
-    groups = {
-        "extreme": "EMPLOYER_EXTREME",
-        "high": "EMPLOYER_HIGH",
-        "selective": "EMPLOYER_SELECTIVE",
-        "competitive": "EMPLOYER_COMPETITIVE",
-        "established": "EMPLOYER_ESTABLISHED",
-        "known": "EMPLOYER_KNOWN",
-        "broad": "EMPLOYER_BROAD",
-    }
-    for band_id, name in groups.items():
-        for company in _string_list(source, name):
-            assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", company), company
-            assert company not in seen, company
-            seen[company] = band_id
-    placed: set[tuple[str, str]] = set()
-    for row in _array_objects(source, "EMPLOYER_OVERRIDES"):
-        company = _quoted(row, "name")
-        major = _quoted(row, "major")
-        band_id = _quoted(row, "band")
-        assert company in seen, company
-        assert major in FIELD_IDS, major
-        assert band_id in band_ids, band_id
-        key = (major, company)
-        assert key not in placed, key
-        placed.add(key)
+    assert _export_number(source, "PRESTIGE_MIN") == 1
+    assert _export_number(source, "PRESTIGE_MAX") == 100
+    assert "EMPLOYER_BANDS" not in source
+    cache = (WEB / "job-prestige.ts").read_text(encoding="utf-8")
+    rubric = re.search(r'export const JOB_PRESTIGE_RUBRIC = "([^"]+)";', cache)
+    assert rubric is not None
+    assert rubric.group(1) in {"hundred", "ten"}
+    for key, score in re.findall(r'"([^"]+)": (\d+),', cache):
+        company, major = key.split("|")
+        assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", company), key
+        assert major in FIELD_IDS, key
+        assert 1 <= int(score) <= 100, key
     froms: set[str] = set()
     for alias in _array_objects(source, "EMPLOYER_ALIASES"):
         src = _quoted(alias, "from")
         dst = _quoted(alias, "to")
         assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", src), src
+        assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", dst), dst
         assert src not in froms, src
         froms.add(src)
-        assert src not in seen, src
-        assert dst in seen, dst

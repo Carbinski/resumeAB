@@ -74,6 +74,12 @@ from resume_ab.load import (
     load_resume,
 )
 from resume_ab.place import place_resume, rescore_categories, run_compare
+from resume_ab.prestige import (
+    apply_judge_key,
+    cache_key,
+    cached_score,
+    score_company,
+)
 from resume_ab.present import (
     comparison_payload,
     person_card,
@@ -203,6 +209,15 @@ class ProfileBody(BaseModel):
 
 class ScoresBody(BaseModel):
     public: bool
+
+
+class PrestigeItem(BaseModel):
+    company: str = Field(max_length=200)
+    major: str = Field(max_length=32)
+
+
+class PrestigeBody(BaseModel):
+    items: list[PrestigeItem] = Field(max_length=40)
 
 
 class RenameBody(BaseModel):
@@ -700,6 +715,32 @@ def create_app(
         track(store, "people.connect", user_id=user.id, action="remove")
         return person_card(store, user, other)
 
+    @app.post("/prestige")
+    def prestige(body: PrestigeBody, user: User = Depends(current_user)) -> dict:
+        """Return cached job-prestige scores. Score a missing company once."""
+        del user
+        overlay = Path(os.environ.get("LADDER_DATA", "data")) / "job-prestige.json"
+        scores: dict[str, int] = {}
+        scored_now = 0
+        for item in body.items:
+            key = cache_key(item.company, item.major)
+            if key is None:
+                continue
+            hit = cached_score(item.company, item.major)
+            if hit is None:
+                hit = cached_score(item.company, item.major, overlay)
+            if hit is None and scored_now < 8:
+                try:
+                    hit, _confidence = score_company(
+                        item.company, item.major, path=overlay
+                    )
+                    scored_now += 1
+                except Exception:
+                    hit = None
+            if hit is not None:
+                scores[key] = hit
+        return {"scores": scores}
+
     @app.post("/compare")
     def compare(body: CompareBody, user: User = Depends(current_user)) -> dict:
         if body.aId == body.bId:
@@ -1071,6 +1112,10 @@ def _env_flag(name: str, default: bool) -> bool:
 def build_default_app() -> FastAPI:
     configure_process_logging()
     _load_dotenv()
+    apply_judge_key()
+    jev_set = bool(os.environ.get("JEV_KEY", "").strip())
+    if jev_set:
+        status_log.warning("JEV_KEY is set.")
     data = Path(os.environ.get("LADDER_DATA", "data"))
     # The log holds résumé text before redaction, so it is opt-in.
     text_log = _env_flag("LADDER_TEXT_LOG", False)

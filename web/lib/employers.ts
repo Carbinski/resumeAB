@@ -1,353 +1,14 @@
 /**
- * Ten employer rows, strongest signal for that major first.
- * Each row is one step below the one above. The default list is how selective
- * an early-career role is, not how famous the name is. A major override moves
- * a company when that field would rank it differently. Any other non-empty
- * name shares "Not ranked". A blank company shares "No company".
+ * Job prestige is an integer from 1 to 100, cached by normalized company and major.
+ * A blank company is off the scale. A company with no cached score stays off the axis.
  */
 
-export const EMPLOYER_BANDS = [
-  { id: "defines", label: "Defines the field" },
-  { id: "extreme", label: "Extremely selective" },
-  { id: "high", label: "Highly selective" },
-  { id: "selective", label: "Selective" },
-  { id: "competitive", label: "Competitive" },
-  { id: "established", label: "Established" },
-  { id: "known", label: "Known employer" },
-  { id: "broad", label: "Broader employer" },
-  { id: "unlisted", label: "Not ranked" },
-  { id: "none", label: "No company" },
-] as const;
+import { JOB_PRESTIGE } from "./job-prestige.ts";
 
-export type EmployerBandId = (typeof EMPLOYER_BANDS)[number]["id"];
+export const PRESTIGE_MIN = 1;
+export const PRESTIGE_MAX = 100;
 
-export interface EmployerBand {
-  id: EmployerBandId;
-  label: string;
-}
-
-/** Default row when no major override applies. "Defines the field" is only an override. */
-export const EMPLOYER_EXTREME = [
-  "anthropic",
-  "asml",
-  "citadel",
-  "de shaw",
-  "deepmind",
-  "hudson river trading",
-  "jane street",
-  "nvidia",
-  "openai",
-  "optiver",
-  "spacex",
-  "tsmc",
-  "two sigma",
-  "xai",
-] as const;
-
-export const EMPLOYER_HIGH = [
-  "apple",
-  "bain",
-  "bcg",
-  "blackrock",
-  "databricks",
-  "goldman sachs",
-  "google",
-  "jpmorgan",
-  "lockheed martin",
-  "mckinsey",
-  "meta",
-  "microsoft",
-  "morgan stanley",
-  "nasa",
-  "northrop grumman",
-  "palantir",
-  "stripe",
-  "tesla",
-] as const;
-
-export const EMPLOYER_SELECTIVE = [
-  "abbott",
-  "accenture",
-  "adobe",
-  "airbus",
-  "amazon",
-  "amd",
-  "anduril",
-  "bloomberg",
-  "blue origin",
-  "boeing",
-  "broadcom",
-  "capital one",
-  "cisco",
-  "deloitte",
-  "epic systems",
-  "ge aerospace",
-  "general dynamics",
-  "ibm",
-  "illumina",
-  "intel",
-  "johnson and johnson",
-  "medtronic",
-  "merck",
-  "oracle",
-  "pfizer",
-  "qualcomm",
-  "rtx",
-  "salesforce",
-  "texas instruments",
-  "thermo fisher",
-  "unitedhealth",
-  "waymo",
-] as const;
-
-export const EMPLOYER_COMPETITIVE = [
-  "3m",
-  "aecom",
-  "ansys",
-  "applied materials",
-  "bank of america",
-  "basf",
-  "bayer",
-  "bechtel",
-  "bmw",
-  "boston dynamics",
-  "cadence",
-  "caterpillar",
-  "chevron",
-  "citigroup",
-  "cloudflare",
-  "crowdstrike",
-  "datadog",
-  "dow",
-  "draper",
-  "dupont",
-  "exxonmobil",
-  "ey",
-  "ford",
-  "general electric",
-  "general motors",
-  "honda",
-  "honeywell",
-  "jacobs",
-  "jet propulsion laboratory",
-  "john deere",
-  "kbr",
-  "kiewit",
-  "kpmg",
-  "lawrence livermore",
-  "lincoln laboratory",
-  "los alamos",
-  "mastercard",
-  "mathworks",
-  "micron",
-  "mitre",
-  "palo alto networks",
-  "pwc",
-  "sandia national laboratories",
-  "shell",
-  "siemens",
-  "sk hynix",
-  "snowflake",
-  "synopsys",
-  "toyota",
-  "visa",
-  "wells fargo",
-] as const;
-
-export const EMPLOYER_ESTABLISHED = [
-  "abb",
-  "airbnb",
-  "autodesk",
-  "bae systems",
-  "booz allen",
-  "bosch",
-  "coca cola",
-  "continental",
-  "dell",
-  "denso",
-  "disney",
-  "eaton",
-  "emerson",
-  "fluor",
-  "hewlett packard",
-  "hewlett packard enterprise",
-  "hitachi",
-  "illinois tool works",
-  "intuit",
-  "l3harris",
-  "leidos",
-  "lenovo",
-  "linde",
-  "linkedin",
-  "magna",
-  "mayo clinic",
-  "netflix",
-  "nike",
-  "parker hannifin",
-  "paypal",
-  "philips",
-  "procter and gamble",
-  "rockwell automation",
-  "samsung",
-  "schneider electric",
-  "servicenow",
-  "shopify",
-  "snap",
-  "sony",
-  "spotify",
-  "uber",
-  "unilever",
-  "volkswagen",
-  "volvo",
-  "workday",
-] as const;
-
-export const EMPLOYER_KNOWN = [
-  "allen institute",
-  "argonne national laboratory",
-  "atlassian",
-  "benchling",
-  "bentley systems",
-  "block",
-  "boston scientific",
-  "broad institute",
-  "burns and mcdonnell",
-  "cern",
-  "cohere",
-  "coinbase",
-  "discord",
-  "doordash",
-  "dropbox",
-  "duolingo",
-  "epic games",
-  "esri",
-  "fermilab",
-  "figma",
-  "firefly aerospace",
-  "formlabs",
-  "fraunhofer",
-  "garmin",
-  "gensler",
-  "ginkgo bioworks",
-  "gitlab",
-  "hadrian",
-  "huggingface",
-  "intuitive surgical",
-  "joby aviation",
-  "johns hopkins applied physics laboratory",
-  "keysight",
-  "lyft",
-  "modal",
-  "mongodb",
-  "national instruments",
-  "notion",
-  "oak ridge national laboratory",
-  "okta",
-  "perplexity",
-  "procore",
-  "relativity space",
-  "replit",
-  "rippling",
-  "roblox",
-  "robinhood",
-  "rocket lab",
-  "scale ai",
-  "sentry",
-  "shield ai",
-  "sierra space",
-  "southwest research institute",
-  "stryker",
-  "tempus",
-  "twilio",
-  "vercel",
-  "weights and biases",
-  "zipline",
-] as const;
-
-export const EMPLOYER_BROAD = [
-  "american airlines",
-  "at and t",
-  "capgemini",
-  "carrier",
-  "cognizant",
-  "comcast",
-  "costco",
-  "delta air lines",
-  "fedex",
-  "hyundai",
-  "infosys",
-  "mcdonalds",
-  "t mobile",
-  "target",
-  "tata consultancy services",
-  "twitter",
-  "united airlines",
-  "ups",
-  "verizon",
-  "walmart",
-  "whirlpool",
-  "wipro",
-] as const;
-
-/**
- * A company whose row changes for one major. The name is the default-list key.
- * "Defines the field" exists only here, because that row is meaningless without a major.
- */
-export const EMPLOYER_OVERRIDES = [
-  { name: "aecom", major: "civil", band: "extreme" },
-  { name: "airbus", major: "aerospace", band: "high" },
-  { name: "apple", major: "computer", band: "defines" },
-  { name: "asml", major: "electrical", band: "defines" },
-  { name: "basf", major: "chemical", band: "extreme" },
-  { name: "bechtel", major: "civil", band: "defines" },
-  { name: "blue origin", major: "aerospace", band: "high" },
-  { name: "boeing", major: "aerospace", band: "extreme" },
-  { name: "boeing", major: "mechanical", band: "high" },
-  { name: "caterpillar", major: "mechanical", band: "high" },
-  { name: "chevron", major: "chemical", band: "high" },
-  { name: "coca cola", major: "chemical", band: "competitive" },
-  { name: "deepmind", major: "software", band: "defines" },
-  { name: "dow", major: "chemical", band: "extreme" },
-  { name: "dupont", major: "chemical", band: "extreme" },
-  { name: "exxonmobil", major: "chemical", band: "defines" },
-  { name: "fluor", major: "civil", band: "high" },
-  { name: "ge aerospace", major: "aerospace", band: "high" },
-  { name: "general electric", major: "mechanical", band: "high" },
-  { name: "google", major: "software", band: "defines" },
-  { name: "intel", major: "computer", band: "defines" },
-  { name: "intel", major: "electrical", band: "extreme" },
-  { name: "intuitive surgical", major: "biomedical", band: "high" },
-  { name: "jacobs", major: "civil", band: "extreme" },
-  { name: "jane street", major: "software", band: "defines" },
-  { name: "jet propulsion laboratory", major: "aerospace", band: "defines" },
-  { name: "john deere", major: "mechanical", band: "high" },
-  { name: "johnson and johnson", major: "biomedical", band: "high" },
-  { name: "kbr", major: "civil", band: "high" },
-  { name: "kiewit", major: "civil", band: "high" },
-  { name: "lockheed martin", major: "aerospace", band: "extreme" },
-  { name: "medtronic", major: "biomedical", band: "defines" },
-  { name: "nasa", major: "aerospace", band: "defines" },
-  { name: "northrop grumman", major: "aerospace", band: "extreme" },
-  { name: "nvidia", major: "computer", band: "defines" },
-  { name: "nvidia", major: "electrical", band: "defines" },
-  { name: "nvidia", major: "software", band: "defines" },
-  { name: "openai", major: "software", band: "defines" },
-  { name: "pfizer", major: "biomedical", band: "extreme" },
-  { name: "procter and gamble", major: "chemical", band: "competitive" },
-  { name: "qualcomm", major: "computer", band: "extreme" },
-  { name: "qualcomm", major: "electrical", band: "extreme" },
-  { name: "rtx", major: "aerospace", band: "high" },
-  { name: "shell", major: "chemical", band: "high" },
-  { name: "siemens", major: "mechanical", band: "high" },
-  { name: "spacex", major: "aerospace", band: "defines" },
-  { name: "spacex", major: "mechanical", band: "defines" },
-  { name: "tesla", major: "mechanical", band: "extreme" },
-  { name: "texas instruments", major: "electrical", band: "high" },
-  { name: "thermo fisher", major: "biomedical", band: "defines" },
-  { name: "tsmc", major: "electrical", band: "defines" },
-] as const;
-
-/** Normalized spelling -> canonical name already in a band list. */
+/** Normalized spelling -> canonical name used as the cache key. */
 export const EMPLOYER_ALIASES = [
   { from: "alphabet", to: "google" },
   { from: "amazon com", to: "amazon" },
@@ -437,31 +98,9 @@ const LEGAL_SUFFIXES = new Set([
   "sa",
 ]);
 
-const BAND_BY_ID = Object.fromEntries(EMPLOYER_BANDS.map((band) => [band.id, band])) as Record<
-  EmployerBandId,
-  EmployerBand
->;
-
-const NAMES: ReadonlyArray<readonly [EmployerBandId, readonly string[]]> = [
-  ["extreme", EMPLOYER_EXTREME],
-  ["high", EMPLOYER_HIGH],
-  ["selective", EMPLOYER_SELECTIVE],
-  ["competitive", EMPLOYER_COMPETITIVE],
-  ["established", EMPLOYER_ESTABLISHED],
-  ["known", EMPLOYER_KNOWN],
-  ["broad", EMPLOYER_BROAD],
-];
-
-const BY_NAME = new Map<string, EmployerBandId>();
-for (const [band, names] of NAMES) {
-  for (const name of names) BY_NAME.set(name, band);
-}
-
 const ALIASES = new Map<string, string>(EMPLOYER_ALIASES.map((alias) => [alias.from, alias.to]));
 
-const OVERRIDE_BY_MAJOR = new Map<string, EmployerBandId>(
-  EMPLOYER_OVERRIDES.map((row) => [`${row.major}:${row.name}`, row.band]),
-);
+const BUNDLED = JOB_PRESTIGE;
 
 /** Lowercase, drop punctuation and a trailing legal suffix. */
 export function normalizeEmployer(value: string): string {
@@ -507,19 +146,55 @@ function stripLegalTail(words: string[]): void {
   }
 }
 
-/** Row for this company in `major`. Without a major, the default selectivity row is used. */
-export function employerBand(
-  company: string | null | undefined,
-  major?: string | null,
-): EmployerBand {
+export function canonicalEmployer(company: string | null | undefined): string {
   const key = normalizeEmployer(company ?? "");
-  if (!key) return BAND_BY_ID.none;
-  const canonical = ALIASES.get(key) ?? key;
-  const override = major ? OVERRIDE_BY_MAJOR.get(`${major}:${canonical}`) : undefined;
-  const id = override ?? BY_NAME.get(canonical) ?? "unlisted";
-  return BAND_BY_ID[id];
+  if (!key) return "";
+  return ALIASES.get(key) ?? key;
 }
 
-export function employerBandIndex(id: EmployerBandId): number {
-  return EMPLOYER_BANDS.findIndex((band) => band.id === id);
+export function prestigeKey(company: string | null | undefined, major: string): string | null {
+  const name = canonicalEmployer(company);
+  if (!name || !major) return null;
+  return `${name}|${major}`;
+}
+
+function asPrestige(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isInteger(value)) return null;
+  if (value < PRESTIGE_MIN || value > PRESTIGE_MAX) return null;
+  return value;
+}
+
+/** Cached prestige for this company in `major`, or null when it is not on the axis. */
+export function jobPrestige(
+  company: string | null | undefined,
+  major: string,
+  extra: Readonly<Record<string, number>> = {},
+): number | null {
+  const key = prestigeKey(company, major);
+  if (!key) return null;
+  return asPrestige(extra[key]) ?? asPrestige(BUNDLED[key]);
+}
+
+export function bundledPrestige(): Readonly<Record<string, number>> {
+  return BUNDLED;
+}
+
+/** Fit the axis to the scores on the chart, still inside 1 to 100. */
+export function prestigeDomain(scores: readonly number[]): [number, number] {
+  if (scores.length === 0) return [PRESTIGE_MIN, PRESTIGE_MAX];
+  const lo = Math.min(...scores);
+  const hi = Math.max(...scores);
+  const pad = Math.max(6, Math.round((hi - lo) * 0.2));
+  let min = Math.max(PRESTIGE_MIN, Math.floor(lo - pad));
+  let max = Math.min(PRESTIGE_MAX, Math.ceil(hi + pad));
+  if (max - min < 12) {
+    const mid = (min + max) / 2;
+    min = Math.max(PRESTIGE_MIN, Math.floor(mid - 6));
+    max = Math.min(PRESTIGE_MAX, Math.ceil(mid + 6));
+    if (max - min < 12) {
+      if (min === PRESTIGE_MIN) max = Math.min(PRESTIGE_MAX, min + 12);
+      else min = Math.max(PRESTIGE_MIN, max - 12);
+    }
+  }
+  return [min, max];
 }
