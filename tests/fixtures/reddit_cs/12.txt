@@ -1,0 +1,60 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL SUMMARY
+DevOps and Cloud Engineer with hands-on experience in Docker, Kubernetes, AWS, Linux, Terraform, Ansible, and CI/CD.
+
+Experienced in infrastructure automation, containerized deployments, and monitoring using Prometheus and Grafana, seeking
+entry-level DevOps, Cloud, or Platform Engineering roles.
+
+TECHNICAL SKILLS
+
+DevOps & CI/CD: Docker, Docker Compose, Kubernetes, Helm, Jenkins, GitHub Actions, GitLab CI/CD, Git
+
+Cloud: AWS (EC2, IAM, VPC, $3, ECR, CloudWatch, EKS), GCP (Compute Engine, Cloud Storage, IAM), Azure
+
+laC & Automation: Terraform, Ansible, Bash, Python, YAML
+
+Linux & Networking: Linux, TCP/IP, DNS, HTTP/HTTPS, SSH, Ports, Subnetting, Routing, Firewalls, VPN, TLS/SSL, Load Balancing
+Monitoring & Operations: Prometheus, Grafana, Alertmanager, Logging, Alerting, Troubleshooting, Deployment, Scalability
+Security: IAM, Access Management, Secrets Management, Server Hardening, Security Best Practices
+
+EXPERIENCE
+
+DevOps Engineer Intern — Vaidsys Technologies Jan 2026 - Feb 2026
+- Built CI/CD pipelines with Jenkins and GitHub Actions for 5+ services, cutting manual deployment effort by 70%
+- Containerized applications with Docker and deployed on Kubernetes with rolling updates for zero-downtime releases
+
+- Provisioned AWS infrastructure (EC2, VPC, IAM, $3) using Terraform, reducing setup time by 60%; automated 20+ server
+configurations with Ansible
+- Configured Prometheus and Grafana dashboards tracking 15+ metrics (CPU, memory, latency, error rate)
+DevOps / Deployment Intern — Waverley Solutions Jul 2025 - Oct 2025
+- Containerized and deployed 3+ Node.js applications using Docker, improving environment consistency across development
+and deployment setups
+- Supported 8+ CI/CD pipeline runs and release activities, reducing manual deployment effort during a 3-month internship
+- Troubleshot and resolved 13+ deployment and environment issues using Linux and Git, improving application reliability
+PROJECTS
+WebMetricsX - DevOps Monitoring Platform | GitHub | Live
+Docker, Kubernetes, Jenkins, Terraform, Ansible, AWS, Prometheus, Grafana
+- Deployed containerized services on Kubernetes with Terraform-managed infrastructure as code on AWS
+- Built Prometheus/Grafana dashboards covering 10+ metrics, integrated with a Jenkins CI/CD pipeline
+GitAnalyze-Al - GitHub Analytics Platform | GitHub | Live
+Docker Compose, Kubernetes, GitHub Actions, Ansible, Nginx, Redis, Prometheus, Grafana, Alertmanager
+
+- Deployed a multi-service Node.js/React app using Docker Compose, Kubernetes and Nginx; automated builds with GitHub
+Actions and Ansible
+- Set up Prometheus, Grafana and Alertmanager for monitoring and alerting; Redis caching improved API performance by
+60%
+KubeVision - Kubernetes Visualization Platform | GitHub | Live
+Docker, Kubernetes, GitHub Actions, Node.js, PostgreSQL, Redis
+- Built a tool that converts Kubernetes YAML manifests into dependency graphs, with sub-100ms parsing and sub-300ms API
+responses
+- Added secret masking, rate limiting and Helmet.js headers; extended CI/CD with GitHub Actions and Dependabot
+
+CERTIFICATIONS & COURSES
+
+- Docker Foundations Professional Certificate — LinkedIn Learning x Docker, Sep 2023
+- Introduction to Kubernetes (LFS158), course — The Linux Foundation, Aug 2026
+- Introduction to DevOps and SRE (LFS162), course — The Linux Foundation, Aug 2026
+
+EDUCATION
+B.Tech, Computer Science & Engineering — Raipur Institute of Technology | CGPA: 8.2/10 2023 - 2027

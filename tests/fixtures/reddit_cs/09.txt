@@ -1,0 +1,58 @@
+[REDACTED]
+
+[REDACTED]
+
+## EDUCATION
+
+**University of North Carolina at Charlotte**  
+Charlotte, NC  
+Masters of Science in Computer Science  
+Aug. 2024 – Present
+
+## TECHNICAL SKILLS
+
+**Programming Languages:** Rust, TypeScript, JavaScript, Python, SQL, C/C++  
+**Backend Tech:** Node.js, Flask, Express.js, RESTful APIs, Microservices, Middleware  
+**Blockchain/Web3:** Solana Blockchain, Bitcoin Protocol, Smart Contract Design, Cryptography  
+**Tools:** Postman, Mocha, Solana-CLI, Bitcoin-CLI, Agile Methodologies  
+**DevOps:** Docker, Git  
+**Core Concepts:** Object-Oriented Programming (OOP), Data Structures & Algorithms, Distributed Systems
+
+## EXPERIENCE
+
+**Netsol IT Solution Pvt. Ltd.**  
+Software Development Engineering Intern  
+Surat, Gujarat  
+January 2024 – April 2024
+
+- Engineered a Node.js-based RESTful API backend for appointment management, processing thousands of requests monthly, which reduced support tickets by 12% and enhanced overall system efficiency by 15% through optimized data flows.
+- Collaborated with cross-functional teams to diagnose and resolve critical performance bottlenecks within existing backend services, improving system stability and contributing to a 10% reduction in project delivery timelines.
+
+**Arcadix**  
+Software Development Engineering Intern  
+Remote  
+August 2023 – December 2023
+
+- Architected and implemented core backend services for the ClubZ event platform using Node.js, establishing a scalable project structure, secure authentication system, and robust data persistence layer leveraging PostgreSQL with Prisma ORM and pgAdmin for database management.
+- Diagnosed and patched a critical security vulnerability within the ClubZ event platform’s routing system, deploying robust middleware validation in TypeScript that reduced data integrity issues by 20% and fortified system resilience.
+
+## PROJECTS
+
+**Summer of Bitcoin — Technical Assignments** | Techstack: Rust, rust-bitcoin-rpc, Bitcoin RPC  
+Link
+
+- Developed a Rust application to programmatically interact with a Bitcoin Regtest node, managing wallets, sending custom OP_RETURN transactions with specified fee rates, and automating block mining after validating transaction series.
+- Engineered a complex P2SH-P2WSH multisig transaction in Rust, including accurate signhash calculation, ECDSA signature generation, and precise construction of script_sig and witness stack for on-chain validity.
+- Gained in-depth practical experience with Bitcoin protocol fundamentals, transaction serialization, scripting, and cryptography by building custom components and leveraging specialized Rust crates for low-level blockchain interactions.
+
+**Jirassic - Davidson Hackathon** | Techstack: Next.js, Flask, MongoDB, Whisper, Vertex AI  
+Link
+
+- Led the end-to-end development of an AI-powered task automation platform that process meeting transcripts using Whisper and use Vertex AI to auto-assign tasks, streamlining team workflows.
+- Integrated the backend with Atlassian’s JIRA API, enabling seamless synchronization of auto-assigned tasks and communications to a centralized dashboard, significantly enhancing team collaboration and project oversight.
+
+**UltraLabs** | Decentralized Lending Aggregator (System Architect)  
+Link
+
+- Architected a novel decentralized lending aggregator to simplify token management and collateralization across diverse DeFi protocols, designing for dynamic integration and emphasizing on-chain data validation to ensure trustless and secure operations.
+- Developed a comprehensive multi-component system architecture, comprising an off-chain backend harvester for real-time protocol data aggregation and a Solana-based hub smart contract for secure on-chain transaction execution and validation.

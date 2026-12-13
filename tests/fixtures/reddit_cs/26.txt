@@ -1,0 +1,71 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary
+
+Engineering undergraduate with strong proficiency in Full Stack Development, Systems Programming, and Cloud
+Infrastructure. Demonstrated expertise in TypeScript, Rust, and Next.js through production deployments and open-source
+systems work. Shipped a distributed key-value store in Rust, built agentic n8n pipelines in production, and led engineering
+across frontend, backend, and infra layers. Eager to build reliable, high-performance software at the intersection of scalable
+web systems and low-level engineering.
+
+Education
+
+Tier 3 College, B.Tech in Electronics & Telecommunication Aug 2023 — Present
+- GPA: 8.12/10.0
+- Relevant coursework: Data Structures & Algorithms, Operating Systems, Computer Networks, Database Systems
+
+Experience
+Full Stack Developer Intern, emSphere Technologies — lmao, IN Jul 2025 - Sep 2025
+
+- Shipped production features across employee-facing dashboards alongside senior engineers, owning the full cycle from
+scoping and implementation through code review and deployment.
+
+- Built reusable UI component library and refactored slow rendering paths, measurably improving page load times and
+resolving several recurring user-reported bugs.
+
+Cloud Executive, Sep 2024 — Sep 2025
+
+- Led development of a phishing-simulation web app (REST APIs + MongoDB) for a campus-wide cybersecurity awareness
+event, coordinating design, backend, and deployment end-to-end.
+
+- Designed and shipped a responsive marketing site in Next.js + Tailwind CSS for Team SolarPanel, handling both visual
+design and implementation.
+
+Projects
+Yappa — Rust WebSocket Chat Engine
+
+- Building a multi-tenant, embeddable WebSocket chat SDK in Rust + Tokio, backed by Kafka + Redis + PostgreSQL;
+exposes clean APIs for rooms, events, presence, and user sessions.
+
+- Designed for fault tolerance and horizontal scalability, modeled on production-grade realtime systems (Pusher/Ably); API
+key provisioning built locally, cloud hosting in progress.
+CrabKV - Distributed Key-Value Store
+
+- Built a sharded async key-value store in Rust + Tokio with concurrent reads/writes over a custom binary protocol;
+implemented WAL-based persistence and log replay for crash recovery.
+
+- Benchmarked sustained throughput at 1.5k+ concurrent connections on a single node; designed shard routing and
+replication layer to support horizontal scale-out.
+
+ReviewBook — Daily Review & Partner Games Platform
+
+- Built a full-stack platform for structured daily journaling and interactive partner games, featuring real-time shared
+sessions, gamified review streaks, and smooth animated transitions.
+
+- Stack: Next.js, Supabase, PostgreSQL, TailwindCSS, GSAP.
+Agentic Lead Qualification Pipeline (n8n + LLM)
+
+- Built an end-to-end agentic workflow in n8n that scrapes Bing Maps for businesses matching target ICP criteria, then
+routes results through an LLM for enrichment, qualification, and lead scoring.
+
+- Replaced hours of manual prospecting per batch with a one-click pipeline; currently live and in active use for B2B
+outreach.
+
+Technical Skills
+Languages: TypeScript, Rust, Python, C, C++, SQL
+Frameworks & Libraries: Next.js, React, Node.js, TailwindCSS, Tokio, n8n, GSAP, Framer Motion
+
+Tools & Platforms: Docker, Kubernetes, AWS, PostgreSQL, Redis, Kafka, MongoDB, Supabase, Nginx, Git/GitHub, Linux
+
+Concepts: Distributed Systems, WebSocket Protocols, WAL & Crash Recovery, REST & Binary Protocols, CI/CD, Agentic
+Workflows, MCP Integrations

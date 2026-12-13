@@ -1,0 +1,69 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary
+
+Backend Software Engineer experienced in building scalable backend systems, REST APIs, and AI-powered applications using
+Python, Go, FastAPI, PostgreSQL, and AWS. Built production software at DRDO and FOSSEE, IIT Bombay, with hands-on
+work in LLM infrastructure, RAG, and distributed systems.
+
+Experience
+FOSSEE — IIT Bombay Feb. 2026 — Jul. 2026
+Software Development Intern & Summer Fellow Mumbai, India
+
+- Rebuilt the Plate Girder design module using Particle Swarm Optimization, improving convergence by 20%.
+- Engineered async Celery + Redis pipelines with WebSockets, sustaining 500+ concurrent connections in production.
+- Delivered REST APIs and DB models in Django/PostgreSQL, cutting DB query latency 30% across 10 modules.
+
+Defence Research and Development Organisation (DRDO) Aug. 2025 — Jan. 2026
+Software Development Intern Ahilyanagar, India
+
+- Architected a real-time monitoring platform on VLAN with RBAC, automating alerts across 100+ endpoints.
+- Developed core Django backend with Deep Packet Inspection and TimescaleDB, ingesting 4,800+ events/sec.
+- Automated async alerting and live dashboards via Celery and WebSockets, cutting alert-delivery latency 35%.
+
+Projects
+
+Continuum - Stateful LLM Gateway | pgvector, RAG, Redis, Docker | GitHub Jul. 2026
+- Architected an OpenAI-compatible LLM gateway with multi-provider fallback, recovering in under 180 ms.
+- Containerized the gateway with Docker for portable, self-hosted deployment decoupled from any single provider’s API.
+- Designed a semantic memory and caching layer with pgvector, cutting redundant LLM calls 35% in benchmark replays.
+
+CommitDB - Git for Databases | Python, FastAPI, Typer, PostgreSQL, Diff Algorithms | GitHub Jan. 2026
+- Engineered a Git-inspired version-control system for relational databases with commit, branch, and rollback support.
+- Devised a content-addressed storage engine, reducing version storage overhead by 60% with sub-80 ms schema diffs.
+- Enabled point-in-time restoration across 100+ historical commits without full-database backups or downtime.
+
+IssueMatch - Smart Issue Triage | FastAPI, Vertex AI, FAISS, MongoDB | GitHub Mar. 2025
+- Built an AI-powered issue-triage platform that ranks GitHub issues by developer expertise instead of manual review.
+- Integrated Vertex AI embeddings with FAISS similarity search across issue history, achieving 92% Top-5 accuracy.
+- Implemented async FastAPI for developer—issue matching, scaling across 25,000-+ issues in under 150 ms.
+
+Technical Skills
+
+Languages: Python, Go, JavaScript, TypeScript, SQL, Bash
+
+Backend & Frameworks: FastAPI, Django, REST APIs, Celery, WebSockets, Flask, Node.js, Next.js
+
+Databases: PostgreSQL, MongoDB, Redis, TimescaleDB
+
+AI / GenAI: LLMs, RAG, Vertex AI, LangChain, FAISS, Semantic Search, MCP
+
+Cloud & DevOps: AWS (EC2, RDS, $3), GCP (Vertex AI, Firebase), Docker, Linux, Git, GitHub Actions (CI/CD)
+
+Education
+
+X Y Z Institute of Engineering and Technology Oct. 2022 — Jun. 2026
+Bachelor of Technology in Computer Science and Engineering | CGPA: 8.78/10 Somewhere, India
+Achievements
+
+¢« Hackathons: Won 1st Place among 5,000+ teams in Hack for India by aiXplain, 3rd Place in the international
+MariaDB Python Hackathon, and ranked 80th among 23,000+ participants in HackerRank Orchestrate 2026.
+
+- Competitive Programming: Placed 75th globally (Round 2) in TCS CodeVita Season 12, and achieved CodeChef
+4-star (Rating: 1977) with 850+ DSA problems solved across LeetCode, HackerRank, & GeeksforGeeks.
+
+- Open Source & Community: Contributed 50+ merged pull requests through GSSoC and Hacktoberfest, and was
+selected by OASIS x Tech4Good to build software for two nonprofit organizations.
+
+Certifications
+Google AI Professional Certificate | IBM RAG & Agentic AI | AWS Certified Developer Associate

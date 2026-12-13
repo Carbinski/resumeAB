@@ -12,6 +12,7 @@ import {
 } from "@/lib/api";
 import { jobPrestige, prestigeKey } from "@/lib/employers";
 import { FIELD_IDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
+import { SAMPLE_FRIENDS, SAMPLE_PRESTIGE } from "@/lib/sampleFriends";
 import type { Account, ConnectionLists, DisciplineScore, PersonCard, ResumeVersion } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { useLadder } from "../LadderProvider";
@@ -22,57 +23,13 @@ import { useSectionIndex } from "./sectionIndex";
 
 const emptyLists: ConnectionLists = { incoming: [], outgoing: [], connected: [] };
 
-const SAMPLE_PEOPLE: PersonCard[] = [
-  {
-    id: "sample-maya-chen",
-    name: "Maya Chen",
-    company: "NVIDIA",
-    discipline: "software",
-    connection: "connected",
-    scoresPublic: false,
-    scores: [
-      { id: "overall", label: "Overall", elo: 1184, status: "rated" },
-      { id: "software", label: fieldLabel("software"), elo: 1144, status: "rated" },
-    ],
-  },
-  {
-    id: "sample-luis-ortega",
-    name: "Luis Ortega",
-    company: "Boeing",
-    discipline: "software",
-    connection: "none",
-    scoresPublic: true,
-    scores: [
-      { id: "overall", label: "Overall", elo: 1096, status: "rated" },
-      { id: "software", label: fieldLabel("software"), elo: 1056, status: "provisional" },
-    ],
-  },
-  {
-    id: "sample-jonah-adeyemi",
-    name: "Jonah Adeyemi",
-    company: null,
-    discipline: "aerospace",
-    connection: "connected",
-    scoresPublic: false,
-    scores: [
-      { id: "overall", label: "Overall", elo: 1012, status: "rated" },
-      { id: "aerospace", label: fieldLabel("aerospace"), elo: 972, status: "rated" },
-    ],
-  },
-  {
-    id: "sample-priya-shah",
-    name: "Priya Shah",
-    company: "Fieldnote",
-    discipline: "software",
-    connection: "none",
-    scoresPublic: false,
-  },
-];
-
-function sampleStanding(person: PersonCard): string {
-  if (person.connection === "connected") return "Connected";
-  if (person.scoresPublic) return "Public";
-  return "Private";
+function matchingExamples(query: string): PersonCard[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...SAMPLE_FRIENDS];
+  return SAMPLE_FRIENDS.filter((person) => {
+    const company = person.company?.toLowerCase() ?? "";
+    return person.name.toLowerCase().includes(needle) || company.includes(needle);
+  });
 }
 
 type PeopleView = "overall" | FieldId;
@@ -292,6 +249,8 @@ function PeopleToolbar({
   onView,
   people,
   userMajor = "",
+  searchLabel = "Search connections",
+  placeholder = "Name on their résumé",
 }: {
   query: string;
   onQuery: (value: string) => void;
@@ -299,16 +258,18 @@ function PeopleToolbar({
   onView: (view: PeopleView) => void;
   people: readonly PersonCard[];
   userMajor?: FieldId | "";
+  searchLabel?: string;
+  placeholder?: string;
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] sm:items-end">
       <label className="block text-[0.78rem] text-olive">
-        Search connections
+        {searchLabel}
         <input
           className="mt-1.5 w-full rounded-2xl border border-bark/15 bg-cream/70 px-4 py-3 text-[0.95rem] text-ink outline-none placeholder:text-taupe focus:border-clay"
           value={query}
           onChange={(event) => onQuery(event.target.value)}
-          placeholder="Name on their résumé"
+          placeholder={placeholder}
           autoComplete="off"
         />
       </label>
@@ -483,12 +444,16 @@ function PeopleChart({
   empty,
   self = null,
   live = false,
+  sample = false,
+  seedPrestige,
 }: {
   people: readonly PersonCard[];
   view: PeopleView;
   empty: string;
   self?: PlotPoint | null;
   live?: boolean;
+  sample?: boolean;
+  seedPrestige?: Readonly<Record<string, number>>;
 }) {
   const points: PlotPoint[] = [];
   for (const person of people) {
@@ -496,7 +461,9 @@ function PeopleChart({
     if (point) points.push(point);
   }
   if (self) points.push(self);
-  const [extraPrestige, setExtraPrestige] = useState<Record<string, number>>({});
+  const [extraPrestige, setExtraPrestige] = useState<Record<string, number>>(() => ({
+    ...(seedPrestige ?? {}),
+  }));
   const missing = points
     .filter((point) => point.company?.trim() && jobPrestige(point.company, point.major, extraPrestige) == null)
     .map((point) => ({ company: point.company!.trim(), major: point.major, key: prestigeKey(point.company, point.major) }));
@@ -520,7 +487,13 @@ function PeopleChart({
 
   const eloCaption = view === "overall" ? "Elo in their major" : fieldLabel(view);
   return (
-    <FriendsPlot points={points} empty={empty} eloCaption={eloCaption} extraPrestige={extraPrestige} />
+    <FriendsPlot
+      points={points}
+      empty={empty}
+      eloCaption={eloCaption}
+      extraPrestige={extraPrestige}
+      sample={sample}
+    />
   );
 }
 
@@ -531,6 +504,7 @@ export function People() {
   const [addQuery, setAddQuery] = useState("");
   const [results, setResults] = useState<PersonCard[]>([]);
   const [lists, setLists] = useState<ConnectionLists>(emptyLists);
+  const [listsState, setListsState] = useState<"loading" | "ready" | "error">("loading");
   const [view, setView] = useState<PeopleView>("overall");
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -544,6 +518,8 @@ export function People() {
     setSearched(false);
     setConnectionQuery("");
     setAddQuery("");
+    setLists(emptyLists);
+    setListsState("loading");
   }
   const addNeedle = addQuery.trim();
   if (user && !addNeedle && (results.length > 0 || searched)) {
@@ -564,10 +540,14 @@ export function People() {
     if (!user) return;
     loadConnections()
       .then((next) => {
-        if (!cancelled) setLists(next);
+        if (cancelled) return;
+        setLists(next);
+        setListsState("ready");
       })
       .catch((caught: unknown) => {
-        if (!cancelled) setError(caught instanceof Error ? caught.message : "Could not load people.");
+        if (cancelled) return;
+        setListsState("error");
+        setError(caught instanceof Error ? caught.message : "Could not load people.");
       });
     return () => {
       cancelled = true;
@@ -634,6 +614,10 @@ export function People() {
         : "No connections with that name.";
 
   const mine = user && current ? selfPlotPoint(user, current, view) : null;
+  const showExamples = listsState === "ready" && lists.connected.length === 0;
+  const examplePeople = matchingExamples(connectionQuery);
+  const exampleListed =
+    view === "overall" ? examplePeople : examplePeople.filter((person) => majorScore(person, view));
 
   const rowProps = {
     view,
@@ -662,32 +646,47 @@ export function People() {
         their scores stay hidden. Quality scores stay private.
       </SectionHeader>
 
-      {user ? (
+      {user && listsState === "loading" ? (
+        <p className="mt-10 text-[0.9rem] text-olive">Loading people…</p>
+      ) : user ? (
         <div className="mt-10 grid gap-8">
           <PeopleToolbar
             query={connectionQuery}
             onQuery={setConnectionQuery}
             view={view}
             onView={setView}
-            people={lists.connected}
+            people={showExamples ? SAMPLE_FRIENDS : lists.connected}
             userMajor={user.discipline}
+            searchLabel={showExamples ? "Search examples" : "Search connections"}
+            placeholder={showExamples ? "Example or company" : "Name on their résumé"}
           />
+
+          {showExamples ? <ExampleNote /> : null}
 
           <PeopleChart
-            people={connected}
+            key={showExamples ? "examples" : "live"}
+            people={showExamples ? exampleListed : connected}
             view={view}
             empty={
-              lists.connected.length === 0
-                ? "Connect with someone to plot their Elo."
-                : connectionNeedle
-                  ? "No connections with that name."
-                  : `No ${majorLabel(view)} scores to plot.`
+              showExamples
+                ? connectionNeedle
+                  ? "No example with that name."
+                  : `No example with ${indefinite(majorLabel(view))} score.`
+                : lists.connected.length === 0
+                  ? "Connect with someone to plot their Elo."
+                  : connectionNeedle
+                    ? "No connections with that name."
+                    : `No ${majorLabel(view)} scores to plot.`
             }
             self={mine}
-            live
+            live={!showExamples}
+            sample={showExamples}
+            seedPrestige={showExamples ? SAMPLE_PRESTIGE : undefined}
           />
 
-          {connected.length > 0 || mine ? (
+          {showExamples ? (
+            <ExampleList people={exampleListed} view={view} />
+          ) : connected.length > 0 || mine ? (
             <ConnectionGroup
               key={`${view}:${connectionNeedle}`}
               title="Connections"
@@ -749,13 +748,44 @@ export function People() {
   );
 }
 
+function ExampleNote() {
+  return (
+    <p className="max-w-2xl text-[0.9rem] leading-relaxed text-olive">
+      <span className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+        Example data.{" "}
+      </span>
+      These profiles are stand-ins from public résumés, shown until you add a friend. They are
+      not people you know. The Elo and prestige numbers are examples, not ladder scores.
+    </p>
+  );
+}
+
+function ExampleList({ people, view }: { people: readonly PersonCard[]; view: PeopleView }) {
+  if (people.length === 0) return null;
+  return (
+    <ul className="grid gap-3">
+      {people.map((person) => (
+        <li
+          key={person.id}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream/70 px-4 py-3"
+        >
+          <div className="min-w-0">
+            <p className="text-[0.98rem] text-ink">{person.name}</p>
+            <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
+            <p className="mt-1 font-mono text-[0.78rem] text-taupe">{scoreLine(person, view)}</p>
+          </div>
+          <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">Example</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function SamplePeople() {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<PeopleView>("overall");
-  const needle = query.trim().toLowerCase();
-  const named = SAMPLE_PEOPLE.filter((person) => person.name.toLowerCase().includes(needle));
-  const people =
-    view === "overall" ? named : named.filter((person) => majorScore(person, view) != null);
+  const named = matchingExamples(query);
+  const people = view === "overall" ? named : named.filter((person) => majorScore(person, view) != null);
 
   return (
     <div className="mt-10 grid gap-8">
@@ -764,38 +794,23 @@ function SamplePeople() {
         onQuery={setQuery}
         view={view}
         onView={setView}
-        people={SAMPLE_PEOPLE}
+        people={SAMPLE_FRIENDS}
+        searchLabel="Search examples"
+        placeholder="Example or company"
       />
-
+      <ExampleNote />
       <PeopleChart
         people={people}
         view={view}
+        sample
+        seedPrestige={SAMPLE_PRESTIGE}
         empty={
           named.length > 0
-            ? `No one with ${indefinite(majorLabel(view))} score.`
-            : "No one with that name."
+            ? `No example with ${indefinite(majorLabel(view))} score.`
+            : "No example with that name."
         }
       />
-
-      {people.length === 0 ? null : (
-        <ul className="grid gap-3">
-          {people.map((person) => (
-            <li
-              key={person.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream/70 px-4 py-3"
-            >
-              <div className="min-w-0">
-                <p className="text-[0.98rem] text-ink">{person.name}</p>
-                <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
-                <p className="mt-1 font-mono text-[0.78rem] text-taupe">{scoreLine(person, view)}</p>
-              </div>
-              <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
-                {sampleStanding(person)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ExampleList people={people} view={view} />
     </div>
   );
 }

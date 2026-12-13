@@ -1,0 +1,75 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+
+Birla Institute of Technology and Science (BITS), Pilani 2021 — 2025
+Bachelor of Engineering (B.E.), Electrical and Electronics Engineering
+- CGPA: 8.93 | MCN Scholarship Recipient — awarded to top 3% of students based on academic performance
+
+Work Experience
+
+Full Stack Software Engineer, Uber Po
+- Promoted to full-time via Pre-Placement Offer (PPO) and joined the Po team, delivering
+
+production-grade full-stack features across Uber’s global platforms.
+
+- Migrated the main landing page from client-side to server-side pagination, reducing frontend data overhead and
+improving load performance for large-scale datasets. Owned and shipped an end-to-end bulk gig upload feature
+across frontend and backend APIs, reducing Product Manager’s gig creation time from 2-3 hours to under 10
+minutes, over 90% time reduction vs manual effort.
+
+- Improved code robustness and maintainability by writing comprehensive unit and integration tests, conducting
+rigorous code reviews, and driving engineering best practices across cross-functional teams.
+
+Software Engineering Intern, Uber July 2024 — December 2024
+
+- Engineered core components of a general accounting platform on the FinTech team, consolidating fragmented
+accounting functions across multiple teams into a unified, scalable system.
+
+- Designed and developed a backend API triggering a Cadence workflow to automate financial event reconciliation,
+downloading splits from Terrablob, reconciling data, and streaming to Kafka, reducing financial discrepancies by over
+90% and consolidating resolution ownership to a single team.
+
+Data Analytics Intern, Centre for Railway Information Systems June 2023 — July 2023
+
+- Cleaned and preprocessed 50,000+ records of raw railway scrap disposal data (total scrap value: Rs. 3,500—4,000
+crore), handling missing values, outliers, and duplicates, to assess rate reasonability and predict auction prices using
+statistical modeling.
+
+- Developed statistical models in Python (pandas, NumPy, scikit-learn) to evaluate disposal rates against market
+trends, material types, and production volume.
+
+Technical Skills
+
+Languages: C++, Java
+
+Frontend: React.js, HTML, CSS
+
+Backend & APIs: Node.js, FastAPI, REST APIs
+Databases: MongoDB
+
+DevOps & Tools: Git, GitHub
+
+Projects
+
+MergePilot | Python, FastAPI, React, Grog LLM API, GitHub AP] || iii 2026
+- Architected a multi-agent AI system with a 5-agent pipeline (IssueAnalyzer, CodebaseResearcher, FixDrafter,
+TestWriter, PRCreator) that autonomously resolves GitHub issues and opens pull requests — reducing resolution
+
+time from hours to seconds.
+
+- Optimized LLM token usage via semantic chunking at function/class granularity, reducing per-run token
+consumption across 20+ file formats, delivering a production-ready developer tool deployed on Vercel.
+
+- Implemented 3-tier fault tolerance (LLM retries, agent retries, exponential backoff for rate limits), ensuring
+reliable autonomous execution across the full 5-agent pipeline.
+
+GetHired | React.js, Node.js, MongoDB, Grog AP! | [i 2026
+
+- Shipped a full-stack AI-powered resume builder with 3+ professional templates, drag-and-drop reordering, and
+real-time PDF preview, reducing resume creation time, enabling users to create professional resumes in under 10
+minutes.
+
+- Designed a MongoDB + Node.js backend with RESTful APIs, implementing JWT authentication and a
+responsive React frontend; integrated Groq API for one-click bullet generation and content rewrites, cutting
+drafting time by 50%.

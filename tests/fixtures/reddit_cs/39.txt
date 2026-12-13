@@ -1,0 +1,70 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+morioh University 2021-2026
+Bachelor in engineering, majored in artificial intelligence
+=" GPA: 3.8/4.0
+
+WORK EXPERIENCE
+Samsung innovation campus internship Jul 2024 — Nov 2024
+Intern Hybrid
+
+- Collaborated and worked with a team to make an unsupervised machine learning models that analyze company’s
+time-series data leading to a 30% reduction in processing time.
+
+- Designed and deployed a Convolutional Neural Network for facial recognition and emotion classification,
+enhancing user interaction capabilities.
+
+- Fine-tuned a Recurrent Neural Network model to accurately classify user sentiment, distinguishing between
+positive and negative reviews.
+
+- Created a personalized recommendation system that suggests products to users based on their previous
+purchasing behaviour, improving user experience and sales potential.
+
+Freelancing May 2024 —June 2024
+
+Deep learning engineer Remote
+
+- Developed a deep learning model capable of detecting over 500 sign language gestures with high accuracy.
+
+- Utilized a comprehensive dataset from Google for training and validation.
+
+- Optimized the model using transfer learning with pre-trained architectures using ResNet raising the accuracy
+from the original model by 1.5%.
+
+Freelancing Feb 2024 — Mar 2024
+
+Data Scientist Remote
+
+- Implemented an advanced book summarization system leveraging Deep Learning and NLP reducing the time
+at least 10 times.
+
+- Built a pipeline to process books by:
+
+o Extracting text from books and performing token reduction for efficiency, reducing text size 15% of the
+text size.
+o Implementing LLama-based summarization models, handling large texts by processing them in
+
+parts.
+CERTIFICATIONS, SKILLS
+Programming Languages: Python.
+Libraries: ScikitLearn, Pandas, NumPy, Matplotlib, TensorFlow, PyTorch, XGBoost, SciPy.
+Machine Learning: EDA, t-SNE, A/B testing, Regression, NLP, KNN, Regression tree.
+Deep Learning: Neural Networks, CNNs, RNNs, Transfer Learning, Autoencoders.
+Visualization Tools: Seaborn, PowerBI, Matplotlib.
+Certifications: Machine Learning A-Z: Hands-On Python in Data Science, Deep Learning
+
+specialization by Andrew NG, CS231n, PyTorch for Deep Learning Bootcamp.
+
+Projects: ___
+Kidney diseases classification (CNN,Data Augmentation, PyTorch, Matplotlib ) Oct 2024 — Nov 2024
+
+- Successfully classified 4 kidney disease types from a dataset of over 500 images, achieving an accuracy
+improvement of 97% through advanced image visualization, augmentation, and editing techniques.
+
+Airline Passenger Satisfaction (K-Means, Logistic Regression, Random Forest, XG Boost) Jan 2024 — Feb 2024
+- Classified and identified satisfaction categories from the content and characteristics of over 100,000 survey
+responses.
+
+- Achieved an average test log-loss of 0.098 and an accuracy of 99.63% without overfitting the models.

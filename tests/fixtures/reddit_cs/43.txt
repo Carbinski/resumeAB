@@ -1,0 +1,76 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Experience
+Tata Consultancy Services - TCS Bangalore, Karnataka
+Product Engineer Jun 2025 — Present
+
+- Implemented backend banking business logic for loan lifecycle operations using Java, Spring Boot, and SQL,
+developing CRUD services, validations, and REST APIs for loan creation, disbursement, and repayment workflows.
+
+- Resolved 20 UAT defects and contributed to 5 user stories, performing root-cause analysis, debugging
+service-layer issues, and validating database operations to ensure release readiness.
+
+- Configured a local REST API generation setup to replace server-dependent Jenkins workflows, improving
+development speed and reducing debugging complexity (20% faster execution).
+
+- Built an automation solution using JavaScript and Selenium for loan workflow validation, reducing end-to-end
+test execution time from 5 minutes to 1 minute and accelerating defect verification.
+
+Modelon Trichy, Tamil Nadu
+Junior Automation Software Developer Jan 2024 — May 2025
+- Boosted automation suite by 83-++- Cucumber Test Scenarios using Java and Selenium, increasing test
+automation coverage by 40%.
+- Enabled parallel execution in Selenium using GitLab vertical jobs, reducing sanity test time by 80%, and automated
+the generation and merging of customized Cucumber reports within CI/CD pipelines.
+- Enhanced and maintained a JavaScript-Selenium sanity automation suite covering 8 critical workflows,
+integrated with deployment pipelines and generating Cucumber reports for release validation.
+- Orchestrated the migration of 3 development projects from Jenkins to GitLab CI/CD, streamlining pipelines,
+accelerating deployments, and improving version control integration.
+- Scripted Python utilities to automate test report using JQL and XRay APIs, cutting manual effort by 94%.
+- Engineered a 2D visualization web app in React and TypeScript for TATA Motors to interactively configure
+battery packs, reducing reliance on extensive Modelica code.
+Projects
+
+AI Tracking Platform | HTML, CSS, Python, SQL | December 2022 Github Link
+¢« Built a microservices-based AI tracking platform using Spring Boot, with services for authentication, tracking,
+analytics, and AI, ensuring modular and scalable architecture.
+- Implemented API Gateway using Spring Cloud Gateway for centralized routing, CORS handling, and
+JWT-based authentication across services.
+¢« Containerized services using Docker and Docker Compose and deployed on AWS EC2, configuring networking
+and security for reliable access.
+
+Art Gallery | React, Node, Express, MongoDB, Rest APIs | December 2024 Github Link
+- Architected an e-commerce web app for user-generated artifact sales, integrating PayPal for secure transactions.
+- Utilized libraries like MUI and Framer Motion, and deployed on AWS using Docker containers to ensure
+scalability and fault tolerance.
+
+Technical Skills
+
+Programming Languages: C++, Java, Python, JavaScript, TypeScript
+
+Backend: Spring Boot, RESTful API Design, Microservices Architecture, Node.js, Express.js
+Databases: PostgreSQL, MongoDB, SQL
+
+Frontend (Supporting): React.js, Redux, HTML, CSS
+
+DevOps & Cloud: Docker, Docker Compose, AWS (EC2), Git, GitLab CI/CD, Jenkins
+Tools & Testing: Selenium, Cucumber, API Gateway (Spring Cloud Gateway)
+
+Achievements
+
+- Represented the testing team in the DevOps Guild, improving CI/CD best practices and cross-team
+collaboration.
+
+- Featured on Innovation Day for implementing parallel Modelica model simulations using React and REST APIs.
+
+- Won the Bug Basher Award at Modelon for identifying 10 bugs in 20 minutes.
+
+- Achieved a LeetCode contest rating of 1704, reflecting strong proficiency in algorithms, data structures.
+
+- Ranked 1630 in LeetCode Weekly Contest 427 and 1228 in Contest 413.
+
+Education
+
+Indian Institute of Information Technology Tiruchirappalli Dec 2020 - June 2024
+
+B.Tech. in Computer Science and Engineering Trichy, Tamil Nadu

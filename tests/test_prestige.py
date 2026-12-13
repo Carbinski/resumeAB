@@ -18,6 +18,19 @@ def test_normalize_matches_the_chart_keys():
     assert canonical_employer("Alphabet") == "google"
     assert canonical_employer("Coke") == "coca cola"
     assert canonical_employer("NVIDIA Corporation") == "nvidia"
+    assert canonical_employer("Xopuntech India Pvt. Ltd") == "xopuntech india"
+    assert canonical_employer("BMO (Bank of Montreal)") == "bank of montreal"
+    assert canonical_employer("RxBB.io") == "rxbb"
+    assert canonical_employer("PerfectMatch.ai") == "perfectmatch"
+    assert canonical_employer("Intune AI") == "intune ai"
+    assert (
+        canonical_employer("Cognizant Technology Solutions India Put Ltd")
+        == "cognizant"
+    )
+    assert canonical_employer("Amazon Web Services (AWS)") == "amazon"
+    assert canonical_employer("Tata Consultancy Services TCS") == "tcs"
+    assert canonical_employer("GOCO (co-founder)") == "goco"
+    assert canonical_employer("Texas Instruments India") == "texas instruments"
 
 
 def test_blank_company_has_no_cache_key():

@@ -1,0 +1,71 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+
+Software Services Company — Software Engineer August 2025 — Present
+
+- Develop and maintain backend and full-stack business applications across multiple client projects, covering requirements
+analysis, technical estimation, implementation, deployment, and production support.
+
+- Contribute to production Django platforms serving approximately 5,000 daily users by designing data models, business
+rules, REST APIs, database migrations, and administration interfaces.
+
+- Reduced page load times on database-intensive features from several minutes to approximately 30 seconds through query
+profiling, SQL indexing, and ORM optimisation.
+
+- Implement scheduled processing jobs, authentication and authorisation workflows, real-time notifications via WebSockets,
+and integrations with external services.
+
+- Investigate production incidents, deliver urgent fixes, validate releases, and monitor application behaviour after deploy-
+ment.
+
+- Work directly with clients to clarify business requirements, assess technical constraints, estimate delivery effort, and
+communicate implementation trade-offs.
+
+Lear Corporation — Software Engineer Intern, Industrial Digitalisation February 2025 — July 2025
+
+- Designed and developed an internal application for operator certification, examinations, and skills evaluation across three
+roles: operators, team leaders, and managers.
+
+- Modelled end-to-end workflows for recruitment, requalification, and post-evaluation exams, including configurable scoring
+rules, evaluation statuses, and manager validation.
+
+- Implemented a custom PHP MVC backend with Microsoft SQL Server, role-based access control, operator data protection,
+and structured exam data management.
+
+- Developed dashboards for exam results, evaluation tracking, activity statistics, filtering, and PDF report generation.
+
+- Built an industrial computer vision proof of concept for manufacturing defect detection using Python, YOLO, and
+OpenCV, achieving approximately 77% precision and 75% recall.
+
+- Analysed prediction errors and model limitations, identified improvement opportunities, and created KPI dashboards for
+defect rates, production throughput, and downtime monitoring.
+
+- Developed a server-log monitoring dashboard that classified events by severity, displayed colour-coded system statuses,
+and triggered audible alerts for critical incidents.
+
+Public-Sector Digital Agency — Software Development Intern June 2024 — August 2024
+- Contributed to the redesign of a public-sector web platform.
+- Developed content-search and structured-content management features.
+
+- Collaborated with the development team in an Agile environment organised around sprints and regular progress reviews.
+
+EDUCATION
+
+Public Engineering School, Morocco 2020 — 2025 State Engineering Degree in Computer Science — Information Systems
+and Decision Support
+
+SKILLS
+
+Industrial digitalisation: Manufacturing applications, production dashboards, quality KPIs, monitoring alerting, operator
+workflows, traceability
+
+Computer vision: OpenCV, YOLO, object detection, model evaluation, precision, recall, error analysis
+Backend: Python, Django, PHP, custom MVC, REST APIs, WebSockets
+
+Data databases: PostgreSQL, MySQL, Microsoft SQL Server, data modelling, SQL optimisation, indexing
+DevOps: Docker, Linux, Git, CI/CD, incident analysis, monitoring, logging
+
+Frontend: JavaScript, HTML, CSS, React
+
+Languages: Arabic, French, English

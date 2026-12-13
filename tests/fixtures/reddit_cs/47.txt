@@ -1,0 +1,89 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Profile Summary
+
+Full Stack Developer with experience building scalable and real-time web applications using React.js, Node.js, Express.js,
+and PostgreSQL. Skilled in RESTful API development, authentication, database integration, real-time communication,
+with a strong focus on clean architecture and maintainable solutians.
+
+Technical Skills
+
+Languages = JavaScript, TypeScript
+
+Frontend - React.js, HTMLS, CSS3, Tailwind CSS, Chart.js
+Backend ~ Node.js, Express.js
+
+Real-Time : WebSocket, WebRTC
+
+Database PostgreSQL, MongoDB
+
+Tools : Git, GitHub, Postman, VS Code, Claude, Cursor
+
+Work Experience
+
+Software Engineering Intern — Lognormal Sept 2025 — Dec 2025
+
+- Contributed to the development of a Global Analytics Platform delivering data-driven analytics experiences across domains
+such as poker and soccer.
+
+- Migrated legacy HTML, CSS, and JavaScript interfaces to React.js, converting existing functionality into reusable and
+maintainable React components.
+
+- Designed and implemented responsive and reusable React components, improving user experience and increasing en-
+gagement by 15%.
+
+- Implemented React Error Boundaries to isolate UI failures and reduce user-facing crashes by 25%.
+
+- Contributed to scalable frontend feature development using modular React components and clean coding practices.
+
+Projects
+
+CodeSketch — Real-Time Collaborative Whiteboard Sept 2026
+- Developed a real-time collaborative whiteboard using React.js, TypeScript, Node.js, and Canvas API.
+- Built RESTful APIs with Node.js for backend communication and application data management.
+
+- Implemented WebSocket-based real-time communication to synchronize user interactions and canvas updates across con-
+nected clients.
+
+- Integrated WebRTC Data Channels for peer-to-peer file transfer, enabling efficient data exchange between users.
+
+- Developed reusable canvas modules supporting drawing, shape manipulation, zooming, panning, and concurrent inter-
+actions.
+
+Invoice Generator — Full Stack Web Application Dec 2024 —Mar 2025 €) GitHub
+
+- Implemented secure JWT authentication and authorization with owner-based access control.
+
+- Developed a full-stack CRUD application using Node.js, Express.js, React.js, and PostgreSQL to manage 1000+ invoices.
+
+- Designed scalable RESTful APIs for reliable frontend-backend communication and data management.
+
+- Integrated Prisma ORM for structured database access and efficient backend operations.
+
+- Built a responsive interface using React.js and Tailwind CSS for consistent cross-device user experience.
+
+Achievements
+
+Hackathon Winner — 2nd Place Feb 2025
+
+- Developed a full-stack invoice generation system with backend APIs, database integration, authentication, and invoice
+management: collaborated in a 4-person team to build the backend and frontend prototype within 48 hours, ranking 2nd
+among 50+ teams.
+
+Freelance Full Stack Developer Freelance
+
+- Delivered multiple freelance web development projects by working directly on requirements and implementing end-to-
+end solutions involving responsive frontend development, backend APIs, database integration, and application deployment
+using modern JavaScript and full-stack technologies.
+
+Education
+
+2022 — 2026
+
+CGPA: 7.13
+Certifications
+- Software Engineering Internship Certificate - Lognormal Analytics Dec 2025
+% View Certificate!
+- 100xDevs Web Development Program — Level 0-1 2024
+
+%> View Certificate

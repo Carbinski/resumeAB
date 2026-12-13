@@ -1,0 +1,77 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+Full-Stack Developer focused on React, Node.js, and TypeScript, with a strong interest in real-time and
+distributed web systems. Built applications using WebRTC, mediasoup, WebSockets, MongoDB. PostgreSQL.
+Redis, and Docker, with experience designing both frontend and backend architectures.
+
+EXPERIENCE
+Ask WebSolutions Jan. 2026 — Mar. 2026
+Full-Stack Engineer Intern Islamabad, Pakistan
+
+- Contributed to a production HRMS and IMS platform supporting 10+ user roles across a multi-level organizational
+hierarchy.
+
+- Implemented hierarchical RBAC features, including role constraints, parent-child validation, branch-level access rules,
+and unit-level data isolation.
+
+- Contributed to redesigning authorization around a resource-action permission model and collaborated on backend APIs
+for multi-branch workflows, improving access-control maintainability and scalability.
+
+PROJECTS
+Roomy - React, TypeScript, Node.js, WebSocket, mediasoup, WebRTC GitHub
+
+- Built a multi-party video conferencing app using mediasoup as a WebRTC SFU. running one worker per CPU core and
+one router per room to isolate and scale concurrent sessions.
+
+- Implemented camera, microphone, and screen-share as independent mediasoup producers per peer, using appData
+tagging to distinguish stream types on both client and server.
+
+- Handled peer disconnects and reconnection via a WebSocket retry/backoff loop, with server-side cleanup of transports,
+producers, and consumers to prevent orphaned room state.
+
+VideoTube - React, Node.js, MongoDB, Mongoose, Redis, WebSocket, Docker, Cloudinary GitHub Live
+
+- Built a full-stack video-sharing platform featuring signed Cloudinary uploads and content management, leveraging
+MongoDB aggregation pipelines to optimize feed generation, content retrieval, and scalable video discovery.
+
+- Implemented asynchronous subscriber notification fan-out for new video uploads, preventing large-channel notifications
+from blocking API response times.
+
+- Deployed a 5-service architecture (API, WebSocket, Redis, MongoDB. worker) via Docker Compose, mirroring
+production-style separation of concerns.
+
+SHUMARA : React, Redux Toolkit, Node.js, Mongoose, MongoDB, Brevo GitHub Live
+
+- Built a full-stack e-commerce platform with product catalog, authentication, persistent cart. COD checkout, order
+tracking, email verification, and responsive storefront UI.
+
+- Built an admin dashboard giving non-technical staff real-time visibility into inventory. low-stock alerts. and sales analytics
+without needing database access.
+
+- Cut redundant API calls using TanStack Query caching, improving perceived load speed across the storefront.
+
+EDUCATION
+
+Islamabad, Pakistan
+ience — CGPA: 3.70/4.0 Jan. 2023 — Jan. 2027
+
+SKILLS
+
+Languages: JavaScript, TypeScript, Python
+
+Frontend: React.js. Next.js, Redux Toolkit, TanStack Query, Tailwind CSS, Vite
+
+Backend: Node.js, Express.js, REST APIs, JWT, Prisma, Mongoose
+
+Real-Time: WebRTC, mediasoup, WebSocket
+
+Databases: MongoDB, PostgreSQL, Redis
+
+DevOps and Tools: Docker, Docker Compose, Linux, Git, GitHub, Postman, Oracle Cloud. Cloudinary
+
+ACHIEVEMENTS
+
+Ranked in the Top 5% Nationwide, 95.3 Percentile in the HEC Nationai Skill Competency Test for core Computer Science
+domains.

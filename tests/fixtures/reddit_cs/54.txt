@@ -1,0 +1,61 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFILE SUMMARY
+
+Backend and AI developer with 2 internships, skilled in Java Spring Boot, Rust, and Django with strong system
+design, DBMS, ML and OS fundamentals.
+
+EDUCATION
+
+B.Tech, Computer Science & Engineering (Al), iD 2023 — 2027
+CGPA: 7.92/10
+
+Class XII (CBSE), aD Percentage: 73.6% 2022
+Class X (ICSE), 2D Percentage: 88.4% 2020
+SKILLS
+
+Languages Java, Python, Rust, SQL
+
+Backend Spring Boot, Gradle, FastAPI, Flask, REST APIs, JWT Auth, SQLAlchemy ORM
+
+ML & AI LLM Integration (Gemini, OpenRouter), PyTorch, TensorFlow, Scikit-learn, Pandas, NumPy
+Databases PostgreSQL, MongoDB, MySQL
+
+DevOps & Tools — Git, Docker, AWS (EC2/IAM/SES/EBS), Postman, Linux, Swagger/OpenAPI, Hugging Face
+Fundamentals DSA (250+ problems), System Design (HLD/LLD), OOP, SOLID principles, ACID properties
+INTERNSHIPS
+
+Full stack developer Intern April 2026 - Present
+Tiesverse Remote, India
+
+- Redesigned the backend of Landing page using Node.js, React and PostgreSQL
+- Reduced API response time by 20% on core CRUD endpoints by eliminating N+1 queries
+- Designed end-to-end HLD and LLD for the webapp covering service integration and REST API flow.
+
+Machine Learning Intern June 2025 - July 2025
+Codec Technologies Remote, India
+
+- Achieved 96% accuracy on spam detection on 50,000+ emails.
+
+- Boosted animal classification to 94% accuracy on 10,000+ images by engineering a CNN.
+
+PROJECTS
+
+Certificate Platform Spring Boot backend with JWT auth, email OTP verification, and Student /Teacher/ Admin
+RBAC using @PreAuthorize ; built as the auth layer for a college certificate platform. [github]
+
+Ticketing API LLM-powered ticket triage backend with GPT-4o0-mini auto-classification, AI draft replies, Human-
+in-the-Loop review, and 3-tier SLA tracking achieving 80% triage reduction. [github]
+
+SQL injection Security Scanner CLI tool detecting 5+ SQL injection patterns via regex pre-checks and Gemini
+contextual scoring, with MD5-based incremental scanning across 100+ queries per run. [github]
+
+CERTIFICATIONS, LEADERSHIP & RESEARCH
+
+- Certifications: NLP with Classification (DeepLearning.AI) - Neural Networks & Deep Learning (DeepLearn-
+ing.AI) - Intro to RAG (IBM) - AWS Generative AI (AWS)
+
+- Secretary, QQuest, MIT ADT University Dec 2025 — Present
+- Data Analyst, MIT ADT Consulting Club Aug 2025 — Present
+
+- IEEE Research — Co-author, EEG-based Motor Imagery BCI Classification (2025)

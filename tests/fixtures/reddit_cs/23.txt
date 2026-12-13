@@ -1,0 +1,60 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SKILLS
+- Primary Stack (Full-Stack Web): JavaScript, TypeScript, React.js, Next.js, Node.js, Express.js, Tailwind CSS,
+Shadcn UI
+
+- Python & AI/ML Systems: Python, FastAPI, PyTorch, Scikit-learn, Graph Neural Networks, LangGraph
+- Java & Mobile Development: Java, Spring Boot, Dart, Flutter
+
+- Databases: MongoDB, PostgreSQL, MySQL, Redis
+
+- Cloud & DevOps Tools: Docker, AWS (EC2, Amplify), Cloudflare, Git/GitHub, Postman
+
+EXPERIENCE
+
+Xopuntech India Pvt. Ltd — Full Stack Developer Intern (On-Site) January 2026 — May 2026
+- Built responsive UI components across 10+ pages for core in-house modules (CRM, Admin Dashboard) using React.js
+and Tailwind CSS, ensuring consistent UX across devices.
+- Developed and integrated 10+ RESTful API endpoints using Node.js, Express.js, and Spring Boot, handling user
+authentication and CRUD operations across 2 in-house applications.
+- Collaborated in an Agile/Scrum environment — maintained code quality by reviewing 7+ PRs and validating 100% of
+API routes via Postman prior to staging deployment.
+Meliodus Software Solutions — Junior Frontend Developer (Remote, Part-Time) January 2026 — March 2026
+- Developed 10+ SEO-friendly reusable UI components (E-Commerce, Auction Platform, Delivery App) with Next.js
+and Shaden UL, establishing consistent design patterns across 4 client applications improving page consistency and
+maintainability.
+- Built RESTful APIs across 6+ endpoints for seamless frontend-backend communication and integrated Cloudflare for
+improved security and performance.
+- Implemented custom Role-Based Access Control (RBAC) middleware across API endpoints to enforce user route
+permissions
+
+PROJECTS
+
+BugScope — Codebase Bug Detection Using Graph Neural Network (MCA-Major Project)
+Frontend: Nextjs (TypeScript) | Backend: FastAPI, PyTorch, NetworkX, LangGraph, Ollama
+- Built a full Next.js web app with a dashboard visualizing repo structure as an interactive graph with bug-probability
+heatmap overlays and downloadable audit reports; integrated Razorpay for paid plans, with FastAPI and MongoDB
+powering end-to-end repo-to-report analysis.
+- Parsed GitHub repositories into ASTs and Control Flow Graphs, transforming codebases into graph-structured data for
+GNN-based module risk prediction achieving 89% PR-AUC.
+- Built a multi-agent pipeline with LangGraph, combining GNN-derived structural risk scores with LLM-based semantic
+reasoning (Ollama, Gemini, Mistral) to generate automated vulnerability reports.
+Basil N Dough — Full-Stack / Mobile Ordering Platform
+Web: React.js, MongoDB, Express.js, Node,js | Mobile: Flutter, Dart
+- Built a complete online ordering system for a local bakery — admin panel, web app, and mobile app — with Razorpay
+payment integration and inventory/order management, deployed on Amazon EC2, AWS Amplify, and Render.
+- Built and deployed a "frequently bought together" recommendation engine using association analysis on order history to
+surface cross-sell suggestions at checkout.
+ACHIEVEMENTS
+
+Smart India Hackathon (SIH) 2025 — Selected, Internal College Round
+- Built a prototype for Crowdsourced Civic Issue Reporting and Resolution System (ID: S1H25031) using Flutter, MySQL,
+and MongoDB.
+* — Selected from 15 teams at the college-level round to advance to the next stage.
+CERTIFICATIONS
+- Data Analytics with Python — NPTEL (12-week course)
+EDUCATION
+
+Girijananda Chowdhury University — Master of Computer Applications (8.14 CGPA) 2024 — 2026
+Dibrugarh University — Bachelor of Computer Applications (7.9 CGPA) 2020 — 2023

@@ -1,0 +1,56 @@
+[REDACTED]
+
+[REDACTED] | [REDACTED] | LinkedIn | GitHub
+
+## TECHNICAL SKILLS
+
+**Languages:** C/C++, Python, Java, JavaScript/TypeScript, SQL  
+**Frameworks & Libraries:** React, FastAPI, SymPy, Flask, Node.js, PyTorch  
+**Databases & Infrastructure:** PostgreSQL, SQLite, Docker  
+**Tools & Concepts:** Git, Linux, CMake, REST APIs, HTTP, USB HID, I2C, Multithreading, Software Testing, Debugging
+
+## PROJECTS
+
+**DeskOS** | RP2040, C++, USB HID, I2C, Python  
+View Project
+
+- Designed and assembled a custom USB desktop controller with 4 rotary encoders, 8 mechanical switches, and an OLED display for controlling media, system audio, and application shortcuts across multiple workflows
+- Developed USB HID firmware in C++ with interrupt-driven input handling, supporting 16 configurable keyboard and media actions with under 15ms measured input latency across 500+ input cycles
+- Implemented an I2C driver to update the OLED display in real time, rendering the active profile and current control mappings within 50ms of every profile switch and input change
+- Built a Python configuration utility that detects the active desktop application in real time and automatically switches control mappings across 6 application-specific profiles
+- Prototyped on a breadboard, then soldered a permanent build onto protoboard within a single wired enclosure
+
+**Download Manager** | Java, C++, HTTP, SQLite, CMake  
+View Project
+
+- Built a cross-platform download manager supporting concurrent segmented transfers, pause/resume, and SHA-256 checksum verification for files exceeding 10+ GB
+- Implemented a C++ networking module using concurrent HTTP range requests, dynamically resizing segments between 4-8 threads based on measured per-connection throughput and latency
+- Developed a multithreaded Java application managing download queues, priorities, and byte-offset progress in SQLite, allowing interrupted downloads to resume from their last completed segment
+- Benchmarked download speeds across 20+ network conditions, measuring throughput gains from segmented transfers against single-connection baselines and retry overhead under packet loss
+
+**Equation Workspace** | React, FastAPI, PostgreSQL, Docker, SymPy  
+View Project
+
+- Created a browser-based calculation workspace enabling users to build reusable models from linked equations, variables, constants, and units, and solve chains of 10+ dependent equations in a single operation
+- Applied SymPy to perform symbolic equation rearrangement and solving for any unknown variable, with automatic calculation-order resolution across multi-step dependency chains
+- Built a React interface supporting equation set creation, assumption adjustment, side-by-side comparison of 3 scenarios, and full traceability of final results back through their input values
+- Designed a FastAPI backend and 6-table PostgreSQL schema for equation models, variables, units, and scenario history, with Dockerized deployment and validation for incompatible units and unsolvable systems
+
+## EXPERIENCES
+
+**Mobile Klinik** — Mobile Device Repair Technician  
+Mississauga, ON  
+Feb. 2026 – Aug. 2026
+
+- Diagnosed root causes across 125+ cellular devices, systematic diagnostics on battery health, display integrity, charging systems, cameras, speakers, and connectivity to determine the optimal service path for each device
+- Restored functionality across 40+ standard device repairs, spanning battery and display replacements, charging-port servicing, and software restoration, validating each fix through post-service functional testing
+- Supported resolution of 35+ advanced cases involving board-level damage and liquid exposure, documenting diagnostic findings for senior technicians, and coordinating escalations when specialized repair was required
+
+## EDUCATION
+
+**University of Waterloo**  
+Bachelor of Applied Science in Computer Engineering  
+Waterloo, ON  
+Sept. 2026 – Apr. 2031
+
+- Relevant Coursework: ECE 150 – Fundamentals of Programming, ECE 108 – Discrete Mathematics and Logic 1, MATH 115 – Linear Algebra for Engineering, ECE 124 – Digital Circuits and Systems, ECE 140 – Linear Circuits

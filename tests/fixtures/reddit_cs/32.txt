@@ -1,0 +1,68 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Technical Skills
+Cloud (AWS): EKS, EC2, IAM, VPC, Route53, CloudFront, WAF, ALB/NLB, ECR, S3, RDS
+Infrastructure as Code & GitOps: Terraform, Helm, Argo CD, GitOps workflows via Bitbucket-managed repos
+Containers & Orchestration: Docker, Kubernetes (Deployments, StatefulSets, Services, Ingress, ConfigMaps, Se-
+crets, RBAC, Namespaces, kubectl)
+CI/CD: Jenkins (declarative pipelines, parameterized jobs, parallel stages, Groovy), pipeline-as-code
+Build & Packaging: Maven, Gradle, Apache Bigtop, RPM/DEB Packaging, Nexus Repository, standalone tarball builds
+Monitoring: Grafana, VictoriaMetrics, Prometheus Exporters, production & infrastructure monitoring dashboards
+Incident Management: Opsgenie, production alerting, root cause analysis, service restoration
+Languages, VCS & OS: Python, Bash, SQL, Groovy, Git, GitHub, Bitbucket, RHEL8, Ubuntu, Rocky Linux
+
+Experience
+Acceldata Pvt. Ltd. Nov 2025 — Jul 2026
+DevOps Engineer (Internship) May 2026 — Jul 2026
+Operated production Kubernetes workloads on Amazon EKS for ADOC (Acceldata Data Observability Cloud), managing
+Deployments, StatefulSets, Services, Ingress, ConfigMaps, Secrets, and RBAC across multiple namespaces.
+Maintained core AWS infrastructure (EC2, VPC, IAM, Route53, CloudFront, WAF, ALB/NLB, ECR, S3, RDS) powering
+ADOC's production environment, provisioning and managing resources using Terraform.
+Drove deployments and rollbacks through a GitOps workflow: Helm charts and Argo CD synced from Bitbucket-managed
+repos, keeping cluster state version-controlled and auditable.
+Troubleshot production and infrastructure issues across deployments, clusters, and services, resolving failures with
+minimal downtime.
+Triaged production incidents and alerts raised via Opsgenie, driving root cause analysis and coordinating with engineer-
+ing to restore service quickly.
+Built and maintained Grafana dashboards on VictoriaMetrics with Prometheus exporters across Amazon RDS, Kuber-
+netes clusters, and core infrastructure, tuning exporter configs as infrastructure scaled.
+Diagnosed and resolved deployment failures and cluster-level problems across production namespaces, partnering with
+engineering during rollouts to catch configuration and connectivity gaps early.
+Build & Release Engineering Intern Nov 2025 — Apr 2026
+- Migrated the ODP build pipeline from static Jenkins agents to ephemeral Kubernetes build pods; designed parameter-
+ized Jenkinsfiles with dependency-aware phased parallel execution across 40+ Apache Bigtop components.
+Built and released RPMs and DEBs for 40+ Apache big data components (Hadoop, Spark, Hive, Ranger, Kafka, Trino,
+Ozone, Ambari, Impala) across multiple ODP releases.
+Automated dependency analysis with Bash and implemented standalone tarball generation, replacing hardcoded file-
+names with version-aware glob patterns.
+Validated reproducible legacy builds for customer hotfixes; wrote Git comparison scripts across release branches to
+surface missing commits and CVE/security fixes.
+Authored end-to-end ODP release documentation on Confluence covering pipeline, build, and packaging workflows.
+Worked with Groovy, Gradle, and Maven within the Jenkins pipeline layer to keep the Bigtop-based build stack (Hadoop,
+Spark, Hive, Ranger, Kafka, Trino, Ozone, Ambari, Impala) reliable across RHEL8 and Ubuntu 20 targets.
+
+Key Projects
+
+Optimized Jenkins Pipeline with Conditional Stages & Parallel Execution Jenkins, Groovy, K8s, Bash
+
+- Engineered a parameterized Jenkinsfile with conditional stage execution driven by build flags (component selection,
+deploy gating, OS selection), skipping cleanly for deselected components.
+
+- Implemented dependency-aware phased parallel execution across 30+ components with retry logic for transient failures
+and deploy-to-Nexus gating to prevent artifact pollution.
+
+- Added per-component build reporting (status, duration, worker assignment), giving the team faster visibility into where
+and why builds failed.
+
+Jenkins Validation Dashboard Flask, SQLite, Python
+
+- Built a real-time dashboard parsing Jenkins console logs with 30s auto-refresh, side-by-side pipeline comparison, and
+per-component pass/fail tracking.
+
+- Stored historical build results in SQLite to support trend analysis and quick lookup of past pipeline runs without re-
+parsing raw Jenkins logs.
+
+Education
+
+B.Tech in Computer Science Engineering 2020 — 2024
+Shri Shankaracharya Technical Campus, Bhilai CGPA: 8.6/10

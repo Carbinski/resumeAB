@@ -1,0 +1,65 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+Java Backend Developer with 2 years of experience building and modernizing Spring Boot systems for financial-services clients,
+including a Java 17 / Spring Boot migration using Hexagonal Architecture, Kafka-based messaging, JWT/OAuth2 security, and
+Kubernetes deployment. Background also includes applying LLMs and AI agents to backend automation.
+
+TECHNICAL SKILLS
+
+Languages: Java (8/11/17), Python, JavaScript
+
+Java & Spring: Spring Boot, Spring MVC, Spring Security, Spring Cloud, Spring REST, JPA/Hibernate, JDBC, Maven
+
+Architecture & APIs: Hexagonal Architecture, Microservices, Distributed Systems, REST APIs, Kafka, Concurrency, Thread Pools, FIX
+Protocol
+
+Testing & Performance: JUnit, Mockito, JWT, OAuth2, SQL Optimization, Caching, Transaction Management, Exception Handling
+Databases: PostgreSQL, MySQL, MongoDB, Redis, Vector Databases
+
+DevOps & Cloud: Docker, Kubernetes, Jenkins, Git, GitHub Actions, CI/CD Pipelines, AWS (EC2, $3, Lambda)
+
+Practices: Agile/Scrum, OOP, Design Patterns, Data Structures & Algorithms
+
+Additional: Angular, React, Next.js; OpenAI API, LangChain, LLMs, RAG, Al Agents (applied GenAI)
+
+PROFESSIONAL EXPERIENCE
+
+Software Developer July 2024 - Present
+Accenture Pune, Maharashtra
+- Migrating a legacy enterprise application for a financial services client (Edward Jones) to a Java 17 / Spring Boot stack,
+restructuring the codebase around Hexagonal Architecture and building the corresponding Angular front end.
+- Optimized SQL queries and introduced caching as part of the Edward Jones migration, reducing average API response time
+from ~950 ms to ~280 ms (~70% improvement).
+- Secured the new Spring Boot REST APIs with JWT-based OAuth2 authentication, and wrote JUnit and Mockito unit tests across
+the service and adapter layers to validate migration correctness.
+- Used Kafka for asynchronous communication between the legacy system and migrated services, and deployed the new services
+to Kubernetes through Jenkins CI/CD pipelines.
+- Build and maintain performance testing frameworks for a banking client's equity trading platforms using Java and Spring Boot,
+simulating high-volume FIX protocol trading traffic and Python-based automation for message validation and metrics.
+
+Software Development Engineer Intern September 2023 - February 2024
+Openleaf Hybrid
+- Developed backend services for payment gateway integration using Spring Boot and the ccAvenue API, applying a
+microservices architecture to process secure financial transactions.
+- Implemented asynchronous task processing using BullMQ and Redis, with worker and queue management to support
+concurrent workloads.
+- Added ML-based anomaly detection to flag suspicious transaction patterns in real time, reducing false positives by 35%.
+
+PROJECTS
+
+SQL Al Agent (Al Database Copilot) — Spring Boot, Spring Al, OpenAI, PostgreSQL GitHub
+- Built a text-to-SQL GenAI application in Spring Boot using Spring AI and OpenAI's GPT-3.5-Turbo to convert natural-language
+queries into SQL through context-aware prompt engineering.
+- Designed a layered pipeline (query parser, SQL generator, query optimizer, execution engine) supporting multi-table joins,
+nested subqueries, aggregations, and window functions.
+
+EDUCATION
+B.Tech, Electronics & Telecommunication Engineering December 2020 - June 2024
+JSPM's Rajarshi Shahu College of Engineering Pune, Maharashtra, India
+
+ACHIEVEMENTS
+
+- Won the Ai4Hacks global hackathon with CuraVue, an Al healthcare solution using computer vision and NLP for medical
+diagnosis.

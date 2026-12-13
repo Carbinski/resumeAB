@@ -1,0 +1,78 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+Cornell University Expected May 2028
+Bachelor of Science in Computer Science | Ithaca, NY
+
+Relevant Coursework: Object-Oriented Programming and Data Structures, Mathematical Founda-
+tions of Computing, Introduction to Backend Development, Introduction to Computing: A Design and
+Development Perspective
+
+EXPERIENCE
+
+Freelance Full Stack Web Developer July 2021 — August 2022
+
+Chopstick Express, St. Petersburg, FL, [URL REDACTED]
+
+- Developed full-stack online ordering system processing $60,000+ in monthly sales ($2,000 daily)
+for the restaurant.
+
+- Integrated Stripe payment processing system with secure customer management, PCI-compliant
+data handling, and real-time transaction monitoring.
+
+- Implemented secure back-end infrastructure with Supabase PostgreSQL database.
+
+- Project concluded after successful system deployment and staff training, transitioning technical
+maintenance to third-party vendor as planned
+
+TECHNICAL PROJECTS
+
+StockLens - Stock Analysis Platform June 2025 — August 2025
+
+Technologies: Python, FastAPI, Plotly, yfinance, Pandas, HTML/CSS, JavaScript/TypeScript
+
+- Built a stock analysis web application with real-time price tracking and interactive charting
+capabilities.
+
+- Implemented dynamic price movement detection system identifying significant daily movements.
+
+- Developed clickable chart indicators with integrated news article retrieval for contextual market
+analysis.
+
+- Engineered responsive FastAPI backend serving multiple time periods with real-time data visu-
+alization using Plotly.
+
+PerfectMatch.ai - Full Stack Developer, [URL REDACTED] January 2025 — Present
+
+Cornell University
+
+- Contributing to dating website with 5,000+ active Cornell students.
+
+- Architected and deployed full-stack testimonials system with real-time MongoDB integration
+and admin approval workflow.
+
+- Built interactive data visualization platform using D3.js and ApexCharts displaying survey in-
+sights and matching statistics.
+
+Foodweb - Restaurant Supply AI App November 2024 — Present
+
+Technologies: React Native, Expo, Microsoft Azure OCR, Mistral AI, Supabase, PostgreSQL
+
+- Developing React Native iOS mobile application targeting restaurant owners for supplier price
+optimization (available on App Store).
+
+- Engineered Azure OCR and Mistral AI pipeline for receipt data extraction
+
+- Built PostgreSQL database schema using Supabase to store cross-vendor analytics.
+
+- Deployed production infrastructure using Terraform IaC managing Azure Container Apps with
+auto-scaling capabilities.
+
+- Developed comprehensive testing strategy with Jest and Testcontainers for 200+ unit tests.
+
+TECHNICAL SKILLS
+
+Languages: Java, Python, JavaScript, TypeScript, HTML/CSS, SQL
+Frameworks: React, Node.js, Flask, FastAPI, Next.js, TailwindCSS, NumPy, Matplotlib, Pandas
+Software: PostgreSQL, MongoDB, Supabase, Microsoft Azure, Git, Docker, Jest, Terraform

@@ -1,0 +1,155 @@
+"""Résumé field extraction. Corpus checks stay loose on purpose."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from resume_ab.extract import extract_resume
+from resume_ab.load import load_resumes
+from resume_ab.prestige import canonical_employer
+
+ROOT = Path(__file__).resolve().parents[1]
+CORPUS = ROOT / "tests" / "fixtures" / "reddit_cs"
+
+
+def test_a_markdown_resume_keeps_the_latest_named_employer():
+    text = """
+## EDUCATION
+**University of California, San Diego**
+M.S. Computer Science and Engineering. GPA: 4.00/4.00
+Sep. 2024 – Mar. 2026
+
+## EXPERIENCE
+**Software Development Engineer Intern – Amazon Web Services (AWS)**
+Seattle, WA
+Jun. 2022 – Sep. 2022
+
+**Graduate Student Researcher – Jacobs School of Engineering**
+San Diego, CA
+Sep. 2024 – Mar. 2026
+"""
+    fact = extract_resume(text)
+    assert fact.school == "University of California, San Diego"
+    assert fact.gpa == "4/4"
+    assert fact.company == "Jacobs School of Engineering"
+    assert fact.canonical_company == "jacobs school of engineering"
+    assert fact.prestige_id == "jacobs school of engineering|software"
+    assert fact.jobs[0].end == "2022-09"
+
+
+def test_indian_fresher_lines_and_ocr():
+    text = """
+EDUCATION
+B.Tech, Computer Science & Engineering — Raipur Institute of Technology | CGPA: 8.2/10 2023 - 2027
+
+EXPERIENCE
+DevOps Engineer Intern — Vaidsys Technologies Jan 2026 - Feb 2026
+- Built CI/CD pipelines
+
+Software Developer
+PyxisBlu Solutions Pvt. Ltd. - in-office June 2026 — present
+"""
+    fact = extract_resume(text)
+    assert fact.school == "Raipur Institute of Technology"
+    assert fact.gpa == "8.2/10"
+    assert fact.company == "PyxisBlu Solutions Pvt. Ltd"
+    assert fact.canonical_company == "pyxisblu solutions"
+    cleaned = extract_resume(
+        "EXPERIENCE\nIntern — Agentic Al Labs Jan 2024 - May 2024\n"
+    )
+    assert cleaned.company == "Agentic AI Labs"
+
+
+def test_title_then_company_and_a_present_role():
+    text = """
+EXPERIENCE
+Application Developer Intern Apr. 2026 — Present
+Food For Good Toronto, ON
+- Built a backend.
+
+Front-End Developer Apr. 2025 — Jun. 2025
+Checklick Toronto, ON
+"""
+    fact = extract_resume(text)
+    assert fact.company == "Food For Good"
+    assert fact.canonical_company == "food for good"
+    assert any(job.company == "Checklick" for job in fact.jobs)
+
+
+def test_company_before_title_and_gpa_before_the_label():
+    text = """
+Education
+Girijananda Chowdhury University — Master of Computer Applications (8.14 CGPA) 2024 — 2026
+EXPERIENCE
+Tata Consultancy Services - TCS Bangalore, Karnataka
+Product Engineer Jun 2025 — Present
+- Built APIs.
+"""
+    fact = extract_resume(text)
+    assert fact.gpa == "8.14/10"
+    assert "Girijananda" in (fact.school or "")
+    assert fact.canonical_company == "tcs"
+
+
+def test_experiences_heading_and_a_cook_title():
+    text = """
+## EXPERIENCES
+**Mobile Klinik** — Mobile Device Repair Technician
+Mississauga, ON
+Feb. 2026 – Aug. 2026
+
+## WORK EXPERIENCE
+**Jul. 2022 – Aug. 2024** — McDonald’s, Cook
+Helped with preparing meals.
+"""
+    # Two headings: the later work block is a second experience section and replaces
+    # the bucket only if we append. Both should be visible; the cook role is older.
+    fact = extract_resume(text)
+    names = {job.company for job in fact.jobs}
+    assert "Mobile Klinik" in names
+    assert fact.canonical_company == "mobile klinik"
+    mcdonalds = extract_resume(
+        "## WORK EXPERIENCE\n**Jul. 2022 – Aug. 2024** — McDonald’s, Cook\n"
+    )
+    assert mcdonalds.canonical_company == "mcdonalds"
+
+
+def test_reddit_corpus_extracts_without_crashing():
+    loaded = load_resumes(CORPUS)
+    assert len(loaded) == 58
+    companies = 0
+    schools = 0
+    gpas = 0
+    for path, document in loaded:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"https?://|www\.|github\.com/\S+", text, re.I)
+        assert not re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", text)
+        fact = extract_resume(document.text)
+        assert isinstance(fact.canonical_company, str)
+        assert fact.prestige_id is None or "|" in fact.prestige_id
+        companies += bool(fact.company)
+        schools += bool(fact.school)
+        gpas += bool(fact.gpa)
+    # Floors, not a gold file. A parser that stops reading headings falls through.
+    assert companies >= 50
+    assert schools >= 35
+    assert gpas >= 25
+
+
+def test_example_chart_companies_come_from_the_corpus():
+    source = (ROOT / "web" / "lib" / "sampleFriends.ts").read_text(encoding="utf-8")
+    assert "reddit.com" not in source
+    assert "http" not in source
+    shown = re.findall(r'company: "([^"]+)"', source)
+    assert len(shown) >= 6
+    found: set[str] = set()
+    for _path, document in load_resumes(CORPUS):
+        fact = extract_resume(document.text)
+        if fact.canonical_company:
+            found.add(fact.canonical_company)
+        for job in fact.jobs:
+            if job.company:
+                found.add(canonical_employer(job.company))
+    for company in shown:
+        assert canonical_employer(company) in found

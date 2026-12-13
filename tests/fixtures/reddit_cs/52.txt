@@ -1,0 +1,71 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+Agentic AI and Full-Stack Developer with hands-on freelance and internship experience at Reintechs and Naxasware, building and
+shipping production web and AI systems independently. Multi-time hackathon winner and creator of an open-source CLI tool with
+2,500+ PyPI downloads. Currently completing Matriculation (expected 2026) alongside a professional certification in Agentic AI
+and Cloud Engineering at GIAIC. Works across Next.js, TypeScript, the OpenAI Agents SDK, and Model Context Protocol
+(MCP).
+
+AWARDS & ACHIEVEMENTS
+
+- AI Financial Hackathon Champion — LandingAI (Dec 2025) - 2nd Place — Cloudways x DigitalOcean
+Hacktoberfest 2025
+
+- Top 10— Google Build with AI, GDG Kolachi
+
+- Agentic AI Hackathon Finalist — IBM watsonx / lablab.ai (Nov 2025)
+
+- Event Management Team Member — Microsoft Student Ambassadors (MLSA) Karachi (Apr 2026 to Present)
+
+TECHNICAL SKILLS
+
+Languages & Frontend: TypeScript, JavaScript, Python, Next.js, React.js, Tailwind CSS
+
+Backend & Data: Node.js, FastAPI, Supabase (PostgreSQL), Sanity CMS, Docker
+
+AI & Agents: OpenAI Agents SDK, Model Context Protocol (MCP), Claude Code, RAG, multi-agent orchestration
+Tools & Deployment: Git, GitHub, Vercel, GitHub Pages, Railway, FastAPI Cloud
+
+EXPERIENCE
+
+Full Stack Developer (Internship) — Naxasware - Karachi, Pakistan May 2026 — Aug 2026
+- Shipped full-stack features spanning frontend, backend, and third-party API integrations on production web applications,
+working directly with the founding team to translate product requirements into deployed code across the Next.js and
+Node.js stack.
+e@ Collaborated within the company's GitHub organization, contributing across shared repositories and coordinating pull
+requests and code reviews with the engineering team.
+Web Developer (Freelance) — Reintechs - Remote, Karachi Jul 2025 — Nov 2025
+- Architected and deployed 5—7 production client websites, including a Next.js + headless WordPress/WooCommerce
+storefront, independently owning UI, CMS, and checkout flow across 34 week delivery cycles.
+- Earned written commendation from leadership for "excellent knowledge and command in multiple areas" across
+concurrent client engagements.
+
+PROJECTS
+
+Physical AI & Humanoid Robotics Textbook — AI-Native Learning Platform
+- Built a full learning platform, not just documentation, covering embodied AI, ROS 2, digital twins, NVIDIA Isaac, and
+VLA systems.
+- Architected a 3-service system: Docusaurus frontend, FastAPI/UV RAG backend with Cohere embeddings and Qdrant,
+and an Express/Better Auth service on Neon Postgres, deployed across Vercel, GitHub Pages, and Railway.
+e@ Shipped an in-page RAG chatbot grounded in the course content for real-time student Q&A.
+AI Employee Vault — Personal AI Employee System - GIAIC Hackathon 0
+- Designed a human-in-the-loop automation system connecting an Obsidian vault to Claude Code as the execution worker.
+
+- Built Python watchers that route Gmail, WhatsApp, and filesystem items through a custom MCP server with approval-
+gated actions.
+
+Gemini Starter Agent — Open-Source CLI Tool - PyPI Package, Sep 2025
+e@ Developed and published a CLI scaffolding tool for the OpenAI Agents SDK and Gemini API.
+e@ Reached 2,500+ PyPI downloads within weeks of launch, part of a broader portfolio of 160+ public GitHub repositories.
+
+EDUCATION
+
+Agentic AI & Cloud Engineering — GIAIC (Governor's Initiative for AI & Computing) Feb 2024 — Present
+e@ Professional certification covering TypeScript, Next.js, Python, FastAPI, OpenAI Agents SDK, and MCP, shipping
+production-grade AI systems in hackathons alongside matriculation studies.
+Matriculation, AKU-EB Board — Education Trust Nasra School 2022 — 2026 (Expected)
+
+CERTIFICATIONS
+Claude 101 — Anthropic Academy - Responsive Web Design — freeCodeCamp

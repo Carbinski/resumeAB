@@ -48,11 +48,14 @@ export function FriendsPlot({
   empty,
   eloCaption,
   extraPrestige = {},
+  sample = false,
 }: {
   points: readonly PlotPoint[];
   empty: string;
   eloCaption: string;
   extraPrestige?: Readonly<Record<string, number>>;
+  /** Stand-in points. Real friends are not on this chart. */
+  sample?: boolean;
 }) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(720);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -195,7 +198,13 @@ export function FriendsPlot({
     move(point, dx, dy);
   };
 
-  const title = points.some((point) => point.self) ? "You and friends" : "Friends";
+  const title = sample
+    ? points.some((point) => point.self)
+      ? "You and example profiles"
+      : "Example profiles"
+    : points.some((point) => point.self)
+      ? "You and friends"
+      : "Friends";
   const majors = FIELD_IDS.filter((id) => placed.some((point) => point.major === id));
   const offAxis = (geometry?.blank ?? 0) + (geometry?.waiting ?? 0);
 
@@ -402,10 +411,9 @@ export function FriendsPlot({
       ) : null}
 
       <p className="mt-3 max-w-2xl text-[0.82rem] leading-relaxed text-olive">
-        Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top.
-        The axis is fitted to the scores on this chart. Color is the major. A blank
-        company stays off the scale. A company with no cached score stays off the axis
-        until it is scored. The card shows the company they typed and the prestige number.
+        {sample
+          ? "Example profiles stand in until you add a friend. Elo runs left to right. The prestige numbers are examples, not scored jobs, and a real connection replaces this chart."
+          : "Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top. The axis is fitted to the scores on this chart. Color is the major. A blank company stays off the scale. A company with no cached score stays off the axis until it is scored. The card shows the company they typed and the prestige number."}
       </p>
     </figure>
   );

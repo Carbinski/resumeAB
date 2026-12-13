@@ -1,0 +1,74 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+
+Sathyabama University, B.E. in Computer Science and Engineering | CGPA: 7.7/10 August 2022 - May 2026
+Experience
+
+Software Development Engineer Intern, Amazon — Chennai Jan 2026 - Jun 2026 7
+
+- Architected a scalable audit trail system for the Alexa Service Registry supporting 30K+ internal users and
+10K+ services, enabling attribute-level change tracking across 50+ metadata fields.
+
+- Designed data transformation workflows to process complex Neptune graph structures and generate audit deltas
+— actor information, timestamps, and old/new attribute values — improving traceability across the platform.
+
+- Built an event-driven, fault-tolerant ingestion pipeline using AWS SQS, Lambda, and DynamoDB, with batch-
+ing, retry logic, and Dead Letter Queue (DLQ) handling to keep large-scale processing resilient and operationally
+sound.
+
+- Developed test strategies and automated unit/integration test suites achieving 95-100% coverage across a
+multi-stage CI/CD pipeline, using Java, Coral Framework, and Guice Dependency Injection; partnered with
+engineers to surface audit insights in a React + TypeScript UI.
+
+Project Intern, Hcl Technologies July 2024 - Nov 2024 7
+
+- Built a real-time Auction System with concurrent bidding using a Java multi-threaded TCP server, handling
+simultaneous client connections with thread-safe shared state management.
+
+- Implemented bidirectional socket communication for live bid propagation and instant state synchronization
+across all connected clients, backed by MySQL persistence.
+
+Projects
+RateLimitX — Distributed Multi-Tenant Rate Limiter § Java - Spring Boot - Lambda - DynamoDB - SQS - CDK
+
+- Engineered 3 pluggable rate limiting algorithms (Token Bucket, Sliding Window Log, Fixed Window Counter) via
+Strategy Pattern — per-tenant algorithm selection without code modification
+
+- Achieved P99 < 15ms at 50,000 requests/minute with 99.9% enforcement accuracy using DynamoDB optimistic
+locking for distributed counter consistency across concurrent Lambda instances
+
+- Designed a multi-tenant architecture with per-tenant, per-endpoint quota isolation across FREE/PRO/ENTERPRISE
+tiers, serving thousands of tenants simultaneously
+
+- Built an event-driven analytics and telemetry pipeline (SQS + DLQ) decoupled from rate-limit decisions, with
+Circuit Breaker fail-open logic for 99.9% availability and operational visibility into system health
+
+- Deployed full infrastructure as code (AWS CDK) — 3 DynamoDB tables, Lambda (SnapStart), API Gateway, SQS,
+CloudWatch alarms — single-command reproducible deployment
+
+AI-Based Proctoring System TensorFlow - OpenCV - MediaPipe - MERN Stack
+
+- Developed AI-powered online test platform with real-time fraud detection — face recognition, eye tracking, mobile
+phone detection, tab-switch monitoring, and audio analysis using TensorFlow, OpenCV, and MediaPipe
+
+- Built scalable backend APIs with Node.js/Express.js and responsive React UI with MongoDB persistence for user
+and test data management
+
+Skills
+
+- Languages: Java (Primary), TypeScript, JavaScript, C
+
+- Backend & Distributed Systems: Spring Boot, Coral Framework, Guice, Multithreading, Socket Programming,
+REST APIs, Test Automation
+
+- Cloud & Data: AWS Lambda, API Gateway, SQS, DynamoDB, Neptune, CloudWatch, CDK, MySQL, MongoDB
+
+- Frontend: React, HTML, CSS
+
+- Core CS: Data Structures & Algorithms, Operating Systems, Computer Networks, DBMS, OOP
+
+Achievements
+
+- Competitive Programming: 500+ problems solved across LeetCode, GeeksforGeeks, and CodeChef
+- Competitions: BITS Pilani TechXellerate Semifinalist (Top 15%), Top 3% in Nokia Accelerate Her in Tech

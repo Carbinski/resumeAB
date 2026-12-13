@@ -6,10 +6,12 @@ import {
   PRESTIGE_MIN,
   bundledPrestige,
   jobPrestige,
+  canonicalEmployer,
   normalizeEmployer,
   prestigeDomain,
   prestigeKey,
 } from "../web/lib/employers.ts";
+import { SAMPLE_FRIENDS, SAMPLE_PRESTIGE } from "../web/lib/sampleFriends.ts";
 
 describe("job prestige scale", () => {
   test("the scale is the integers from 1 to 100", () => {
@@ -67,5 +69,28 @@ describe("job prestige scale", () => {
     assert.equal(normalizeEmployer("AT&T Inc."), "at and t");
     assert.equal(normalizeEmployer("Google, L.L.C."), "google");
     assert.equal(normalizeEmployer("  The Boeing Company  "), "boeing");
+    assert.equal(canonicalEmployer("Xopuntech India Pvt. Ltd."), "xopuntech india");
+    assert.equal(canonicalEmployer("BMO (Bank of Montreal)"), "bank of montreal");
+    assert.equal(canonicalEmployer("RxBB.io"), "rxbb");
+    assert.equal(canonicalEmployer("PerfectMatch.ai"), "perfectmatch");
+    assert.equal(canonicalEmployer("Intune AI"), "intune ai");
+    assert.equal(canonicalEmployer("Amazon Web Services (AWS)"), "amazon");
+    assert.equal(canonicalEmployer("Tata Consultancy Services TCS"), "tcs");
+    assert.equal(normalizeEmployer("C-DOT"), "cdot");
+  });
+
+  test("example friends are labeled and carry example prestige", () => {
+    assert.ok(SAMPLE_FRIENDS.length >= 6 && SAMPLE_FRIENDS.length <= 12);
+    for (const person of SAMPLE_FRIENDS) {
+      assert.match(person.name, /^Example · /);
+      assert.equal(person.company?.includes("http"), false);
+      assert.ok(person.company);
+      const key = prestigeKey(person.company, person.discipline);
+      assert.ok(key);
+      assert.equal(typeof SAMPLE_PRESTIGE[key], "number");
+    }
+    const blob = JSON.stringify(SAMPLE_FRIENDS);
+    assert.equal(blob.includes("reddit.com"), false);
+    assert.equal(blob.includes("@"), false);
   });
 });

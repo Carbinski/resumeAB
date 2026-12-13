@@ -1,0 +1,75 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+Degree/Certificate Institute /Board CGPA/Percentage
+B.Tech - CSE(AIML) Random College 8.85(Till 5th Sem) | 2023 - 2027
+Senior Secondary - 12th CBSE - AISSCE a
+CBSE AISCE a
+EXPERIENCE
+Software Intern June 2025 — July 2025
+Testright Nanosystems Noida, U.P.
+
+- Boosted MBRT prediction accuracy to 96+% via ML model optimization using Random Forest.
+- Reduced OTA firmware deployment time by 98+% through update pipeline optimization.
+
+- Optimized data handling pipelines, reducing report payload from 100+ MB to under 300 KB.
+- Developed backend APIs and full-stack interfaces for real-time device monitoring and reporting.
+
+PROJECTS
+
+NanoServeGPT | Python, PyTorch, Transformers, LLMs | GitHub | May 2026 — July 2026
+
+- Engineered a GPT-2 inference engine from scratch in PyTorch, implementing transformer architecture,
+multi-head attention, and achieving numerical parity with HuggingFace.
+
+- Accelerated LLM inference with KV-cache based decoding achieving 1.5x throughput gain: combined INTS
+quantization for 2x faster inference and 4x model compression.
+
+- Built a modular text generation framework with 4 decoding strategies (Greedy, Top-K, Top-P.
+Temperature) and production-ready CLI tooling.
+
+- Developed robust ML validation infrastructure with 98 automated tests for mode! correctness, weight
+loading, quantization, and inference reliability.
+
+SyncCanvas | Next.js, TypeScript, Node.js, MongoDB | GitHub | Demo Feb 2026 — June 2026
+- Architected a real-time collaborative whiteboard using REST APIs and WebSockets with Socket.JO
+room-based synchronization.
+
+- Engineered low-latency collaboration infrastructure supporting 10-15 concurrent users per room with
+3.000 cursor events/sec throughput.
+
+- Designed secure backend with 5-tier access control. Google OAuth authentication. server-side rate limiting, and
+real-time undo/redo using delta-based state updates.
+
+RedWas - Distributed in-memory cache | C++17. Multithreading. Sockets | GitHub July 2026 — Present
+
+- Built a 10,000+ LOC Redis-compatible database from scratch in C++17 featuring a custom RESP parser,
+multithreaded TCP server, and thread-safe storage engine supporting 100+ concurrent clients.
+
+- Implemented 50+ Redis commands spanning Strings, Lists, Hashes, Sets, Sorted Sets, Pub/Sub, Transactions,
+Replication, TTL, and Persistence using efficient in-memory data structures with O(1) average key access and
+optimistic concurrency control.
+
+- Designed production-grade database components including AOF/RDB persistence, background expiry,
+master-replica replication, and benchmarked the system at 120K+ ops/sec.
+
+ACHIEVEMENTS & LEADERSHIP
+
+- LeetCode Knight (1880+ max rating): solved 650+ LeetCode problems. [Profile)
+
+- JEE Mains 2023: Achieved 98.2+ percentile; top 1.8% among 1M+ candidates nationwide.
+
+- Director of Website — IEEE (2026 — Present): Leading full-stack development and maintenance of the official
+IEEE FoT website. [Live]
+
+- Placement Coordinator ~ Training and Placement Cell, College (2026 — Present):
+
+TECHNICAL SKILLS
+
+Languages: C++, Python, JavaScript, TypeScript, SQL
+
+Web Technologies: React, Next.js, Node.js. Express.js, Tailwind CSS, HTML, CSS
+Databases: MongoDB, MySQL, Redis, Docker
+
+AI/ML: PyTorch, Scikit-learn, Llamalndex, FAISS, Pandas, Numpy, Matplotlib
+Tools: Git, GitHub

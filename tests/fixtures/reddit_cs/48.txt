@@ -1,0 +1,89 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+Python backend developer and final-year MCA student who ships production-grade systems — from multi-agent RAG
+pipelines to secure, multi-tenant APIs. Placed in two national Al hackathons among 60,000+ participants, backed by 300+
+solved DSA problems. Currently seeking full-time backend developer roles.
+
+SKILLS
+
+tneaeee: Python, Java, SQL
+Backend Development: FastAPI, oma fost REST APIs, SQLAIchemy, Pydantic
+
+Frontend Development: JavaScript, React
+
+Databases: PostgreSQL, Redis, ChromaDB, Relational Databases, Vector Databases
+
+Al/ Machine Learning: Retrieval-Augmented Generation (RAG), LangChain, LLM Integration (Ollama, OpenAI, Groq)
+
+DevOps & Tools: Docker, Docker Compose, Git, GitHub, Linux, Cl/CD
+
+Core CS Fundamentals: Data Structures & Algorithms (DSA), Object-Oriented Programming (OOP), Software
+
+Development Life Cycle (SDLC)
+
+Soft Skills: Communication, Teamwork, Adaptability, Time Management
+
+EXPERIENCE
+
+Full Stack Developer Intern — SynkDot Labs Pvt. Ltd., Bengaluru, India | Jul 2025 — Oct 2025
+
+— Built and modified REST API endpoints and database schemas/queries to Support core application features, working
+across the stack alongside reusable ReactUS components.
+
+— Integrated ReactJS frontends with backend RESTful APIs, defining API contracts and resolving full-stack integration
+issues in collaboration with the engineering team.
+— Debugged and refined both frontend and backend functionality through Git-based development workflows, ensuring
+pases thee aetna at creeta TAREE
+
+— Collaborated with cross-functional team members across frontend, backend, and design to plan features, resolve
+blockers, and ship on schedule.
+
+Data Science Program — Prinston Engineering, Remote | Jan 2025 — Apr 2025
+
+Built a loan approval model using Python and Machine Learning. Cleaned and prepared data with MySQL. Improved
+
+results through feature selection and model tuning. Deployed the model on a Linux environment using a Flask REST API.
+
+PROJECTS
+
+ComplianceGPT — Multi-Agent Regulatory Intelligence System | 2026
+— Architected a Python/FastAPI backend powering a four-stage autonomous AI pipeline that ingests live regulatory
+circulars and generates client-specific advisory emails.
+— Engineered a hybrid RAG retrieval pipeline combining dense vector search, BM25, Reciprocal Rank Fusion (RRF), and
+cross-encoder reranking to improve retrieval quality and reduce hallucinations through citation-based validation.
+
+— Implemented asynchronous Playwright scrapers for five requlatory portals with SHA-256 deduplication, OCR fallback,
+and persistent ChromaDB storage to automate regulatory knowledge ingestion.
+
+RBAC-POC — Multi-Tenant Role-Based Access Control System | 2025
+
+FastAPI, PostgreSQL, SQLAIchemy, JWT Authentication, Argon2, Docker, Pydantic, Uvicorn | Solo Project
+
+— Independently designed a multi-tenant FastAPI backend (SQLAIchemy, PostgreSQL, JWT) enforcing
+—— RBAC across 3 distinct organization types (SCHOOL, UNIVERSITY, COMPANY) with full tenant
+
+- Pai 4 vadsaids REBT andeolaisleraidaadccina user management, and role assignment using FastAPI
+dependency injection and Pydantic validation.
+
+— Containerized the stack with Docker Compose (PostgreSQL 15 + Argon2 hashing), enabling one-command reproducible
+environments and secure credential storage.
+
+EDUCATION
+
+Master of Computer Applications — XXXX College of Engineering, Pune, India | 2025 — Expected 2027
+
+Bachelor of Computer Applications — xxxxss College, Bengaluru, India | 2025
+
+ACHIEVEMENTS
+
+— ET-Al Hackathon 2026 (The Economic Times) — Semi-Finalist among 54,000+ participants nationwide.
+
+— Capgemini AgentifAl Buildathon — Finalist among 8,000+ teams.
+
+— Solved 300+ problems across data structures, algorithms, and dynamic programming.
+
+LANGUAGES
+
+Spoken: English, Hindi, Marathi

@@ -1,0 +1,68 @@
+[REDACTED]
+
+[REDACTED] | [REDACTED]
+
+## EDUCATION
+
+Bachelor of Science in Computer Science  
+University  
+GPA: 3.81  
+Expected April 2027
+
+## EXPERIENCE
+
+**Platform Engineering Intern**  
+Paychex  
+Phoenix, AZ  
+August 2026 – Present
+
+- Led a 4-engineer team building an evidence-correlation platform that ranks improvement investments for 15 engineering teams, diffing 60,000+ records across 7 source systems each cycle
+- Eliminated 70% of batch-job reprocessing by developing idempotent change-data-capture ingestion on MongoDB with per-source watermark cursors and record-level delta detection
+- Cut inference 53% by isolating nondeterminism to a hash-cached narration layer, keeping ranking auditable
+- Replaced 16 hours per week of manual ROI analysis among senior stakeholders with an automated pipeline
+
+**Site Reliability Engineering Intern**  
+Cboe Global Markets  
+Overland Park, KS  
+June 2026 – August 2026
+
+- Cut 300 hours per year of engineering toil and $25K per year in costs by building self-service infrastructure automation for HFT bootstraps on bare-metal RHEL
+- Reduced bootstrap failure rate 84% by designing a reusable pre-flight readiness playbook enforcing 21 automated Ansible checks across a low-latency trading platform
+- Instrumented per-minute UDP packet drop observability across 960 hosts, isolating 5 causing 57% of drops
+
+**Web Infrastructure Engineer**  
+KCMusicStudio  
+Kansas City, MO  
+April 2025 – July 2025
+
+- Migrated a live 100+ user e-commerce platform to upgraded Apache hosting during business hours, rehearsing in production-mirrored staging for under 10 minutes downtime and zero data loss
+- Architected warm-standby disaster recovery with tested failover and restores, holding MTTR under 60 seconds
+
+**AI Research Intern**  
+Canyon Artificial Intelligence Research  
+Phoenix, AZ  
+October 2024 – April 2025
+
+- Directed a cross-functional team of 4 building an embedded computer vision system with YOLOv4 on ESP32 hardware, achieving 96% gesture recognition accuracy at 25 feet
+- Reduced memory footprint 79% by migrating the model to TFLite for hardware compatibility
+
+## PROJECTS
+
+**Distributed Lecture Transcription Pipeline** | Python, Kubernetes, Ollama  
+echobind
+
+- Built a distributed pipeline that transcribes lectures with GPU-accelerated Whisper, summarizes them with a local LLM, and files structured notes
+- Designed fault-tolerant job coordination with atomic compare-and-set claims and heartbeat-based requeueing, so workers can sleep or disconnect mid-job without losing work
+- Architected hardware-aware scheduling on a self-hosted Kubernetes cluster spanning an ARM Raspberry Pi control plane and x86 GPU nodes via labels, taints, and an NVIDIA RuntimeClass
+
+**LLM-Powered Job Ranking Pipeline** | Go, Redis, Ollama  
+linkedin-job-scout
+
+- Built a Go pipeline that pulls job postings from a third-party API, scores each 0–100 against a resume with a local LLM, and emails a ranked report on a cronjob
+- Bounded concurrency with goroutines, channels, and semaphores, plus rate limiting, retries with backoff, and a 24-hour-TTL Redis cache to avoid re-fetching postings
+
+## SKILLS
+
+**Languages:** Python, Go, SQL, Java, Bash  
+**Infrastructure and Practices:** AWS, Docker, Kubernetes, PostgreSQL, Ansible, MongoDB, Terraform, CI/CD  
+**Certifications:** AWS Solutions Architect Associate, AWS Cloud Practitioner

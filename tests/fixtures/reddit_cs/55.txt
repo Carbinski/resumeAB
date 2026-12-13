@@ -1,0 +1,62 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Sinhgad College of Engineering Pune, Maharashtra
+Bachelor of Engineering in Computer Science, Minor in Data Science Aug. 2023 — May 2027
+School of Scholars Nagpur, Maharashtra
+Higher Secondary Education 2023
+EXPERIENCE
+Mobile Application Developer Jan. 2026 — June 2026
+InvizioX Mumbai, Maharashtra
+
+- Built the InvizioX mobile app using React Native (Expo), delivering a responsive cross-platform experience
+
+- Built 7+ frontend modules, including dashboards, portfolio management, and transaction screens
+
+- Created interactive analytics dashboards with real-time portfolio updates, improving monitoring efficiency by 40%
+
+- Implemented modern mobile UI using NativeWind CSS, JavaScript, and Expo EAS, ensuring responsive layouts,
+consistent styling across Android devices, and smooth user experience through performance optimization and API
+
+integration
+Frontend Web Developer July 2025 — Sep. 2025
+EntreprenuerEdge Pune, Maharashtra
+
+- Developed responsive web interfaces using React.js, Next.js, and Tailwind CSS, improving user engagement by 35%
+- Optimized frontend performance and codebase, reducing page load times by 40%
+- Built reusable React components and integrated REST APIs for seamless user experiences
+- Delivered a production-ready MVP within 3 weeks, meeting client requirements and project deadlines.
+Full Stack Web Developer Nov. 2023 — April 2024
+E-Cell SCOE Pune, Maharashtra
+- Developed full-stack web applications for 3+ startups using React.js, Next.js, Node.js, Express.js, and Flask
+- Built responsive frontend interfaces with React.js, HTML, CSS, JS, and GSAP, increasing conversions by 30%
+- Integrated MongoDB, SQL, Firebase, and Docker to build scalable and secure applications
+- Delivered 4 product launches and 10+ feature enhancements, improving operational efficiency by 30%
+
+PROJECTS
+
+AgriGuardian: AI Crop Disease Detection | React Native, FastAPI, Python, OpenCV, TensorFlow, Supabase
+- Built an AI-powered agriculture platform using React Native, FastAPI, and Supabase for crop monitoring.
+- Developed a CNN-based disease detection pipeline using VGG16, InceptionV3, ResNet50, and OpenCV, achieving
+94% accuracy.
+- Integrated 6+ IoT sensors, weather forecasting, and support for 15 languages.
+- Implemented treatment suggestions, agro-shop recommendations, and remote crop monitoring using Gemini and
+LangChain.
+Document Intelligence Hub | Nezt.js, FastAPI, LangChain, FAISS, MySQL, Hugging Face
+- Developed an offline multimodal RAG platform supporting PDF, DOC, image, and audio retrieval.
+- Built OCR, speech-to-text, and vector search pipelines using FAISS, LangChain, Whisper, and Hugging Face.
+- Implemented citation-backed semantic search using Fast API, MySQL, and Gemma & Mistral.
+- Designed a scalable architecture for secure offline knowledge retrieval and cross-modal search.
+
+TECHNICAL SKILLS
+
+Languages: Java, C++, Python, JavaScript, SQL, HTML, CSS
+
+Frameworks & Technologies: React.js, React Native, Expo, Node.js, Next.js, Spring Boot, Tailwind CSS, Bootstrap
+AI/ML: Machine Learning, Computer Vision, LangChain, Hugging Face, Gemini, OpenAI, NumPy, Pandas,
+Scikit-Learn, Matplotlib
+
+Developer Tools: Git, GitHub, Linux, MongoDB
+
+Core CS: Data Structures & Algorithms, Object-Oriented Programming, DBMS, Operating Systems, Problem Solving,
+Data Analysis, Web Development

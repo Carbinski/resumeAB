@@ -1,0 +1,74 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION,
+Bachelor of Science, Computer Engineering May 2024
+College Name
+
+PROJECTS
+
+SATNAV Sensor Fusion, The Aerospace Corporation January 2023 — November 2023
+
+- Led the research and development of sensor fusion techniques, documenting the development process and
+rationale of design decisions
+
+- Managed the tasks and roles of team members, enforcing an agile development process by integrating Jira
+
+- Resolved orientational sensor drift by implementing a quaternion based complementary filter in Python, reducing
+the estimated margin of error to 10%
+
+- Presented sensor navigation suite during Major Design Experience Expo and received an outstanding score from
+the judges
+
+CalorieQuest April 2024 — May 2024
+
+- Designed data model structure for meals, foods, and nutrients with relational mapping
+
+- Delivered Core Data model context with search and filtering algorithms to query app database
+
+- Handled integration of third-party food database API by validating API calls, parsing JSON responses, converting
+API responses into Swift objects, and resolving API error statuses
+
+- Leda team of 3 developers, managing team responsibilities and organizing synchronization with Git integration
+
+Travel Guide Website marlintravelguide.[URL REDACTED]
+
+- Built a responsive single-page application using React Router for client-side navigation and state management to
+keep persistent survey data after route changes
+
+- Adopted a mobile-first design using Tailwind CSS classes and CSS Grid and Flexbox layouts, implementing screen
+breakpoints to ensure a user-friendly experience across different device sizes
+
+- Developed a dynamic overlay system with interactive grid components by implementing custom event handlers
+and conditional rendering logic, managing state transitions, and utilizing DOM manipulation to display the
+information of a travel location
+
+Trailblaze Calendar [URL REDACTED]
+- Building a full-stack web application using Next.js frontend and Express.js backend to deliver personalized gaming
+calendars
+
+- Designed an Express.js backend with RESTful API design to deliver event and game data to the frontend
+
+- Maintained scalable database architecture using Drizzle ORM and Neon PostgreSQL, creating type-safe relational
+data modeling to manage the relationships between games, events, and categories
+
+- Implemented authentication system using Clerk to manage user registration, login flow, and session management
+
+WORK EXPERIENCE
+
+Stocking 1 TA, Walmart Inc. June 2022 — Present
+- Coordinated with a team to ensure all responsibilities are completed on time
+
+- Coached new team members in scanning backroom inventory and maintaining proper labels
+
+- Improved overstock verification scores by ensuring on hand values are correct before printing labels
+
+- Provided customer assistance and resolved product location inquiries
+
+SKILLS
+
+Languages: JavaScript, TypeScript, C, C++, Swift, C#, SQL, HTML, CSS
+Frameworks: — React, TailwindCSS, Express.js, Next.js, .NET Core, ASP.NET
+Database: PostgreSQL, Drizzle ORM, Neon PostgreSQL
+
+Technologies: Git, Docker, Vercel, Turbopack, Vite
+Other: API design, relational database design, unit, integration & E2E testing, data structures & algorithms
