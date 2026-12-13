@@ -1,0 +1,95 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+Full-stack software engineer with production experience at OnmmiMarketX building CI/CD pipelines, test infrastructure,
+
+and real-time WebSocket systems in Go and Python. Independently shipped CodeHive — a real-time collaborative
+
+coding platform (Node.js, Socket.io, React, MySQL, PostgreSQL) — end to end from architecture through deployment.
+
+Comfortable across the full stack; strongest in backend systems, REST API design, and automated testing (pytest,
+
+httptest).
+
+TECHNOLOGIES
+
+Languages: JavaScript, Python, Go (Golang)
+
+Frontend: React, Next.js, Tailwind CSS
+
+Backend & APIs: Node.js, Express.js, FastAPI, Django, REST APIs, WebSockets, Socket .io
+
+Testing & CI/CD: pytest, httptest, CI/CD pipelines, Makefile
+
+Databases & Tools: MySQL, PostgreSQL, Git, GitHub, Postman, Vercel, Railway
+
+EXPERIENCE
+
+OmniMarketX (OMX) — Junior Backend Engineer May 2026 — August 2026
+
+Remote — Stack: Go - Python - pytest - httptest - WebSockets - Makefile - CI/CD
+
+- Built a CI/CD pipeline triggered on GitHub pull requests to automate test runs and enforce passing tests before code
+is merged, eliminating untested code reaching main.
+
+- Wrote end-to-end test suites across all backend modules using pytest (Python) and Go’s httptest package, covering
+edge cases, payload validation, and error handling.
+
+- Integrated test suites into a Makefile workflow (make test) enabling consistent one-command test execution across the
+entire codebase.
+
+- Implemented WebSocket event listeners for market resolution events on a social prediction market platform, updating
+client state in real time when outcomes were finalised.
+
+PROJECTS
+
+CodeHive — Real-Time Collaborative Coding & Duel Platform May 2025 — Present
+
+Personal Project — Live Demo - GitHub — Stack: Node.js - Express.js - Socket.io - React - MySQL - PostgreSQL
+
+- Designed a session-based room architecture where each coding session maintains fully isolated server-side state,
+preventing data leakage across concurrent users.
+
+- Diagnosed and fixed a race condition in the Socket.io broadcast layer — simultaneous keystrokes from multiple clients
+arriving out of order corrupted shared state; resolved by serialising server-side event dispatch, eliminating conflicts
+across 3+ concurrent user sessions.
+
+- Built CodeHive Tourna — a 1v1 duel tournament system from scratch in 2 weeks; launched on Unstop with 40
+registrations from cold with no existing audience.
+
+- Deployed across Vercel and Railway with environment-scoped configuration keeping local and production environments
+cleanly separated without code changes.
+
+Error Explainer API — Developer Tool March 2026 — April 2026
+
+Personal Project — GitHub Repository — Stack: Node.js - Express.js - MySQL - Postman
+
+- Built a REST API accepting raw programming error strings and returning structured JSON explanations
+type, root cause, and fix suggestion — consistently formatted across 6 error categories.
+
+error
+
+- Instrumented a MySQL request log capturing error category, timestamp, and input hash per request, enabling
+frequency analysis to prioritise which error types to expand coverage for.
+
+IPL Player Selection System — RR Hackathon November 2025
+
+Hackathon (Rajasthan Royals) — GitHub — Stack: Python - pandas - NumPy - scikit-learn
+
+- Built a constraint-based selection pipeline over a real IPL franchise dataset
+weighted scoring by role, and output an optimal XI within a hard budget cap.
+
+normalised player stats, applied
+
+- Separated ingestion, feature engineering, scoring, and output into discrete pipeline stages with JSON-configurable
+constraints, making role weights and budget adjustable without touching core logic.
+
+EDUCATION
+
+Bachelor of Engineering (B.E.) in Artificial Intelligence & Data Science Graduated 2026
+Dr. D.Y Patil Institute of Technology — CGPA: 7.64
+
+Diploma in Computer Engineering 2020 — 2023
+
+Vishweshwaraya Abhiyantriki Padvika Mahavidyalay — Aggregate: 85.77

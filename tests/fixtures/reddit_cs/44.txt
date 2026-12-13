@@ -1,0 +1,74 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+WORK EXPERIENCE
+
+Infor, Hyderabad Oct 2024 — Present
+Associate Software Engineer
+
+— Enterprise Application Development: Delivered payroll and workflow enhancements in a Java/JSP-based HCM platform,
+enabling Canadian Federal and Provincial tax processing and improving transaction access for 1,000+ enterprise users.
+
+- Security & Authorization: Designed secure conditional deep-linking with role-based authorization and transaction-state
+validation across 5+ workflow modules, eliminating unauthorized-access scenarios flagged during UAT.
+
+- System Integration & Data Validation: Integrated application logic with IBM i-backed payroll systems using SQL
+validations, supporting 10+ payroll fields across Federal, Provincial, and Quebec tax rules with zero post-release data issues.
+
+- Secure SDLC & DevSecOps: Resolved 50+ OWASP-aligned security findings from HCL AppScan Cloud and contributed to
+CI/CD pipelines through SBOM generation and API-based validation reporting.
+
+- Quality Engineering & Testing: Supported enterprise QA cycles through defect triage, regression testing, root-cause analysis,
+and Python-based validation scripts.
+
+BuzzClan, Mohali March 2024 — July 2024
+
+Associate IT Trainee
+
+— Backend Development: Worked on FastAPI modules for an internal HR & backoffice document management system,
+implementing 12+ REST endpoints for record CRUD, workflow state updates, and SQL-based queries over a PostgreSQL
+backend.
+
+- Al-Assisted Automation: Automated document field extraction and tagging with a Python LLM API pipeline, reducing
+manual data-entry effort by 40% across the document intake workflow.
+
+- Quality Engineering: Executed functional and regression QA testing across 150+ test cases using Git-based workflows,
+documenting defects and verifying fixes ahead of client releases.
+
+TECHNICAL SKILLS
+
+Languages: Python, Java, C++, SQL
+Frameworks/Tools: FastAPI, Docker, PostgreSQL, SQLite, AS400, CI/CD, GCP, Linux, Git, REST APIs, WebSocket
+ML: XGBoost, Scikit-learn, Pandas, NumPy
+
+PROJECTS
+
+AI Trader - Real Time Algo Trading System June 2026
+Python, FastAPI, XGBoost, DhanHQ API, WebSocket, SQLite, Pandas, NumPy, APScheduler, GCP
+
+— Built an event-driven algorithmic trading platform using Python, FastAPI, DhanHQ APIs, and WebSockets for live market
+data, real-time ML inference, trade execution, and centralized risk management across 250+ NSE stocks.
+
+— Developed an end-to-end machine learning pipeline with 56 features, XGBoost, probability calibration, and walk-forward
+validation on 610K+ OHLCV samples, backing a shared live and backtesting engine.
+
+— Engineered a production backend with async scheduling, broker REST/WebSocket integrations, automated model retraining,
+persistent SQLite state, and heartbeat-based recovery on a GCP e2-medium instance.
+
+SystemLens — Infrastructure Monitoring Platform May 2026
+Python, FastAPI, PostgreSQL, Docker, WebSocket, Grafana, psutil
+
+— Designed a distributed infrastructure monitoring platform using Python, FastAPI, PostgreSQL, and Docker to collect 10+
+system metrics across multiple hosts with real-time WebSocket streaming, batch processing, and retry mechanisms.
+
+- Created Grafana dashboards and an alerting engine with configurable thresholds, anomaly detection, and historical trend
+analysis for faster incident detection.
+
+EDUCATION
+Chandigarh University Aug 2020 - May 2024
+B.E. Computer Science and Engineering — CGPA: 8.18 Mohali, Punjab
+
+CERTIFICATIONS & ACHIEVEMENTS
+
+— Prompt Engineering for Everyone IBM Skills Network
+— Spot Award Q4 2025 — Infor, Hyderabad Dec 2025
+- 3rd Prize Winner — SPECATHON National Hackathon Sep 2023

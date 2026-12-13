@@ -1,0 +1,61 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+TECHNICAL SKILLS
+
+Programming Languages: Python, Javascript, C++, SQL
+Al Technologies: LangChain, RAG, Scikit-Learn, PyTorch
+Libraries & Tools: TypeScript, React.js, Express.js, MongoDB, Node.js, FastAPI, Socket.lO, JWT, Git, Docker
+
+EXPERIENCE
+Qyupe Software Pvt. Ltd. Jan 2026 — Feb 2026
+User Story Engineer - eazyPetition JavaScript, Vue.js, Python
+
+- Engineered an end-to-end Form I-539 module by mapping complex USCIS application structures into dynamic user forms,
+accelerating the visa filing process.
+
+- Built an OCR module to parse uploaded documents, dynamically mapping extracted text into matching form fields
+- Collaborated with engineers to isolate, reproduce, and patch 50+ UI bugs and data-flow logical errors across the platform.
+
+Rash Technologies Feb 2025 - Mar 2025
+Web Developer Intern TypeScript, Node.js, Express.js
+- Developed modular RESTful backend APIs using Express.js to keep the codebase organized and scalable.
+
+- Built and maintained APIs to support core application features and integrated with frontend.
+- Modeled Schemas and collections with MongoDB and integrated them with data pipelines to the backend.
+
+PROJECTS
+
+Apr 2026 — Present
+E-Commerce Web Application MERN Stack, Typescript
+- Built a RESTful backend using Node.js, Express.js, and TypeScript with strong typing across routes and services.
+
+- Implemented secure authentication and authorization using JWT and role-based access control.
+- Designed MongoDB schemas with TypeScript interfaces and integrated APIs with a React and TypeScript frontend
+
+Oct 2025 — Dec 2025
+URL Shortener & Analytics Platform MERN Stack, Tailwind CSS
+- Built a full-stack URL shortening platform allowing users to create short links with custom aliases and configurable expiry dates.
+
+- Designed backend APIs using Node.js, Express.js, and MongoDB to manage link creation,redirection, and persistence.
+
+- Added authentication-based access to enable users to manage, share, and analyze their shortened links through a personalized
+dashboard.
+
+EDUCATION
+
+3
+
+B.Tech. in Information Technology Aug 2022 — May 2026
+
+CERTIFICATIONS
+
+- CCNAV7 : Introduction to Networks Certificate
+
+- CCNAVv7 : Switching, Routing and Wireless Essentials Certificate
+
+ACHIEVEMENTS
+
+- Placed 3rd in Hackathon organised by LENSCorp in,
+
+- President Led 50+ members to organise and manage music performances and conducted 10+
+professional gigs over Delhi NCR.

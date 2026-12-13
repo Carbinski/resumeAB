@@ -1,0 +1,62 @@
+[REDACTED]
+
+[REDACTED]
+
+## EDUCATION
+
+**University of Wisconsin – Madison**  
+Sept. 2022 – May 2026
+
+B.S. Computer Science | B.S. Electrical Engineering: Machine Learning & Data Science
+
+## PROJECTS
+
+**Distributed Data Analysis Platform** — Python, Apache Spark, Docker, HDFS
+
+- Deployed a multi-container Spark cluster using Docker with HDFS for distributed storage, processing 10,000+ competitive programming problems and solutions
+- Queried data using all three Spark APIs (RDD, DataFrame, Spark SQL) and optimized performance via bucketing and caching, eliminating shuffle operations in aggregation queries
+- Integrated Google Gemini AI via Vertex AI to build a natural language interface converting English questions into executable Spark SQL queries
+- Trained a decision tree regression model using Spark MLlib to predict problem difficulty ratings, analyzing overfitting behavior across varying tree depths
+
+**Patient Record Management System** — Java
+
+- Engineered a Java CLI application simulating a hospital records system with full CRUD functionality, supporting O(1) patient lookup via HashMap and case-insensitive partial name search
+- Designed a file I/O persistence layer using BufferedReader/BufferedWriter to maintain data across sessions
+- Enforced separation of concerns across three classes: Patient (data model), PatientDatabase (business logic), PatientRecord (UI)
+
+**Custom Memory Allocator** — C
+
+- Implemented a low-level memory allocator using free list data structures to manage dynamic heap allocation and deallocation, debugging memory corruption and fragmentation issues with GDB
+
+**Bayesian Language Identification Program** — Python
+
+- Implemented a Naive Bayes text classifier to distinguish English from Spanish input, computing multinomial probabilities from labeled training datasets with optimized file parsing for efficient corpus ingestion
+
+**Automated CI/CD Deployment Pipeline** — Bash, GitHub Actions, AWS
+
+- Built an automated deployment pipeline that builds and deploys a React app to AWS S3 on every push to main using GitHub Actions, reducing manual deployment to zero steps
+- Configured an IAM user with least-privilege S3 permissions and stored AWS credentials as encrypted GitHub repository secrets
+
+## EXPERIENCE
+
+**Accessibility Specialist – [REDACTED]**  
+Madison, WI  
+May 2024 – May 2026
+
+- Converted handwritten lecture notes and complex mathematical content into structured LaTeX documents for 10+ courses per semester
+- Remediated PDFs in Adobe Acrobat Pro to meet WCAG 2.0/2.1 AA accessibility standards, applying tagging, reading order, and alt-text corrections
+
+## LEADERSHIP & ACTIVITIES
+
+**Uganda Subteam Member – Engineering Without Borders, UW-Madison**  
+Sept. 2022 – May 2026
+
+- Drew up electrical schematics for wiring a school under construction in a Ugandan village, coordinating with the design subteam on load requirements and layout
+- Designed water collection troughs as part of the project’s infrastructure planning
+- Contributed to fundraising efforts supporting the project’s construction budget
+
+## SKILLS
+
+**Programming:** Java, Python, JavaScript, React, C, Bash, MATLAB, SystemVerilog, x86 Assembly  
+**DevOps & Cloud:** AWS (S3, IAM), GitHub Actions, Docker, Apache Spark, HDFS, CI/CD Pipelines, Linux (Ubuntu/WSL), SQL  
+**Languages:** English (Native), Japanese (Intermediate), German (Elementary)

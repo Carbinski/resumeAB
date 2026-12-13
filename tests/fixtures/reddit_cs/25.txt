@@ -1,0 +1,80 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL SUMMARY
+
+Backend-focused engineer who builds from first principles. Sole author of AuthX, a self-hosted identity server built on DDD and
+hexagonal architecture. Backend lead on the SIH 2025 winning civic platform. Completed an Ashok Leyland backend internship, where
+the developed service is currently under pre-deployment enterprise review.
+
+TECHNICAL SKILLS
+
+Languages & Backend: Java (Core, OOP), Spring Boot, Spring MVC, Spring Data JPA, Spring Security, WebSocket
+Security & Databases: JWT (HMAC-SHA256), OAuth2, OIDC, RBAC, PostgreSQL, PostGIS, MySQL, Redis (caching, rate limiting, OTP TTL)
+Infrastructure & Tools: Docker, Docker Compose, nginx (reverse proxy), Git, Maven, Flyway, Postman, Swagger/OpenAPI, Bucket4j
+
+Architecture & Design: DDD, Hexagonal Architecture, AOP, REST API Design, Microservice Patterns including Service Discovery, Circuit
+Breaker and API Gateway
+
+EXPERIENCE
+
+Backend Engineering Intern — Ashok Leyland Dec 2025 — Feb 2026
+
+Vehicle Tyre Fitment Validation Service | Spring Boot - PostgreSQL : Redis
+
+- Solely owned the backend for an internal tyre fitment validation service, currently in pre-deployment review for production rollout
+across enterprise workflows.
+
+- Designed a two-stage validation engine: ISO tyre spec parsing via regex + manufacturer brand approval against DB master data; zero
+hardcoded business assumptions.
+
+- Modelled a normalized PostgreSQL schema (8 entities); integrated Redis caching to eliminate redundant DB validation lookups.
+
+PROJECTS
+
+AuthX — Self-Hosted Identity Server (Link 7)
+
+Spring Boot : Spring Security - JWT (HMAC-SHA256) - OAuth2 - OIDC - Redis - PostgreSQL - Docker - nginx
+
+- Designed using DDD and hexagonal architecture with a pure Java domain layer, four bounded contexts, and ports/adapters isolating
+domain logic from infrastructure concerns.
+
+- Implemented OAuth2 (GitHub) and OIDC (Google) federated login with account linking and conflict-resolution flows. Purpose-scoped
+JWT types with substitution-attack prevention and secure refresh token rotation.
+
+- Distributed rate limiting via Bucket4j with multi-bandwidth policies and Cloudflare Turnstile human verification, both enforced
+declaratively through Spring AOP. Containerized with Docker Compose, nginx reverse proxy, and Flyway migrations.
+
+- Published open source with a full Postman collection and end-to-end flow documentation covering every authentication flow.
+
+Civic Complaint Management System — SIH 2025 Winner
+
+Spring Boot : PostgreSQL + PostGIS - AWS S3 - WebSocket « Lucene - JWT - Django ML Microservice
+
+- Primary backend owner across a 6-member team — delivered 30+ REST APIs covering complaint lifecycle, 5 user roles, and NGO
+participation workflows; presented live at SIH 2025 national finals.
+
+- Built geospatial complaint clustering (PostGIS + Nominatim/OSM), Lucene-based duplicate detection, and proximity-based auto-
+severity scoring against critical infrastructure (hospitals, schools).
+
+- Architected multi-actor NGO workflow with real-time WebSocket notifications and ML microservice integration for image privacy
+masking and department routing.
+
+d76-spring-boot-starter-exception — Open Source (Link 7)
+Java 21 - Spring Boot 3 - Maven - JitPack
+
+- Published a zero-configuration Spring Boot starter for structured global exception handling. 3-module architecture keeps the core
+free of Spring Web dependencies, usable in any Java context.
+
+- Designed a customizer pattern allowing consumers to extend error responses with additional fields via registered beans, without
+modifying the library. Back-off auto-configuration steps aside if the consumer defines their own handler.
+
+ACHIEVEMENTS
+
+- Winner — Smart India Hackathon 2025 (National): Civic Complaint Management System
+- ISRO Grand Finalist — SIH 2024: Lunar PSR Image Denoising; 1st Prize SVCE Research Day 2025
+
+- Bright Budding Engineer = Alumni Association 2025
+EDUCATION
+aaa mm “0 e®Engineering, Chennai Expected June 2027
+
+final year, B. Tech Information Technology | CGPA: 8.98

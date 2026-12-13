@@ -18,7 +18,11 @@ export const EMPLOYER_ALIASES = [
   { from: "att", to: "at and t" },
   { from: "aws", to: "amazon" },
   { from: "bae", to: "bae systems" },
+  { from: "best buy canada", to: "best buy" },
+  { from: "bmo", to: "bank of montreal" },
   { from: "bofa", to: "bank of america" },
+  { from: "cognizant technology solutions", to: "cognizant" },
+  { from: "cognizant technology solutions india", to: "cognizant" },
   { from: "boston consulting group", to: "bcg" },
   { from: "coke", to: "coca cola" },
   { from: "collins aerospace", to: "rtx" },
@@ -32,9 +36,11 @@ export const EMPLOYER_ALIASES = [
   { from: "gm", to: "general motors" },
   { from: "goldman", to: "goldman sachs" },
   { from: "goldman sachs group", to: "goldman sachs" },
+  { from: "hcl technologies", to: "hcl" },
   { from: "google deepmind", to: "deepmind" },
   { from: "hp", to: "hewlett packard" },
   { from: "hpe", to: "hewlett packard enterprise" },
+  { from: "infosys springboard", to: "infosys" },
   { from: "instagram", to: "meta" },
   { from: "j and j", to: "johnson and johnson" },
   { from: "johnson johnson", to: "johnson and johnson" },
@@ -69,6 +75,8 @@ export const EMPLOYER_ALIASES = [
   { from: "space x", to: "spacex" },
   { from: "square", to: "block" },
   { from: "swri", to: "southwest research institute" },
+  { from: "tata consultancy services", to: "tcs" },
+  { from: "texas instruments india", to: "texas instruments" },
   { from: "thermo fisher scientific", to: "thermo fisher" },
   { from: "ti", to: "texas instruments" },
   { from: "united health", to: "unitedhealth" },
@@ -95,6 +103,8 @@ const LEGAL_SUFFIXES = new Set([
   "pc",
   "plc",
   "pllc",
+  "private",
+  "pvt",
   "sa",
 ]);
 
@@ -102,15 +112,41 @@ const ALIASES = new Map<string, string>(EMPLOYER_ALIASES.map((alias) => [alias.f
 
 const BUNDLED = JOB_PRESTIGE;
 
+const ROLE_NOTES = new Set([
+  "co founder",
+  "cofounder",
+  "founder",
+  "hybrid",
+  "in office",
+  "intern",
+  "internship",
+  "on site",
+  "onsite",
+  "remote",
+]);
+
 /** Lowercase, drop punctuation and a trailing legal suffix. */
 export function normalizeEmployer(value: string): string {
-  const lowered = value.trim().toLowerCase().replace(/&/g, " and ").replace(/['’`]/g, "");
+  const stripped = value
+    .trim()
+    .replace(/(?<=\w)\.(?:io|ai|com|app|dev)\b/gi, "")
+    .replace(/\b([a-z])-([a-z]{2,})\b/gi, "$1$2");
+  let lowered = stripped.toLowerCase().replace(/&/g, " and ").replace(/['’`]/g, "");
+  lowered = lowered.replace(/\bput(?=\s+(?:ltd|limited)\b)/g, "pvt");
   const words = lowered
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean);
   while (words[0] === "the") words.shift();
+  if (words.length >= 3) {
+    const initials = words
+      .slice(0, -1)
+      .map((word) => word[0])
+      .join("");
+    const last = words[words.length - 1] ?? "";
+    if (last === initials && last.length >= 2 && last.length <= 6) words.pop();
+  }
   stripLegalTail(words);
   return words.join(" ");
 }
@@ -146,9 +182,37 @@ function stripLegalTail(words: string[]): void {
   }
 }
 
+function noteKind(note: string): "role" | "acronym" | "phrase" {
+  if (ROLE_NOTES.has(normalizeEmployer(note))) return "role";
+  if (/^[A-Za-z]{1,6}$/.test(note.trim())) return "acronym";
+  return "phrase";
+}
+
+/** Canonical chart key. Parenthetical roles and unused acronyms drop off. */
 export function canonicalEmployer(company: string | null | undefined): string {
-  const key = normalizeEmployer(company ?? "");
-  if (!key) return "";
+  const raw = (company ?? "").trim();
+  if (!raw) return "";
+  const notes = [...raw.matchAll(/\(([^)]*)\)/g)].map((match) => match[1] ?? "");
+  const main = raw.replace(/\([^)]*\)/g, " ");
+  const phrases: string[] = [];
+  for (const note of notes) {
+    const kind = noteKind(note);
+    if (kind === "role") continue;
+    if (kind === "acronym") {
+      const alias = ALIASES.get(normalizeEmployer(note));
+      if (alias) return alias;
+      continue;
+    }
+    phrases.push(note);
+  }
+  const mainKey = normalizeEmployer(main);
+  if (ALIASES.has(mainKey)) return ALIASES.get(mainKey) ?? mainKey;
+  if (phrases.length === 1 && /^[A-Za-z]{2,5}$/.test(main.trim())) {
+    const phrase = normalizeEmployer(phrases[0] ?? "");
+    if (phrase) return ALIASES.get(phrase) ?? phrase;
+  }
+  if (mainKey) return ALIASES.get(mainKey) ?? mainKey;
+  const key = normalizeEmployer(raw);
   return ALIASES.get(key) ?? key;
 }
 

@@ -1,0 +1,81 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Technical Skills
+
+Languages JavaScript, C++, SQL, Bash/PowerShell, Python
+
+Al / Backend Engineering LangChain, LangGraph, Retrieval-Augmented Generation (RAG), OpenAI API, FastAPI
+
+Cloud & DevOps AWS (EC2, $3, IAM, CloudWatch, SageMaker), Amazon Q, Docker, Git, NGINX, Linux, Postman
+
+Data & Monitoring Chroma (vector DB), Prometheus, Grafana
+
+Security & Compliance OWASP Top 10, Burp Suite, API Security, WAF, ISO 27001, PCI-DSS fundamentals, DPDPA awareness
+
+Experience
+
+BluePMS Software Solutions Pvt. Ltd. | Bengaluru Dec 2025 - Jan 2026
+Software Developer Intern (Web & Backend)
+
+- Debugged and rewrote SQL stored procedures powering core reservation workflows in a live, cloud-hosted hotel management system, resolving
+data integrity issues surfaced across production logs.
+
+- Shipped backend API changes faster by writing test coverage for production endpoints and driving Git-based code reviews alongside the engineering
+team.
+C-DOT (Centre for Development of Telematics), Govt. of India | Bengaluru Jun 2025 - Jul 2025
+Security Engineering Intern (AppSec & DevSecOps)
+@ = Architected a Dockerized WAF security testbed — NGINX + OpenAppSec (ML-based WAF) in front of a deliberately vulnerable Flask/SQLite app —
+and built a curl/Puppeteer attack suite covering 10+ vectors (SQLi, XSS, Slowloris, Base64/URL-encoded payloads, CRLF header injection, credential
+stuffing).
+
+- Benchmarked OpenAppSec's 3-phase contextual ML detection pipeline against each attack: 5 of 7 advanced techniques were blocked, and 2
+concrete detection gaps (CRLF header injection, credential stuffing) were identified and documented for remediation.
+
+- Diagnosed and fixed a false-positive bug that blocked legitimate CAPTCHA traffic by tuning WAF parameter exceptions, then authored a 38-page
+report benchmarking the stack against F5, Cloudflare, and AWS WAF and proposing a 6-layer production architecture — (Report)
+Projects
+
+SeekPoint — Al Research Assistant — Node.js, Express, LangChain, LangGraph, Chroma, OpenAI API GitHub | Live Demo
+
+- Shipped a self-correcting AI research assistant that answers questions across PDFs, YouTube transcripts, and subtitles, built as a 7-stage RAG pipeline
+(ingest > retrieve > rerank — self-evaluate) orchestrated with LangChain and LangGraph.
+
+@ = Achieved this with HyDE retrieval and LLM reranking for precision, plus a CRAG-style retry loop, implemented as a LangGraph state machine with
+conditional edges, that automatically re-queries on low-confidence answers instead of returning unverified output.
+
+- Engineered a tag-classification layer scoring content across 5 categories (funny, insightful, controversial, emotional, informative), backed by Chroma
+vector search with metadata filtering — a pattern transferable to flagging anomalous events or triaging documents in an automated workflow.
+
+- Differentiated from tools like Google NotebookLM, which can't ingest raw YouTube transcript/caption files as a source — SeekPoint parses and
+indexes them directly, letting users query video content the same way as PDFs.
+VaaniRekha — Al Voice Fraud Detection API — Python, FastAPI, wav2vec2, Sarvam Al, Docker GitHub | Demo
+GUVI x HCL Buildathon, India Al Impact Summit 2026
+
+- Built and shipped a fraud-detection API achieving sub-6-second latency across 9+ Indian languages, flagging deepfake voices and fraud-intent
+keywords (OTP, Aadhaar, PAN, CVV) with tiered (HIGH/MEDIUM/LOW) risk scoring.
+
+@ = Achieved this by combining Sarvam AI and wav2vec2 inside a FastAPI microservice, then Dockerized it and deployed on Railway with health checks,
+structured logging, API rate limiting, and Postman monitors to track uptime and latency in production.
+Phishing Detector — ML-Based Security Platform — Python, FastAPI, Machine Learning, Chrome Extension GitHub | Chrome Store
+
+- Achieved 96% accuracy detecting phishing across 400k+ URLs, shipping the platform live on the Chrome Web Store after passing Google's manifest
+and security compliance review.
+
+@ = Built this with a dual-model Machine Learning architecture behind a secure FastAPI backend — JWT auth, encrypted credential storage, rate
+limiting, audit logging, and real-time tiered risk scoring using URL reputation and homoglyph domain detection.
+Achievements
+
+@ = National Finalist (Top 2%) — India Al Impact Summit 2026, GUVI x HCL Buildathon, for VaaniRekha (Certificate)
+- Runner-up, IGNITIA 2K25 — pitched to secure $25,000 in seed funding (Linkedin)
+
+- ist Prize, IEEE Smart City Infrastructure Project Exhibition — Vimana ResQ (Linkedin)
+
+- Solved 200+ problems on LeetCode, contest rating 1506
+
+Certifications
+- AWS Certified Al Practitioner — foundational AWS credential in Al/ML and generative Al (Credential)
+
+- 1SC2 Certified in Cybersecurity (CC) — risk management, access control, network security, incident response, and business continuity (Credential)
+- 5-Day Al Agents Intensive Course with Google — Kaggle x Google, Dec 2025 (Certificate)
+
+Education

@@ -1,0 +1,65 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+Software Engineer Chennai, India
+Cognizant Technology Solutions India Put Ltd July 2025 — Present
+
+- Built Fast API endpoints to expose 10+ cross-framework agents communicating via the A2A protocol,
+standardizing agent integration and maintaining ~100 ms invocation latency.
+
+- Implemented a Mem0-based memory layer with scoped namespaces and selective cross-agent memory sharing,
+reducing context transfer overhead by 92%.
+
+- Shipped 3 MCP servers using ServiceNow’s TMF621, AWA and Table APIs to automate complaint
+resolution, agent monitoring, and workflow orchestration.
+
+- Integrated AWS Connect and Transcribe into an n8n-based customer analytics workflow to extract KPIs
+from call transcripts and predict churn, cutting manual analysis time by 60%.
+
+- Engineered a document-parsing pipeline using OpenCV and PyTesseract to convert 350+ OTN topology
+diagrams into structured node-to-node connection matrices.
+
+Software Engineer Intern Chennai, India
+Cognizant Technology Solutions India Put Ltd Jan 2025 — June 2025
+- Designed RESTful APIs with Spring Boot, delivering 20+ JWT-protected endpoints optimized for
+100,000-+ daily transactions.
+- Built an inventory management system with automated sync and low-stock alerting, reducing stock
+discrepancies by 40% across 500K-+ records.
+PROJECTS
+
+VectorDB from scratch ©
+C++20, POSIX I/O, gRPC, CMake, Python, FastAPI
+- Built a C++ vector database with HNSW index for ANN search, achieving 4,200 QPS at 95% Recall@10
+and a P99 latency of 12 ms on the SIFT-1M benchmark.
+- Implemented PQ, binary, and INT8 quantization alongside AVX2, AVX-512, and NEON-optimized distance
+kernels, reducing memory footprint by up to 96.9% while improving scan throughput by 4.5~x.
+Online Coding Platform 9 | 4
+Next.js, Node.js, PostgreSQL, Docker, Redis, Clerk Authentication
+- Launched an online coding platform featuring a curated set of 100+ algorithmic challenges.
+- Architected a sandboxed code execution engine with Docker, Redis queuing, and PostgreSQL
+persistence, supporting 500+ concurrent executions across 4 languages with sub-second latency.
+- Designed a real-time leaderboard with cached ranking updates, achieving sub-200 ms average refresh time.
+
+TECHNICAL SKILLS
+- Languages: Python, Java, C++, Javascript, SQL
+
+- ML & Deep Learning: Pytorch, TensorFlow, Numpy, Transformers, GANs
+
+- AI Frameworks: LangChain, LangGraph, CrewAI, LangSmith
+
+- Backend: FastAPI, Spring Boot, Express.js
+
+- Databases: PostgreSQL, MySQL, ChromaDB, Pinecone, neo4j
+
+- Cloud & Devops: AWS (EC2, ECS, Lambda, $3, CloudFront), Docker, Kafka, Git
+ACHIEVEMENTS
+
+- TCS CodeVita 2024: Ranked 289 globally among 5.3 lakh+ participants in round 1.
+
+- LeetCode Contest Rating: Achieved the Knight badge (top 5% globally) with a peak contest rating of
+1899.
+
+EDUCATION
+
+Shri G.S Institute of Technology and Science, Indore 2021 - 2025
+B.Tech in Electronics and Communication Engineering CGPA: 7.25/10

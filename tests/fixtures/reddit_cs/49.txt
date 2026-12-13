@@ -1,0 +1,60 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+
+Software Developer
+
+PyxisBlu Solutions Pvt. Ltd. - in-office June 2026 — present
+Software Developer Intern
+
+PyxisBlu Solutions Pvt. Ltd. - Intemship- Hybrid Jul 2025 - June 2026
+
+- Designed and Implememied 80+ REST APIs using Express.js for 3 campus management system, hendling hostel hotel, and admin
+modules with RRAC-Desed access control, Including authentication, data validation and business workfiows.
+
+- Bult suthemtication and rolebesed access comtrol systems, structured service layers for maintaablity, and collaborated on
+Gatabase ond AP! design Gectsions In 3 fast-paced stertup evvronment.
+
+PROJECTS
+
+Nubilus
+Open-source infrastructure monitoting platform for realtime server, endpoint, and database health tracking.
+
+- Built a distribeted ncekoring system with a Rust-besed agent for metncs collection end a Node js backend bandling alert
+pipelines using Bull MQ.
+
+- Implemented asynchromoss alert pipelines using BullIMQ and Redis. ensbling scalable processing of monitoting events.
+
+- Containerized agents and backend services using Docker, redacing deployment complexity and improving reproducibility
+across environments.
+
+Tech: Rust, Node.js, Express, TypeScript, React, TenStack Router, Tailwind CSS, TinescaleDR, Redis, BallMQ, Docker
+
+Recall
+Smest bookmarking systens dhat Jets avers search saved web coment using vegue memory cues, solving the “I saved it but can’t find it
+peoblem.
+- Built byteid search (keyword + semantic) using pgyector with a deduplicated schenss (GhobalBookmarks -. UserBookmearks
+-» Content) to eliminste redandint scraping, embedding, and storage.
+- One-click URL saving with beckground scraping, comtent bashing for embedding reave, Google OAuth, and ozstomizable
+seerch settings.
+Tech: Next.js, Expeess.js, Supsbase, PostgreSQL. pgvector, BullMQ, Redis, Gemini Al, Docker
+
+- Languages: TypeScript, Python
+
+- Frontend: React Tensteck
+
+- Backend & Systems: Node js (Express, Festaly), API Design, Authentication (JWT, RBAC)
+- Databases: PossreSQL, MorgoDR, Reds, pavector
+
+- Async & Queues: BullMQ, beckground job processing. event-driven pallerns
+
+- Infrastructure: Docker, caching streteges. basic system eechilecture
+
+Education
+
+- Bachelor of Computer Applications (BCA)
+Birls Institute of Technology, Lalpur, Ranchi, Jharkband
+Graduated: June 2026
+- Senior Secondary (Class 11-12)
+St. John’s Inter college, Remchi - JAC Board
+Year of Completion: 2023

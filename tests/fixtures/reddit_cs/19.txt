@@ -1,0 +1,63 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+University of Victoria Victoria, BC
+Bachelor of Software Engineering (B.Seng) Sep. 2025 - Dec 20129
+
+- Relevant coursework: Data Structures & Algorithms, Object Oriented Programming, Fundamentals of Programming
+(Python, C++ & Java), Matrix Algebra, Calculus I & II
+
+- Awards: Best Buy Canada Distinguished Student Leadership & Excellence Scholarship (2026) — UVic Scholarship for
+Academic Excellence (2025) — IDP IELTS Global Excellence & Achievement Scholarship (2024)
+
+Experience
+
+UVic AERO — Aeronautical Engineering Research Organization Dec 2025 ~ Present
+Software Team Member — Autonomous Flight € Computer Vision Victoria, BC
+- Benchmarked YOLOv5 object-detection models for an autonomous UAS computer-vision pipeline in the AEAC
+National UAS Competition, briefing the software lead on model tradeoffs.
+- Built a Python script to parse HailoRT nintime logs, extracting per-run PID, timestamp, and configuration time
+across 14+ runs, and opened it as a pull request for team review.
+Best Buy Canada Oct 2025 — Present
+Sales Advisor (Seasonal Mobile + Computing Solutions) Victoria, BC
+- Earned promotion from seasonal to permanent Computing Solutions Advisor by advising 30+ customers weekly on
+Windows/macOS systems and PC hardware. Resolved issues via the Geek Squad counter using Windows
+
+PowerShell.
+Leadership
+Claude Builder Club — Anthropic Ambassador Program Sep 2025 ~ Present
+Co-Host & Vice President (appointed by Club Ambassador- President) Victoria, BC
+
+- Grew a student developer community by co-hasting weekly workshops on Anthropic's Claude ecosystem (Claude API,
+MCP, agentic workflows. prompt engineering) as Vice President.
+
+- Organized the Claude Builder Club Hackathon at UVic. drawing 50+ participants and mentors from Microsoft
+and other technology companies.
+
+Student Council President | Placid Vidya Viher, Kerala May 2024 — Dec 2025
+
+- Represented 1,000+ students as Student Council President. delivering 7 speeches on student. affairs and school policy.
+
+- Mentored junior-section students and taught senior-level chemistry classes as Student Council President, stepping up to
+resolve peer conflicts and deliver on-the-spot speeches on behalf of the student body.
+
+Projects
+
+ShiftSync Shift Management Platform © | Python, FastAPI, Claude Vision API, Next.js, Supabase 2026 — Present
+- Built a Python/FastAPI microservice that calls the Claude Vision API to convert. photographed shift rosters into
+structured, validated data. Verified accuracy with pytest and deployed via Docker on Railway with CI/CD.
+
+- Delivered the user-facing layer with a Next.js + TypeScript + Tailwind CSS frontend on Supabase (PostgreSQL.
+Auth, row-level security). Shipped PRD-first with a microservice/frontend split and CI/CD on Vercel.
+Smart Building Management System | Raspberry Pi Pico W. MicroPython, HTML/CSS/JS, loT April 2025
+- Automated lighting and HVAC control for a zone-level building by integrating PIR occupancy, ambient-light. and
+NTC thermistor sensors. Shipped a microcontroller-hosted live dashboard with 2-second AJAX polling and history
+charting as a 2-person team.
+Canteen Management System | Python, MySQL, Full-Stack Application Dec 2024
+- Built a full-stack Python + MySQL POS system for my school's canteen, boosting customer traffic 80%.
+Technical Skills
+Languages: Python, Java, C, C++, TypeScript /JavaScript, SQL, HTML/CSS
+AI & APIs: Claude API, Claude Vision API, REST APIs, OAuth, prompt engineering
+Web & Data: Fast API, Next.js. React. Supabase (PostgreSQL). MySQL, Pydantic
+Tools & Practices: Git/GitHub, Version Control, Docker, CL/CD, pytest, Unit Testing, Debugging, Postman, API
+Testing. Agile/SDLC, Scrum, Linux

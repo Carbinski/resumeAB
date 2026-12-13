@@ -1,0 +1,62 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Skills
+
+Languages: Python, Dart, Javascript, C
+Frameworks: Flutter, Frappe, Flask, FastAPI
+Databases: PostgreSQL, MySQL, MongoDB, SQLite
+Tools: Git/Github, Postman, Render, Neon
+
+Experience
+
+Full Stack Development Intern | RxBB.io - Remote Feb 2026 — May 2026
+
+Developed and maintained web applications using Python, JavaScript, and the Frappe framework
+
+- Developed a data-import utility that improved user data import throughput by 41%, cutting import time and lowering
+support load.
+
+e@ Resolved critical credit-card transaction failures affecting services and event registrations, restoring reliable payments
+for end users.
+
+- Fixed a data-integrity bug where the payment_type field incorrectly reset to a default value during event registration
+with credit card payments, ensuring accurate billing records.
+
+Projects
+
+GameLog - Personal Game Tracking App [URL REDACTED]
+
+Full-stack app for tracking and reviewing games across platforms, with 20+ active users. Stack: FastAPI, SQLAIchemy,
+
+PostgreSQL, Flutter.
+
+- Migrated token storage to encrypted local storage, centralized authenticated API requests, and enforced
+session-expiry handling across the app.
+
+e@ Implemented Steam OpenID 2.0 authentication manually without an OIDC library, resolving CSRF state validation and
+query-string integrity issues.
+
+- Deployed backend to Render with Neon PostgreSQL, resolving production configuration issues.
+
+Database Backup Utility - CLI Backup Tool [URL REDACTED]
+
+- Created a cross-database CLI utility to automate reliable backup; supports three backup types - full, incremental, and
+differential across four database systems (MySQL, PostgreSQL, MongoDB, SQLite).
+
+e@ implemented secure credential handling using environment variables and argument-list command execution, avoiding
+shell injection vulnerabilities; added structured logging and tested edge cases across backup operations.
+
+e@ Added gzip compression, reducing backup file size by 40-70% depending on database and dataset composition.
+
+Movie Recommendation Application - Android Recommendation App [URL REDACTED]
+
+Built a cross-platform movie recommendation app: Flask REST API backend + Flutter frontend (Android/iOS), integrating
+
+TMDB API, with 10+ active users.
+
+- Designed a question-driven preference flow and implemented custom filtering logic on top of TMDB's discover API to
+generate personalized recommendations, exposed via REST endpoints consumed by the Flutter frontend.
+
+Education
+
+a, ‘Aug 2025 - May 2029

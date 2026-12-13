@@ -1,0 +1,91 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+WORK EXPERIENCE
+
+SDE Intern, NPT Solution (PawsPal Connect) — Remote May 2026 - Jul 2026
+
+- Architected a configurable RBAC system on a 6-table PostgreSQL schema (roles, permissions, role-permission mappings,
+user overrides, audit logs) with Redis-cached, event-driven permission middleware, letting admins manage access policies
+without developer intervention.
+
+- Designed and deployed 20+ FastAPI endpoints for authentication, scheduling, onboarding, and clinic operations on a
+multi-tenant healthcare SaaS platiorm spanning PostgreSQL and MongoDB, evaluating row-level vs. schema-per-tenant
+isolation strategies for scale and data isolation.
+
+- Containerized backend services with Docker and built centralized authentication, validation, and permission-enforcement
+middleware shared across services, improving reusability and consistency across the platform.
+
+- Conducted a two-round audit of refund-handling, dispute-workflow, and audit-logging gaps, hardening the JSONB schema
+design before rollout
+
+PROJECTS
+
+PrepEdge Al - Al Mock Interview Preparation Platform GitHub | Live Demo
+
+Reactjs, Express.js, MongoDB Atlas, Firebase, Cloudinary, Chart.js, js PDF
+
+- Built an AI-powered mock interview platiorm with resume-based question generation, automated evaluation, and
+performance analytics; open-sourced with 30+ GitHub stars and 10+ external contributors.
+
+Designed 15+ REST API endpoints on Express.js and MongoDB Atlas, with Firebase Authentication and role-based
+middleware securing interview workflows.
+
+Built the resume-parsing pipeline, analytics dashboards, and PDF report generation end to end, cutting manual
+interview-assessment effort by over 80%.
+
+Diagnosed and fixed a production deployment crash caused by a third-party library reading a bundied test file at module
+load, patching the import path to restore stable builds.
+
+Lumen - Al Invoice Management System | Hack-a-Sol Al-Track Runner-up GitHub | Live Demo
+
+Next.js, TypeScript, TailwindCSS, Recharts, Framer Motion, Flask
+
+- Built a full-stack AI-powered invoice system with OCR extraction, spending analytics, anomaly detection, and
+natural-language invoice querying within a 24-hour hackathon.
+
+- Owned the API integration layer connecting the Flask-based OCR pipeline, invoice-processing workflows, and analytics
+dashboard to 10+ reusable frontend components.
+
+- Implemented batch invoice processing, drag-and-drop uploads, and multi-format export, cutting invoice handling from
+minutes to seconds.
+
+TECHNICAL SKILLS
+
+Languages: C++, Python, Java, JavaScript, TypeScript
+
+Frameworks & Tools: FastAPI, Express.js, REST APIs, React.js, Next.js, TailwindCSS, Docker, Git/GitHub
+
+Database: PostgreSQL, MongoDB
+
+Coursework: Data Structures & Algorithms, OOPs, OS, DBMS, Computer Networks, Design Patterns
+
+Core Strengths: Ownership, Cross-functional Collaboration, Problem-Solving, Technical Communication
+
+EDUCATION
+
+National Institute of Technology, Raipur Aug 2023 - May 2027
+
+B.Tech. — Computer Science and Engineering
+
+ACHIEVEMENTS
+
+- Merged an open-source PR into Zulip GaN) — resolved a 2023-tracked issue with a backend/frontend
+rename and database migration, iterated through maintainer review before merge
+
+- LeetCode Knight (Peak Rating: 2041), Ranked 164/41 485 in Weekly Contest 493.
+
+- National Semi-finalist, Flipkart GRID 7.0 — top 1% of 1.6L+ participants.
+
+- Runner-up, CodeUtsava 9.0 Hackathon (team “Vibe Coders”) and Hack-a-So!l Hackathon (team "dUnderPressure’”).
+
+- Solved 1000+ algorithmic problems across LeetCode, Codeforces, CodeChef, and GeeksforGeeks.
+
+POSITION OF RESPONSIBILITY
+
+Technocracy - Technical Committee of NIT Raipur — coordinated technical events during Documentation Executive
+
+Aavartan'25 (200+ participants); managed documentation for 10+ committee initiatives.
+
+GirlScript Summer of Code (GSSoC) — open-sourced my personal project leading 10+ Project Admin
+
+contributors; performed code reviews and merged pull requests.

@@ -1,0 +1,90 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+
+TechDigi Software Pvt. Ltd. | Software Development Intern Jun 2026 - Jul 2026
+
+- Rebuilt one legacy PHP application using Next.js, modernizing the frontend architecture and improving maintainability and user
+experience.
+
+- Developed business and super-admin dashboards in Next.js with role-based access and reusable UI components, leveraging Express
+APIs, MongoDB, and GitHub; this enabled managers to monitor key metrics and streamline workflow
+
+- Integrated 12 REST API endpoints powering product, business, QR code, and enquiry management modules, enabling seamless
+communication between frontend and backend services.
+
+- Designed reusable React/Next.js UI components that reduced code duplication and improved consistency across multiple
+application modules.
+
+Node Experts | Frontend Developer Intern Aug 2025 - Sep 2025
+
+- Developed and delivered nine critical frontend features using React and Material UI, independently resolving integration issues,
+which streamlined the release process and improved user experience
+
+- Implemented responsive design techniques using Material UI, increasing mobile user retention by 30%.
+
+- Identified and resolved 10+ frontend and backend issues, reducing reported bugs by approximately 25%.
+
+- Designed and implemented a React-based Reviews feature with API integration, enabling users to submit and manage feedback.
+
+PROJECTS
+
+Event-Driven Microservices Ticketing Platform May 2026 - Present
+
+TypeScript « Node.js « Next.js * Docker « Kubernetes * NATS JetStream « Stripe « Skaffold ¢ Jest
+
+- Engineered an event-driven ticketing platform using a microservices architecture to enable 5 scalable, independently deployable
+services.
+
+- Implemented asynchronous inter-service communication using NATS Jetstream, ensuring reliable event propagation across
+distributed services.
+
+- Developed secure authentication, ticket ordering, expiration handling, and payment workflows using JWT-based authorization and
+event-driven communication.
+
+- Integrated Stripe for secure payment processing.
+
+- Containerized independent services using Docker and orchestrated deployments with Kubernetes.
+
+- Configured Ingress-NGINX, Skaffold, and CI/CD pipelines to streamline local development and cloud-native deployment.
+
+- Developed reusable shared NPM packages for common middleware, improving consistency across microservices.
+
+AI Research Assistant GitHub Feb 2026 - May 2026
+
+Python « RAG « FAISS « LLMs
+
+- Built an AI-powered research assistant that enables context-aware question answering over uploaded academic papers using
+Retrieval-Augmented Generation (RAG).
+
+- Implemented Retrieval-Augmented Generation (RAG) by combining vector embeddings with Large Language Models for
+context-aware responses.
+
+- Integrated FAISS vector indexing for high-performance semantic similarity search across embedded academic documents.
+
+- Designed isolated project-scoped chat sessions, enabling users to manage multiple independent research contexts simultaneously.
+
+TECHNICAL SKILLS
+
+- Languages: JavaScript, TypeScript, Python, Java, SQL
+
+- Backend: Node.js, Express, FastAPI, GraphQL, REST APIs, Stripe Payments
+
+- Databases: MongoDB, PostgreSQL, Vector Databases, MySQL, Redis
+
+- Frontend Development: Tailwind CSS, React JS, Next.js, Redux, ShadCN UI
+
+- Cloud and DevOps: Docker, Kubernetes, AWS, Google Cloud, Skaffold, NATS JetStream
+
+- Architecture and Core Concepts: Microservice Architecture, Event-Driven Architecture, Authentication, Authorization, JWT,
+OAuth, CI/CD, Retrieval-Augmented Generation (RAG)
+
+- Computer Science Fundamentals: Object-Oriented programming, Operating Systems, Data Structures, Algorithms, Database
+Management Systems (DBMS), Computer Networks
+
+- Tools: Git, GitHub, Postman, Chrome DevTools
+
+EDUCATION
+
+Shri G.S Institute of Technology and Science 2023 - Present
+Bachelor of Technology in Information Technology (GPA: 7.5/10) Indore

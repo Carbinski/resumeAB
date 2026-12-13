@@ -1,0 +1,65 @@
+## EDUCATION
+
+**Arizona State University**  
+Tempe, AZ  
+Bachelor of Science in Computer Science, Minor in Data Science  
+May 2026
+
+- GPA: 3.95
+- Achievements: Dean’s List, CodeFlow Spark Challenge Winner, Researcher@CodeLab, Completed Half Marathon
+- Coursework: Software Engineering, Data Structures, Object-Oriented Programming, Artificial Intelligence, Machine Learning, Operating Systems, Deep Learning, Linear Algebra, DBMS
+
+## TECHNICAL SKILLS
+
+**Languages:** Java, Python, C/C++, Go, JavaScript, TypeScript, SQL (PostgreSQL), R, HTML/CSS, GraphQL  
+**Frameworks:** React, Next.js, Node.js, Flask, FastAPI, Django, Angular, WordPress, JUnit, Material-UI, DynamoDB, MongoDB  
+**Developer Tools:** Git, GitHub, Docker, Amazon Web Services (AWS), Azure, Google Cloud Platform, Postman, Jira, Terraform  
+**Libraries:** Databricks, NumPy, scikit-learn, PyTorch, TensorFlow, Hugging Face, LangGraph, Model Context Protocol (MCP), Large Language Models, Machine Learning, Deep Learning, Natural Language Processing, Agentic AI, Data Pipelines
+
+## EXPERIENCE
+
+**Software Engineering and Machine Learning Intern**  
+Walnutech PBC  
+Phoenix, AZ  
+Sep. 2025 – Present
+
+- Improved scholarship match ranking by 42% across 45,000+ scholarships by building a generative AI scholarship matching platform with MCP, FastAPI, LangGraph, MindsDB, and AWS ECS Fargate and S3
+- Increased relevance for complex student profiles by designing a two stage retrieval pipeline using MindsDB semantic search for candidate recall and GPT 5 mini reranking for precision
+- Reduced deployment lead time by 55% by implementing an end to end RAG workflow with GPT 4 for attribute extraction and CI/CD pipelines that automated 90% of evaluation runs with Langfuse and LangGraph
+
+**AI/ML and Prompt Engineering Intern**  
+Bayer  
+San Francisco, CA  
+Jun. 2025 – Aug. 2025
+
+- Increased data retrieval efficiency by 40% for 1,500+ employees by shipping a Python MCP server integrating Databricks, PostgreSQL, AWS S3, and Terraform to provide secure access to 100+ data tables
+- Architected and automated internal text heavy workflows for 2,000 employees by designing and deploying three AI assistants using prompt engineering, spaCy, NLTK, and Hugging Face Transformers to extract insights from unstructured text
+
+**Data Engineering Intern**  
+V2Stech Solutions  
+Mumbai, India  
+May 2024 – Jul. 2024
+
+- Cut P95 query latency by about 35% in an NLP recommender engine built with Python, txtai, and SVD through vector index tuning, query caching, and profiling driven performance fixes
+- Reduced false positives in client recommendations by about 25% by fine tuning a Llama model with LoRA on domain data and serving it with FastAPI
+
+**Researcher**  
+Arizona State University, CodeLab  
+Tempe, AZ  
+Aug. 2025 – Present
+
+- Improved simulated agent collaboration success from 63% to 80% by building a Stag Hunt simulation using the OpenAI GPT API and agents SDK to model Bayesian belief updates across six difficulty levels and thirty tasks
+
+## PROJECTS
+
+**Multi Modal AI Desktop Assistant** | Electron, Next.js, React, Express.js, n8n  
+Aug. 2025
+
+- Delivered under 200 ms response times across 100+ real time user interactions by building a conversation system with context aware memory, RESTful APIs, WebSocket connections, and n8n workflows
+- Achieved 95% accurate dynamic type detection across app control, screen analysis, and reminder management by developing a full stack intelligent routing system with an Express.js backend and Next.js frontend
+
+**Data Pipeline, CodeFlow Spark Challenge Winner** | TypeScript, React, Vite, gAit LLM, AWS  
+Nov. 2024
+
+- Automated CSV cleaning, wellness analysis, and recommendation generation for uploaded datasets by building a Data Wellness pipeline with a TypeScript, React plus Vite frontend and gAit LLM transformations
+- Created a fully serverless, scalable data processing stack by logging metadata and analysis outputs to AWS S3 and deploying the backend using AWS Lambda, AWS Glue, S3, and Amazon RDS

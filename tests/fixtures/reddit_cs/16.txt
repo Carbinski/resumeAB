@@ -1,0 +1,76 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Toronto Metropolitan University Toronto, ON
+Bachelor of Science in Computer Science Expected Apr. 2027
+EXPERIENCE
+Application Developer Intern Apr. 2026 — Present
+Food For Good Toronto, ON
+
+- Built a donation-routing and fund-distribution backend (Node.js/Express, MySQL/Knex) across a 4-service architecture,
+supporting direct-credit and pooled-allocation models.
+
+- Shipped a cron-scheduled recurring payment engine with idempotent execution and server-side validation that safely
+retries on insufficient funds instead of failing silently.
+
+- Designed an automated compliance data workflow ([URL REDACTED]) for request routing, approvals, and monthly school report
+cards, replacing manual report compilation.
+
+- Built an Al intent-recognition pipeline joining the OpenAI API with a MySQL menu catalogue and Mem0 memory, caching
+per-school results to skip redundant re-classification.
+
+- Fixed migration idempotency bugs and remediated a SQL injection flaw by moving raw queries to a parameterized query
+builder; extended a 7-fund-type wallet with reconciliation reporting.
+
+Front-End Developer Apr. 2025 — Jun. 2025
+
+Checklick Toronto, ON
+
+- Built 20+ reusable React components and integrated them with back-end REST APIs in collaboration with the back-end
+team.
+
+QA Analyst Intern Mar. 2025 — May 2025
+
+Standard Carbon Inc. Toronto, ON
+
+- Automated end-to-end data validation of an emissions-tracking dashboard (50+ enterprise users) with Playwright across
+15+ scenarios in weekly sprints.
+- Designed 25+ structured test suites covering data acquisition and storage, run every sprint as regression checks.
+
+PROJECTS
+
+Job Ingestion Pipeline | Python, SQLAIchemy, Docker, Claude API 2026
+
+- Built a scheduled ELT pipeline ingesting job postings from 10 sources via pluggable connectors (Greenhouse, Lever,
+Ashby, Workday, iCIMS, web crawl) plus a custom Chrome extension for TMU's portal.
+
+- Processed 2,000+ postings over 800+ scheduled runs with SHA-256 content hashing and unique-key constraints in
+SQLite for deduplication; each run is logged for observability.
+
+- Added an LLM scoring stage (Claude Haiku) and a human-in-the-loop Telegram bot approval gate; runs 24/7 as
+Dockerized services on a self-hosted Linux server with a read-only OAuth 2.1 MCP status API.
+
+AutoTailor | FastAPI, PostgreSQL, S3, Claude API, Stripe, Docker 2025 — 2026
+
+- Built and host a multi-user resume-tailoring SaaS that parses a LaTeX master resume into structured data, rewrites it for
+a job description with Claude, and compiles a one-page PDF (auto-trims and recompiles up to 4x).
+
+- Designed the PostgreSQL schema with Alembic migrations, per-user data isolation, a PDF cache backed by S3 object
+storage, and a provider-agnostic Al layer with retries and token logging.
+
+- Shipped a public API with Google/GitHub OAuth, JWT, API keys, rate limits, and Stripe credit billing; also consumed by
+the pipeline above.
+
+ShiftLock | Django REST, React, PostgreSQL, IndexedDB, Nginx, Tailscale 2025
+
+- Deployed an offline-first POS for a family retail business on a VPS with IndexedDB offline persistence and server-side
+reconciliation to keep data consistent over unreliable networks.
+
+TECHNICAL SKILLS
+
+Languages: Python, SQL, Java, JavaScript, TypeScript, C
+
+Data & Cloud: PostgreSQL, MySQL, SQLite, BigQuery, GCP, S3, Pandas, NumPy, SQLAIchemy, Alembic, Kestra,
+Terraform
+
+Backend & Infra: FastAPI, Django REST, Node.js/Express, Docker, Linux, Nginx, Git, Playwright, REST APIs, OAuth

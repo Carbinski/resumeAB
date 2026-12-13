@@ -1,0 +1,64 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+Bachelor of Science in Computer Science, and Mathematics (3.66) June 2026
+
+Relevant Coursework Algorithms, Databases, Distributed Systems, Data Center Systems, Networks, Operating
+Systems, Computer Architecture, Hardware—Software Interface, Compilers, Machine & Deep
+Learning, Optimization
+
+TECHNICAL SKILLS
+
+Languages: Python, Java, C/C++, SQL, Golang, LaTeX, Verilog
+
+Libraries: PyTorch, TensorFlow, Pandas, NumPy, CuPy, JUnit, Pytest /Unittest
+
+Technologies: CI/CD, Unit/Integration/A-B Testing, Git, Postgres, Kubernetes, Docker, gRPC, bash/zsh, Linux,
+Hugo, ROS2
+
+EXPERIENCE
+
+Software Engineering Intern (Embedded Systems) June 2025 — September 2025
+Amazon Cupertino, CA
+- Built a CLI tool to auto-generate hardware config files across multiple embedded platforms (I2C, SPI, UART)
+
+- Automated 300+ configurations and eliminating deployment errors across OSes
+- Designed modular, compiler-like code to support diverse device specifications
+
+Teaching Assistant, Computer Science & Engineering September 2025 — Present
+
+PDDDDODDDOOOS Seattle, WA
+- Delivered technical presentations to 330+ CSE students in Jee Robotics and Ew
+
+Systems Programming
+- Developed and maintained course website and robotics lab infrastructure, deploying hardware for students.
+- Collaborated with faculty and TAs to prepare and refine course materials and led 30-student sections
+
+Robotic Path Finding Algorithm Research | Python December 2023 — Present
+- Developing a novel approach for robotic path planning under Prof. JY submitted to WAFR Conference
+- Implemented GPU-accelerated algorithm using frontier boosting, achieving state-of-the-art results: no turns over 30
+
+degrees (10x improvement on existing smoothness) and 18% faster convergence than RRT*, Dijkstra, A*, potential
+field, and multigrid on benchmark maps. Submitted to WAFR conference
+
+Wirebending Software Research | Python September 2024 — December 2024
+- Developed cubic-time wire-bending algorithm using Hierholzer/Blossom’s algorithms under Prof. J8
+- Reduced computation from exponential to cubic time and minimized feed instructions
+
+PROJECTS
+
+DynamoDB.-like Distributed KeyValue Store | Java March 2025 — June 2025
+- Built a sharded distributed KV store using alphabet-based partitioning, supporting dynamic request routing
+- Implemented Paxos-based replication per shard to achieve fault-tolerant consensus and linearizable writes
+- Handled leader failure, log replay, and replica recovery to maintain correctness under crash failures
+
+Pipelined CPU | Verilog October 2024 — December 2024
+- Designed and implemented a 5-stage pipelined CPU in Verilog, supporting a RISC-style instruction set
+- Implemented hazard detection, data forwarding, branch handling achieving near-ideal CPI on benchmarks
+- Built test infrastructure and validated correctness using assembly-level programs
+
+Photogrammetry for Visualising 3D environments | RealityKit September 2022 — May 2023
+- Developed a CLI based application to visualize underwater environments
+- Implemented Apple’s RealityKit library and LIDAR to obtain and process image data to models
+- Won 2nd place for Ocean Exploration Video Challenge globally among top universities in MATE ROV challenge

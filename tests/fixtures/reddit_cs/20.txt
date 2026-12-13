@@ -1,0 +1,22 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+
+Data Engineer Intern January 2026 — June 2026
+Texas Instruments India Bengaluru
+
+— Designed high-throughput PySpark pipelines to ingest legacy data into Apache Iceberg and ClickHouse, accelerating down-
+stream analytics.
+— Designed a scalable Data Vault 2.0 model, engineering multi-source Hubs, Links, and Satellites to integrate complex, fragmented
+manufacturing data.
+Software Engineering (Data) Intern May 2025 — July 2025
+Texas Instruments Bengaluru, Karnataka, India
+— Designed and deployed production-grade features for an internal chatbot, improving context-aware conversation handling,
+multi-format summarization, and overall user experience.
+— Contributed to the enhancement of a Retrieval-Augmented Generation (RAG) pipeline, leading to greater prompt relevance
+and more accurate responses.
+— Performed data analysis and reporting using Denodo and Spotfire, which streamlined insight delivery and supported faster
+business decisions.
+— Impact: Enhanced information accessibility across teams, reduced manual effort in knowledge retrieval, and improved decision-
+making efficiency.
+— Tech Stack: Next.js, REST APIs, Docker, Vectara, Denodo, Spotfire

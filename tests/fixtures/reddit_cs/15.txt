@@ -1,0 +1,76 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary
+
+Software Engineer focused on distributed systems and AI-integrated infrastructure: real-time event pipelines, LLM agent tooling,
+and cloud deployment. Experienced with RESTful API development, database optimization, and AI agents built with LangChain
+and LangGraph.
+
+Experience
+
+Full Stack Developer Intern — Suyog Electricals Ltd. Feb 2024 — Jun 2024
+Vadodara, Gujarat
+
+— Developed RESTful APIs using PHP, covering session management, input validation, and error handling for secure user
+authentication and CRUD operations.
+— Optimized SQL queries through indexing, query restructuring, and transaction optimization, reducing application response
+time by 20%.
+— Refactored legacy PHP modules and Excel based system into an MVC architecture using Object-Oriented Design
+(OOP), reducing code duplication through reusable controllers and shared business logic.
+Open Source Contributor — OmegaUp / Glot.io
+
+— Contributed to OmegaUp by resolving Node.js compatibility issues, delivering real-time contest notifications,
+adding live contest restrictions, and fixing workflow issues across 10+ pull requests.
+— Contributed to Glot.io by adding support for the Dart compiler across 5+ pull requests.
+
+Projects
+
+DiskTracker — File System Observability & Analytics Engine | Rust, LangGraph | yr
+
+— Built a background daemon that hooks into the NTFS USN Journal to catch every file events in real time, so it always
+knows why disk space changed, leftover app data, stale installers, cache bloat, without ever rescanning the drive.
+
+— Split the write and read paths to avoid blocking: file events append instantly to a WAL log, while a separate drain
+engine reconciles them into a full-text search index in the background, keeping search latency at 10ms even under
+constant writes.
+
+— Exposed 10+ CLI features, snapshot diffing, mutation history, largest file/folder ranking, full-text search, through a
+Named Pipe JSON-RPC interface that lets the CLI talk to the background daemon without blocking it, then added a
+16-tool LangGraph agent with human approval gates, shipped via npm, Chocolatey, and WinGet.
+
+Remote Infrastructure Monitoring & Management | Spring Boot, Golang | ae
+
+— Built a real-time monitoring system with a Go-based agent that streams adaptive batched telemetry over STOMP
+WebSockets, validated through load testing with 500 concurrent simulated devices.
+
+— Added remote command execution (shell, service control, diagnostics) authenticated via JWT/agent tokens, with live
+device status streamed to the dashboard.
+
+— Hardened the ingestion pipeline for real load with per-IP/per-path rate limiting, batched writes into TimescaleDB, and
+automatic retention cleanup (30-day metrics, 7-day details) so the database stays bounded over time.
+
+Codebox — Cloud IDE | MERN, Docker | ae
+— Built a cloud-based code-execution platform supporting 25+ programming languages using Docker containers and
+WebContainers for secure runtime isolation.
+— Shipped JWT-based authentication, RBAC, and multi-project workspace support.
+— Built an LLM-powered code explanation panel using LangChain, integrating hybrid retrieval (BM25, dense vector
+search, and reranking) with an LLM to generate context-aware code explanations and debugging support.
+
+Skills
+
+Programming Languages: C/C++, Java, Python, Golang, PHP, Rust, SQL
+
+Frontend: HTML, CSS, JavaScript, TypeScript, React.js, Next.js, Tailwind CSS
+
+Backend & Systems: Node.js, Express, Spring Boot, Linux
+
+Databases & DevOps: MongoDB, PostgreSQL/TimescaleDB, Docker, Git, GitHub Actions, CI/CD
+Generative AI: LLMs, RAG, LangChain, LangGraph, AI Agents, Prompt Engineering, Vector Databases
+Core CS: Data Structures & Algorithms, Operating Systems, Object-Oriented Design, Distributed Systems
+
+Education
+
+The Maharaja Sayajirao University — B.E. in Computer Science — CGPA: 8.43 Jul 2024 — May 2027
+
+Achievements
+- Competitive Programming: Peak LeetCode Knight (1913) and Codeforces Specialist (1460).

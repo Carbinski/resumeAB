@@ -1,0 +1,66 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+B.Tech CSE graduate specializing in Full-Stack AI Engineering — building RAG pipelines, LLM-powered agents, and secure,
+scalable backend systems with FastAPI, Next.js, PostgreSQL, and Docker. Focused on shipping production-quality GenAI
+applications from architecture through deployment.
+
+EDUCATION
+
+University of Petroleum and Energy Studies, Dehradun Aug 2022 — June 2026
+Bachelor of Technology - Computer Science Engineering
+
+SKILLS SUMMARY
+
+Languages: Python, TypeScript, SQL
+Frontend: Next.js, React, Tailwind CSS
+Backend: FastAPI, REST APIs, WebSockets, Redis, RabbitMQ
+AI/ML: LangChain, LangGraph, MCP, RAG Pipelines, Hugging Face, LLMs
+Database/Infra: PostgreSQL, MongoDB, Docker, GitHub Actions
+EXPERIENCE
+IBM Summer Internship Jun 2025 — Aug 2025
+
+Backend Intern
+
+— Virtual Infrastructure Architecture: Engineered a multi-node cloud simulation system by deploying 3 Virtual Data
+Centers using Docker containers, integrating custom monitoring agents to track real-time CPU and memory utilization.
+
+— Backend System Development: Built a high-performance, asynchronous RESTful API using FastAPI to aggregate live
+telemetry data from distributed data centers and seamlessly orchestrate containerized workloads.
+
+— Intelligent Resource Management: Implemented an ML-powered task scheduling algorithm in Python to dynamically
+
+route workloads based on resource availability, achieving 30-40% simulated energy savings across the infrastructure.
+
+PROJECTS
+
+Resolvix AI: Customer Support Platform FastAPI, Nest.js, PostgreSQL, Redis, Grog LLM, Docker
+
+— Architected a microservices platform (API Gateway, Auth, Ticket, AI Triage, Notification services) with event-driven
+communication via Redis Pub/Sub for scalable, asynchronous ticket processing.
+
+— Built an AI triage pipeline using RAG, generating embeddings with HuggingFace models, retrieving similar tickets from
+a vector database, and prompting a Grog LLM to auto-classify category, priority, and sentiment.
+
+— Manually verified priority /sentiment classification accuracy at 80% across a hand-labeled test set of 5 tickets, identifying
+category-taxonomy gaps for iterative prompt refinement.
+
+Voice Shipment Tracker: Voice AI Agent FastAPI, LangGraph, Grog, Whisper, MCP, React, Docker
+
+— Built a real-time voice agent streaming audio over a persistent WebSocket, transcribing speech via Whisper and replying
+with synthesized TTS for hands-free shipment queries.
+
+— Designed a LangGraph state machine to classify intent and route queries, exposing shipment lookups through a custom
+MCP tool server backed by SQLite.
+
+— Engineered audio format conversion at the I/O boundary (webm — wav via ffmpeg) with asyne-safe TTS generation,
+and containerized the system with a version-pinned Docker build.
+
+Marginal: Multi-Format RAG Chatbot FastAPI, LangChain, Llamalndex, FAISS, Gemini, HuggingFace
+
+— Built a unified ingestion pipeline routing PDF, DOCX, CSV, and URL inputs through format-aware chunking, with
+per-format chunk sizing and metadata enrichment for deduplication.
+— Implemented a local-embedding RAG pipeline using HuggingFace MiniLM embeddings and a FAISS vector store merged
+
+across multi-document sessions, retrieving top-k chunks for grounded generation via Gemini 2.5 Flash.

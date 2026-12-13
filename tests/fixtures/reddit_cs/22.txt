@@ -1,0 +1,74 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+- Final-year undergraduate in Computer Science focused on iOS application development, with production experience in Swift, SwiftUI,
+and UIKit under MV VM architecture.
+- Shipped features to a live app at Swiggy (DineOut) and landed two merged pull requests in WordPress-iOS, a widely-used open-source
+iOS codebase.
+- Independently designed and built two SwiftUI apps — Edith (macOS) and Gito (iOS).
+- Co-founded and led the DE Viator Club's iOS track, mentoring 20+ student developers.
+
+SKILLS
+- Languages: Swift, C++, Python
+- Frameworks: SwiftUI, UIKit, Swift Concurrency, Combine, SwiftData, WidgetKit, Firebase
+- Architecture: MVVM, MVC, VIPER, Dependency Injection, SOLID Principles
+- Tools & Platforms: Xcode, Instruments, Git/GitHub, GitHub Actions, Docker
+- Databases: Firebase, SQLite, MySQL
+
+EXPERIENCE
+
+iOS Developer Intern — Swiggy (DineOut) Aug 2025 — Jun 2026 - Bengaluru, india
+
+- Built reusable, production-grade UI components — including custom shape rendering — for the DineOut app.
+
+- Led the migration of legacy UIKit view controllers to SwiftUI in the Restaurant flow, improving code maintainability and cutting
+
+- Shipped weekly widget releases with cross-functional teams, including the Offer Widget, Smart Filter widget, and an auto-suggestion
+widget on the iOS home screen.
+
+Software Engineer Intern — Intern Labs Jun 2025 — jul 2025 - Remote, india
+
+- Spearheaded end-to-end development of a matrimonial matchmaking iOS app using Swift, SwiftUl, and Xcode.
+
+- Implemented Firebase-based authentication and a real-time database powering seamless profile creation.
+
+- Streamlined the onboarding navigation flow, reducing friction and screen transitions before first profile completion.
+
+OPEN SOURCE CONTRIBUTIONS
+
+WordPress-iOS — wordpress-mobile/WordPress-iOS ([URL REDACTED]
+
+- Reader — Discover onboarding fix: added a Skip option to the first-run tag-selection screen so users are no longer forced to pick a
+tag before continuing; verified across light/dark mode, Dynamic Type, and VoiceOver (PR #25921, merged).
+
+- Tech debt cleanup: removed dead Google+ API references, analytics cases, and utility code left over since Google+'s 2019 shutdown,
+closing a long-standing issue (PR #25923, merged).
+
+PROJECTS
+Edith | LINK
+Built Edith, a native SwiftUI macOS bar app (~22MB idle) unifying Claude/Codex usage tracking, clipboard history, music/media
+control, color picker, and system utilities into a single free, open-source tool.
+- Native macOS menu bar app (SwiftUIL, MVVM) unifying Claude/Codex usage tracking, clipboard history, media control, and system
+utilities into one ~22MB tool.
+- Built with ‘(@Observable’ view models per feature, (@AppStorage’ for live-synced settings, and in-memory caching for fast usage/
+dashboard reads.
+- Fleet usage collector aggregates data from local + SSH-connected machines; CLI (‘ed'/edh*) mirrors full app via JSON output.
+- Shipped via Homebrew Cask with Sparkle auto-updates.
+Gito | LINK
+- Architecture: Built using MVVM with Dependency Injection for modular and maintainable code.
+- Persistence: Implemented an offline-first architecture using SwiftData for reliable local data persistence.
+- State Management: Used Swift's Observation framework (@ Observable) for reactive and efficient state management.
+- Performance: Implemented image caching to reduce redundant network requests and improve loading performance.
+- Customization: Used AppStorage for lightweight user preferences such as page colors, backgrounds, and app settings.
+- Media & Input: Added support for photos, hand-drawn sketches, and Speech-to-Text for richer note-taking.
+- Ul: Built a responsive and intuitive interface entirely with SwiftUIL.
+
+LEADERSHIP
+
+Co-Lead, DEViator ub — Dronacharya College of Engineering Jan 2024 ~ Jun 2025 + Gurugram, Haryana
+- Led the iOS development track, mentoring 20+ junior students in Swift and SwiftUI best practices.
+- Conducted 10+ sessions on iOS architecture pattems (MVC, MVVM, VIPER), UI design, and project-based learning.
+
+EDUCATION
+Dronacharya College of Engineering June 2022 - July 2026
+Bachelor in Computer Science and Engineering GPA: 7.5 Gurugram, Haryana

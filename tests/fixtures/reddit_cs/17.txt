@@ -1,0 +1,52 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Rowan University, Glassboro, NJ Expected December 2026
+B.A. in Computing & Informatics, Cybersecurity Minor | GPé
+President's List (3 semesters) | Dean’s List (3 semesters)
+EXPERIENCE
+Information Security Analyst, Rowan IRT, Glassboro, NJ April 2025 - September 2026
+- Built a web-based security dashboard to ingest vulnerability scan data, apply risk-based filtering using CVE/CVSS
+scoring, validate findings against the CISA KEV catalog, and generate prioritized remediation reports for stakeholders.
+- Automated vulnerability matching, risk reporting through Python scripting, reducing analyst reporting time by 75%.
+- Collaborated with the SecOps Office using Sentinel for security monitoring and alert triage; leveraged ServiceNow to
+document, escalate, and track security incidents through the full incident management lifecycle.
+Undergraduate Cybersecurity Research Fellow June 2026 - August 2026
+Carnegie Mellon University - Heinz College, Pittsburgh, PA
+- Co-authoring research on Al-assisted cyber defense with SEI/CERT-affiliated faculty; built anomaly detection models
+(Isolation Forest) and demonstrated adversarial ML evasion/poisoning attacks using SecML.
+- Detected and reconstructed multi-phase network attacks through PCAP forensics in Wireshark and log analysis in
+Security Onion/Kibana, earning a perfect lab score; deployed Suricata IDS with custom detection rules
+Security Engineer Intern, NIOHSP - NICCIC September 2026 - Present
+Hamilton, Ni
+- Monitor and triage security alerts for NJ Office of Homeland Security and Preparedness partner networks, correlating
+1OCs and escalating incidents through the Cyber Operations Bureau.
+- Run vulnerability scans and risk assessments across NJ state agency networks and critical infrastructure systems.
+
+PROJECTS
+
+- Career Lab ([URL REDACTED]): Built and deployed a resume tailoring platform on a static host with a Cloudflare
+Workers reverse proxy; eliminated client-side credential exposure using encrypted secret bindings, and server-side
+token ceilings. No server-side Pll storage. Secured agentic AI workflow with the API kept hidden inside cloudflare.
+
+- Phishing & Threat Detection Tools: Developed Python/API tools for real-time URL threat analysis, suspicious traffic
+classification, and automated credential breach intelligence to support proactive threat hunting.
+
+LEADERSHIP
+
+Secretary, Rowan Bangladeshi Student Association September 2024 — Present
+- Led outreach and digital rebranding for a 100+ member organization, increasing event attendance by 40%
+
+SKILLS
+
+Security Operations: SIEM, alert triage and validation, log analysis, compliance & audit, false positive analysis, IOC
+analysis, incident response, escalation procedures, case management and ticketing, security reporting, Firewalls
+Vulnerability & Detection: Vulnerability scanning, CVE/CVSS scoring, CISA KEV prioritization, vulnerability management,
+remediation tracking, threat intelligence, phishing and URL analysis, custom IDS rule development, anomaly detection,
+PCAP and network traffic analysis, cloud security, risk assessment, Email Protection
+
+Tools & Programming: Microsoft Sentinel, Tenable Nessus, Wireshark, Suricata, Security Onion, Elastic/Kibana, Nmap,
+ServiceNow, Microsoft Azure, Active Directory, Citrix NetScaler; Python (automation, parsing, REST APIs), SQL, Bash,
+Linux/Unix, Windows Server, PowerShell, AWS, API Integration, Agentic AI workflow, Splunk
+
+Frameworks: MITRE ATT&CK, NIST CSF, NIST SP 800-53, CIS Benchmarks, ISO 27001, Zero Trust, HIPAA, PCI DSS

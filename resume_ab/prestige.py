@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from pathlib import Path
 
@@ -65,6 +66,8 @@ _LEGAL_SUFFIXES = {
     "pc",
     "plc",
     "pllc",
+    "private",
+    "pvt",
     "sa",
 }
 
@@ -77,7 +80,11 @@ _ALIASES = {
     "att": "at and t",
     "aws": "amazon",
     "bae": "bae systems",
+    "best buy canada": "best buy",
+    "bmo": "bank of montreal",
     "bofa": "bank of america",
+    "cognizant technology solutions": "cognizant",
+    "cognizant technology solutions india": "cognizant",
     "boston consulting group": "bcg",
     "coke": "coca cola",
     "collins aerospace": "rtx",
@@ -91,9 +98,11 @@ _ALIASES = {
     "gm": "general motors",
     "goldman": "goldman sachs",
     "goldman sachs group": "goldman sachs",
+    "hcl technologies": "hcl",
     "google deepmind": "deepmind",
     "hp": "hewlett packard",
     "hpe": "hewlett packard enterprise",
+    "infosys springboard": "infosys",
     "instagram": "meta",
     "j and j": "johnson and johnson",
     "johnson johnson": "johnson and johnson",
@@ -128,6 +137,8 @@ _ALIASES = {
     "space x": "spacex",
     "square": "block",
     "swri": "southwest research institute",
+    "tata consultancy services": "tcs",
+    "texas instruments india": "texas instruments",
     "thermo fisher scientific": "thermo fisher",
     "ti": "texas instruments",
     "united health": "unitedhealth",
@@ -156,15 +167,27 @@ def judge_key_names() -> tuple[bool, bool]:
 
 def normalize_employer(value: str) -> str:
     """Lowercase, drop punctuation and a trailing legal suffix."""
-    lowered = value.strip().lower().replace("&", " and ")
+    stripped = value.strip()
+    # RxBB.io and PerfectMatch.ai are names, not "rxbb io". A spaced "Intune AI" stays.
+    stripped = re.sub(r"(?i)(?<=\w)\.(?:io|ai|com|app|dev)\b", "", stripped)
+    # C-DOT is one token. Mercedes-Benz stays two words.
+    stripped = re.sub(r"(?i)\b([a-z])-([a-z]{2,})\b", r"\1\2", stripped)
+    lowered = stripped.lower().replace("&", " and ")
     for mark in ("'", "’", "`"):
         lowered = lowered.replace(mark, "")
+    # OCR often reads Indian "Pvt Ltd" as "Put Ltd".
+    lowered = re.sub(r"\bput(?=\s+(?:ltd|limited)\b)", "pvt", lowered)
     cleaned = []
     for char in lowered:
         cleaned.append(char if char.isalnum() else " ")
     words = "".join(cleaned).split()
     while words and words[0] == "the":
         words.pop(0)
+    # "Tata Consultancy Services TCS" repeats the name as initials.
+    if len(words) >= 3:
+        initials = "".join(word[0] for word in words[:-1])
+        if words[-1] == initials and 2 <= len(words[-1]) <= 6:
+            words.pop()
     _strip_legal_tail(words)
     return " ".join(words)
 
@@ -190,10 +213,62 @@ def _strip_legal_tail(words: list[str]) -> None:
         return
 
 
+_ROLE_NOTES = {
+    "co founder",
+    "cofounder",
+    "founder",
+    "hybrid",
+    "in office",
+    "intern",
+    "internship",
+    "on site",
+    "onsite",
+    "remote",
+}
+
+
+def _paren_parts(value: str) -> tuple[str, list[str]]:
+    notes = re.findall(r"\(([^)]*)\)", value)
+    main = re.sub(r"\([^)]*\)", " ", value)
+    return main, notes
+
+
+def _note_kind(note: str) -> str:
+    if normalize_employer(note) in _ROLE_NOTES:
+        return "role"
+    if re.fullmatch(r"[A-Za-z]{1,6}", note.strip()):
+        return "acronym"
+    return "phrase"
+
+
 def canonical_employer(company: str | None) -> str:
-    key = normalize_employer(company or "")
-    if not key:
+    """Canonical chart key. Parenthetical roles and unused acronyms drop off."""
+    raw = (company or "").strip()
+    if not raw:
         return ""
+    main, notes = _paren_parts(raw)
+    phrases: list[str] = []
+    for note in notes:
+        kind = _note_kind(note)
+        if kind == "role":
+            continue
+        if kind == "acronym":
+            alias = _ALIASES.get(normalize_employer(note))
+            if alias:
+                return alias
+            continue
+        phrases.append(note)
+    main_key = normalize_employer(main)
+    if main_key in _ALIASES:
+        return _ALIASES[main_key]
+    # "BMO (Bank of Montreal)" keeps the spelled-out name.
+    if len(phrases) == 1 and re.fullmatch(r"[A-Za-z]{2,5}", main.strip()):
+        phrase = normalize_employer(phrases[0])
+        if phrase:
+            return _ALIASES.get(phrase, phrase)
+    if main_key:
+        return _ALIASES.get(main_key, main_key)
+    key = normalize_employer(raw)
     return _ALIASES.get(key, key)
 
 

@@ -1,0 +1,85 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary
+
+Software Engineer with experience building full-stack cloud-integrated applications using Python, JavaScript, Node.js, React, and Angular. Skilled
+in backend automation, CI/CD pipelines. Hands-on experience in cloud-native development on Azure. Known for combining technical acumen with
+creative thinking to address real-world challenges and deliver effective stakeholder value.
+
+Education
+University of the Pacific Stockton, CA | Aug 2023 — May 2025
+Master of Science in Computer Science GPA: 4.0/4.0
+
+e@ University Experience: Teaching Assistant for Capstone Project (MSBA, Fall 2024), Teaching Assistant for Database Management Systems
+(MSCS, Spring 2025).
+
+CMR Institute of Technology Hyderabad, India | Aug 2019 — May 2023
+Bachelor of Technology in Computer Science GPA: 9.21/10
+
+Work Experience
+City of Stockton — Office of Performance and Data Analytics Stockton, CA | Mar 2025 — Present
+Software Engineer - Administrative Intern
+e@ Developed a cloud-integrated chatbot using React, Node.js, and Python to automate city operations. Enhanced backend performance
+using metadata-driven pipelines on Databricks. Contributed to Agile sprints, issue debugging, and Git-based CI/CD.
+- Generated Power BI reports for stakeholder and public engagement, embedding them on a WordPress website to display insights from
+departments such as Fire and Community Services for the City of Stockton.
+- Designed a semantic layer in Python to ingest, clean, and aggregate raw data for Power BI, storing it in an on-premise SQL server and
+exporting Parquet files to Azure cloud storage for web-based dashboard integration.
+
+Center for Business and Policy Research at UOP Stockton, CA | Sep 2024 — Mar 2025
+sabato Besar ates
+Created Angular and Node.js components for a public insights portal ([URL REDACTED] Managed REST API integrations and supported
+GitHub Actions-based CI/CD.
+- Created interactive charts using Highcharts and integrated live data from Fred API and Census API, improving stakeholder engagement by
+30% through user-friendly visualizations supported by trend analysis.
+- Set up hosting infrastructure on Firebase and configured GitHub CI/CD pipelines for streamlined and automated deployments.
+
+LeadSquared MarketXpander Services Pvt. Ltd. Hyderabad, India | Aug 2022 — May 2023
+Software Development Engineer - Intern
+- Built messaging modules and customer-centric features in Swift and Objective-C to aid lead generation and conversion in the SaaS-based
+iOS mobile app “LeadSquared” (apps.[URL REDACTED] REDACTED]), increasing customer conversion rates by 25%.
+e@ Used ETL processes to load only required data from RESTful APIs and optimized app performance by caching data, reducing API calls by
+30% and resolving performance bottlenecks.
+e@ Migrated third-party library deployment from CocoaPods to Swift Package Manager, improving App Store deployment time by 60%.
+
+Projects and Publications
+Offline Al for Small Animal Detection Under Cars Using Thermal Camera Sep 2024 — Dec 2024
+EfficientNet, Raspberry Pi 4, Thermal Camera, Python
+Addressed the problem of accidental animal mishaps by developing an embedded detection system for vehicles.
+e@ Developed “AniLarm” prototype with a tailored EfficientNet ML model trained on custom thermal dataset to detect animals in thermal
+images captured by an integrated seek thermal camera encased ina Raspberry Pi 4 device.
+- Achieved 97.83% detection accuracy with prototype. Research accepted at the 2025 IEEE Conference on Artificial Intelligence.
+
+Securing Edge Devices in loT: Applying NIST IR 82594
+
+loT Security, NIST Framework, Edge Computing Sep 2024 — Dec 2024
+- Evaluated AniLarm for loT vulnerabilities using NIST IR 8259A framework.
+e@ Improved system security, reducing authentication vulnerabilities by 30%.
+
+- Accepted at NDSS Workshop on Security in loT ([REDACTED]).
+
+Skills
+
+Programming: Python, JavaScript, Node.js, Java, SQL, HTML, CSS, Swift, Objective-C.
+
+Frameworks & Tools: React, Angular, Docker, Firebase, Git, GitHub Actions
+
+Practices and Tools: CI/CD, TDD, REST APIs, Agile, SDLC, Cloud Platforms (Azure, GCP, AWS), Jira.
+
+Frontend Development: React, Angular, Tailwind CSS, Highcharts, Chart.js.
+
+Backend & APIs: Node.js, Express.js, RESTful APIs, Firebase Functions.
+
+Databases & Data Engineering: MySQL, NoSQL, Databricks, Distributed Systems, On-premise SQL, Data Warehousing, ETL Pipelines.
+Reporting & Visualization: Power BI, Tableau, Grafana, WordPress Integration, Firebase Hosting.
+
+Al/ML & Data Analysis: TensorFlow, PyTorch, Pandas, NumPy, Matplotlib, EfficientNet, RAG, LLMs, NLP Libraries, Model Training.
+
+Honors & Awards
+
+- Member, Phi Kappa Phi Honor Society Top 10% of Graduate Students (2024-2025).
+
+- Maryam H. Dashti Endowed Scholarship — For Academic Excellence (2023-2024).
+
+- Student Dean Leader Represented 50+ graduate students (2023-2024).
+- Silver Medalist For B.Tech in Computer Science (2023).

@@ -1,0 +1,84 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+- CGPA: 9.03/10 2022 — 2026
+Bachelor of Technology (B. Tech) in Computer Engineering Mumbai, India
+Relevant Coursework: Machine Learning, Deep Learning, Artificial Intelligence, Compiler Design.
+
+TECHNICAL SKILLS
+
+Languages: Python, Java, JavaScript, SQL
+
+Machine Learning: scikit-learn, LightGBM, XGBoost, SHAP, Pandas, NumPy, Matplotlib, Jupyter, Kaggle
+
+ML Practice: gradient boosting, probability calibration, feature engineering, target encoding, out-of-time validation, explainability, CNNs
+Backend & Deployment: FastAPI, Node.js, Express.js, Spring Boot (learning), Docker, Render, Vercel, Git
+
+Frontend & Desktop: React.js, TailwindCSS, Electron.js | Databases: PostgreSQL, SQL, Firebase
+
+GenAI & Tools: OpenAI & Gemini APls, ElevenLabs (Agentic Al), Prompt Engineering, Claude, Cursor, GitHub Copilot
+
+EXPERIENCE
+
+GOCO | Co-Founder & Technical Lead - Electron.js, JavaCC, Node.js, PostgreSQL Jan 2025 — present
+- Developed a custom IDE for the GOCO programming language (Vite, later migrated to Electron), implementing core language
+features, input sequences, display functions, and arrays across 50+ code operations.
+- Engineered an advanced text editor with compiler integration, cutting compilation time 60% and enabling debug execution of 50+
+GOCO programs for 10+ developers.
+- Leda cross-functional team of 5 interns, including 3 software engineering interns, through a 3-month product expansion cycle,
+reviewing architectures and validating implementations merged via GitHub pull requests.
+- Architected and guided a hierarchical 1-vs-1 matchmaking backend (Node.js, Sequelize, PostgreSQL on Supabase) expanding search
+city > region > global over ~90 seconds before bot fallback; tested with ~30 concurrent students without matchmaking failures.
+- Directed expansion of the GOCO language — functions with default parameters, broadened expressions, 2D/3D arrays, and new
+math and array standard-library modules.
+- Guided development of a competitive-programming match interface with JSON-based test-case validation, and directed course-
+platform restructuring into three access tiers with question-level locking.
+Rogue Code - Software Developer Intern Jun 2024 - Aug 2024
+- Implemented a Greedy algorithm with prompt engineering (using Claude Al for logic iteration) to build and optimize scheduling,
+achieving “62% efficiency gains via analysis of multi-dataset dry runs.
+- Developed backend functionality using Node.js and Express.js with RESTful APIs and Firebase Realtime Database for data storage,
+editing and deletion.
+- Implemented an Excel data export feature via xlsx library, reducing manual reporting by 80%.
+
+PROJECTS
+
+Al Credit Risk & Loan Approval Engine | Python, LightGBM, SHAP, FastAPI, Docker Sep 2026 — Oct 2026
+
+- Built an end-to-end credit-risk engine on 1.35M LendingClub loans: leakage audit of 151 columns, out-of-time train/validation/test
+split, and a fitted preprocessing pipeline verified by 72 automated audits.
+
+- Benchmarked 5 models (baseline > Logistic Regression > Random Forest > LightGBM > XGBoost); shipped a monotonic,
+calibrated LightGBM that never sees the lender's grade or rate: ROC-AUC 0.746 vs 0.715 for LendingClub's own pricing on a sealed
+212,801-loan test set.
+
+e@ Designed a decision layer with risk bands, approve/review/decline thresholds, expected loss (PD x EAD x LGD) and SHAP reason
+codes; on test, approved loans defaulted at 11.6% vs 20.1%, cutting loss per dollar lent from 13.6% to 6.2%.
+
+- Deployed as a FastAPI + Docker web app with a checksummed model bundle; removed zip code after a fairness ablation and added
+audit-driven guardrails (out-of-scope referral, affordability rules, strict input validation).
+
+CNN Based Shape Classification | Java, Spring Boot, CNN Sep 2025 — Oct 2025
+
+- Implemented complete CNN layers - Convolution, ReLU, MaxPooling, Flatten, and Fully Connected layers with custom forward/
+backward propagation in pure Java.
+
+- Achieved 90%+ accuracy in triangle vs square recognition through automatic training on 500+ generated images using gradient
+descent optimization.
+
+- Built a Spring Boot REST API using @RestController, @Service, and @PostMapping for image uploads, returning real-time shape
+predictions with probability scores in JSON format.
+
+RESEARCH WORK
+
+Voice-Driven Accessibility in Programming: CodeWithDisability Oct 2024 — May 2025
+- Main author and presenter of the research titled “CodeWithDisability,” presented at the 10th Intemational Conference on
+Computer Science and Computational Intelligence (ICCSCI) 2025.
+- Developed a novel, hands-free voice-command IDE for accessible programming, enabling individuals with physical disabilities to
+code, edit, compile, and run programs entirely via speech.
+- Research paper accepted for publication in the peer-reviewed Procedia Computer Science Journal by Elsevier.
+
+ACHIEVEMENTS
+
+- Kaggle Playground Series S6E9 — Predicting Electric Vehicle Purchases: ranked 342 / 3,575 teams (top 10%) in a team of 2.
+- Copyright Holder of GOCO Programming Language & IDE - GOCO APP — 2025

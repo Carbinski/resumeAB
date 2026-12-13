@@ -1,0 +1,74 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Large Public R1 University, Honors College Expected May 2028
+B.S. Computer Science — Dean’s List All Semesters GPA: 3.8/4.0
+
+Coursework: Data Structures, Data Mgmt for Data Sci, Comp Arch, Discrete Math, Lin Alg, InfoSec, Object-Oriented Prog
+Activities: Selective Software Engineering Fellowship (10/150); Selective ML/AI NLP Track (5/100+), Mobile App Dev
+
+EXPERIENCE
+IBM | Software Engineer Intern - MultiCloud SaaS Platform May 2026 — Aug 2026
+
+- Architected a cloud deployment service for 10+ products across 100 environments, reducing onboarding time by 87%
+
+- Engineered a thread-safe [AM caching service with proactive expiry refresh and request coalescing, reducing redundant auth
+calls by 80%, eliminating stale-token failures during pipeline execution, and validating reliability with 15+ unit tests
+
+- Replaced a 6-step GitHub issue-template with form-based automation on 14-fields, cutting steps by 83% (6 — 1) with
+HMAC-authenticated GraphQL operations, Tekton CI/CD status polling every 60s on a 10 min interval on the frontend
+
+- Validated webhooks, PR creation, and async tracking across 3 hyperscalers (AWS, Azure, IBM Cloud) and 6 phases.
+
+- Eliminated 100% of form data-loss on failure via draft persistence, covering cold-start, save, restore, and clear scenarios
+
+National Research Laboratory | Software Engineering Intern — Emerging Threats & Technologies Oct 2024 — Present
+
+- Shipped 65+ Jira tickets across a federal cybersecurity self-assessment platform, implementing UI updates in
+React/JavaScript and integrating with Node/Python services to support self-assessment workflows used by 2,400+
+organizations
+
+- Built a PDF tool using pdfmake to generate self-evaluation reports; optimized manual creation time by 20+ min/report
+
+- Implemented client-side routing; reducing navigation steps to key assessments by 30%; Added loading states
+(spinners/skeletons) for dynamic data visualizations; improved responsiveness and reduced time-to-interactive by 18%
+
+- Authored and maintained the platform’s primary user guide documenting 350+ practices across 12 domains
+
+PROJECTS
+University Hackathon Winner | Nezt.js, TypeScript, Node.js, Python, Supabase, REST APIs Apr 2026
+
+- Won a major university hackathon fintech sponsor track with an app that used SKU purchase data, matching users and
+class-action settlements
+
+- Integrated 3 fintech API transaction-linking flows, validating account data / transaction sync, and purchase retrieval live.
+- Engineered an AI data pipeline from purchase ingestion to LLM exposure analysis, settlements, and automated filing
+Corporate-Sponsored Hackathon: Food Analytics Platform | Python, FastAPI, Pydantic, Gemini API Mar 2026
+- Architected a Hackathon food analytics backend using Python, FastAPI, and Pydantic, shipping 6 REST endpoints with
+automated metadata generation request /response models, soft delete, and server-side timestamp generation
+- Designed a JSON-data storage layer for user feedback across 8 search filters for ingestion, retrieval, and analytics.
+- Built issue classification and aggregation pipelines 7 issue categories at write time, powering dashboard KPIs and rates
+CS Research Assistant | Pandas, NumPy, Combinatorial Optimization, Git Aug 2025 — Oct 2025
+- Built a version-controlled Python algorithm translating downlink MIMO VPP equations, a wireless signal optimization
+problem, into QUBO matrices for arbitrary (V;, N;) configurations to support repeatable experimentation and testing.
+- Validated correctness on 4x4 MIMO instances, ensuring generated QUBO coefficients matched hand-derived calculations.
+AI Search Visibility Auditor | NLP, Web Scraping, Prompt Engineering Claude API (Anthropic) Apr 2026
+- Built a full-stack audit platform that crawls company sites and up to 3 competitors, generating 8-12 buyer-style prompts
+across pricing, trust, comparison, implementation, and use-case queries.
+- Implemented website crawling and classification across 8 page types, including pricing, docs, reviews, comparisons, blogs,
+and support pages using FastAPI, httpx, BeautifulSoup, and robots.txt for highly structured data extraction
+
+- Developed Gemini-powered prompt generation with JSON validation, deduplication, fallback backfilling, and
+multi-component scoring across 4 dimensions (mention prominence, intent fit, alignment, and competitor penalties)
+
+TECHNICAL SKILLS AND AWARDS
+
+Honors & Awards: University Hackathon Award Winner, Outstanding Performance Award — Research Internship
+National-level cybersecurity scholarship recipient; Award-winning cybersecurity policy brief; Recipient of Dean’s Scholarship (Top
+2%);
+
+Technologies: Python, Java, TypeScript, SQL, Supabase, Git, Pandas, Go, Bash, AWS, React, GitHub Actions, Express
+
+Cloud, Data & AI: AWS, Docker, Kubernetes, Tekton CI/CD, Terraform, Git, PostgreSQL, Redis, GraphQL APIs, RAG, MCP
+Certifications: CompTIA Security+, State Cybersecurity Program, Agentic AI (AutoGen, MCP, Workflow Automation),
+GFACT ($3000 scholarship)

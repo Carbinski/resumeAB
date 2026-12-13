@@ -1,0 +1,61 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Third-year Software Engineering student available for 4/8-month co-op terms, with hands-on skills in Java, AWS, and web development. Quick
+learner skilled in building and debugging software systems, passionate about leveraging AI and emerging technologies to build scalable
+software solutions
+
+EDUCATION
+
+B.Eng, Software Engincering Level III
+Relevant coursework: Data Structures & Algorithms, Object-Oriented Design, Digital Systems and Interfacing, Computer Architecture,
+Software Development Basics (C Programming)
+EXPERIENCE
+BMO (Bank of Montreal) | Software Developer Intern May 2026 — Present
+Cloud Migration Agent:
+e = =Architected a multi-agent LLM workflow to support the cloud migration of a legacy Java/WebSphere payment service, analyzing
+modules across JMS, Kafka, and database workflows to produce source-traceable AWS migration design reports.
+- Reduced LLM token usage by 85% by implementing a RAG-based analysis pipeline with LRU caching to optimize how the agent
+analyzes Java code, configurations, and SQL queries.
+- Improved code coverage to 90%+ by authoring 80+ Jest tests for source parsing, missing configurations, and output formatting,
+preventing unsupported migration recommendations from reaching review by Solution Architects.
+Automated API Specification Validator:
+- Engineered a data-processing pipeline using Amazon Bedrock and Claude 3.7 Sonnet to compare Swagger API specifications
+against customer ISO 20022 requirements to validate API coverage for the Interac payment network.
+- Saved 30+ monthly hours of manual review by automating validation runs with PowerShell and generating audit-ready reports that
+surfaced requirement gaps before implementation for systems serving 60,000+ customers.
+- Debugged software defects by reproducing edge cases, inspecting Amazon Bedrock API responses and tracing incorrect fields across
+Swagger specifications and ISO 20022 requirements.
+
+Technical Lead | Google Developer Student Club September 2025 — Present
+
+e¢ Led an 8-developer team in an Agile environment to enhance the GDSC website with TypeScript and React, serving 500+ students
+and achieving a Lighthouse accessibility score of 95+ through semantic HTML and responsive components.
+
+- Co-organized a hackathon for 1,000+ students and improved communication between organizers and judges by contributing to a full-
+stack platform that managed 150+ project submissions and automated score calculations.
+
+- Reduced development and documentation overhead by standardizing GitHub Actions CI/CD workflows with reusable templates,
+automated quality gates, and centralized secret management, improving code consistency and release reliability.
+
+PROJECTS
+
+ESP32 FreeRTOS Reaction Game | C, FreeRTOS, ESP-IDF, Node.js, WebSockets September 2026
+- Engineered a real-time embedded reaction game that connects an ESP32, RFID reader, OLED display, and stepper motor to a
+browser-based game through WebSockets, measuring player response times and triggering hardware feedback.
+e «Built resilient ESP32 WebSocket communication with automatic reconnection, achieving 99%+ successful recovery across 100
+simulated network disconnects without restarting the embedded system.
+Electron Field Simulator | C++, Pytorch, OpenGL, Git August 2026
+e¢ Built a C++17/OpenGL particle simulator with GPU-accelerated rendering to display a 40,000-point hydrogen orbital probability
+distribution, using GLF W/GLEW for windowing and Dear ImGui for the control overlay.
+- Developed a supervised ridge regression model trained on 601 synthetic samples using 27 Gaussian basis functions, achieving
+0.44% volume-weighted relative error on held-out hydrogen density data.
+ComponentBox | Python, C++, ESP32-CAM, FastAPI, OpenCV July 2026
+- Developed an end-to-end ESP32-CAM computer vision system in C++ that captures images of electronic components and transmits
+them over Wi-Fi to a Python/FastAPI backend for MobileNetV2-based classification.
+e¢ Built an OpenCV image classifier to identify five types of electronic components, using a 75% confidence threshold to flag
+uncertain predictions for manual review.
+TECHNICAL SKILLS
+Languages: Java, Python, C/C++, SQL, TypeScript/JavaScript, HTML, CSS
+Frameworks & Libraries: FreeRTOS, ESP-IDF, React, Angular, Node.js, OpenGL, Jest, JUnit, Tailwind CSS
+Cloud & Developer Tools: AWS, ESP32-CAM, PostgreSQL, Git, GitHub Actions, Cl/CD, PowerShell, REST APIs, Linux/UNIX,
+Swagger/OpenAPI, Jira, SonarQube, JFrog Artifactory

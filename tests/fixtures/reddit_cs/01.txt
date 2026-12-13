@@ -1,0 +1,83 @@
+[REDACTED]
+
+Software Development | Data Science | Distributed Systems | Machine Learning
+
+U.S. Citizen | [REDACTED] | [REDACTED] | GitHub
+
+## EDUCATION
+
+**University of California, San Diego**  
+M.S. Computer Science and Engineering. GPA: 4.00/4.00  
+Sep. 2024 – Mar. 2026
+
+- TA for [REDACTED]
+- Thesis in Interpretability: [REDACTED]
+
+B.S. Data Science, Minor in Mathematics. GPA: 3.93/4.00  
+Sep. 2019 – Mar. 2023
+
+- Graduated Magna Cum Laude (Top 6%)
+
+## SKILLS
+
+- **Programming Languages:** Python, Java, JavaScript/TypeScript, C++, R, SQL, MATLAB, Go.
+- **Machine Learning/AI:** PyTorch, TensorFlow, HuggingFace, sklearn, FAISS, ONNX, LangChain.
+- **Distributed Systems/Networking:** AWS (S3, EC2, Sagemaker, DynamoDB, Aurora), Spark, Dask, Docker, Kubernetes, Slurm, CUDA, Hadoop, gRPC, REST APIs.
+- **Robotics/Computer Vision:** ROS2, Isaac Sim, OpenAI Gym, Mujoco, OpenCV.
+- **Tools/Other:** Jupyter, Git, CI/CD, PostgreSQL, HTML/CSS, Cursor, MCP Servers, Linux, Machine Learning Algorithms, Optimization, Data Visualization, Statistical Methods, Stochastic Processes.
+
+## EXPERIENCE
+
+**Graduate Student Researcher – Jacobs School of Engineering** (paper, code)  
+San Diego, CA  
+Sep. 2024 – Mar. 2026  
+Advisor: [REDACTED]
+
+- Designed probing methods to improve autoregressive transformer interpretability.
+- Analyzed how input context is represented in transformer hidden states across layers and generation steps.
+
+**Graduate Researcher – [REDACTED]** (website, code)  
+San Diego, CA  
+Sep. 2024 – Sep. 2025  
+Advisor: [REDACTED]
+
+- Spectral data reduction and model fitting for Brown Dwarf detection.
+- Achieved 98% accuracy with equally high precision and recall in classifying M, L, and T-type Brown Dwarves.
+
+**ML Researcher – San Diego Supercomputer Center** (video)  
+San Diego, CA  
+Dec. 2021 – Oct. 2024  
+Advisor: [REDACTED]
+
+- Scaled ML workflows using Spark and quantization techniques across multi-node HPC clusters (2+ nodes).
+- Developed image classification (CNN transfer learning), medical image segmentation (U-Net), and chemical-gene relation extraction (via Transformer inference) projects using TensorFlow, PyTorch, and PyTorch Lightning, which were later presented at the [REDACTED].
+- Ran distributed workflows on NVIDIA’s A100 GPUs and Intel’s Gaudi/Goya HPUs; evaluated and optimized runtime/accuracy performance, considering both program and system architecture.
+
+**Senior Capstone Project – Salk Institute** (website, poster, paper, code, video)  
+San Diego, CA  
+Sep. 2022 – Mar. 2023  
+Advisors: [REDACTED]
+
+- Collected, cleaned, and analyzed kinematic data obtained using Walker2D agents trained via online (Soft Actor-Critic) and offline (Behavior Cloning) methods in Mujoco’s Gym environment.
+- Used t-SNE, CKA, and PSD to analyze differences in agents’ walking behavior (stride fluidity/gait cycles).
+
+**Software Development Engineer Intern – Amazon Web Services (AWS)**  
+Seattle, WA  
+Jun. 2022 – Sep. 2022
+
+- Developed a fully-integrated file format conversion feature for S3 assets exported from the AWS Data Exchange (ADX) catalog.
+- Improved customer ETL runtimes by ~5 hours on average in simulated workflows.
+- Presented design architecture and demo of final working product to over 50 junior and senior members of the ADX and AWS Marketplace groups.
+
+**Data Science Intern – [REDACTED]**  
+San Diego, CA  
+Jun. 2021 – Sep. 2021
+
+- Aided in the creation of reinforcement learning (DDQN) agents that optimize base station antenna tilts using Keras. Trained agents were used for federated learning.
+- Developed and tested code for hyperparameter optimization using Optuna.
+- Worked on an additional project using ARIMA models to predict the number of UEs (User Equipment) connected to a base station at a certain point of time in the day.
+
+## AWARDS/HONORS
+
+- [REDACTED] Research Scholarship ($2500 Research Grant) (2022)
+- Phi Beta Kappa and Tau Beta Pi Honor Society Member (2021 – Present)

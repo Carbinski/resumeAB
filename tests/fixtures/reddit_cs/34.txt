@@ -1,0 +1,78 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+
+MERCEDES-BENZ August 2025 — January 2026
+
+AI and Data Science Intern
+
+- Developed scalable NLP and LLM pipelines to process and unify multilingual customer interactions, enabling analysis over
+millions of time-stamped records and improving data consistency across markets
+
+- Migrated AI experimentation code and evaluation APIs into centralized Databricks workflows, reducing experiment setup
+and execution time and enabling faster iteration and reproducibility
+
+- Coordinated weekly human annotation for email classification by preparing datasets, assigning them to annotators and
+tracking model performance metrics (precision, recall, F1-score)
+
+- Researched and experimented with DSPy to optimize segmentation classifiers and improve prompt engineering
+
+- Collaborated with cross-functional teams through Agile Scrum/SAFe ceremonies and stakeholder meetings
+
+VESPER September 2024 - January 2025
+
+AI Consultant (University - Industry Project)
+
+- Automated a manual B2B market segmentation workflow by developing an AI prototype combining hierarchical clustering
+and LSTM models, reducing execution time from months to seconds and enabling precise customer targeting
+
+- Built an HTML web interface allowing users to select segmentation categories and view ranked customer journey
+touchpoints in real time
+
+- Iteratively refined and generated synthetic datasets, incorporating regular feedback from industry stakeholders to align
+outputs with real B2B use cases, overcoming data scarcity and enabling rapid prototype development
+
+Mentor September 2024 — January 2025
+- Mentored first-year students in academic planning, exam preparation, and university resources, improving engagement and
+academic performance
+
+PROJECTS
+
+Conversational AI Task Extraction Assistant
+
+- Developed a conversational AI system to extract actionable tasks from noisy, multi-speaker audio using Whisper ASR and
+NLP pipelines, addressing challenges of manual note-taking
+
+- Implemented task classification methods and evaluated speaker diarization approaches for real-world conversational data
+
+Bookstore Cloud Platform
+- Created a scalable e-commerce backend using Java, Terraform, Docker, and cloud services (GCP, AWS S3)
+- Built RESTful APIs for user management, payment processing, and order handling with automated cloud deployment
+
+EXTRACURRICULARS
+
+HerFuture
+
+Member
+
+- Active member of a Netherlands-based community empowering women in technology through professional networking,
+career development events, and industry-led workshops
+
+VODAFONE - CODELIKEAGIRL PROGRAM
+
+Winner, Best Webpage
+
+- Selected as winner for designing and developing a team-based web project using HTML, CSS, and JavaScript, recognized
+for technical quality and user experience.
+
+SKILLS
+
+Programming languages: Python, Java, SQL, MATLAB, HTML
+
+Frameworks & Libraries: Apache Spark, PyTorch, Scikit-learn, Pandas, NumPy, Apache Spark
+Technologies & Methodologies: Databricks, Git, GCP, AWS, Jira, Agile, Scrum, SAFe
+Languages: English (C1 Advanced) , Spanish (Native)
+
+EDUCATION
+
+Bachelor of Data Science and Artificial Intelligence Expected January 2026

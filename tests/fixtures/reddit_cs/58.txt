@@ -1,0 +1,56 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Bachelor’s Degree in Computer Science, University of Mysore (online) May 2022 - May 2026
+- CGPA: 9.1/10
+
+WORK EXPERIENCE
+
+Software Engineer, Intune AI offer letter February 2026 - ongoing
+- Re-engineered AI-driven workflows & backend architectures to reduced API calls which reduced
+operational costs by 70-90% and improving system efficiency through scalable API and webhooks.
+- Built Agentic Al automated testing systems that reduced manual workflow testing time from 8 days to 1-2
+hours, while optimizing prompt engineering to improve Al performance and cut manual effort by 50%.
+SDE Intern (Frappe|ERPNext), Service Further offer letter October 2025 - January 2026
+- Built a multi-tenant ERP mobile app (React Native + Frappe + ERP next) with server-driven UI,
+implementing offline-first architecture that reduced load times by 35% and API calls by 25%.
+- Engineered real-time sync pipelines and a dynamic UI Builder, improving data reliability by 40% and
+reducing feature delivery time by 5 days, while contributing to system architecture and database design.
+Backend Engineer, Lanis IT offer letter June 2025 - October 2025
+- Built secure Role-Based Access Control systems for staff management supporting 100k+ users.
+- Reduced response time from 1.2s to 350ms through database indexing and parallelization.
+
+SKILLS
+- Languages: Javascript, Typescript, Java, Python, HTML5, CSS3
+- Frameworks & Technologies: React.js, React Native, Next.js, Node.js, Express.js, Tailwind CSS,
+FastAPI, MongoDB, PostgreSQL, MySQL, Sentry.
+- Cloud & Devops: AWS (Amazon), Docker, Github actions(Cl-CD).
+- AI & Automation: Claude Code, Gemini CLI, MCP, Prompt Engineering, Al Agents, Make.
+
+PROJECTS
+
+Al Companion (SAAS) | React.js, Supabase, Next.js, Stripe, Vercel, Sentry. Deployed link
+
+- Scalable Next.Js Saas architecture using Vapi Al for content synthesis and real-time voice dictation.
+
+- Added secure google authentication via Clerk. Tracing and crash reports via Sentry and deployed on Vercel
+
+- Developed a secure monetization pipeline via Stripe for subscription lifecycles, automated invoicing.
+Google Docs Clone | Next.js, TypeScript, Tailwind CSS : Deployed link
+
+- Developed a real-time collaborative document editor with multi-user editing, presence indicators, comments,
+
+and shared workspaces.
+- Implemented secure authentication, RBAC and persistent cloud data storage.
+- Real-time synchronization using Liveblocks and Convex.
+
+LICENSES AND CERTIFICATIONS
+1. AWS Introduction to Generative Al. ink
+
+2. AWS Getting Started With Storage. link
+
+3. AWS Getting Started With Databases. link
+
+4. AWS Getting Started With Compute. link
+
+§. Intemshala Certified FullStack Developer.

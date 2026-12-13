@@ -1,0 +1,86 @@
+[REDACTED]
+
+[REDACTED] | [REDACTED] | [REDACTED]
+
+## EDUCATION
+
+**University of California, Berkeley**  
+Bachelor of Arts in Computer Science and Applied Mathematics  
+Expected May 2028  
+GPA: 3.80
+
+Relevant Coursework: Data Structures, Algorithms, Computer Architecture, Database Systems, Discrete Mathematics, Probability and Random Processes
+
+Activities: Officer, [REDACTED]; Member, [REDACTED]
+
+## EXPERIENCE
+
+**[REDACTED]** (enterprise GenAI content platform)  
+Machine Learning Engineer Intern, LLM Evaluation Infrastructure  
+Jun 2026 – Aug 2026
+
+- Designed a deterministic Python engine that generates LLM evaluation datasets from brand knowledge graphs across six difficulty tiers (two-thirds multi-hop); the applied-ML team now uses it to gate model releases in live beta.
+- Cut fabricated citations per dataset from ~6 to 0 and doubled topic coverage vs. free-form LLM-written questions.
+- Added a regeneration mode that reads prior outputs so new datasets never repeat items; 100+ pytest tests.
+- Set up a CI check that runs each dataset through a fact-verification API (async httpx) and blocks failures.
+
+**Autodesk**  
+Software Engineer (Contract), Synthetic Data Infrastructure  
+Feb 2026 – May 2026
+
+- Engineered a pipeline that generates 50K+ synthetic construction-hazard scenarios from 3D building models (BIM).
+- Shipped an authoring framework that cut new-scenario time for downstream AI teams from ~2 days to under 3 hours.
+- Defined a sensor-fusion schema (JSON, PostgreSQL) that aligns telematics, environmental, and wearable streams.
+
+**Berkeley AI Research (BAIR) Lab**  
+Student Researcher, Distributed Training Infrastructure  
+Jan 2026 – Jul 2026
+
+- Wrote the PyTorch training pipeline (DDP, bf16) with activation caching; 3× throughput, 45% faster epochs.
+- Automated multi-GPU runs on a Slurm cluster (NCCL) with checkpointing and auto-resume so jobs survive crashes.
+- Implemented the MoE layer’s learned gating, cutting redundant compute ~30%.
+
+**[REDACTED]**  
+Software Engineering Intern, Knowledge-Tracing Models & Data Services  
+Jan 2024 – Jun 2025
+
+- Built a modular PyTorch framework to benchmark knowledge-tracing models (Bayesian nets, RNNs, Elo, attention).
+- Trained and evaluated these models for use in adaptive learning, improving AUC 15% over baselines.
+- Deployed a secure Flask/Docker service that checks 10K+ incoming student records a day against the data schema.
+
+**[REDACTED]**  
+Software Engineering Intern, Sensor Data Pipeline & Analytics Dashboard  
+May 2023 – Aug 2023
+
+- Automated a pipeline that pulls 1M+ readings a day from a network of 30+ sensors.
+- Shipped a live analytics dashboard for lab researchers, with 8 Python REST endpoints serving the processed data.
+- Refactored the dashboard’s React components that read WebSocket streams; memoization cut re-renders ~60%.
+
+## PROJECTS
+
+**Multiplayer Poker Web App** — TypeScript, React, FastAPI, WebSockets, PostgreSQL, Redis, AWS  
+[REDACTED]
+
+- Built a multiplayer poker web app (React, FastAPI, WebSockets) with accounts and hand history in Postgres.
+- Implemented provably fair dealing via SHA-256 commit-reveal shuffles that players can audit after each hand.
+- Authoritative table state in Redis with mid-hand reconnect; 150 concurrent players at 40 ms p95 in a load test.
+
+**Marketplace Backend with Payments and Webhooks** — Python, FastAPI, PostgreSQL, Redis, Stripe API, Docker  
+[REDACTED]
+
+- Built a marketplace REST API (FastAPI, Postgres) with listings, orders, and checkout via the Stripe API.
+- Runs payment webhooks through a Redis queue with retries and backoff; every transfer lands in double-entry ledger.
+- Covered by 80 pytest tests (GitHub Actions CI) with recorded Stripe fixtures; 45 ms p95 at 500 req/s (Locust).
+
+## AWARDS
+
+- [REDACTED] Quant Challenge — 1st Place, 2026
+- Berkeley Trading Competitions — [REDACTED] 5th Place; [REDACTED] Special Prize, 2025
+- 4× AIME Qualifier (Score: 9); USAMTS Bronze Medalist, 2020–2023
+
+## TECHNICAL SKILLS
+
+**Languages:** Python, TypeScript, JavaScript, Java, C++, Go, SQL  
+**Backend & Infra:** PostgreSQL, Redis, Docker, AWS EC2, Linux, Slurm, GitHub Actions, Git, pytest, Playwright  
+**Web & Services:** React, Node.js, FastAPI, Flask, REST APIs, WebSockets, Stripe API  
+**ML:** PyTorch, DDP/NCCL, FlashAttention, scikit-learn, NumPy, Pandas

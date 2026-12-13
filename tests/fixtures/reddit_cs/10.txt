@@ -1,0 +1,92 @@
+[REDACTED]
+
+[REDACTED]
+
+## EDUCATION
+
+**Georgia Institute of Technology**  
+Atlanta, GA  
+Bachelor of Science in Computer Science, [REDACTED]  
+Aug. 2022 – Dec. 2026
+
+Relevant Coursework: Data Structures & Algorithms, Machine Learning, Artificial Intelligence, Natural Language Processing, Computer Networks, Database Systems, Financial Markets, Investments.
+
+## EXPERIENCE
+
+**[REDACTED]**  
+Software Engineer  
+Philadelphia, PA  
+May 2026 – Aug. 2026
+
+- Built an accessibility platform for the Universal Orlando app using React and TypeScript, delivering 4+ features to improve trip planning for guests with mobility needs and caregivers.
+- Engineered an LLM-powered assistant using React, Node.js, and REST APIs, integrating park, itinerary, and accessibility data to generate context-aware responses to natural-language queries.
+- Designed mobility-aware routing and dynamic itinerary logic using Google Maps API, integrating real-time wait times, accessibility scores, restroom locations, and crowd levels across 4+ parks.
+
+**[REDACTED]**  
+Undergraduate Research Assistant  
+Atlanta, GA  
+Aug. 2025 – May 2026
+
+- Implemented FinForge, an LLM-based data generation pipeline using Gemini 2.5, Trafilatura, BeautifulSoup, and PyMuPDF4LLM to extract financial documents and generate structured financial reasoning Q&A.
+- Processed 100K+ documents / 143M tokens, implementing rule-based quality checks and LLM-as-a-judge evaluation to validate and filter generated samples.
+- Benchmarked open- and closed-source LLMs on FinForge-5K, evaluating financial reasoning performance with top models achieving 80% accuracy.
+
+**[REDACTED]**  
+Product Fellow  
+Atlanta, GA  
+May 2025 – Aug. 2025
+
+- Deployed CompassAI, a full-stack incident triage platform using React, TypeScript, and Express.js, supporting classification and routing of 1,000+ support incidents across engineer-facing workflows.
+- Engineered a Python ML pipeline using scikit-learn and NumPy, achieving 85% classification accuracy and producing confidence scores and escalation priorities.
+- Developed REST APIs to serve ML inference and connect the Python pipeline to the React frontend, enabling real-time classification results and routing recommendations for engineer review.
+
+**[REDACTED]**  
+Software Engineer  
+Remote  
+Aug. 2024 – Dec. 2024
+
+- Developed 3 interactive AR lenses using JavaScript, Snap Lens Studio, and the Lens Scripting API, implementing 2D/3D assets, animations, and event-driven interactions.
+- Optimized AR lens performance across 5+ device types, reducing iteration cycles by 30% and improving compatibility.
+
+## PROJECTS
+
+**[REDACTED]** | Python, Bloomberg Terminal, Pandas, NumPy  
+Jan. 2026
+
+- Sourced Dow 30 stocks from Bloomberg Terminal and engineered 11 momentum, mean-reversion, volume, and risk factors.
+- Applied IC/ICIR analysis to select predictive factors and construct a daily market-neutral long/short equity strategy.
+- Backtested the strategy from 2019–2025, growing $100K to $220K+ while maintaining a 0.02 market beta.
+
+**[REDACTED]** | Python, Kafka, Spark, Redis, Docker  
+Jan. 2025 – Mar. 2025
+
+- Built a real-time event pipeline with Kafka and Spark Structured Streaming to process high-throughput data streams.
+- Integrated Redis caching to reduce event processing latency by 40% across distributed components.
+- Containerized pipeline services with Docker, enabling reproducible deployment across distributed environments.
+
+**[REDACTED]** | React, FastAPI, Gemini API, MongoDB, AWS  
+Aug. 2025
+
+- Built a Chrome extension scoring privacy policies on 10 GDPR/CCPA criteria, generating real-time 1–5 privacy scores.
+- Developed an asynchronous Python backend with MongoDB caching and Gemini fallback for policy extraction and analysis.
+- Built REST APIs with FastAPI and deployed the system on AWS EC2 for real-time privacy analysis.
+
+**[REDACTED]** | Python, FastAPI, LangGraph, MCP, OpenAI  
+Mar. 2025 – May 2025
+
+- Engineered a multi-agent financial research system to generate investment reports from real-time financial data.
+- Built an evaluator-optimizer loop with dynamic tool calling across financial APIs, SEC filings, and web search.
+- Developed a FastAPI/MCP backend with persistent state, failure handling, and observability for scalable agent execution.
+
+## TECHNICAL SKILLS
+
+**Languages:** Python, Java, C/C++, JavaScript/TypeScript, SQL  
+**Frameworks & Libraries:** React, Node.js, Express.js, Flask, FastAPI, Pandas, NumPy, scikit-learn  
+**AI/ML & Data:** LLMs, Gemini, OpenAI API, LangChain, PyTorch, TensorFlow, Kafka, Spark  
+**Databases & Tools:** Redis, PostgreSQL, MySQL, MongoDB, AWS, GCP, Docker, Git, GitHub Actions, Linux
+
+---
+
+---
+
+# Part 2: Resumes 11–58 (employer-named, posts dated 2024-12-12 or later)
