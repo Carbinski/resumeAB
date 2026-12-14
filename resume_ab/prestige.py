@@ -9,6 +9,8 @@ import json
 import os
 import re
 import threading
+import time
+import unicodedata
 from pathlib import Path
 
 from resume_ab.cohort import FIELD_IDS, FIELD_LABELS
@@ -148,6 +150,8 @@ _ALIASES = {
 
 _lock = threading.Lock()
 _rubric = RUBRIC_TEN
+_FAILURE_TTL = 600.0
+_failures: dict[str, float] = {}
 
 
 def apply_judge_key() -> None:
@@ -168,6 +172,12 @@ def judge_key_names() -> tuple[bool, bool]:
 def normalize_employer(value: str) -> str:
     """Lowercase, drop punctuation and a trailing legal suffix."""
     stripped = value.strip()
+    # Fold accents so "Nestlé" and the chart key stay the same ASCII form.
+    stripped = "".join(
+        char
+        for char in unicodedata.normalize("NFKD", stripped)
+        if not unicodedata.combining(char)
+    )
     # RxBB.io and PerfectMatch.ai are names, not "rxbb io". A spaced "Intune AI" stays.
     stripped = re.sub(r"(?i)(?<=\w)\.(?:io|ai|com|app|dev)\b", "", stripped)
     # C-DOT is one token. Mercedes-Benz stays two words.
@@ -179,7 +189,7 @@ def normalize_employer(value: str) -> str:
     lowered = re.sub(r"\bput(?=\s+(?:ltd|limited)\b)", "pvt", lowered)
     cleaned = []
     for char in lowered:
-        cleaned.append(char if char.isalnum() else " ")
+        cleaned.append(char if ("a" <= char <= "z" or "0" <= char <= "9") else " ")
     words = "".join(cleaned).split()
     while words and words[0] == "the":
         words.pop(0)
@@ -305,7 +315,12 @@ def _empty_cache() -> dict:
 def load_cache(path: Path = CACHE_PATH) -> dict:
     if not path.is_file():
         return _empty_cache()
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return _empty_cache()
+    if not isinstance(data, dict):
+        return _empty_cache()
     scores = data.get("scores", {})
     if not isinstance(scores, dict):
         scores = {}
@@ -327,7 +342,9 @@ def save_cache(data: dict, path: Path = CACHE_PATH) -> None:
         "rubric": data.get("rubric", RUBRIC_TEN),
         "scores": dict(sorted(data.get("scores", {}).items())),
     }
-    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
     if path == CACHE_PATH:
         _write_ts(payload)
 
@@ -353,6 +370,37 @@ def cached_score(
     if key is None:
         return None
     return load_cache(path)["scores"].get(key)
+
+
+def scoring_paused(company: str | None, major: str) -> bool:
+    """True when this company failed to score recently."""
+    key = cache_key(company, major)
+    if key is None:
+        return False
+    with _lock:
+        failed_at = _failures.get(key)
+        if failed_at is None:
+            return False
+        if time.monotonic() - failed_at >= _FAILURE_TTL:
+            _failures.pop(key, None)
+            return False
+        return True
+
+
+def remember_score_failure(company: str | None, major: str) -> None:
+    key = cache_key(company, major)
+    if key is None:
+        return
+    with _lock:
+        _failures[key] = time.monotonic()
+
+
+def clear_score_failure(company: str | None, major: str) -> None:
+    key = cache_key(company, major)
+    if key is None:
+        return
+    with _lock:
+        _failures.pop(key, None)
 
 
 def store_score(company: str, major: str, score: int, path: Path = CACHE_PATH) -> None:
@@ -440,6 +488,7 @@ def score_company(
         else map_ten(answer.score)
     )
     store_score(name, major, mapped, path)
+    clear_score_failure(name, major)
     return mapped, float(answer.confidence)
 
 

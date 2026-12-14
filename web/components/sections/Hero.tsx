@@ -187,7 +187,7 @@ function ScoreCard({
   const heroView = demo ? "overall" : scoreView;
   const score = current ? viewScore(current, heroView, major) : null;
   const heading = heroView === "overall" ? "Overall ELO" : `${viewTitle(heroView, major)} ELO`;
-  const run = current ? viewStanding(current, heroView) : null;
+  const run = current ? viewStanding(current, heroView, major) : null;
   const rating = run?.status === "placing" || run?.status === "provisional";
   const prev = previous(history);
   const displayed = demo && score != null && tickValue != null ? tickValue : score;

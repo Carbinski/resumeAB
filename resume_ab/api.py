@@ -57,6 +57,8 @@ from resume_ab.limits import (
     LOGIN_FAILURES_PER_EMAIL,
     LOGIN_PER_ADDRESS,
     DISCIPLINE_RATINGS_PER_USER,
+    PRESTIGE_GLOBAL,
+    PRESTIGE_PER_USER,
     SIGNUP_PER_ADDRESS,
     UPLOADS_PER_USER,
     RateLimiter,
@@ -78,7 +80,9 @@ from resume_ab.prestige import (
     apply_judge_key,
     cache_key,
     cached_score,
+    remember_score_failure,
     score_company,
+    scoring_paused,
 )
 from resume_ab.present import (
     comparison_payload,
@@ -718,25 +722,40 @@ def create_app(
     @app.post("/prestige")
     def prestige(body: PrestigeBody, user: User = Depends(current_user)) -> dict:
         """Return cached job-prestige scores. Score a missing company once."""
-        del user
-        overlay = Path(os.environ.get("LADDER_DATA", "data")) / "job-prestige.json"
+        overlay = store.blob_dir.parent / "job-prestige.json"
         scores: dict[str, int] = {}
-        scored_now = 0
+        pending: list[tuple[str, str, str]] = []
+        seen: set[str] = set()
         for item in body.items:
-            key = cache_key(item.company, item.major)
-            if key is None:
+            company = strip_controls(item.company)
+            if not company:
                 continue
-            hit = cached_score(item.company, item.major)
+            key = cache_key(company, item.major)
+            if key is None or key in seen:
+                continue
+            seen.add(key)
+            hit = cached_score(company, item.major)
             if hit is None:
-                hit = cached_score(item.company, item.major, overlay)
-            if hit is None and scored_now < 8:
-                try:
-                    hit, _confidence = score_company(
-                        item.company, item.major, path=overlay
-                    )
-                    scored_now += 1
-                except Exception:
-                    hit = None
+                hit = cached_score(company, item.major, overlay)
+            if hit is not None:
+                scores[key] = hit
+                continue
+            if scoring_paused(company, item.major):
+                continue
+            pending.append((company, item.major, key))
+        if pending:
+            enforce(PRESTIGE_PER_USER, user.id)
+            enforce(PRESTIGE_GLOBAL, "all")
+        attempts = 0
+        for company, major, key in pending:
+            if attempts >= 8:
+                break
+            attempts += 1
+            try:
+                hit, _confidence = score_company(company, major, path=overlay)
+            except Exception:
+                remember_score_failure(company, major)
+                hit = None
             if hit is not None:
                 scores[key] = hit
         return {"scores": scores}

@@ -464,18 +464,35 @@ function PeopleChart({
   const [extraPrestige, setExtraPrestige] = useState<Record<string, number>>(() => ({
     ...(seedPrestige ?? {}),
   }));
-  const missing = points
-    .filter((point) => point.company?.trim() && jobPrestige(point.company, point.major, extraPrestige) == null)
-    .map((point) => ({ company: point.company!.trim(), major: point.major, key: prestigeKey(point.company, point.major) }));
-  const missingKey = missing.map((item) => item.key).join(",");
+  const [attemptedPrestige, setAttemptedPrestige] = useState<ReadonlySet<string>>(() => new Set());
+  const missing: { company: string; major: string; key: string }[] = [];
+  const seenMissing = new Set<string>();
+  for (const point of points) {
+    const company = point.company?.trim();
+    if (!company || jobPrestige(company, point.major, extraPrestige) != null) continue;
+    const key = prestigeKey(company, point.major);
+    if (key == null || attemptedPrestige.has(key) || seenMissing.has(key)) continue;
+    seenMissing.add(key);
+    missing.push({ company, major: point.major, key });
+  }
+  const batch = missing.slice(0, 8);
+  const missingKey = batch.map((item) => item.key).join(",");
 
   useEffect(() => {
-    if (!live || missing.length === 0) return;
+    if (!live || batch.length === 0) return;
     let cancelled = false;
-    loadPrestige(missing.map((item) => ({ company: item.company, major: item.major })))
+    const keys = batch.map((item) => item.key).filter((key): key is string => key != null);
+    loadPrestige(batch.map((item) => ({ company: item.company, major: item.major })))
       .then((scores) => {
-        if (cancelled || Object.keys(scores).length === 0) return;
-        setExtraPrestige((current) => ({ ...current, ...scores }));
+        if (cancelled) return;
+        if (Object.keys(scores).length > 0) {
+          setExtraPrestige((current) => ({ ...current, ...scores }));
+        }
+        setAttemptedPrestige((current) => {
+          const next = new Set(current);
+          for (const key of keys) next.add(key);
+          return next;
+        });
       })
       .catch(() => undefined);
     return () => {

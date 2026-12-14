@@ -56,7 +56,7 @@ def version_payload(
         "uploadedAt": resume.created_at,
         "note": resume.note,
         "ratings": {"overall": round(overall_elo)},
-        "fields": _fields(memberships),
+        "fields": _fields(store, resume, memberships, pools),
         "categories": _shown_categories(
             store, resume, overall, overall_placed, primary
         ),
@@ -183,15 +183,34 @@ def _person(row) -> Person:
     )
 
 
-def _fields(memberships) -> dict[str, dict]:
+def _fields(
+    store: Store,
+    resume: Resume,
+    memberships,
+    pools: dict[str, list[Person]],
+) -> dict[str, dict]:
     payload = {}
     for field_id in FIELD_IDS:
-        membership = memberships.get(field_pool(field_id))
-        payload[field_id] = {
+        pool_id = field_pool(field_id)
+        membership = memberships.get(pool_id)
+        entry = {
             "elo": _role_elo(membership),
             "status": membership.status if membership else None,
             "message": membership.error if membership and membership.error else None,
         }
+        if membership is not None:
+            if pool_id not in pools:
+                pools[pool_id] = _people(store, pool_id)
+            elo = membership.elo
+            placed = membership.status in _PLACED
+            entry["standing"] = _standing(
+                resume,
+                membership,
+                pools.get(pool_id, []),
+                elo=elo,
+                placed=placed,
+            )
+        payload[field_id] = entry
     return payload
 
 

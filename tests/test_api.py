@@ -806,8 +806,12 @@ def test_discipline_is_required_and_copied_onto_the_resume(tmp_path: Path):
     versions = client.get("/versions").json()
     assert versions[0]["discipline"] == "software"
     assert versions[0]["company"] == "Northwind"
+    assert versions[0]["fields"]["software"]["standing"]["status"] == "rated"
+    assert "standing" not in versions[0]["fields"]["aerospace"]
     assert versions[1]["id"] == fresh["id"]
     assert versions[1]["discipline"] == "aerospace"
+    assert versions[1]["fields"]["aerospace"]["standing"]["status"] == "rated"
+    assert "standing" not in versions[1]["fields"]["software"]
 
 
 def test_unrated_discipline_does_not_borrow_the_headline_elo(tmp_path: Path):

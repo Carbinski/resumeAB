@@ -1,11 +1,15 @@
 """Prestige mapping and cache keys. These tests do not call Jev."""
 
+from pathlib import Path
+
 from resume_ab.prestige import (
     cache_key,
     canonical_employer,
+    load_cache,
     map_hundred,
     map_ten,
     normalize_employer,
+    save_cache,
 )
 
 
@@ -52,3 +56,22 @@ def test_ten_level_score_maps_onto_1_to_100():
     mid = map_ten(4)
     assert 1 <= mid <= 100
     assert map_ten(4) < map_ten(8)
+
+
+def test_accented_company_folds_to_the_ascii_chart_key():
+    assert normalize_employer("Nestlé") == "nestle"
+    assert canonical_employer("Société Générale") == "societe generale"
+    assert cache_key("Nestlé", "software") == "nestle|software"
+
+
+def test_a_corrupt_cache_reads_as_empty(tmp_path: Path):
+    path = tmp_path / "job-prestige.json"
+    path.write_text("{not json", encoding="utf-8")
+    assert load_cache(path)["scores"] == {}
+
+
+def test_cache_round_trip_keeps_scores(tmp_path: Path):
+    path = tmp_path / "job-prestige.json"
+    save_cache({"rubric": "ten", "scores": {"nestle|software": 40}}, path)
+    assert load_cache(path)["scores"]["nestle|software"] == 40
+    assert not list(tmp_path.glob(".job-prestige.json.*.tmp"))
