@@ -186,7 +186,8 @@ export function Lab() {
   const scoreUnrated = !!challenger && !sameVersion && scoreMissing(a, challenger, role);
   const tieResult = sameVersion && challenger ? tiedComparison(a, challenger, role) : null;
   const storedResult =
-    tieResult ?? (ready && challenger ? compareStoredScores(a, challenger, role, libraryIds) : null);
+    tieResult ??
+    (demo && ready && challenger ? compareStoredScores(a, challenger, role, libraryIds) : null);
   const liveResult = matchingResult(result, a, challenger, role);
   const shownPhase = viewPhase(storedResult, phase, liveResult);
   const displayResult = viewScores(storedResult, phase, result, liveResult);

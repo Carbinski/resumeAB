@@ -62,7 +62,7 @@ export function Rating() {
   const fieldDelta = activeScore != null && beforeScore != null ? activeScore - beforeScore : null;
   const totalGain = activeScore != null && firstScore != null ? activeScore - firstScore : null;
   const latest = history[history.length - 1];
-  const latestRun = viewStanding(latest, scoreView);
+  const latestRun = viewStanding(latest, scoreView, major);
   const running = scoreRun || latestRun.status === "placing";
   const renaming = !demo && renameFor === active.id;
 

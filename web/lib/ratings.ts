@@ -34,8 +34,34 @@ export function viewScore(version: ResumeVersion, view: ScoreView, major: FieldI
   return placedRoleScore(version, view === "overall" ? "overall" : major);
 }
 
-export function viewStanding(version: ResumeVersion, view: ScoreView): Standing {
-  return view === "overall" ? version.overallStanding : version.standing;
+/** Standing for the ladder whose score is on screen. */
+export function viewStanding(
+  version: ResumeVersion,
+  view: ScoreView,
+  major: FieldId,
+): Standing {
+  if (view === "overall") return version.overallStanding;
+  const fieldStanding = version.fields[major]?.standing;
+  if (fieldStanding) return fieldStanding;
+  if (version.discipline === major) return version.standing;
+  const field = version.fields[major];
+  const status =
+    field?.status === "placing" ||
+    field?.status === "provisional" ||
+    field?.status === "rated" ||
+    field?.status === "error"
+      ? field.status
+      : "unrated";
+  return {
+    status,
+    message: field?.message ?? null,
+    band: "Not placed",
+    percentile: null,
+    histogram: [],
+    neighbors: [],
+    matchesPlayed: 0,
+    matchBudget: version.standing.matchBudget,
+  };
 }
 
 export function viewTitle(view: ScoreView, major: FieldId): string {

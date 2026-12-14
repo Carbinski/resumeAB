@@ -129,6 +129,8 @@ const ROLE_NOTES = new Set([
 export function normalizeEmployer(value: string): string {
   const stripped = value
     .trim()
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
     .replace(/(?<=\w)\.(?:io|ai|com|app|dev)\b/gi, "")
     .replace(/\b([a-z])-([a-z]{2,})\b/gi, "$1$2");
   let lowered = stripped.toLowerCase().replace(/&/g, " and ").replace(/['’`]/g, "");

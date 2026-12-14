@@ -27,7 +27,48 @@ export const versionPayload = {
     "software": {
       "elo": 1021,
       "status": "rated",
-      "message": null
+      "message": null,
+      "standing": {
+        "status": "rated",
+        "message": null,
+        "band": "1000–1100",
+        "percentile": 0.0,
+        "histogram": [
+          {
+            "id": "under-900",
+            "label": "Under 900",
+            "count": 0
+          },
+          {
+            "id": "900–1000",
+            "label": "900–1000",
+            "count": 0
+          },
+          {
+            "id": "1000–1100",
+            "label": "1000–1100",
+            "count": 2
+          },
+          {
+            "id": "1100–1250",
+            "label": "1100–1250",
+            "count": 0
+          },
+          {
+            "id": "1250+",
+            "label": "1250+",
+            "count": 0
+          }
+        ],
+        "neighbors": [
+          {
+            "company": "Northwind",
+            "relation": "same"
+          }
+        ],
+        "matchesPlayed": 4,
+        "matchBudget": 8
+      }
     },
     "aerospace": {
       "elo": null,
@@ -173,7 +214,48 @@ export const comparePayload = {
       "software": {
         "elo": 1021,
         "status": "rated",
-        "message": null
+        "message": null,
+        "standing": {
+          "status": "rated",
+          "message": null,
+          "band": "1000–1100",
+          "percentile": 0.0,
+          "histogram": [
+            {
+              "id": "under-900",
+              "label": "Under 900",
+              "count": 0
+            },
+            {
+              "id": "900–1000",
+              "label": "900–1000",
+              "count": 0
+            },
+            {
+              "id": "1000–1100",
+              "label": "1000–1100",
+              "count": 2
+            },
+            {
+              "id": "1100–1250",
+              "label": "1100–1250",
+              "count": 0
+            },
+            {
+              "id": "1250+",
+              "label": "1250+",
+              "count": 0
+            }
+          ],
+          "neighbors": [
+            {
+              "company": "Northwind",
+              "relation": "same"
+            }
+          ],
+          "matchesPlayed": 4,
+          "matchBudget": 8
+        }
       },
       "aerospace": {
         "elo": null,
@@ -317,7 +399,48 @@ export const comparePayload = {
       "software": {
         "elo": 1021,
         "status": "rated",
-        "message": null
+        "message": null,
+        "standing": {
+          "status": "rated",
+          "message": null,
+          "band": "1000–1100",
+          "percentile": 0.0,
+          "histogram": [
+            {
+              "id": "under-900",
+              "label": "Under 900",
+              "count": 0
+            },
+            {
+              "id": "900–1000",
+              "label": "900–1000",
+              "count": 0
+            },
+            {
+              "id": "1000–1100",
+              "label": "1000–1100",
+              "count": 2
+            },
+            {
+              "id": "1100–1250",
+              "label": "1100–1250",
+              "count": 0
+            },
+            {
+              "id": "1250+",
+              "label": "1250+",
+              "count": 0
+            }
+          ],
+          "neighbors": [
+            {
+              "company": "Northwind",
+              "relation": "same"
+            }
+          ],
+          "matchesPlayed": 4,
+          "matchBudget": 8
+        }
       },
       "aerospace": {
         "elo": null,

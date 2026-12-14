@@ -28,7 +28,7 @@ function ordinal(n: number): string {
 
 export function Standing({ version }: { version: ResumeVersion }) {
   const { scoreView, major } = useLadder();
-  const standing = viewStanding(version, scoreView);
+  const standing = viewStanding(version, scoreView, major);
   const peak = Math.max(1, ...standing.histogram.map((band) => band.count));
   const percentile =
     standing.percentile == null ? null : Math.round(standing.percentile * 100);
@@ -62,42 +62,46 @@ export function Standing({ version }: { version: ResumeVersion }) {
         </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-5 gap-2">
-        {standing.histogram.map((band) => {
-          const active = band.label === standing.band;
-          return (
-            <div key={band.label} className="text-center">
-              <div className="flex h-16 items-end">
-                <div
-                  className={`w-full rounded-t-xl ${active ? "bg-clay" : "bg-bark/15"}`}
-                  style={{ height: `${Math.max(8, (band.count / peak) * 100)}%` }}
-                />
-              </div>
-              <p className={`mt-2 font-mono text-[0.66rem] ${active ? "text-ink" : "text-taupe"}`}>
-                {band.count}
-              </p>
-              <p className="mt-1 text-[0.68rem] leading-tight text-olive">{band.label}</p>
-            </div>
-          );
-        })}
-      </div>
+      {standing.status === "unrated" ? null : (
+        <>
+          <div className="mt-6 grid grid-cols-5 gap-2">
+            {standing.histogram.map((band) => {
+              const active = band.label === standing.band;
+              return (
+                <div key={band.label} className="text-center">
+                  <div className="flex h-16 items-end">
+                    <div
+                      className={`w-full rounded-t-xl ${active ? "bg-clay" : "bg-bark/15"}`}
+                      style={{ height: `${Math.max(8, (band.count / peak) * 100)}%` }}
+                    />
+                  </div>
+                  <p className={`mt-2 font-mono text-[0.66rem] ${active ? "text-ink" : "text-taupe"}`}>
+                    {band.count}
+                  </p>
+                  <p className="mt-1 text-[0.68rem] leading-tight text-olive">{band.label}</p>
+                </div>
+              );
+            })}
+          </div>
 
-      <p className="mt-5 text-[0.86rem] text-olive">
-        {version.company ? `Your card shows ${version.company}` : "Your card has no company."}
-      </p>
+          <p className="mt-5 text-[0.86rem] text-olive">
+            {version.company ? `Your card shows ${version.company}` : "Your card has no company."}
+          </p>
 
-      {standing.neighbors.length > 0 ? (
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {standing.neighbors.map((card, index) => (
-            <li key={`${card.company ?? "anon"}-${card.relation}-${index}`} className="rounded-2xl bg-cream/70 px-4 py-3">
-              <p className="text-[0.95rem] text-ink">{card.company ?? "Company not listed"}</p>
-              <p className="mt-1 font-mono text-[0.72rem] text-taupe">{RELATION[card.relation]}</p>
-            </li>
-          ))}
-        </ul>
-      ) : standing.status !== "placing" ? (
-        <p className="mt-5 text-[0.86rem] text-olive">No other resumes in the neighboring bands yet.</p>
-      ) : null}
+          {standing.neighbors.length > 0 ? (
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {standing.neighbors.map((card, index) => (
+                <li key={`${card.company ?? "anon"}-${card.relation}-${index}`} className="rounded-2xl bg-cream/70 px-4 py-3">
+                  <p className="text-[0.95rem] text-ink">{card.company ?? "Company not listed"}</p>
+                  <p className="mt-1 font-mono text-[0.72rem] text-taupe">{RELATION[card.relation]}</p>
+                </li>
+              ))}
+            </ul>
+          ) : standing.status !== "placing" ? (
+            <p className="mt-5 text-[0.86rem] text-olive">No other resumes in the neighboring bands yet.</p>
+          ) : null}
+        </>
+      )}
 
       {standing.status === "error" && standing.message ? (
         <p role="alert" className="mt-4 text-[0.86rem] text-clay">

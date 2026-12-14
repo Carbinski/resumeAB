@@ -63,6 +63,12 @@ describe("job prestige scale", () => {
     assert.ok(oneLo <= 12 && oneHi >= 12);
   });
 
+  test("an accented company folds to the ASCII chart key", () => {
+    assert.equal(normalizeEmployer("Nestlé"), "nestle");
+    assert.equal(canonicalEmployer("Société Générale"), "societe generale");
+    assert.equal(prestigeKey("Nestlé", "software"), "nestle|software");
+  });
+
   test("a legal suffix does not eat the name", () => {
     assert.equal(normalizeEmployer("McKinsey & Company"), "mckinsey");
     assert.equal(normalizeEmployer("Johnson & Johnson"), "johnson and johnson");

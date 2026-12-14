@@ -6,6 +6,8 @@ export interface FieldScore {
   elo: number | null;
   status: "placing" | "provisional" | "rated" | "error" | null;
   message: string | null;
+  /** Standing on this major's ladder, when that ladder has a membership. */
+  standing?: Standing;
 }
 
 export interface RatingSnapshot {
