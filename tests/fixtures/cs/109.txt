@@ -1,0 +1,47 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+Full-Stack Engineering Intern, Summer Atlantic Capital | Sep 2026 - Present
+SAC Nexus
+- Integrate front-end components into SAC Nexus, the firm's core product, using React/Next.js
+- Develop internal API endpoints supporting the platform's backend services
+- Debug and resolve local development deployment failures and a new-user sign-up bug affecting account creation
+Data Analytics & AI Intern, Altudo | May 2026 - August 2026
+[URL REDACTED]
+- Built a 4-service B2B cold outreach automation platform (Node.js, FastAPI, React, PostgreSQL, Redis) running a 7-stage Azure OpenAI pipeline
+    to research prospects, draft email sequences, and send approved emails via the [URL REDACTED] API
+- Designed 60 AI workflow agent specifications across 3 industry verticals and built a Python system to auto-generate client-ready deliverables
+IT Systems Administrator, Sheahan Tile & Stone LLC (Caliber Flooring) | Feb 2024 - Aug 2026
+Phoenix, AZ - Part-time
+- Manage end-to-end technology infrastructure, including deployment, security protocols, and troubleshooting for business-critical systems
+Freelance Web Developer | 2025 - Present
+[URL REDACTED]
+- Built and shipped a full-stack site for Phoenix Tennis Academy: React (Vite) SPA with client-side routing and custom CSS, Node.js/Express REST
+   API, JWT auth for admin and member sessions, Stripe payments, and Nodemailer email delivery
+TRADING COMPETITIONS
+3rd Place, Berkeley Trading Invitational | Sep 2026
+Hosted by Traders at Berkeley
+- Placed 3rd in a real-time electronic market-making competition against UC Berkeley undergraduate and graduate students, applying risk
+    management and bet-sizing across a series of live trading games
+Top 5% in IMC Prosperity 4 | 2026
+Placed #867/18,803
+- Participated in IMC Prosperity as a high school senior, competing primarily against university undergraduate and graduate students in
+    quantitative finance and computer science
+- Developed and backtested algorithmic trading strategies using Python to trade virtual assets over 5 rounds
+PROJECTS
+MatIntel | 2026
+- Computational materials discovery platform screening 554,000+ crystal structures from Google DeepMind's GNoME dataset across 80
+    application domains including batteries, solar cells, and superconductors
+- Integrates KAIST CLscore deep graph neural network for synthesizability prediction with a viability multiplier weighing cost, elemental
+    abundance, and supply chain risk
+IND-M - PeddieHacks 2023 Passion Project Prize | Sep 2023
+- Real-time interactive map functioning as a natural disaster early warning system, tracking wildfires, hurricanes, earthquakes, and floods
+Trippy - PeddieHacks 2024 HS Track 1 Winner | Aug 2024
+- All-in-one travel planning tool surfacing flights, events, and attractions from user-entered trip details, with an itinerary builder
+RecipeMaster - PeddieHacks 2025 HS Track 1 Winner | Aug 2025
+- AI-powered recipe app using Google Gemini 1.5 Flash for photo-to-recipe recognition and a hands-free voice-guided cooking mode
+SKILLS
+Languages: Python, JavaScript, Java, HTML/CSS
+Frameworks: React, Next.js, Node.js, FastAPI
+AI / ML: PyTorch, matminer, PyMatGen, Gemini API
+Tools: Git, PostgreSQL, SQLite, VS Code, MS Office, QuickBooks

@@ -223,6 +223,33 @@ def _strip_legal_tail(words: list[str]) -> None:
         return
 
 
+# A team line with no parentheses: "Amazon Alexa", "PlayStation Sony Interactive Entertainment".
+_LINE_PARENTS = {
+    "adobe",
+    "amazon",
+    "apple",
+    "google",
+    "ibm",
+    "intel",
+    "linkedin",
+    "meta",
+    "microsoft",
+    "netflix",
+    "nvidia",
+    "oracle",
+    "playstation",
+    "salesforce",
+    "uber",
+}
+
+
+def _parent_line(key: str) -> str:
+    parts = key.split()
+    if 2 <= len(parts) <= 5 and parts[0] in _LINE_PARENTS:
+        return parts[0]
+    return key
+
+
 _ROLE_NOTES = {
     "co founder",
     "cofounder",
@@ -277,9 +304,9 @@ def canonical_employer(company: str | None) -> str:
         if phrase:
             return _ALIASES.get(phrase, phrase)
     if main_key:
-        return _ALIASES.get(main_key, main_key)
+        return _parent_line(_ALIASES.get(main_key, main_key))
     key = normalize_employer(raw)
-    return _ALIASES.get(key, key)
+    return _parent_line(_ALIASES.get(key, key))
 
 
 def cache_key(company: str | None, major: str) -> str | None:

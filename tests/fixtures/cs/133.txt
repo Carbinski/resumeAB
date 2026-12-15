@@ -1,0 +1,75 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL SUMMARY
+Computer Science student with hands-on experience in software development, automation, cloud
+technologies, and SRE practices, seeking opportunities to apply technical and problem-solving skills while
+contributing to real-world software and automation projects.
+
+EDUCATION
+Bachelors of Science, Computer Science
+National University of Computer and Emerging Sciences | Aug 2024 - July 2028 | CGPA: 3.8/4.0
+Intermediate, Computer Science
+Habib Girls’ Higher Secondary School | Aug 2022 - July 2024 | Grade: A+
+Matriculation
+Habib Girls’ School | Aug 2020 - July 2022 | Grade: A+
+
+WORK EXPERIENCE
+Site Reliability Engineer Intern
+Paysys Labs | July 2026 - Aug 2026
+  • Worked on SRE and automation solutions to improve system reliability and operational efficiency.
+  • Performed system analysis, testing, monitoring, and troubleshooting across automation workflows.
+  • Worked with cloud-based AI testing, log monitoring, alerting, and workflow automation.
+  • Collaborated with teams to gather requirements, plan solutions, and improve existing systems.
+Full Stack Web Developer Intern
+ITSOLERA Pvt. Ltd. | Jan 2026 - April 2026
+  • Developed and maintained responsive web applications using modern frontend and backend
+    technologies.
+  • Built dynamic user interfaces using HTML, CSS, JavaScript, and frameworks like React or similar.
+  • Integrated databases (MySQL / MongoDB) for efficient data storage and retrieval.
+  • Debugged and optimized application performance for better user experience.
+
+PROJECTS
+ • Cloud Task Orchestration Engine: Developed a cloud-based task orchestration system for managing
+   and coordinating automated tasks and workflows, focusing on scalable and reliable execution.
+ • E-Voting System (C++): Developed an OOP-based voting system with user authentication, candidate
+   management, voting, and result processing.
+ • Personal Productivity Manager (C++): Built a productivity management application using data
+   structures and algorithms to organize and manage tasks efficiently.
+ • Book Shelf Website (HTML, CSS, JavaScript): Designed and developed an interactive web application
+   with a user-friendly interface for browsing and managing books.
+ • Sales Management System (C): Developed a system to manage sales operations while applying
+   structured programming and data management concepts.
+ • DSA Projects (C++): Implemented various data structures and algorithms to solve computational
+   problems and improve algorithmic problem-solving skills.
+
+SKILLS
+Technical Skills: Python Programming, C++ Programming, C Programming, Website Development,
+Automation
+Design and Management: UI/UX Designing, Graphic Designing, Project Management
+Languages: English, Urdu
+
+CERTIFICATIONS
+ • Google IT Support Professional Course Certificate
+ • Google IT Automation with Python Professional Certificate
+HONORS AND AWARDS
+• 1st Position with Gold Medal: Achieved 1st Position and gold medal in Spring 2025 semester in Fast
+  University
+• Rectors List of Honors: Achieved Rectors List award in Spring 2025 semester in Fast University
+• Deans List of Honors: Achieved Deans List award in Fall and Spring semesters in Fast University
+• High Achiever AKUEB: Recognition for top 20 high achiever students in AKUEB Board Exams 2024 at
+  ICAP
+• Distinction in Computer Science: Highest marks in Computer Science in AKUEB Board exams
+• Distinction in Pakistan Studies: Highest marks in Pakistan Studies in AKUEB Board exams
+• Meritorious Award: Recognition for top 5 high achiever students in AKUEB Board Exams 2023 at Habib
+  University
+
+EXTRACURRICULAR ACTIVITIES
+•   Coder’s Cup Competitive Programming Competition: Organized by ACM Society of Fast University
+•   NASA Space Apps Challenge: Organized by NASA
+•   HUWISTEM Competition: Organized by Habib University related to stem topics
+•   Mathema Competition: Organized by Habib University related to mathematics problems
+•   Summer Excellence Program: Organized by Salim Habib University
+
+COMMUNITY INVOLVEMENT
+• IV Volunteer: Provide social services to the people
+• Taqseem e ilm Foundation School: Teaches technological knowledge to the students

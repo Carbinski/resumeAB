@@ -1,0 +1,70 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+  Indian Institute of Information Technology, Manipur                                               2023 – 2027
+  Bachelor of Technology in Computer Science and Engineering | CGPA: 9.03/10                      Imphal, Manipur
+Experience
+  Zaalima Development                                                                   Apr 2026 – May 2026
+  Software Engineering Intern                                                                           Remote
+     • Built an embedding pipeline with the Google Gemini API (text-embedding-004) to generate and index
+
+       768-dimensional vectors in MongoDB Atlas Vector Search.
+     • Implemented semantic document retrieval with cosine similarity, returning results in under 200 ms.
+
+Projects
+  FlashDb: Redis-Compatible Key-Value Database | C++17, TCP, RESP, CMake                                Source Code
+     • Built an in-memory key-value store from scratch in C++ that speaks real RESP, so the official redis-cli
+
+       and redis-benchmark work against it unchanged; supports 25+ commands including TTLs, counters and SET
+       NX/XX.
+     • Designed O(1) LRU eviction (hash map + doubly linked list), lazy TTL expiry and crash-safe AOF
+
+       persistence that logs each batch in one write() before replying and drops a torn tail after a crash.
+     • Served pipelined and fragmented requests from a single-threaded poll() event loop, reaching ∼137K GET
+
+       req/s with 50 clients in redis-benchmark, on par with Redis 7.0 on the same machine; profiled the pipelined
+       gap to malloc with callgrind.
+     • Verified with unit, integration and a differential fuzz test (10,000 random ops checked against a Python LRU
+
+       model, with a kill -9 restart), run in CI on Linux, macOS and Windows plus ASan/UBSan.
+  Secure Document Agent: Multi-Tenant RAG | Node.js, pgvector, Gemini                Source Code | Live | Agensi
+     • Built a multi-tenant document assistant where every vector search is scoped by workspace at the SQL
+
+       level, isolating each tenant’s documents in a shared pgvector table.
+     • Implemented grounded RAG plus agentic tool-calling (task CRUD in PostgreSQL, Discord webhooks),
+
+       hardened against prompt injection by isolating retrieved text in tagged context.
+     • Published as an AI-agent skill on the Agensi marketplace: packaged a SKILL.md and Node.js CLI so
+
+       Claude Code, Codex and Cursor can set it up, ingest PDFs and answer questions, verified end to end on
+       live Supabase.
+  OS Scheduling Simulator | C++, React (Vite), Node.js                                   Source Code | Live
+    • Built a native C++ scheduling engine implementing 6 CPU scheduling algorithms (FCFS, SJF, SRTF,
+
+      Round Robin, LJF, LRTF), computing waiting and turnaround times per process.
+    • Designed a three-layer architecture: a React dashboard sends process input to a Node.js REST API,
+
+      which runs the C++ engine and returns JSON rendered as interactive Gantt charts and metrics.
+  Nexus Real-Time Chat | Node.js, Socket.IO, PostgreSQL, JWT                               Source Code | Live
+    • Engineered the backend of a real-time chat app with global and private (room-based) messaging, typing
+
+      indicators and persistent history in PostgreSQL.
+    • Secured WebSocket connections with a JWT handshake and bcrypt-hashed credentials; tracked online users in
+
+      O(1) with in-memory socket maps.
+
+Technical Skills
+  Languages: C++, C, JavaScript, Python, SQL
+  Backend: Node.js, Express.js, REST APIs, WebSockets (Socket.IO), JWT, BullMQ
+  Databases: PostgreSQL, pgvector, Redis, MongoDB (Atlas Vector Search)
+  AI/LLM: RAG, Vector Embeddings, Semantic Search, Tool-Calling, Google Gemini API
+  Tools & Platforms: Docker, GitHub Actions CI, CMake, Git, Linux, Render, Postman, React
+
+Coursework
+  Data Structures & Algorithms         Operating Systems                     Database Management Systems
+  Computer Networks                    Object-Oriented Programming           Software Engineering
+
+Achievements
+   Solved 300+ problems on LeetCode.
+   NPTEL Elite + Gold: Information Retrieval (96%, Top 1%), Business Intelligence (90%); Elite + Silver:
+    Blockchain (83%, Top 2%), Competitive Programming (75%).

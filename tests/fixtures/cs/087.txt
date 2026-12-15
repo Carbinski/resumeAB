@@ -1,0 +1,56 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+                                                                                    01 June 2026 - Present
+Artificial Intelligence Intern | Infosys | Remote
+   Designed and implemented semantic search pipelines and retrieval workflows using Python and
+   vector databases.
+   Built modular components for agentic systems with emphasis on scalability, maintainability, and
+   performance.
+   Collaborated with team members on debugging, optimization, tool integration, and improving retrieval
+   accuracy.
+Machine Learning Intern | RYM Grenergy Pvt. Ltd. | Hybrid (Gurugram)                                        01 Apr 2026 - 30 Apr 2026
+  Worked with the AI and IoT Team on a Smart Attendance System project for a client using face recognition
+  technology
+  Developed and optimized face recognition pipelines and identity verification with optimized preprocessing workflows
+  Collaborated with team members on EDA, model integration, and real-time system testing to improve recognition
+  accuracy.
+
+EDUCATION
+Bachelor of Technology in Computer Science & Engineering                                            Aug 2023 - Aug 2027 (Expected)
+Amity University Uttar Pradesh
+
+PROJECT
+ PatternLab AI | Link (Python, React,TypeScript, Supabase, Gemini API, WebSockets, [URL REDACTED] API)                  Apr 2026
+    Designed and developed a scalable AI powered full-stack platform supporting real-time multiplayer coding
+    battles, smart revision systems, and personalized coding roadmaps
+    Designed competitive multiplayer workflows enabling users to solve DSA problems head-to-head with live
+    progress tracking, rating systems, badges, rank, and interactive challenge sessions
+    Applied scalable backend infrastructure and real-time communication pipelines to support concurrent coding
+    battles, AI-powered assistance, adaptive practice recommendations, and seamless user engagement
+NanoJEPA | Link           (Python, PyTorch, Deep Learning, Transformers)                                                   Mar 2026
+  Applied a minimal JEPA (Joint Embedding Predictive Architecture) language model using a single decoder-only
+  Transformer to explore latent-space reasoning
+  Trained and evaluated the model on GSM8K math reasoning benchmark, validating JEPA-style objectives for
+  structured problem solving
+  Designed a lightweight, from-scratch architecture in PyTorch to demonstrate self-supervised predictive
+  learning without generative decoding
+
+SKILLS
+ Programming Languages: Python, Java, SQL
+ Computer Science: Data Structures & Algorithms(DSA), OOP, Operating Systems, DBMS, System Design
+ AI/ML: Machine Learning(ML), Deep Learning(DL), NLP, Computer Vision, GenAI, RAG
+ Frameworks: PyTorch, Scikit-learn, FastAPI, OpenCV, Pandas, NumPy, Langchain, LangGraph
+ Tools: Git, Docker, Jupyter Notebook, Hugging Face
+
+HACKATHONS & ACHIEVEMENTS:
+  Contest Rating (1566) – Leetcode | Link
+  Flipkart Gridlock 2.0 - Top 3.1% | Link
+  CodeFest’26 Eureka Hackathon – IIT BHU | Best Performer | Link
+  Zero to Agent – GeeksforGeeks | Top 5 Developer | Link
+  Smart India Hackathon 2025 – 1st Runner-Up (Internal Round) | Link
+
+CERTIFICATES
+  SimpliLearn | Google Cloud Certified - Generative AI | Link
+  Cisco Networking Academy - Introduction to Cyber Security | Link
+  Infosys SpringBoard- Computer Vision | Link

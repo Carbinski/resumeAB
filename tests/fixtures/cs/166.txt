@@ -1,0 +1,73 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+E DUCATION
+ Bachelor of Science in Computer Science                                                           Expected May 2026
+ Texas Christian University | GPA: 3.95                                                                Fort Worth, TX
+    • Double Major in Economics, Minor in Mathematics
+    • Coursework: Data Structures, Algorithms, Programming Languages, Computer Architecture, Mathematical
+
+       Statistics, GPU Computing, Software Engineering
+    • Honors/Awards: Clark Society Scholar, Upsilon Pi Epsilon, 7x Dean’s List, 3x TCU Scholar, 90% Merit Scholar
+    • Leadership: Student Government Association, FinTech Club, Teaching Assistant, Resident Assistant
+
+T ECHNICAL S KILLS
+  Languages: Python, TypeScript/JavaScript, Golang, Java, Swift, SQL, C/C++
+  Frontend: React, Next.js, React Native, Vue, Angular, TailwindCSS
+  Backend: Node.js, FastAPI, ASP.NET Core, PostgreSQL, gRPC, RESTful APIs
+  Tools: Git, AWS (EC2, S3, ECR), Docker, Firebase, Jenkins, Supabase
+  AI/ML: LangChain, Semantic Kernel, AI APIs, RAG, Vector Databases (Qdrant), PyTorch
+E XPERIENCE
+ Software Engineer                                                                                 Aug 2025 – Present
+ The Center for Cancer & Blood Disorders                                                                  Fort Worth, TX
+    • Leading 6-member team building full-stack QA platform for medical linear accelerators across 4 sites, processing
+
+      150,000+ data points with sub-second query performance using React, ASP.NET Core, and PostgreSQL.
+    • Architected hybrid backend with ASP.NET Core API and Python ETL pipeline, containerized with Docker and
+
+      deployed on Ubuntu VMs, implementing real-time file monitoring to automatically process new machine data.
+    • Deployed centralized PostgreSQL instance with OAuth 2.0 and Nginx reverse proxy handling traffic routing for 4
+
+      facilities, serving 20+ users and reducing report generation time by 93.3%.
+ Software Engineering Intern                                                                     Jun 2025 – Aug 2025
+ CBRE                                                                                                    Richardson, TX
+    • Developed scalable backend services using Python and Golang with gRPC APIs for enterprise platform serving
+      20,000+ users, deployed on AWS with CI/CD pipelines through Jenkins.
+    • Built AI-powered agent using Microsoft Semantic Kernel with autonomous tool-calling capabilities, reducing manual
+
+      workflows by 40% through automated data visualization and business intelligence features.
+    • Engineered microfrontend architecture components integrated with real-time WebSocket communication system
+
+      handling 1,000+ concurrent connections with sub-100ms latency, featuring speech-to-text functionality.
+    • Collaborated with cross-functional teams in agile environment, participating in code reviews and delivering features
+
+      from design to production deployment.
+ AI/ML Research Assistant                                                                       May 2024 – May 2025
+ HealthLit Research Lab                                                             Published Research | Fort Worth, TX
+    • Built production Retrieval-Augmented Generation application using locally hosted LLMs and LangChain, processing
+
+      500+ documents with 95% accuracy for healthcare audit automation.
+    • Architected fullstack application with React frontend and Python backend, integrating vector database (Qdrant) for
+
+      semantic search across 10,000+ embeddings with sub-200ms retrieval times.
+    • Co-authored peer-reviewed research, presented at IEEE/ACM CHASE 2025, and received Best Paper Award at IMNS
+
+      2025 conference.
+P ROJECTS
+ Course Scheduler System | Next.js, FastAPI, Google OR-Tools, Gemini AI                                        GitHub
+   • Built agentic AI system with 34 specialized tools automating semester scheduling for university department,
+
+     reducing manual scheduling time from days to minutes using Google OR-Tools constraint solver and Gemini AI.
+   • Integrated Gmail API with LLM-powered email parsing achieving 95% auto-approval confidence, enabling natural
+
+     language interaction for non-technical faculty to manage complex scheduling requirements through chat interface.
+ Sidequest - Gamified Grocery Coordination App | React Native, TypeScript, Swift, PostgreSQL                   GitHub
+    • Built iOS application with React Native and Expo, developing custom Swift native modules for on-device OCR using
+
+      Apple Vision Framework to automate receipt parsing and cost splitting.
+    • Architected cloud-native backend with PostgreSQL handling real-time synchronization, geofencing notifications, and
+
+      RESTful APIs, deployed to TestFlight.
+ Puckle - Daily NHL Puzzle Game | React, TypeScript, Node.js, PostgreSQL                  Deployment Link | GitHub
+    • Engineered fullstack web application with React frontend and Node.js backend, serving 35+ daily users with
+
+      optimized PostgreSQL queries achieving sub-50ms response times and 78% daily return rate.

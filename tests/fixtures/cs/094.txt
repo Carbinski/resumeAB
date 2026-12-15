@@ -1,0 +1,59 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+Computer Science student (CGPA 8.56) with backend internship experience building REST APIs in Python, FastAPI,
+and MySQL. Built and deployed a real-time voice AI platform on AWS. Top 200 globally among 12,000 participants in
+the HackerRank Build Agent Challenge.
+EDUCATION
+Kalinga Institute of Industrial Technology (KIIT)                                           2023 – 2027
+B.Tech in Computer Science and Systems Engineering                                      CGPA: 8.56/10
+Class XII (CBSE, 2022): 82.5% | Class X (CBSE, 2020): 94.3%
+Coursework: Data Structures and Algorithms, OOP, DBMS, Operating Systems, Computer Networks
+TECHNICAL SKILLS
+Languages: Python, SQL, Dart, C/C++
+Backend: FastAPI, Flask, REST APIs, CRUD, Input Validation, Error Handling
+Databases: MySQL, PostgreSQL, Firebase
+AI / Cloud: OpenAI API, LLM Integration, Agentic AI, YOLOv8, TensorFlow Lite, AWS (Elastic Beanstalk)
+Tools: Git, GitHub, Postman
+Mobile / Embedded: Flutter, GetX, Clean Architecture, Arduino
+EXPERIENCE
+Software Development Intern – Appsy Infotech                                                 Oct 2025 – Dec 2025
+• Developed 10+ RESTful APIs using Python, FastAPI, and MySQL, implementing CRUD operations for data cre-
+  ation, retrieval, update, and deletion.
+• Added input validation and error handling to improve API reliability and data consistency.
+• Tested endpoints with Postman and debugged backend issues for correct request-response behavior.
+Flutter Development Intern – Ignito Corporation                                            Mar 2025 – Oct 2025
+• Built 15+ reusable Flutter widgets, improving UI consistency and reducing code duplication.
+• Contributed to a 56% improvement in screen load time by refining widget structures and minimizing unnecessary
+  rebuilds.
+• Applied Clean Architecture and GetX state management to improve modularity and maintainability.
+PROJECTS
+MockFlow-AI – AI Mock Interview Platform                                                                      2026
+Python, Flask, LiveKit, OpenAI API, Deepgram, PostgreSQL, AWS Elastic Beanstalk
+Live Demo | GitHub
+• Built a voice-based interview platform with real-time voice interaction using Flask, LiveKit, and Deepgram.
+• Implemented resume- and job-description-based question generation with adaptive follow-ups, using a finite state
+   machine to manage interview stages.
+• Added Bring Your Own Key (BYOK) support for AI services; deployed on AWS Elastic Beanstalk with a custom
+   HTTPS domain.
+KIIT Sync – Campus Companion App                                                                          2025
+Flutter, Dart, Firebase, Hive | GitHub
+• Developed a Flutter app used by 50+ students for timetable management, attendance tracking, and mess menus.
+• Implemented offline access using Hive local storage and cached timetable data.
+Neuro-Nav-AI – AI-Powered Assistive Navigation System
+Flutter, Dart, YOLOv8, TensorFlow Lite, Arduino Nano, C/C++, HC-SR04, USB OTG
+• Developed a hardware-software assistive navigation system combining ultrasonic obstacle sensing with on-device AI
+   object detection to help visually impaired users navigate.
+• Integrated an Arduino Nano, HC-SR04 ultrasonic sensor, and SG90 servo motor with a Flutter app over USB OTG
+   serial communication for environmental scanning.
+• Implemented sensor-AI fusion logic to classify nearby hazards and deliver real-time text-to-speech voice alerts, with
+   offline operation and an estimated hardware cost below Rs. 2,000.
+ACHIEVEMENTS
+• Ranked Top 200 among 12,000 participants globally in the HackerRank Build Agent Challenge.
+• RoboNexus World Championship 2026: Led Team Karn (3 members) in the robotics Capture-the-Flag track,
+  building two autonomous robots for object tracking and coordinated flag capture.
+• LeetCode: 200+ problems solved, max rating 1502+, 130+ day coding streak.
+CERTIFICATIONS
+• Oracle Cloud Infrastructure 2025 Generative AI Professional
+• AWS Academy Graduate: Cloud Foundations, Machine Learning Foundations, CI/CD Pipeline Builder
+• Agentic AI Professional Training, 70 hours (ExcelR and KIIT University)

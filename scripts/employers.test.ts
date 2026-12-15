@@ -81,6 +81,9 @@ describe("job prestige scale", () => {
     assert.equal(canonicalEmployer("PerfectMatch.ai"), "perfectmatch");
     assert.equal(canonicalEmployer("Intune AI"), "intune ai");
     assert.equal(canonicalEmployer("Amazon Web Services (AWS)"), "amazon");
+    assert.equal(canonicalEmployer("Amazon Alexa"), "amazon");
+    assert.equal(canonicalEmployer("PlayStation Sony Interactive Entertainment"), "playstation");
+    assert.equal(canonicalEmployer("Intune AI"), "intune ai");
     assert.equal(canonicalEmployer("Tata Consultancy Services TCS"), "tcs");
     assert.equal(normalizeEmployer("C-DOT"), "cdot");
   });

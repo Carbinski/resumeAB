@@ -1,0 +1,48 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary
+ Penultimate year student with interests in ML as well as skills in Imperative and Object-Oriented based languages. Enthusiastic
+ about the future of Computer Science, evolution of technology, and the benefit to society that are associated with AI. Looking
+ for an internship in an established team to build real-world experience and contribute to useful and impactful projects.
+
+Skills
+ Languages: Python, Java, C, Typescript, Go.
+ Technologies: Git, Linux (Arch, Debian), Bash, React, Tailwind, CSS, AWS.
+ Concepts: Imperative, Object-Oriented, Algorithms, Cloud, DevOps.
+
+Education
+ University of Bristol — Graduating in 2028.                                                                Sept 2024 – Present
+ MEng in Computer Science (78% average)
+  ◦ Interests: Computer Science Society, Group Hackathons / CTFs, AI Safety.
+ Whitchurch High School                                                                                 Sept 2022 – June 2024
+ A*A*A with A* in Mathematics.
+
+Experience
+ Software Engineering Intern — June 2026 - Sep 2026 — Bristol, UK                                                  Avon 2
+   ◦ Offered an internship to continue development of Avon over summer.
+   ◦ Developed an AI-assisted assessment platform for coursework marking and code storage
+   ◦ Built tools to streamline the marking workflow, reducing lecturer workload and improving assessment turnaround time.
+   ◦ Conducted user research with students and academic staff to refine and extend platform features based on real require-
+     ments.
+ Open Source Contributor — 2026 - Present — Remote                                                            Github 2
+  ◦ Contributed to Cloudflare CLI, Cloudflare’s official command-line tool, in TypeScript.
+  ◦ Contributed to OpenMouse, reverse engineering a proprietary mouse protocol to enable open-source device support, in
+    TypeScript.
+
+Projects
+ AI-Native Coursework Platform — Avon — Tools: TypeScript, Bun, Terraform, LTI                                        Avon 2
+   ◦ Built a coursework platform that connects student repositories, automated testing, feedback, and marking in one workflow.
+   ◦ Developed a TypeScript library for LTI 1.3, enabling secure launches and deep linking with learning platforms.
+   ◦ Provisioned and deployed Avon on AWS with Terraform, maintaining separate staging and production environments.
+ Agentic Issue Tracker — Internalist — Tools: TypeScript, Bun, Agent Skills                                      Internalist 2
+   ◦ Built a local-first issue tracker for AI agents, storing structured issues as Markdown/YAML with no hosted service.
+   ◦ Benchmarked Internalist against Linear MCP, achieving 22.6ms average operation latency vs 2.35s, a 104× speedup
+     across issue creation, retrieval, updates, comments, and closing.
+ Game Of Life Optimisations — Distributed and Concurrent Systems — Tools: Go, CUDA                                    Github 2
+  ◦ Implemented parallelised versions of Conway’s Game of Life using Go concurrency primitives.
+  ◦ Developed a distributed architecture, enabling clients and servers to talk across AWS-hosted instances.
+  ◦ Built a CUDA implementation to accelerate simulation performance on NVIDIA GPUs.
+ Social TV Tracking & Review Platform — showt! — Tools: Expo, Supabase, Cloudflare                                   Website 2
+   ◦ Built and deployed a Letterboxd-style app for TV shows, with a Supabase backend and web hosting on Cloudflare Pages.
+   ◦ Implemented episode-level progress tracking with separate ratings for individual episodes and seasons.
+   ◦ Designed a social layer with friend follows, an activity feed, and pre-launch waitlist with @handle reservation.

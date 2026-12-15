@@ -1,0 +1,70 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+Simon Fraser University                                                                 Expected Graduation December 2027
+Bachelor of Science, Computer Science                                                                        Burnaby, BC
+Concentration: Computing Systems
+
+Work Experience
+Amazon Web Services (AWS)                                                                              May 2027 – July 2027
+Incoming Software Engineer Intern                                                                           Vancouver, BC
+Safety CLI (Pre-Series A Startup, backed by First Round Capital)                                May 2026 – September 2026
+Software Engineer Intern                                                                                     Vancouver, BC
+   • Owned a customer-facing backend service end-to-end serving 750K+ package requests/day, explaining why pip/npm
+
+     installs were blocked by the Safety firewall
+   • Raised cache hit rate from near 0% to 65% for PyPI metadata, index latency from 450ms to 56ms, and upstream fetches
+
+     by 76%, after diagnosing a broken Redis cache on the production gateway
+   • Auto-reverted bad configs within 2 minutes of availability dropping below 99% and enabled redeploy-free rollouts, via an
+
+     AWS AppConfig feature-flag system wired to CloudWatch
+Electronic Arts                                                                                     May 2025 – August 2025
+Software Engineer Intern                                                                                        Burnaby, BC
+   • Cut onboarding time and helped 200+ engineers resolve codebase and documentation questions by engineering and
+
+     deploying an AI Slack bot with an LLM RAG pipeline in Python
+   • Reduced infrastructure costs by 35% by consolidating redundant cloud services into a FastAPI service deployed on AWS
+
+     EKS with Aurora PostgreSQL
+   • Built a vector search pipeline indexing millions of lines of production code and 300+ documentation pages, implementing
+
+     token-based chunking and AWS Bedrock embeddings with pgvector for low-latency retrieval
+Rivian & Volkswagen Group Technologies                                                         September 2024 – April 2025
+Software Engineer Intern                                                                                    Vancouver, BC
+   • Led development of a fault-tolerant remote vehicle command system on iOS and Android using Swift and Kotlin, serving
+
+     20,000+ customers across all Rivian vehicles
+   • Engineered high-availability command delivery via APNS and Firebase Messaging with a Bluetooth Protobuf fallback,
+
+     guaranteeing delivery under cloud failure and offline conditions
+   • Shipped native iOS screen recording tooling to 900+ test devices via App Center, automating telemetry capture for issue
+
+     reproduction and debugging
+Avena Tech Corporation                                                                         July 2023 – September 2024
+Software Developer                                                                                         Vancouver, BC
+   • Reduced development time by 50% by building a CI/CD pipeline with Bash, GitHub Actions, and Docker for testing,
+
+     building, and deploying containers
+   • Architected a microservices platform with containerized REST endpoints using Express.js, AWS S3, and PostgreSQL,
+
+     migrating 60+ WordPress blogs off a legacy CMS
+
+Open Source Contributions
+pyupio/safety | Python | GitHub                                                                     August 2026 – Present
+   • Cut dependency-scan latency from 367ms to 41ms in pyupio/safety (2K-star scanner, 19K+ repos) by rewriting a
+
+     vendored routine, and unblocked a Safety CLI release for OSS users by removing a CVE-flagged dependency
+
+Projects
+Multisource CDN Selector | Python, TypeScript, Terraform, GCP, NGINX | GitHub
+  • Wrote a Python-based CDN routing layer across 4 GCP Compute Engine VMs serving adaptive DASH segment requests
+
+  • Provisioned full multi-region GCP infrastructure with Terraform and built network impairment simulation for perf
+
+     testing under degraded conditions
+
+Skills
+Languages: Python, Java, C++, Go, TypeScript, Kotlin, JavaScript, SQL, Bash
+Backend & Distributed Systems: REST APIs, GraphQL, FastAPI, Express.js, Node.js, PostgreSQL, Redis, MongoDB
+Cloud, CI/CD & Observability: AWS (EKS, CloudWatch, AppConfig, S3), GCP, Docker, Kubernetes, Terraform, NGINX

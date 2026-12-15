@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Vellore Institute of Technology                                                              Sep 2022 – May 2026
+B.Tech in Computer Science and Engineering                                                          Vellore, India
+CGPA: 8.09/10
+
+TECHNICAL SKILLS
+Languages:                          Java, Python, JavaScript (ES6+), TypeScript, SQL, HTML5, CSS3
+Frameworks:                         Spring Boot, Spring Security, Spring Data JPA, FastAPI, React.js
+Databases:                          RDBMS (PostgreSQL, MySQL), NoSQL (MongoDB, DynamoDB)
+Cloud & DevOps:                     AWS, Docker, CI/CD Pipelines, GitHub Actions, Git, Agile/Scrum
+Architecture & Testing:             Microservices, RESTful API Design, Kafka, Unit/Integration Testing (JUnit)
+Core CS:                            DSA, OOP (SOLID, Design Patterns), DBMS, OS, CN
+Applied AI/ML:                      Generative AI, RAG, LLMs (Gemini API), Prompt Engineering
+AI-Assisted Development:            Claude Code (Claude Opus / Sonnet), GitHub Copilot, Google Antigravity
+
+WORK EXPERIENCE
+Yokogawa                                                                                     May 2025 – Jun 2025
+Software Engineer Intern                                                                        Abu Dhabi, UAE
+  • Cut simulation server boot-up time by 30% by building an end-to-end fault-tolerant Python data
+    pipeline to ingest and validate sensor data, with error handling, logging and debugging in Agile sprints.
+  • Improved oil and gas production forecast accuracy by 18% and identified 12% more high-performing wells
+    by designing, tuning and testing LSTM and XGBoost models on large-scale time-series sensor data.
+  • Automated 3 simulator workflows (authentication, configuration, real-time monitoring), all approved
+    in senior-engineer code reviews, by building a CustomTkinter UI.
+
+PROJECTS
+InSure! — Real-Time Insurance Claim Fraud Detection Pipeline                                                GitHub
+Java, Spring Boot, PostgreSQL, Python, FastAPI, Gemini, React, Docker
+  • Delivered non-blocking fraud scoring at about 0.2 s per claim on 3 parallel consumers by building a
+    Spring Boot and Kafka pipeline (3 partitions) with 1.5 s service timeouts and an automatic retry job.
+  • Cut repeat claim-briefing latency from 8.7 s to 20 ms (425×) by building a FastAPI microservice on pgvec-
+    tor and Gemini with a Postgres cache keyed on claim and input hash.
+VanishVault — Full-Stack Encrypted Self-Destructing File Sharing App                                        GitHub
+Java, Spring Boot, React, JWT, AWS DynamoDB, AWS S3, Kafka, Docker
+  • Ensured zero file persistence past expiry across 3 deletion triggers (TTL, single-access, brute-force), verified
+    by JUnit unit/integration tests, by building an AES-256-encrypted backend on AWS S3 and DynamoDB.
+  • Delivered real-time breach alerts across 4 lifecycle events by designing a containerized, event-driven
+    Kafka microservice in a distributed architecture, pushing notifications over WebSocket and AWS SES.
+GooDeals — Full-Stack Multi-Source Price Comparison Platform                                                GitHub
+Java, Python, Spring Boot, FastAPI, React, Tailwind CSS, PostgreSQL, Docker, Gemini AI
+  • Unified live prices from 2 stores into one REST API, verified by 15 JUnit tests, by scraping both
+    concurrently on Java 21 virtual threads through a FastAPI scraper service.
+  • Cut Gemini calls from 4 to 1 for 4 identical requests to a Gemini 2.5 Flash shopping chatbot, within
+    a 20-requests/day quota, by re-keying a 50-entry, 30-minute LRU cache on the normalized message.
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner                                                                      January 2026
+Microsoft Azure AI Fundamentals (AI-900)                                                                 July 2024

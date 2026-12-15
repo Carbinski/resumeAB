@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+Sierra College                                                                                             Rocklin, CA
+Associates for Transfer, Computer Science, 3.88 GPA                                                 Jan 2022 – May 2024
+California Polytechnic State University                                                           San Luis Obispo, CA
+Bachelor of Science, Software Engineering, 3.81 GPA                                                  Sep 2024 – Dec 2026
+Skills
+Languages C, C++, Python, Java, C#, Assembly, TypeScript/JavaScript, SQL
+Systems & Tools Linux, GDB, Valgrind, Git, Bash, Unit Testing
+Frameworks & Libraries React, Node.js/Express.js, FastAPI, Supabase
+Databases PostgreSQL, MySQL, MongoDB
+Cloud & DevOps AWS (S3, CloudFront, IAM, Bedrock), GitHub Actions, CI/CD
+
+Projects
+C Lightweight Process (threads) Library
+ • Implemented a non-preemptive, user-level threading library (liblwp.so) in C for Linux x86-64.
+ • Developed support for thread creation, scheduling, yielding, waiting, and exit handling.
+ • Built custom stack management using mmap to isolate thread stacks and prevent memory corruption.
+ • Extended library with a round-robin scheduler and support for installing custom scheduling policies.
+Minix Filesystem Tools
+• Developed minls and minget utilities in C to parse and manipulate Minix filesystem images at the disk level.
+• Implemented partition and subpartition parsing, superblock validation, inode inspection, and directory
+   traversal.
+• Built functionality to list files with Unix-style permission strings and extract regular files.
+• Handled edge cases including invalid partitions, deleted inodes, and sparse file zones (holes).
+8-bit Breadboard CPU
+ • Designed and wired a modular CPU architecture including program counter, instruction register, RAM, and
+    output display.
+ • Implemented registers, ALU, instruction decoding, control logic, and clock circuitry at the transistor logic
+    level.
+ • Implemented support for basic arithmetic, logic, and branching instructions.
+ • Gained practical experience with low-level digital logic, timing diagrams, and bus-based communication.
+
+Experience
+Software Developer                                                                         Sep 2025 – Present
+Vet Scientia                                                                                         Davis, CA
+ • Develop full-stack features for a multi-role web platform using React, Express.js, and MongoDB, supporting
+    Super Admin, Organization Admin, Teacher, and Student workflows.
+ • Implementing backend APIs and Mongoose schemas, fully documented with Swagger/OpenAPI 3.0 for
+    usability and maintainability.
+ • Integrating Unity-based veterinary training simulations with the web dashboards via React Unity WebGL,
+    enabling data exchange between lesson states and student records.
+ • Deploying assets and user data through AWS and established GitHub + AWS pipelines for continuous
+    deployment.
+Data and Analytics Intern                                                             Jun 2022 – Aug 2022
+Sacramento Municipal Utility District (SMUD)                                                  Sacramento, CA
+ • Collaborated in an Agile development process with weekly client meetings
+ • Used Python and MySQL to handle large datasets
+ • Generated data pipeline workflows to update analytics dashboards and generate reports using PowerBI

@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Profile Summary
+AI & Data Science undergraduate and Java Full Stack Developer with hands-on experience in Java, Spring Boot,
+React.js, PostgreSQL, RESTful APIs, and SQL. Skilled in developing full-stack web applications, implementing CRUD
+operations, building REST APIs, and integrating databases. Strong foundation in Data Structures & Algorithms,
+Python, Data Analysis, and Machine Learning.
+
+Education
+Bachelor of Engineering (AI & DS)                                                                       2023 – 2027
+Modern College of Engineering, Pune                                                                     SGPA: 8.00
+BE (Pursuing)
+Higher Secondary Certificate (HSC)                                                                      2022 – 2023
+Nandikeshwar Vidyalaya and Jr. College Junction                                                             81.00%
+Secondary School Certificate (SSC)                                                                             2021
+Nandikeshwar Vidyalaya and Jr. College Junction                                                              83.60%
+
+Professional Experience
+Java Full Stack Developer Intern
+Humming Byte Technologies Pvt. Ltd.
+• Developed full-stack web applications using Java, Spring Boot, React.js, and PostgreSQL, integrating frontend,
+  backend, and database layers.
+• Designed RESTful APIs using Spring Boot, Spring Data JPA, and Hibernate with a layered architecture for main-
+  tainable backend services.
+• Developed reusable and responsive React.js components and integrated REST APIs using Axios.
+• Implemented CRUD operations and relational database functionality using PostgreSQL and SQL.
+• Tested REST API endpoints using Postman and documented API specifications using Swagger.
+
+Technical Skills
+Languages: Java, Python, SQL, C, C++
+Frontend: HTML5, CSS3, JavaScript (ES6), React.js, Bootstrap
+Backend & Frameworks: Spring Boot, Spring Framework, Spring Data JPA, Hibernate, JPA, JSP, Servlets, JDBC,
+RESTful APIs, MVC Architecture, Node.js, Express.js
+Databases: PostgreSQL, SQL, DBMS
+Data Science & AI: NumPy, Pandas, Matplotlib, Scikit-learn
+Tools: Git, GitHub, Postman, Swagger, Eclipse, Visual Studio Code
+
+Projects
+Smart RD Management System                                                         React.js, Spring Boot, PostgreSQL
+• Developed a full-stack application to manage recurring deposit accounts, installments, and passbook records.
+• Designed RESTful APIs using Spring Boot and Spring Data JPA with layered architecture.
+• Implemented CRUD operations and PostgreSQL database integration.
+• Integrated React.js with the Spring Boot backend using Axios and developed responsive interfaces.
+• Implemented installment tracking with interest and penalty calculations.
+Jay Bhavani Engineering Works                                       React.js, Node.js, Express.js, PostgreSQL, JWT
+• Developed a full-stack employee management system with admin and employee portals for employee records, atten-
+  dance, salary, deposits, and reports.
+• Implemented REST APIs, PostgreSQL integration, JWT-based role authentication, bcrypt password hashing, and
+  secure email-based password recovery.
+• Automated working-hour and overtime tracking, salary calculations, and deposit deductions, with employee self-
+  service access to attendance, salary, deposits, and profiles.
+
+Certifications & Additional Information
+Certification: Java Development Program Certification
+Languages: English, Hindi, Marathi

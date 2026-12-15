@@ -1,0 +1,67 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ University of California, Los Angeles
+ Bachelor of Science: Data Theory | GPA: 3.6
+ Relevant Coursework: Web Design, Multivariable Calculus, Linear Algebra, Introduction to Data Science, Data-Driven
+ Mathematics
+
+Experience
+ PalAte Software Engineering Intern                                                    September 2023 - January 2024
+ PalAte                                                                                                  San Jose, CA
+    • Communicated with a multi-functional team to design and developed a user-focused app with React and JavaScript
+
+      that matches dietary restrictions to local restaurant menus
+    • Utilized React and JavaScript to implement dynamic user interfaces for over 10 screens, improving usability with
+
+      intuitive navigation
+    • Marketed app to 30 consumers and 3 restaurants to use app on release
+
+Projects
+ T-Shirt Cannon                                                                       August 2021 - December 2022
+   • Designed, built and donated T-shirt Cannon for my local high school
+
+   • Used a Raspberry Pi to control the T-shirt cannon, capable of launching T-shirts 50 feet using compressed air
+
+   • Programmed custom software using Java and a Raspberry Pi to link a Playstation controller with the motors to
+
+     move and operate the cannon
+   • Led team operations during 5 school events and rallies, ensuring 100% functionality throughout, leading to 0
+
+     downtime
+   • Trained 10+ new robotics team members and mentored them on how to maintain and operate the robot, and
+
+     implemented procedures and documentation, ensuring future members could independently manage it
+ NYC Vehicle Collision Data Analysis                                                 November 2023 - December 2023
+   • Analyzed a large dataset of 2 million entries and 30 variables using hypothesis testing and confidence intervals to
+
+     identify patterns and potential risk factors in traffic collisions
+   • Applied R to clean and process the data for further statistical analysis by standardizing variable names, corrected
+
+     time format, and merging time-related variables
+   • Visualized collision trends and insights using Rstudio to present findings, such as a 50% increase in crash frequency
+
+     from mid morning to rush hour
+   • Generated data visualizations using R and ggplot2
+
+ Credit Card Fraud Detection                                                                    July 2024 - August 2024
+   • Performed data analysis on Kaggle dataset using Pandas and NumPy, focusing on detecting patterns between
+
+     transaction types
+   • Utilized logistic regression to classify transactions after simplifying and balancing the dataset using undersampling
+
+     to ensure fair representation of legitimate and fraudulent transactions
+   • Achieved 93% accuracy by training and testing model using Scikit-Learn
+
+ Value Aligned AI Through Gameplay                                                  September 2024 - August 2025
+   • Designed and implemented an AI actor for Cockroach Poker that aligns with six human values (e.g., kindness,
+
+     loyalty) by analyzing real-time gameplay
+   • Applied unsupervised learning methods in Python and TensorFlow, including Logistic Regression and Naive Bayes,
+
+     to model AI behavior with a 90% success rate in choosing moves based on specific human values
+
+Technical Skills
+ Languages: Python, Java, C++, HTML, CSS, JavaScript, R
+ Frameworks and Technologies: RStudio, Git management, Pandas, NumPy, Matplotlib, React, React Native,
+ Tailwind, Next.js, Scikit-Learn, SeaBorn

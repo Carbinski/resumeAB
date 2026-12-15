@@ -1,0 +1,39 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+WORK EXPERIENCE
+University of British Columbia — Teaching Assistant                     Sep 2022 - Jun 2023
+ • Explain introductory computer science concepts to students in lectures and office hours
+ • Facilitate and assess students’ learning during weekly lab sections
+Realtor.com — Software Engineer Intern                                   Jan 2022 - Aug 2022
+ • Streamlined deployment process by migrating multiple batch processes from AWS
+    Lambda to a REST microservice deployed on AWS ECS
+ • Developed a Python data processing pipeline and created data visualizations used across
+    multiple cross-functional teams
+ • Improved code reliability and coverage by writing unit and integration tests for several
+    microservices
+ • Reduced the number of security vulnerabilities by upgrading outdated dependency
+    libraries
+ • Technologies: Java, Python, Docker, Jenkins, AWS Lambda, AWS ECS
+
+EDUCATION
+University of British Columbia — BSc, Computer Science                 Sep 2020 - May 2024
+Trek Excellence Scholarship Recipient                                          GPA: 83.7%
+
+PROJECTS
+Student Calendar (GitHub)
+ • Web application for students to keep track of courses, assignments, and exams
+ • Created backend REST API with Node.js and Express using PostgreSQL as the database
+ • Designed frontend with React and Material-UI using Redux for state management
+ • Used Google APIs to integrate application with Google Calendar
+ • Technologies: JavaScript, Node.js, Express, PostgreSQL, React, Material-UI, Redux
+StudAI – TOHacks (GitHub)
+ • Web application for students to be matched with study partners
+ • Worked in a team of 4 to complete project within 24 hours for TOHacks
+ • Created backend API with Node.js and Express and frontend with React and Material-UI
+ • Matched students with others sharing similar personality traits using clustering model
+ • Deployed backend API to Heroku and frontend React app to Netlify
+ • Technologies: JavaScript, Python, Node.js, Express, React, Material-UI, scikit-learn
+
+TECHNICAL SKILLS
+Languages: Python, JavaScript/TypeScript, Java, C, SQL, HTML, CSS
+Technologies: Node.js, Express, React, PostgreSQL, MongoDB, Docker, Jenkins, AWS

@@ -1,0 +1,73 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+E DUCATION
+ San Jose State University                                                            Expected Graduation: May 2027
+ Bachelor of Science in Computer Science | GPA: 3.8                                                       San Jose, CA
+    • Organizations: Software & Computer Engineering Society (Development Team Officer), MESA Member
+
+    • Relevant Coursework: Data Structures and Algorithms, Object-Oriented Design, Calculus I-III, Discrete Math
+
+E XPERIENCE
+ NASA                                                                                              Aug. 2025 – Dec. 2025
+ Software Engineer Intern                                                                            Mountain View, CA
+    • Improved semantic retrieval for NASA’s ASRS serving 2M+ aviation incidents with Elasticsearch and RAG pipelines
+
+    • Processed 100,000+ annual reports using pandas and PySpark to support efficient vectorization with FAISS indices
+
+    • Designed regression tests with pytest and CI/CD to validate data preprocessing and ensure consistent accuracy
+
+ Meta                                                                                              Jun. 2025 – Aug. 2025
+ Production Engineer Fellow                                                                                     Remote
+    • Selected for competitive fellowship with 2% acceptance rate from 20,000+ applicants on DevOps and reliability
+
+    • Automated Linux VPS deployment using Bash scripts, enabling dynamic DNS and TLS to cut setup time by 50%
+
+    • Investigated 10+ service/network failures using curl and system logs to improve system debugging efficiency
+
+    • Collaborated with Meta production engineers on observability and CI/CD using structured logs and GitHub Actions
+
+ San Jose State University                                                                         Sept. 2024 – May 2025
+ Machine Learning Researcher                                                                              San Jose, CA
+   • Evaluated MPNN-based predictions on CAD timelines to analyze model intuition of procedural modeling logic
+
+   • Built unsupervised anomaly detection pipeline using softmax confidence from pretrained CAD sequence models
+
+   • Injected errors into parametric design sequences, measuring model sensitivity to unnatural modeling operations
+
+   • Led first-authorship of publication with Dr. Yunjian Qiu (Mech. Eng.); accepted to IMECE 2025 (Memphis, TN)
+
+ SJSU College of Engineering                                                                       Jun. 2024 – Aug. 2024
+ Software Engineer Intern                                                                                  San Jose, CA
+    • Created REST APIs in Node.js to perform CRUD operations on data stored in MongoDB with Express.js for club site
+
+    • Restricted user actions in admin dashboard in Express.js, preventing 50+ officers from modifying higher-role users
+
+    • Deployed comprehensive unit tests with Mocha/Chai in Node.js to enhance code reliability and deployment cycles
+
+P ROJECTS
+ MayDay | Next.js, Python, FastAPI, WebSockets, Groq, Vapi, Fetch.ai
+   • Created an AI co-pilot for ATC to enhance situational awareness by detecting anomalies and escalating urgencies
+
+   • Implemented real-time audio streaming with WebSockets, enabling AI agents to transcribe and alert with 2s latency
+
+   • Won Best Use of Fetch.AI and Best Multimodal AI Agent at largest AI hackathon (330+ teams) by UC Berkeley
+
+  Spectra | Next.js, TypeScript, Python, FastAPI, LangChain, LangGraph
+    • Developed Python SDK and platform for real-time agent workflow monitoring, tracing state, timing, and errors
+
+    • Implemented red teaming with adversarial prompts and structured vulnerability detection in agent workflows
+
+    • Won 1st in AI Safety, Trae Coding Challenge and Grand Prize at AgentHacks; pitched to Pear VC ($800M AUM)
+
+  fillosophy | React, TypeScript, Python, FastAPI, LlamaIndex, Gemini API, MongoDB, Tailwind CSS
+      • Engineered an AI platform to auto-fill medical forms from video input with RAG for non-native English speakers
+
+      • Built an ETL pipeline to extract transcripts, store metadata, and fill relevant form fields using Google Gemini API
+
+      • Winner of Best Biotech and Best People of Color Empowerment awards out of 75 teams at SFHacks 2025
+
+T ECHNICAL S KILLS
+ Languages: JavaScript, TypeScript, Python, Java, SQL, Bash, HTML/CSS
+ Frameworks: React, Node.js, Express.js, Next.js, FastAPI, PyTorch, LangChain/LangGraph, Tailwind CSS
+ Developer Tools: Git, GitHub, Docker, MongoDB, Postgres, Supabase, SQLite, Drizzle, Prisma
+ Certifications: Machine Learning Specialization, Artificial Intelligence

@@ -1,0 +1,49 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Northeastern University                                                                                                          Boston, MA
+Candidate for Bachelor of Science in Data Science and Physics                                                                     May 2028
+– GPA: 3.86 | Honors: Dean’s List (Spring 2025, Fall 2025)
+– Relevant Coursework: Large Scale Data Storage, Database Design, Data Visualization, Advanced Programming in DS,
+  Computational Methods in Physics, Classical Dynamics, Electromagnetism, Linear Algebra
+
+SKILLS
+Languages: Python, SQL, TypeScript, JavaScript
+Frameworks/Libraries: FastAPI, Flask, Pandas, Plotly, NumPy, Altair, scikit-learn, TensorFlow, React, D3, Node.js
+Data/Infrastructure: Firestore/Firebase, MySQL, SQLite, Redis, Docker, AWS, E2C, RDS
+Developer Tools: Git, GitHub, VS Code, PyCharm, JupyterLab, Cursor, Claude Code
+
+EXPERIENCE
+VALT Health                                                                                                                    Fremont, CA
+Founding Engineer                                                                                                        June 2025 – Present
+– Developed and shipped scalable full-stack features using Flask (Python) and React, covering RESTful API design, Redis caching,
+  and data ingestion pipelines
+– Built interactive data visualization dashboards in React; contributed 110+ commits across the full product lifecycle from backend
+  services to frontend UI
+– Designed a data model to unify fitness wearable data for 105+ mapped fields and integrated 5+ data sources through OAuth and
+  webhook-based ingestion into Cloud Firestore
+– Implemented anomaly detection pipelines for 5 health metrics using z-scores, MAD, and ECOD with Pyod (Python)
+
+Khoury College of Computer Sciences                                                                                           Boston, MA
+Teaching Assistant                                                                                        September 2025 – December 2025
+– Supported weekly instruction for 250+ students in DS 2500 through office hours and content review
+– Helped students with object-oriented programming, web scraping, data storage, Python libraries, and introductory ML
+– Collaborated with 10+ TAs and 2 professors each week to coordinate teaching plans and grading
+
+AI Perception Lab                                                                                                              Boston, MA
+Student Researcher                                                                                           January 2025 – September 2025
+– Conducted research on the CausalVision project, exploring causal inference in semantic segmentation
+– Wrote and presented a Project Understanding and Research Proposal (PURP) outlining a new technical direction
+– Proposed model architectures including DeepLabv3+ and Graph Attention Layers (GALs) for segmentation workflows
+
+PROJECTS
+Remedy | Next.js, TypeScript, Python, FastAPI, Vercel, Render                                                                  February 2026
+– Built a full-stack disaster relief platform that generates submission-ready packets and 30-minute action plans for small
+  businesses
+– Implemented OCR-first AI evidence extraction using Tesseract, Gemini, and Pydantic validation for structured intake workflows
+– Won 3rd place at the Innovaite Hackathon among 20+ teams and received recognition for business viability
+
+Credit Scoring System Risk Assessment | SQL, Python                                                          October 2025 – December 2025
+– Designed and normalized a 7-table MySQL database to third normal form, created the ERD in MySQL Workbench, and
+  authored the full DDL script
+– Enabled portfolio risk segmentation by classifying 100 customers into 5 risk bands to support approval decisions

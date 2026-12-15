@@ -1,0 +1,60 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+BS Cyber Security student with three security internships spanning SOC operations, detection engineering, digital forensics, and application
+security. Deployed SIEM pipelines, investigated endpoint and network evidence, and built secure software. Seeking SOC, security
+engineering, or detection engineering roles.
+
+EXPERIENCE
+NetraLink Solutions, Security Research Intern | Jul to Sep 2026
+• Owned analytics, audit, and reporting for DeWall, a DNS firewall with Go microservices. Built append-only audit records with PII masking
+  and investigated an API gateway authentication gap.
+• Hardened authentication with JWT validation and standardized middleware across 7+ Go endpoints. Repaired GitHub Actions and gosec
+  static analysis checks.
+• Designed ingestion for five real-time threat intelligence feeds and detection for algorithmically generated and newly registered domains.
+ITSOLERA, SOC Team Intern | Jun to Aug 2026
+• Deployed Wazuh and Elastic for Windows and Linux with Sysmon, Windows Defender, and file integrity monitoring. Wrote XML and
+  YARA detection rules.
+• Investigated a Lumma Stealer packet capture in Wireshark and produced a five-phase, NIST-aligned incident response plan.
+• Segmented networks with pfSense and forwarded Syslog to Wazuh. Built Python IOC enrichment that cut manual lookup time by over
+  90% and automated alert notifications with n8n.
+Tech Hierarchy, SOC Analyst Intern | Mar 2026
+• Triaged 30+ daily alerts in Wazuh and Splunk, mapped activity to MITRE ATT&CK, and escalated confirmed incidents using SOC
+  runbooks.
+NASCON Forensics Arena & RDX National CTF, Challenge Author | 2026
+• Authored seven challenges for events with 100+ combined participants, including Silent Harvest, a Volatility 3 memory forensics
+  challenge.
+Intellema, Business Development Intern | May to Aug 2026
+• Wrote technical proposals for enterprise AI projects and built a playbook of 14 system architectures.
+EDUCATION
+FAST National University of Computer and Emerging Sciences | BS Cyber Security | Expected Jun 2028
+• Coursework: Information Security, Operating Systems, Database Systems, Computer Networks, Software Engineering.
+• Cyber Space Legion: Head of Operations (Sep 2026 to present), Head of Finance (Sep 2025 to Aug 2026), and Technical Team Member
+  (Sep 2024 to Oct 2026).
+
+PROJECTS
+RootSentinel DLP | Python, FastAPI, PostgreSQL, React, Docker
+• Led development of a file-transfer gateway and staging agent with SHA-256 content matching, policy-bound releases, RBAC, and a
+  tamper-evident audit log backed by signed Merkle proofs.
+• Raised detection from 44.4% to 100% in an 18-case synthetic evaluation, with zero false positives across six benign controls.
+CTF Forge | Python, Docker, CTFd
+• Co-developed a self-hosted event platform with 23 challenge recipes across 11 categories, CTFd integration, leak checks, HMAC replay
+  protection, and integrity-checked backups.
+Wazuh SOC Home Lab | Wazuh, Sysmon, Windows Defender
+• Enrolled Windows and Linux agents, ingested endpoint and file integrity events, and verified custom alert rules in the SIEM dashboard.
+PIMS: POS Inventory Management System | Next.js, TypeScript, Supabase
+• Led a three-person team and implemented layered authorization across client, middleware, and server, with PostgreSQL Row Level
+  Security for tenant isolation and Zod validation at the API boundary.
+Multi-Area Network Design | Cisco Packet Tracer, OSPF, EIGRP, RIPv2
+• Built a 19-router network with 11 VLSM LANs across four routing domains, using extended ACLs, DHCP relay, and static NAT.
+CERTIFICATIONS & ACHIEVEMENTS
+ISO/IEC 27001:2022 Information Security Associate (SkillFront); Security Operations Center and Network Security (Cisco); Windows
+Forensics and Advanced Digital Forensics Techniques (Belkasoft); Certified Defensive Security Analyst (HTB, in progress).
+• 3rd place, SudoFuzzers CTF 2025 (top 6% of 50+ teams); 7th place, CyberFest 2025 National CTF (top 7% of 100+ teams); Star of
+  CyberFest 2025 individual award.
+
+SKILLS
+SOC & Detection: Wazuh, Splunk, Elastic, SIEM, Sysmon, FIM, alert triage, MITRE ATT&CK, YARA, IOC enrichment
+DFIR & Networks: NIST incident response, Wireshark, Volatility 3, pfSense, Syslog, segmentation, ACLs, Windows, Linux
+Secure Engineering: Python, Go, PowerShell, SQL, n8n, Docker, GitHub Actions, gosec, JWT, RBAC, PostgreSQL RLS
+Governance & Controls: ISO/IEC 27001:2022, threat modeling, access control, audit logging, integrity verification

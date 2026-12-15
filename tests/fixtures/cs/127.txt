@@ -1,0 +1,75 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+
+Vidyavardhini College of Engineering and Technology (VCET)                                              Expected: 2028
+Bachelor of Engineering in Computer Engineering | CGPA: 8.11/10                                        Vasai, Maharashtra
+
+Technical Skills
+
+Languages                         Java, JavaScript, TypeScript, SQL, C
+Backend                           Spring Boot, NestJS, REST APIs, JWT Authentication
+Frontend                          React, JavaScript, HTML/CSS
+Databases & Tools                 PostgreSQL, MySQL, Redis, Git, Docker, Maven, Linux
+AI-Assisted Development           Claude Code, Codex, GitHub Copilot
+
+Experience
+
+Tata Communications Limited                                                                     June 2026 – July 2026
+Project Trainee | MOVE Development Team | Completion Certificate                             Mumbai (Vashi), Maharashtra
+
+  • Developed RESTful APIs (GET, POST, PUT, DELETE) in Java and Spring Boot for enterprise MOVE services,
+    using Spring Data JPA with MySQL for database access and CRUD operations.
+  • Integrated MOVE APIs with the Access Manager API by consuming its Token API and handling JWT-based
+    authentication for downstream API communication.
+  • Wrote JUnit and Mockito tests for service and controller layers, and validated request handling, response formats, and
+    edge cases using Postman.
+
+Projects
+
+Saefr Photos | TypeScript, NestJS, PostgreSQL, Redis, BullMQ | GitHub | Product | Demo | Docs         2026 – Present
+  • Architected and shipped v0.1.0-alpha of an open-source, self-hosted photo platform (GHCR Docker Compose
+     behind a Caddy reverse proxy, isolated networking); beta and v1.0 in active development.
+  • Engineered owner-scoped authorization, session/CSRF protection, and strong-ETag (If-Match) concurrency
+     preconditions across upload, trash, restore, and delete flows to prevent stale-state races.
+  • Built an async media pipeline (Redis/BullMQ workers) for thumbnails and EXIF processing, backed by versioned
+     PostgreSQL migrations and a 9-check CI pipeline (unit, E2E, migrations, worker integration, Docker builds).
+
+Ready Queue – Canteen Ordering & Management System | Java, Spring Boot, React, PostgreSQL | GitHub          2026
+ • Built a full-stack canteen ordering system with Spring Boot REST APIs and a React frontend, secured with
+    JWT-based authentication and role-based access for customer and admin roles.
+ • Implemented menu/inventory management and order and queue management, with order tracking and
+    pickup confirmation so customers can follow an order from placement to collection.
+ • Designed a PostgreSQL schema for inventory, orders, and payment tracking with relational integrity.
+
+LockedIn Browser Extension |JavaScript, HTML/CSS| GitHub |ChromeW ebStore| Firefox Add-ons               2025 – Present
+  • Built and published an open-source Chrome/Firefox extension (1,000+ users) that removes distracting YouTube
+    elements (Shorts, recommendations, feeds), with settings synced via browser.storage.
+  • Handled YouTube’s single-page navigation with an idempotent re-apply routine triggered by navigation events,
+    MutationObservers, and timed retries, plus declarative CSS to prevent flicker.
+Achievements & Certifications
+
+Runner-Up – TCS Tech Day Hackathon 2026                                                                      July 2026
+Verifly: AI-Powered Fake Internship Offer Detection                                                           Certificate
+  • Built an AI-powered platform that detects fake internship offers using LLMs and explainable AI, within a 90-minute
+      hackathon.
+  • Owned the backend and the LLM API integration.
+
+Claude Code 101                                                                                       Claude Academy
+Course completion certificate                                                                           Verify credential
+  • Completed Claude Academy’s introductory course on Claude Code, Anthropic’s agentic coding tool.
+Claude Code in Action                                                                                 Claude Academy
+Course completion certificate                                                                           Verify credential
+  • Completed Claude Academy’s Claude Code in Action course; the credential is publicly verifiable.
+
+Leadership & Activities
+
+Computer Society of India (CSI)                                                                           2025 – Present
+Deputy Admin Head
+  • Collaborated with cross-functional student teams to support chapter activities as part of Admin Team
+  • Managed oﬀicial documentation, permissions, inventory, and administrative records for the CSI student chapter.
+
+Microsoft Learn Student Club (MLSC)                                                                       2025 – Present
+App Development Associate
+  • Development of mobile applications for club activities, and event management.
+  • Assisted in planning and organizing technical workshops, seminars, hackathons, and developer-focused events.

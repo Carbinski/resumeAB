@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+B.S in Computer Science, Track: AI & Machine Learning                                                               Expected: May 2026
+University of Maryland - Baltimore County
+Related Coursework:
+Software Engineering, Operating Systems, Data Structures, Artiﬁcial Intelligence, Data Science, Computer Architecture, Computer
+Organization, Statistics, Automata Theory
+
+EXPERIENCE
+Software Engineer Intern - bwtech@UMBC                                                                    October 2024 - October 2025
+  ➢ Built cloud-hosted infrastructure for internal and client-facing apps using AWS Amplify, S3, CloudFront, Digital Ocean, and
+      Route 53, supporting secure access for 10+ team members via IAM roles/policies
+  ➢ Developed AI-assisted Raman spectroscopy platform for BISYN LLC, enabling automated spectral binning, classification, and
+      workflow optimization for over 1000 different chemicals
+  ➢ Collaborated with upper leadership to deploy 5 MVPs in 11 months, supporting feature testing and cloud integration
+  React • Tailwind • Amplify • Digital Ocean • CloudFront • Route 53 • S3 • Cloudflare • Python • Github • Confluence • Jira
+Technical Team Lead - hackUMBC                                                                               March 2024 - October 2025
+  ➢ Led a team of 6 to rebuild hackUMBC website, improving stability and redesigning UI for 600+ annual participants
+  ➢ Deployed AWS-backed registration tools (DynamoDB + S3) to handle resume storage and participant management at scale
+  ➢ Coordinated cross-team communication, release cycles, and version control best practices for student developers, reducing
+      deployment conflicts and speeding feature rollouts by ~25% (~3 months)
+  React • Next.js • Python • JavaScript • Tailwind • AWS • Lambda • DynamoDB • S3 • GitHub • Resend • Project Management
+Undergraduate Researcher - UMBC DAMS Research Group                                                 September 2024 - December 2024
+  ➢ Composed Python scripts for detailed prompt engineering, analyzing and summarizing 1000+ privacy policies to evaluate the
+      processing capabilities of large language models within the GenAIPABench project
+  ➢ Built a React + Python interface to visualize policy scores and enable filtering/searching, improving usability for researchers
+  React • Next.js • JavaScript • Python
+SKILLS
+Languages: Python, C#, C++, MySQL, HTML, CSS, JavaScript, TypeScript, Java
+Frameworks / Libraries: React, Next.js, Node.js, ASP.NET, Tailwind, OpenCV, TensorFlow, Flask, LangGraph
+Tools / Cloud / APIs: AWS (Amplify, S3, DynamoDB, Lambda, CloudFront, Route 53), Digital Ocean, Cloudflare, Git, Jira,
+Confluence, Docker, Kubernetes, REST APIs, FastAPI
+Certiﬁcations: AWS Certiﬁed Cloud Practitioner, Cisco Cybersecurity Essentials
+PROJECTS
+AI Job App Assistant API                                                                               March 2026 - Present
+  ➢ Building a Kubernetes-deployed REST API using FastAPI that orchestrates multi-step LLM workflows with LangGraph to
+    analyze ~3-5 job descriptions per batch, and generate tailored application materials
+  ➢ Developing a modular agent pipeline to extract key requirements and generate structured, context-aware outputs through a
+    multi-step automated workflow, improving efficiency for multi-step application processing
+hackUMBC Website                                                                                             August 2024 - October 2025
+  ➢ Designed and implemented a fully responsive frontend using React, Next.js, and Tailwind for 1200+ annual participants
+  ➢ Integrated AWS DynamoDB + S3 backend to store registrations, resumes, & event logistics, ensuring secure data management
+TaskTracker CLI                                                                                           August 2025 - September 2025
+  ➢ Developed a C# console app integrated with MySQL, implementing full CRUD operations for persistent data storage to
+    manage ~200 persistent task entries per user
+  ➢ Ensured secure database interactions via parameterized SQL queries, preventing SQL injection & increasing system reliability
+American Sign Language Image Recognition Program                                                                  July 2024 - August 2024
+  ➢ Developed a TensorFlow/OpenCV model to classify ASL letters with ~90% accuracy
+  ➢ Built an HTML/CSS interface for seamless model interaction, improving usability for end users

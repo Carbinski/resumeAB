@@ -1,0 +1,62 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+  Poornima University                                                                                       Jaipur, India
+  Bachelor of Technology in Computer Science and Engineering, CGPA: 8.01                          July 2023 – April 2027
+  Govind Public School                                                                                    Dholpur, India
+  Senior Secondary (CBSE, PCM)                                                                                      2023
+Experience
+  Backend Developer Intern                                                                           May 2026 – July 2026
+  Assigninc Solution Pvt. Ltd.                                                                         Mansarovar, Jaipur
+      • Built a WhatsApp bot enabling customers to place online orders directly through chat for a cafe client
+
+      • Assisted the core development team with ongoing backend tasks across active client projects
+
+  Open Source Contributor                                                                                   2025 – Present
+  linux, fzf, ripgrep                                                                                              Remote
+      • Contributed a fix to fzf (Go), the command-line fuzzy finder, resolving an open issue after collaborating with
+
+        maintainers
+      • Submitted a feature-enhancement pull request to ripgrep (Rust) with passing tests, currently awaiting review
+
+      • Submitted patches to the Linux kernel (drivers/staging/rtl8723bs), resolving checkpatch warnings flagged
+
+        during review
+
+Projects
+  Web Weaver | Rust, Tokio, SQLite, FTS5                                                                            2026
+     • Built a single-binary async crawler with per-host rate limiting via governor and robots.txt compliance, indexing
+
+       crawled pages with SQLite FTS5 and bm25 ranking
+     • Persisted the crawl frontier in a SQLite queue table so interrupted crawls resume without re-fetching completed
+
+       URLs; failed requests retry up to 3x with exponential backoff (1s/2s/4s)
+  Sysmon | Go, Bubble Tea, Lip Gloss                                                                                2026
+     • Built a terminal system monitor reading live CPU, memory, process, network, and disk stats directly from /proc,
+
+       rendered across 5 tabs with a styled TUI
+     • Computed CPU and memory usage via delta-based sampling on a 2-second refresh cycle, with 60-sample sparkline
+
+       history for trend visualization
+  Blog API | Node.js, Express, PostgreSQL, Prisma                                                                   2025
+     • Built a REST API with JWT access/refresh tokens via httpOnly cookies and ownership-based authorization on
+
+       post and comment CRUD
+     • Cut average JSON payload from ˜85KB to ˜9KB via pagination on a 500-post seeded dataset, with auth
+
+       middleware short-circuiting 403s before any DB query
+
+Technical Skills
+  Languages: Go, Rust, Python, JavaScript/TypeScript, SQL
+  Backend & Systems: REST APIs, TCP Networking, Authentication & Authorization, Rate Limiting, Pagination,
+  Structured Logging
+  DevOps & Tooling: Docker, Linux, Git, Postman, curl
+  Databases: PostgreSQL, MongoDB, Prisma ORM
+
+Certifications
+  Algorithms (ThePrimeagen) – Frontend Masters: Implemented 15+ algorithms from scratch in TypeScript
+  Databricks Certified Data Analyst Associate
+
+Coding Profiles
+  LeetCode: [URL REDACTED] – solved 100+ problems across arrays, hashing, linked lists, and more
+  Advent of Code: Regular participant focused on algorithmic problem solving and optimization challenges

@@ -112,6 +112,33 @@ const ALIASES = new Map<string, string>(EMPLOYER_ALIASES.map((alias) => [alias.f
 
 const BUNDLED = JOB_PRESTIGE;
 
+/** Team line with no parentheses: "Amazon Alexa", "Google Photos". */
+const LINE_PARENTS = new Set([
+  "adobe",
+  "amazon",
+  "apple",
+  "google",
+  "ibm",
+  "intel",
+  "linkedin",
+  "meta",
+  "microsoft",
+  "netflix",
+  "nvidia",
+  "oracle",
+  "playstation",
+  "salesforce",
+  "uber",
+]);
+
+function parentLine(key: string): string {
+  const parts = key.split(" ").filter(Boolean);
+  if (parts.length >= 2 && parts.length <= 5 && LINE_PARENTS.has(parts[0] ?? "")) {
+    return parts[0] ?? key;
+  }
+  return key;
+}
+
 const ROLE_NOTES = new Set([
   "co founder",
   "cofounder",
@@ -213,9 +240,9 @@ export function canonicalEmployer(company: string | null | undefined): string {
     const phrase = normalizeEmployer(phrases[0] ?? "");
     if (phrase) return ALIASES.get(phrase) ?? phrase;
   }
-  if (mainKey) return ALIASES.get(mainKey) ?? mainKey;
+  if (mainKey) return parentLine(ALIASES.get(mainKey) ?? mainKey);
   const key = normalizeEmployer(raw);
-  return ALIASES.get(key) ?? key;
+  return parentLine(ALIASES.get(key) ?? key);
 }
 
 export function prestigeKey(company: string | null | undefined, major: string): string | null {

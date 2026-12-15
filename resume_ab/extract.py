@@ -27,7 +27,8 @@ _RANGE = re.compile(
     rf"(?:(?P<present>{_PRESENT})|(?P<em>{_MONTH})?\.?\s*(?P<ey>{_YEAR}))"
 )
 _GPA = re.compile(
-    r"(?ix)\b(?:c\.?\s*g\.?\s*p\.?\s*a\.?|g\.?\s*p\.?\s*a\.?|gp[eé])\s*[:\-]?\s*"
+    r"(?ix)\b(?:c\.?\s*g\.?\s*p\.?\s*a\.?|s\.?\s*g\.?\s*p\.?\s*a\.?|"
+    r"g\.?\s*p\.?\s*a\.?|gp[eé])\s*[:\-]?\s*"
     r"(\d{1,2}(?:\.\d{1,2})?)\s*(?:/\s*(\d{1,2}(?:\.\d{1,2})?))?"
 )
 _GPA_TILL = re.compile(r"(?i)\b(\d{1,2}\.\d{1,2})\s*\(\s*till\b")
@@ -36,7 +37,8 @@ _GPA_BEFORE = re.compile(
     r"(?i)\(?(\d{1,2}(?:\.\d{1,2})?)\s*(?:/\s*(\d{1,2}(?:\.\d{1,2})?))?\s*c?gpa\)?"
 )
 _SCHOOL = re.compile(
-    r"(?i)\b(?:universit\w*|colleges?|institutes?|schools?|iit|iiit|nit|bits)\b"
+    r"(?i)\b(?:universit\w*|colleges?|institutes?|schools?|iit|iiit|nit|bits|"
+    r"fast(?:\s*-\s*nuces)?|nuces)\b"
 )
 _DEGREE = re.compile(
     r"(?i)\b(?:bachelor|master|ph\.?d|doctor|b\.?\s*tech|m\.?\s*tech|b\.?\s*e\b|"
@@ -47,11 +49,11 @@ _TITLE = re.compile(
     r"(?i)\b(?:intern(?:ship)?|engineer(?:ing)?|developer|researcher|analyst|"
     r"scientist|technician|specialist|founder|consultant|assistant|associate|"
     r"member|lead|manager|architect|designer|officer|sde|swe|programmer|"
-    r"coordinator|tutor)\b"
+    r"coordinator|tutor|contributor|instructor|freelance)\b"
 )
 _SECONDARY = re.compile(
-    r"(?i)\b(?:senior secondary|higher secondary|high school|class\s+x|cbse|"
-    r"\b12th\b|\b11th\b|inter college)\b"
+    r"(?i)\b(?:senior secondary|higher secondary|high school|class\s+xii\b|"
+    r"class\s+xi\b|class\s+x\b|cbse|\b12th\b|\b11th\b|inter college)\b"
 )
 _CITIES = (
     "toronto|bengaluru|bangalore|hyderabad|chennai|mumbai|pune|noida|delhi|cupertino|"
@@ -66,14 +68,42 @@ _NOISE = re.compile(
     r"offer letter|internships?|intemships?)\b"
 )
 _LINK_NOTE = re.compile(
-    r"(?i)\s*\((?:paper|code|website|video|poster|github|live|link)[^)]*\)"
+    r"(?i)\s*(?:\((?:paper|code|website|video|poster|github|live|link|demo|repo)[^)]*\)|"
+    r"\[(?:paper|code|website|video|poster|github|live|link|demo|repo)[^\]]*\])"
 )
+# A second column of dates and cities, not a second sentence.
+_MARGIN_GAP = re.compile(r"[ \t]{3,}")
+_GUTTER_GAP = re.compile(r"[ \t]{8,}")
+_APOS_RANGE = re.compile(
+    rf"(?ix)(?P<sm>{_MONTH})\.?\s*[’']\s*(?P<sy>\d{{2}}(?:\d{{2}})?)\s*[-–—]+\s*"
+    rf"(?:(?P<present>{_PRESENT})|(?P<em>{_MONTH})\.?\s*[’']?\s*(?P<ey>\d{{2}}(?:\d{{2}})?))"
+)
+_NUM_RANGE = re.compile(
+    rf"(?ix)(?P<sm>\d{{1,2}})/(?P<sy>\d{{2}}(?:\d{{2}})?)\s*[-–—]+\s*"
+    rf"(?:(?P<present>{_PRESENT})|(?P<em>\d{{1,2}})/(?P<ey>\d{{2}}(?:\d{{2}})?))"
+)
+_MONTH_SPAN = re.compile(
+    rf"(?ix)(?P<sm>{_MONTH})\.?\s*[-–—]+\s*(?P<em>{_MONTH})\.?\s*(?P<ey>{_YEAR})"
+)
+_TO_RANGE = re.compile(
+    rf"(?ix)(?P<sm>{_MONTH})\.?\s+(?P<sy>{_YEAR})\s+to\s+"
+    rf"(?:(?P<present>{_PRESENT})|(?P<em>{_MONTH})\.?\s+(?P<ey>{_YEAR}))"
+)
+_TO_SPAN = re.compile(
+    rf"(?ix)(?P<sm>{_MONTH})\.?\s+to\s+(?P<em>{_MONTH})\.?\s+(?P<ey>{_YEAR})"
+)
+_DATE_PATTERNS = (_RANGE, _APOS_RANGE, _NUM_RANGE, _MONTH_SPAN, _TO_RANGE, _TO_SPAN)
 _SECTIONS: tuple[tuple[str, str], ...] = (
     ("professional experience", "experience"),
     ("work experience", "experience"),
     ("employment history", "experience"),
     ("professional summary", "other"),
     ("technical skills", "skills"),
+    ("positions of responsibility", "other"),
+    ("extracurriculars", "other"),
+    ("extracurricular", "other"),
+    ("volunteering", "other"),
+    ("volunteer experience", "other"),
     ("certifications", "other"),
     ("achievements", "other"),
     ("publications", "other"),
@@ -148,7 +178,7 @@ def clean_ocr(text: str) -> str:
 
 def extract_resume(text: str) -> ResumeExtract:
     """Read education and experience. The most recent named employer wins."""
-    cleaned = clean_ocr(text)
+    cleaned = reflow_columns(clean_ocr(text))
     sections = _sections(cleaned)
     education = sections.get("education", "")
     jobs = tuple(_jobs(sections.get("experience", "")))
@@ -182,8 +212,25 @@ def _sections(text: str) -> dict[str, str]:
     return {name: "\n".join(lines) for name, lines in buckets.items()}
 
 
+def _join_spaced_caps(line: str) -> str:
+    """Join PDF letter-spacing. ``E DUCATION`` and ``E D U C AT I O N`` become words."""
+    letters = [char for char in line if char.isalpha()]
+    if not letters or any(char.islower() for char in letters):
+        return line
+    if len(line) > 60 or " " not in line:
+        return line
+    current = line
+    previous = None
+    while current != previous:
+        previous = current
+        current = re.sub(r"\b([A-Z])\s+(?=[A-Z])", r"\1", current)
+    return current
+
+
 def _header_kind(line: str) -> str | None:
-    raw = re.sub(r"[#*`]", "", line).strip().strip(":").strip()
+    raw = re.sub(r"[#*`]", "", line).strip()
+    raw = _join_spaced_caps(raw)
+    raw = re.sub(r"[\s\-–—_=.]{3,}$", "", raw).strip().strip(":").strip()
     if not raw or len(raw) > 48 or raw[:1] in "-–—•":
         return None
     key = re.sub(r"[^a-z& ]+", "", raw.lower())
@@ -198,6 +245,140 @@ def _header_kind(line: str) -> str | None:
     ):
         return "experience"
     return None
+
+
+def _strip_dates(line: str) -> str:
+    for pattern in _DATE_PATTERNS:
+        line = pattern.sub(" ", line)
+    return line
+
+
+def _is_margin_note(fragment: str) -> bool:
+    """A right-aligned date, city, or link note, not a second column of prose."""
+    text = fragment.strip().strip("|").strip()
+    if not text or len(text) > 55:
+        return False
+    if _SCHOOL.search(text):
+        return False
+    # A right-aligned "GPA: 3.6/4.0" is a note. A sentence that mentions GPA is not.
+    if _GPA.search(text):
+        return len(text) <= 40
+    if _header_kind(text):
+        return False
+    stripped = _strip_dates(text)
+    stripped = _NOISE.sub(" ", stripped)
+    stripped = re.sub(r"\s+", " ", stripped).strip(" ,|-–—/")
+    if _find_range(text) and len(stripped) <= 24:
+        return True
+    if _location_only(text) or _place_like(text):
+        return True
+    if re.fullmatch(
+        r"(?i)(?:remote|hybrid|onsite|on-site|in-office|github(?:\s*\d+)?|"
+        r"(?:github\s*\|\s*)?live demo|\[url redacted\]|expected(?:\s+graduation)?)",
+        text,
+    ):
+        return True
+    if re.search(r"(?i)\bexpected\b", text) and len(text) < 40:
+        return True
+    if (
+        "," in text
+        and not _TITLE.search(text)
+        and not _org_marker(text)
+        and re.fullmatch(
+            r"[A-Z][A-Za-z.'’\-]+(?:\s+[A-Z][A-Za-z.'’\-]+)*"
+            r"(?:\s*,\s*[A-Z][A-Za-z.'’\-]+(?:\s+[A-Z][A-Za-z.'’\-]+)*){1,3}",
+            text,
+        )
+    ):
+        return True
+    if re.fullmatch(
+        r"[A-Z][A-Za-z.'’\-]+(?:\s+[A-Z][A-Za-z.'’\-]+){0,3}"
+        r"(?:,\s*[A-Z][A-Za-z.'’\-]+(?:\s+[A-Z][A-Za-z.'’\-]+){0,2})?",
+        text,
+    ):
+        return not _TITLE.search(text) and not _org_marker(text)
+    return False
+
+
+def _strip_margin_notes(line: str) -> str:
+    parts = _MARGIN_GAP.split(line.strip())
+    if len(parts) <= 1:
+        return line.strip()
+    kept = [parts[0]]
+    for part in parts[1:]:
+        if part.strip() and not _is_margin_note(part):
+            kept.append(part.strip())
+    return " ".join(kept).strip()
+
+
+def reflow_columns(text: str) -> str:
+    """Pull a real right-hand column (education beside experience) into its own block.
+
+    Right-aligned dates and cities stay on the line. ``_strip_margin_notes`` drops
+    those later. A gutter is only a second column when the right side has prose.
+    """
+    lines = text.splitlines()
+    gutters: list[int] = []
+    for line in lines:
+        for gap in _GUTTER_GAP.finditer(line):
+            left = line[: gap.start()].strip()
+            right = line[gap.end() :].strip()
+            if len(left) < 10 or len(right) < 8:
+                continue
+            if re.match(r"^[-–—•●·*]", left):
+                continue
+            if _is_margin_note(right):
+                continue
+            # The right column starts at a stable index. Right-aligned dates do not.
+            gutters.append(gap.end())
+    if len(gutters) < 6:
+        return text
+    gutters.sort()
+    median = gutters[len(gutters) // 2]
+    band = [start for start in gutters if abs(start - median) <= 3]
+    if len(band) < 6:
+        return text
+    gutter = round(sum(band) / len(band))
+    left_lines: list[str] = []
+    right_lines: list[str] = []
+    for line in lines:
+        gap = None
+        for found in re.finditer(r"[ \t]{4,}", line):
+            if abs(found.end() - gutter) <= 3:
+                gap = found
+                break
+        if gap is None:
+            left_lines.append(line.rstrip())
+            right_lines.append("")
+            continue
+        left = line[: gap.start()].strip()
+        right = line[gap.end() :].strip()
+        if not left:
+            left_lines.append("")
+            right_lines.append(right)
+            continue
+        # A date or a GPA parked on the right stays with the role line.
+        if _is_margin_note(right):
+            left_lines.append(line.rstrip())
+            right_lines.append("")
+            continue
+        left_lines.append(line[: gap.start()].rstrip())
+        right_lines.append(right)
+    right_bits = [line for line in right_lines if line and not _is_margin_note(line)]
+    headerish = sum(
+        1
+        for line in right_bits
+        if _header_kind(line)
+        or re.search(
+            r"(?i)\b(?:education|skills|coursework|gpa|experience|projects)\b",
+            line,
+        )
+    )
+    if len(right_bits) < 5 or headerish < 1:
+        return text
+    left = "\n".join(left_lines).rstrip()
+    right = "\n".join(line for line in right_lines if line.strip()).rstrip()
+    return f"{left}\n\n{right}"
 
 
 def _jobs(section: str) -> list[Job]:
@@ -226,9 +407,12 @@ def _jobs(section: str) -> list[Job]:
             len(line.split()) > 4 or not re.search(r"[A-Z]", line[1:])
         ):
             continue
+        # "Avon 2" is the employer plus a footnote mark. Read it before the
+        # mark is stripped, or the name looks like a one-word city.
+        noted = _footnote_company(line)
         line = re.sub(r"\s+\d$", "", line).strip()
         dates = _find_range(line)
-        body = _RANGE.sub(" ", line)
+        body = _strip_dates(_strip_margin_notes(line))
         body = _NOISE.sub(" ", body)
         body = re.sub(r"\s+", " ", body).strip(" -–—|,")
         if not body or _location_only(body):
@@ -236,6 +420,8 @@ def _jobs(section: str) -> list[Job]:
                 current["dates"] = dates
             continue
         title, company = _split_role(body)
+        if noted and (not company or _place_like(company) or _location_only(company)):
+            company = noted
         if company:
             company = _clean_company(company)
         if title:
@@ -254,6 +440,24 @@ def _jobs(section: str) -> list[Job]:
         current = {"title": title, "company": company, "dates": dates}
     flush()
     return [_job(item) for item in found]
+
+
+def _footnote_company(line: str) -> str | None:
+    """``Avon 2`` in the right margin is the employer, with a PDF footnote mark."""
+    parts = _MARGIN_GAP.split(line.strip())
+    if len(parts) < 2:
+        return None
+    right = parts[-1].strip()
+    if not re.search(r"\s\d$", right):
+        return None
+    name = re.sub(r"\s+\d$", "", right).strip(" -–—,")
+    if not name or len(name.split()) > 6 or _find_range(name):
+        return None
+    if re.fullmatch(r"(?i)(?:github|demo|live|repo|code|paper|video|website)", name):
+        return None
+    if _location_only(name) or _place_like(name):
+        return None
+    return name
 
 
 def _merge(
@@ -340,44 +544,113 @@ def _school(section: str) -> str | None:
 
 
 def _school_from_line(line: str) -> str | None:
+    line = _strip_margin_notes(line)
     if not _SCHOOL.search(line):
         return None
-    if re.search(r"(?i)illegible|withheld|redacted", line):
+    if re.search(r"(?i)illegible|withheld|redacted|degree/certificate", line):
         return None
-    cleaned = _GPA.sub(" ", line)
-    cleaned = _RANGE.sub(" ", cleaned)
-    parts = re.split(r"\s+[-–—|]\s+|\s\|\s", cleaned)
-    chosen = next((part for part in parts if _SCHOOL.search(part)), cleaned)
-    chosen = re.sub(
-        r"(?i)^.*\b(?:bachelor|master|b\.?\s*tech|m\.?\s*tech)\b[^,]*,\s*",
+    cleaned = _strip_dates(_GPA.sub(" ", line))
+    cleaned = re.sub(
+        r"(?i)\s+\b(?:expected(?:\s+graduation)?|graduated|graduation)\b.*$",
         "",
-        chosen,
+        cleaned,
     )
-    chosen = re.sub(r"(?i)\s+expected\b.*$", "", chosen)
+    parts = re.split(r"\s+[-–—|·]\s+|\s\|\s", cleaned)
+    chosen = next((part for part in parts if _SCHOOL.search(part)), cleaned)
+    chosen = _drop_degree_clauses(chosen)
     chosen = re.sub(r"\s+", " ", chosen).strip(" ,-|()")
     if not chosen or len(chosen) > 90 or _location_only(chosen):
         return None
     return chosen
 
 
+def _drop_degree_clauses(text: str) -> str:
+    school = re.search(
+        r"((?:[A-Z][\w.'’-]*\s+){1,3}"
+        r"(?:[Uu]niversit\w*|[Cc]olleges?|[Ii]nstitutes?|[Ss]chools?)\b"
+        r"(?:\s+of\s+(?:[A-Z][\w.'’-]*\s*){1,3})?)",
+        text,
+    )
+    if school and _DEGREE.search(text[: school.start()]):
+        text = school.group(1).strip()
+    pieces = [piece.strip() for piece in re.split(r",\s*", text) if piece.strip()]
+    if len(pieces) > 1:
+        kept: list[str] = []
+        for piece in pieces:
+            degree = bool(_DEGREE.search(piece)) or bool(
+                re.search(r"(?i)\b(?:expected|graduated|gpa|cgpa)\b", piece)
+            )
+            if (
+                degree
+                and _SCHOOL.search(piece)
+                and not any(_SCHOOL.search(item) for item in kept)
+            ):
+                head = re.split(
+                    r"(?i)\b(?:bachelor|master|ph\.?d|b\.?\s*s\b|m\.?\s*s\b|"
+                    r"b\.?\s*e\b|b\.?\s*tech|m\.?\s*tech|expected|gpa|cgpa)\b",
+                    piece,
+                )[0].strip(" ,-")
+                if head and _SCHOOL.search(head):
+                    kept.append(head)
+                continue
+            if degree and not _SCHOOL.search(piece):
+                continue
+            kept.append(piece)
+        if kept:
+            text = ", ".join(kept)
+    text = re.sub(
+        r"(?i)\s+\b(?:bachelor|master|ph\.?d|doctor|b\.?\s*s\b|m\.?\s*s\b|"
+        r"b\.?\s*a\b|m\.?\s*a\b|b\.?\s*tech|m\.?\s*tech|b\.?\s*e\b|m\.?\s*e\b|"
+        r"b\.?\s*sc|m\.?\s*sc|candidate)\b.*$",
+        "",
+        text,
+    )
+    text = re.sub(
+        r"(?i)\s+\b(?:expected|graduated|present|current|pursuing)\b.*$", "", text
+    )
+    text = re.sub(rf"(?i)\s+(?:{_MONTH})\.?\s+{_YEAR}\b", "", text)
+    text = re.sub(r"\s+\b(?:19|20)\d{2}\b\s*$", "", text)
+    text = re.sub(r"\s*--\s*$", "", text)
+    return re.sub(r"\s+", " ", text).strip(" ,-|()")
+
+
 def _gpa(section: str) -> str | None:
     for raw in section.splitlines():
-        if _SECONDARY.search(raw):
-            continue
         line = _strip_md(raw)
+        secondary = _SECONDARY.search(line)
+        if secondary:
+            head = line[: secondary.start()]
+            if _GPA.search(head) or _GPA_TILL.search(head):
+                line = head
+            elif not (_DEGREE.search(head) or _SCHOOL.search(head)):
+                continue
         match = _GPA.search(line)
         if match:
-            return _format_gpa(match.group(1), match.group(2))
+            formatted = _format_gpa(match.group(1), match.group(2))
+            if formatted:
+                return formatted
         till = _GPA_TILL.search(line)
         if till:
-            return _format_gpa(till.group(1), None)
-        before = _GPA_BEFORE.search(line)
-        if before and _DEGREE.search(line):
-            return _format_gpa(before.group(1), before.group(2))
+            formatted = _format_gpa(till.group(1), None)
+            if formatted:
+                return formatted
         if _DEGREE.search(line):
             paren = _GPA_PAREN.search(line)
             if paren:
-                return _format_gpa(paren.group(1), None)
+                formatted = _format_gpa(paren.group(1), None)
+                if formatted:
+                    return formatted
+        before = _GPA_BEFORE.search(line)
+        if before:
+            formatted = _format_gpa(before.group(1), before.group(2))
+            if formatted:
+                return formatted
+        percent = re.search(
+            r"(?i)\bgpa\s*[:\-]?\s*\d{1,3}(?:\.\d+)?\s*%\s*/\s*(\d\.\d{1,2})",
+            line,
+        )
+        if percent:
+            return _format_gpa(percent.group(1), None)
     return None
 
 
@@ -421,7 +694,29 @@ def _major(education: str) -> str:
 
 
 def _split_role(line: str) -> tuple[str | None, str | None]:
-    parts = re.split(r"\s+[-–—|]\s+", line, maxsplit=1)
+    glued = re.match(r"^(\S.*?)\s?[–—](?!\s)(\S.*)$", line)
+    if glued and not _find_range(line):
+        left, right = glued.group(1).strip(), glued.group(2).strip()
+        if (
+            left
+            and right
+            and not _TITLE.search(left)
+            and not _org_marker(right)
+            and len(right.split()) <= 3
+            and len(left.split()) <= 6
+        ):
+            return None, left
+    at_role = re.match(
+        r"(?i)^(.+?\b(?:intern(?:ship)?|engineer(?:ing)?|developer|researcher|"
+        r"analyst|scientist|assistant|associate|consultant|manager|designer|"
+        r"lead|sde|swe)\b)\s+at\s+(.+)$",
+        line,
+    )
+    if at_role:
+        company = at_role.group(2).strip(" -–—,")
+        if company and len(company.split()) <= 8 and not _find_range(company):
+            return _clean_title(at_role.group(1)), company
+    parts = re.split(r"\s+[-–—|·•]\s+", line, maxsplit=1)
     if len(parts) == 2:
         left, right = (part.strip(" -–—|,") for part in parts)
         if _place_like(right) or re.fullmatch(
@@ -443,6 +738,14 @@ def _split_role(line: str) -> tuple[str | None, str | None]:
 def _comma_role(line: str, company: str | None) -> tuple[str | None, str | None]:
     if company is None and "," in line:
         left, right = (part.strip() for part in line.rsplit(",", 1))
+        if (
+            left
+            and right
+            and _TITLE.search(right)
+            and not _TITLE.search(left)
+            and not _place_like(right)
+        ):
+            return _clean_title(right), left
         if _org_marker(right) and not _TITLE.search(right):
             title = _clean_title(left) if _TITLE.search(left) else None
             return title, right
@@ -525,6 +828,8 @@ def _clean_company(value: str) -> str | None:
     )
     cleaned = _strip_trailing_state(cleaned)
     cleaned = _strip_city(cleaned)
+    cleaned = _strip_comma_place(cleaned)
+    cleaned = re.sub(rf"(?i)\s+(?:view\s+)?(?:{_MONTH})\.?\s+{_YEAR}\b.*$", "", cleaned)
     cleaned = re.sub(
         r"(?i)^(.+?)\s+([A-Z][a-z]+),\s*[A-Z]{2}$",
         lambda match: (
@@ -536,7 +841,7 @@ def _clean_company(value: str) -> str | None:
         ),
         cleaned.strip(),
     )
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(" -–—|,.;")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" -–—|,.;()[]")
     if _department(cleaned) or _implausible(cleaned):
         return None
     if not cleaned or _location_only(cleaned) or _redacted(cleaned):
@@ -607,6 +912,15 @@ def _implausible(value: str) -> bool:
         return True
     if re.search(r"(.)\1{3,}", value, re.I):
         return True
+    if ";" in value or value.count(",") >= 2:
+        return True
+    if re.fullmatch(
+        r"(?i)(?:python|java|javascript|typescript|golang|rust|kotlin|swift|ruby|php|scala|c\+\+|c#)",
+        value.strip(),
+    ):
+        return True
+    if words and all(word in {"ai", "ml", "a", "i"} for word in words):
+        return True
     org = re.search(
         r"(?i)\b(?:lab|laboratory|university|institute|inc|ltd|llc|corp)\b", value
     )
@@ -626,6 +940,27 @@ def _department(value: str) -> bool:
             value.strip(),
         )
     )
+
+
+def _strip_comma_place(text: str) -> str:
+    """Drop a trailing ``, City`` that survived the right margin."""
+    match = re.search(
+        r",\s*([A-Z][A-Za-z.'’\-]+(?:\s+[A-Z][A-Za-z.'’\-]+){0,3})$",
+        text,
+    )
+    if not match:
+        return text
+    place = match.group(1)
+    if _TITLE.search(place) or _org_marker(place) or _SCHOOL.search(place):
+        return text
+    remain = text[: match.start()].strip(" ,")
+    if not remain or re.fullmatch(
+        r"(?i)(?:city|university|college|institute) of", remain
+    ):
+        return text
+    if len(remain) < 2:
+        return text
+    return remain
 
 
 def _strip_city(text: str) -> str:
@@ -667,25 +1002,75 @@ def _redacted(value: str) -> bool:
 
 def _find_range(line: str) -> tuple[int, int, int, int, bool] | None:
     match = _RANGE.search(line)
-    if not match:
-        return None
-    start_year = _year(match.group("sy"))
+    if match:
+        built = _range_from_match(match, numeric=False, span=False)
+        if built:
+            return built
+    for pattern, numeric, span in (
+        (_APOS_RANGE, False, False),
+        (_NUM_RANGE, True, False),
+        (_TO_RANGE, False, False),
+        (_MONTH_SPAN, False, True),
+        (_TO_SPAN, False, True),
+    ):
+        match = pattern.search(line)
+        if not match:
+            continue
+        built = _range_from_match(match, numeric=numeric, span=span)
+        if built:
+            return built
+    return None
+
+
+def _range_from_match(
+    match: re.Match[str], *, numeric: bool, span: bool
+) -> tuple[int, int, int, int, bool] | None:
+    present = bool(match.groupdict().get("present"))
+    start_month = _month_value(match.groupdict().get("sm"), numeric=numeric)
+    end_month = _month_value(match.groupdict().get("em"), numeric=numeric)
+    if span:
+        end_year = _flex_year(match.groupdict().get("ey"))
+        if end_year is None:
+            return None
+        start_year = end_year - 1 if end_month and start_month > end_month else end_year
+        return (start_year, start_month, end_year, end_month, False)
+    start_year = _flex_year(match.groupdict().get("sy"))
     if start_year is None:
         return None
-    present = bool(match.group("present"))
-    end_token = match.group("ey")
+    end_token = match.groupdict().get("ey")
     end_year = (
-        start_year if present or not end_token else _year(end_token, near=start_year)
+        start_year
+        if present or not end_token
+        else _flex_year(end_token, near=start_year)
     )
     if end_year is None:
         return None
     return (
         start_year,
-        _month(match.group("sm")),
+        start_month,
         end_year,
-        0 if present else _month(match.group("em")),
+        0 if present else end_month,
         present,
     )
+
+
+def _flex_year(token: str | None, near: int | None = None) -> int | None:
+    if not token:
+        return None
+    token = token.strip("’' ")
+    if len(token) == 2 and token.isdigit():
+        year = int(token)
+        return 2000 + year if year <= 69 else 1900 + year
+    return _year(token, near=near)
+
+
+def _month_value(token: str | None, *, numeric: bool) -> int:
+    if not token:
+        return 0
+    if numeric or token.isdigit():
+        value = int(token)
+        return value if 1 <= value <= 12 else 0
+    return _month(token)
 
 
 def _year(token: str, near: int | None = None) -> int | None:

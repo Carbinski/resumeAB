@@ -35,6 +35,12 @@ def test_normalize_matches_the_chart_keys():
     assert canonical_employer("Tata Consultancy Services TCS") == "tcs"
     assert canonical_employer("GOCO (co-founder)") == "goco"
     assert canonical_employer("Texas Instruments India") == "texas instruments"
+    assert canonical_employer("Amazon Alexa") == "amazon"
+    assert (
+        canonical_employer("PlayStation Sony Interactive Entertainment")
+        == "playstation"
+    )
+    assert canonical_employer("Intune AI") == "intune ai"
 
 
 def test_blank_company_has_no_cache_key():

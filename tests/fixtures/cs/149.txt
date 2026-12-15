@@ -1,0 +1,62 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary
+Software Engineer with full stack web development experience specializing in frontend development with React, TypeScript/
+JavaScript, GraphQL, Node.js to architect high traffic web apps, leveraging AI assisted development and extensive code review
+Education
+University of South Florida                                                                                              Dec 2026
+Bachelor of Science, Computer Science
+• GPA: 3.82 / 4.0
+• Achievements: Honors, Presidential Green & Gold Scholar
+
+Experience
+
+Apple | Software Engineer Intern                                                                           Jun 2026 – Aug 2026
+• Built a full-stack React/TypeScript SPA for Beats program managers to publish surveys, cutting 2-week process to minutes
+• Migrated 28 raw MySQL queries to SQLAlchemy ORM, reusing database connections to cut query latency 79%
+• Implemented OAuth SSO in internal SwiftUI macOS app, securing 9 Node.js/Express API routes behind JWT check
+• Tested 12 Flask/Python backend endpoints using Postman load testing, sent 4,300 requests simulating 20 concurrent
+  users with 0 errors & sub-500ms responses
+Nucor | Software Engineer Intern                                                                           May 2025 – Aug 2025
+• Migrated 2 legacy SharePoint apps to React, Node.js/Express APIs, reducing page payload from 4MB to 300KB
+• Created reusable React/CSS component library adopted by 5 plants, ensuring consistent UI across 10+ web apps
+• Rebuilt Baghouse Fan Portal frontend in React/Tailwind after 4 operator interviews, cutting navigation time by 80%
+• Visualized fan health metrics with Chart.js, ingesting 1M+ data points from 20+ vibration sensors to locate anomalies
+
+Delta Air Lines | Software Engineer Intern                                                                 Jan 2025 – May 2025
+• Built Ground Fleet Tracker in React.js to visualize real-time utilization of 130+ ground assets across 20 airport zones
+• Implemented Server Side Rendering to pre-fetch fleet state, reducing page load by 40% for 25 ground agents
+• Parsed 20GB+ JSON telematics payloads & integrated MapBox via REST APIs to render locations in <1s latency
+• Developed search, filter, & CSV export in React for historical asset data, saving 2 hrs/day in manual reporting
+
+University of South Florida | Full Stack Developer                                                             May 2024 – Jul 2024
+• Built 3 scholarship apps in React & TypeScript; implemented custom validation & doc upload, replacing paper forms
+• Developed TypeScript REST APIs to process doc uploads & sync student data with Microsoft SQL database
+• Automated instant email alerts to advisors upon submission to streamline reviews & reduce response times by 40%
+
+University of South Florida | Teaching Assistant, Program Design in C                                      Aug 2025 – May 2026
+• Mentored 250+ students across 2 sections; hosted office hours & coding demos on fundamental C concepts
+• Led in-class debugging on pointers & array subscripting, raising assignment completion scores by 12%
+
+Projects
+
+TraceUI | Link                                                                                          Feb 2026 – May 2026
+• Built an AI-powered platform that extracts UI design data from live websites & generates editable React mockups
+• Developed Python backend automation pipeline using browser automation to feed website data into React.js studio
+
+Nav AI | Link                                                                                              Jan 2026 – Feb 2026
+• Built macOS AI agent using LLMs, computer vision, & Python APIs to read screens & execute multi-step tasks
+• Built evaluation harness of 40 scripted tasks tracking success rate & latency, raising completion from 58% to 84%
+• Cut model calls 35% by caching screen state & re-running vision only on UI changes, speeding tasks 36%
+
+VS Chat | Link                                                                                 Aug 2025 – Sep 2025
+• Published chatting VS Code extension for messaging via WebSocket + AWS API Gateway; 100+ marketplace installs
+• Serverless Python backend on Lambda + DynamoDB supporting 200+ concurrent sessions on AWS free tier
+
+Skills
+• Frontend: React, Next.js (SSR/SSG), TypeScript, JavaScript, HTML5/CSS3, Tailwind CSS, Redux, Webpack/Vite
+• Backend: Node.js, Express.js, REST APIs, FastAPI, Flask, Python, C# (.NET Core), Blazor, SQL
+• Cloud/Databases: AWS (S3, Athena, Lambda, API Gateway, DynamoDB), MySQL, MongoDB, PostgreSQL, Firebase
+• Other: Swift, Xcode, Figma, Git, AI Coding Tools (Claude Code, Codex, Cursor, Gemini, Github Copilot)
+• Relevant Coursework: Data Structures & Algorithms, Object-Oriented Programming, Operating Systems, Software
+  Engineering, Computer Architecture

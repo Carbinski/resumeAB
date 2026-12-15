@@ -1,0 +1,65 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+AI Engineer who builds and ships LLM, RAG and agentic systems end to end: document retrieval, tool-calling agents, multi-
+provider LLM orchestration, and containerized FastAPI services on Redis and PostgreSQL. Delivered a sub-second real-time
+voice-to-voice LLM pipeline, a self-hosted deep-research API with cited reports, and Sanctum, a local-first LLM desktop workspace.
+Experienced in LLM evaluation, LoRA, and MLOps (Docker, GitHub Actions, MLflow, Weights & Biases).
+TECHNICAL SKILLS
+LLM & GenAI: RAG, agentic workflows, tool/function calling, prompt engineering, LLM evaluation, LoRA, LangChain,
+Transformers, BERT, Mistral, Ollama, OpenAI / Anthropic / Gemini / Groq / OpenRouter APIs
+MLOps & DevOps: Docker, GitHub Actions (CI/CD), MLflow, Weights & Biases, Poetry, Alembic, Loguru, Git
+Backend & Serving: FastAPI, Django, Flask, Node.js / Express.js, REST, WebSockets, streaming inference, async, Redis,
+PostgreSQL, SQLite, SQLAlchemy, Pydantic
+ML Frameworks: PyTorch, TensorFlow, Keras, scikit-learn Languages: Python, Go, C, JavaScript / TypeScript
+Frontend & Other: React, Next.js, Streamlit; OpenCV, CNN, YOLO; Pandas, NumPy, Jupyter Spoken: English, Hindi,
+Bengali
+EXPERIENCE
+AI Systems Evaluation Intern, AirDawgLabs | Remote                                                        Jul 2026 – Oct 2026
+• Evaluated LLMs and generative AI systems with structured testing frameworks, benchmarking reliability, safety and output
+  quality; ran prompt engineering experiments and behavior reviews.
+• Contributed to validation pipelines and technical documentation; used Cursor Pro and LLM-assisted tooling for analysis, data
+  annotation and testing.
+AI/ML Intern, NeoCortex LLC | Remote                                                                    Apr 2026 – May 2026
+• Contributed to AI-powered Chrome extensions, integrating browser APIs with LLM-driven backends over REST; helped design
+  secure, scalable extension architectures and took part in testing, debugging and deployment.
+AI/ML Intern, BaseApp | Remote                                                                           Dec 2025 – Feb 2026
+• Built a real-time voice-to-voice AI system with sub-second latency, chaining speech-to-text, LLM and text-to-speech in one
+  streaming pipeline.
+• Implemented a WebSocket API for bidirectional audio and text on async FastAPI with Redis sessions and Docker; hardened it
+  for production (authentication, DoS protection, memory optimization, GPU inference).
+AI/ML Intern, Proption Fintech Private Limited | Remote                                                  Nov 2025 – Feb 2026
+• Built internal operations tools in Go and implemented financial algorithms, including a Supertrend indicator for NIFTY;
+  contributed to backend, frontend and data preprocessing.
+AI/ML Intern, TherapyU, BIRAC Cell – Adamas University | West Bengal                                     Jan 2025 – Feb 2025
+• Developed production-ready AI/ML algorithms for a web application with UI/UX and development teams; handled data
+  analysis, preprocessing and model optimization.
+PROJECTS
+Sanctum – Local-First AI Workspace (Windows Desktop) | Ollama, TypeScript, Next.js, React, Zustand, C# / WebView2,
+Python
+• Built a streaming pipeline from the UI through an authenticated loopback API to Ollama, with model discovery, download
+  progress, cancellation and retry handling, covered by stream-parsing and state-transition tests.
+• Implemented on-device document RAG (PDF, DOCX, Markdown, JSON, CSV via PDF.js and Mammoth) with passage
+  retrieval over user-selected collections.
+• Designed a sandboxed agent tool layer for tool-capable models (Qwen3): file list/read/create/edit/rename/delete with path
+  confinement, exact-match edits, non-overwriting creates, recoverable deletes, and caps on model rounds and tool calls.
+Vanta – Self-Hosted Deep Research API | FastAPI, PostgreSQL, Redis, ARQ, Docker
+• Built a privacy-first service automating agentic multi-round research: query planning, web search (SearXNG), extraction, fact
+  synthesis and cited reports, with conversational Q&A over finished reports.
+• Architected an async, queue-based modular monolith with multi-provider LLM routing (OpenAI, Anthropic, Gemini, Open-
+  Router), persistence, webhooks, source tracking and report exports.
+WatchNT – Privacy-First Meeting Assistant | FastAPI, React, TypeScript, Faster-Whisper, Ollama, Docker
+• Captured tab audio and captions across Google Meet, Zoom Web and Teams Web, with local speech-to-text and parallel
+  multi-stage LLM pipelines producing structured outputs via Pydantic JSON schemas.
+• Engineered a bring-your-own-keys layer supporting offline inference via Ollama alongside Groq, OpenAI, Gemini and OpenRouter;
+  containerized backend with SQLite and Markdown/CSV export.
+NeuroSleepNet v1.0 – Memory Infrastructure for Small Language Models | PyTorch, LangChain
+• Built a memory-augmented learning framework that reduces catastrophic forgetting using latent replay buffers and automatic
+  task-boundary detection, with LLM sidecar memory injection and retention dashboards.
+Federated Learning & Differential Privacy Research | PyTorch, TensorFlow
+• Researching privacy-preserving federated learning and differential privacy, with distributed training pipelines and CI/CD
+  integration.
+EDUCATION & CERTIFICATIONS
+B.Tech, Computer Science and Engineering, Adamas University, Kolkata                            Expected 2027 | GPA 8.0/10
+Generative AI Fundamentals (Google); Prepare Data for ML APIs on Google Cloud (DeepLearning.AI); Create and Manage Cloud
+Resources (Google); Build a Secure Google Cloud Network (Google); Enterprise Design Thinking (IBM)

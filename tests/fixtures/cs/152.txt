@@ -1,0 +1,73 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ Colby College                                                                     Expected Graduation: May. 2027
+ Bachelor’s Degree in Computer Science
+    • GPA: 4.12
+
+    • Relevant Coursework: Programming Languages, Analysis of Algorithms, Data Structures & Algorithms, Theory of
+
+      Computation, Probability, Numerical Analysis, Data Analysis and Visualizations
+
+Technical Skills
+ Languages: Python, Java, JavaScript, TypeScript, SQL, GraphQL, Kotlin
+ Frameworks & Tools: React, Next.js, Node.js, Expo, FastAPI, PyTorch, TensorFlow, Tailwind CSS, Git, AWS,
+ Docker, Kubernetes, Kafka, PostgreSQL, MongoDB, Supabase
+
+Experience
+ Semgrep                                                                                       Sep. 2026 – Dec. 2026
+ Software Engineer Intern                                                                           San Francisco, CA
+ LinkedIn                                                                                     May. 2026 – Aug. 2026
+ Software Engineer Intern                                                                             Mountain View, CA
+    • Building an agentic extension enabling PM/PMMs to conduct no-code A/B testing on 100M+ Premium users
+
+    • Developed an LLM agent translating natural-language test targets description into structured logical expressions
+
+    • Designed an evaluation framework validating outputs syntactically (regex structural parsing) and semantically,
+
+      checking field values checked against catalogs of valid targeting parameters to detect hallucinations
+ Wayfair                                                                                       Jun. 2025 – Aug. 2025
+ Software Engineer Intern                                                                                Boston, MA
+    • Built a real-time shopping analytics dashboard (React, TypeScript, Next.js) deployed across 50 retail stores;
+
+      enabled $1.6M projected annual revenue uplift
+    • Refactored GraphQL mutations to allow edits on unfinalized sales quotes, eliminating duplicate Apollo API calls
+
+    • Built an internal Search & Filter tool for cross-store lookup, improving support workflow efficiency by 30%
+
+ Colby College                                                                                 Jan. 2025 – May. 2025
+ Machine Learning Research Assistant                                                                     Waterville, ME
+   • Co-developed an ML pipeline with 3 CS faculty to generate interpretable predictions for loan applications
+
+   • Built a Python pipeline that distills the NN into decision trees for human-interpretable predictions
+
+   • Boosted human prediction accuracy by 35% by deploying the decision-tree explanations as a decision aid
+
+ ODEP                                                                                          Jun. 2024 – Aug. 2024
+ Backend Software Engineer Intern                                                                            Remote
+    • Worked alongside 5 founding engineers to improve latency of a legacy AI-powered dementia diagnosis API
+
+    • Containerized the model with FastAPI and deployed on AWS ECS, reducing inference time to 8s/diagnosis
+
+    • Cut 4 hours/week of manual verification work by using SHAP to generate explanations for AI diagnosis
+
+ Brain Health Lab                                                                              Jun. 2023 – Aug. 2023
+ Software Engineer Intern                                                                          Vietnam
+    • Built a mobile system using LLMs for Alzheimer’s diagnosis from speech samples of 100+ patients
+
+    • Reduced compute costs by 70% by deploying RAG on Meta’s LLaMA with speech-to-text preprocessing
+
+    • Launched an app with React, Node.js, Python & MongoDB for audio upload, cutting diagnosis
+
+      peer-review time by 60% per patient
+
+Projects
+ LOBster – Limit Order Book Engine | GitHub                                                     Jan. 2026 - Mar. 2026
+    • Designed a central limit order book with O(1) best-bid/ask lookup, O(1) cancel via hashmap, and O(log P)
+      insertion across P price levels
+    • Modeled order arrival clustering with univariate and bivariate Hawkes processes; fitted parameters via MLE
+
+      (L-BFGS-B with recursive log-likelihood evaluation in O(n))
+    • Computed Kyle’s λ, VPIN, and OFI to quantify adverse selection and flow toxicity from simulated LOB data
+
+    • Built event-driven backtester with inventory-aware market-making and OFI-based momentum strategies

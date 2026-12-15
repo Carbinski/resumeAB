@@ -1,0 +1,43 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+Fenergo · Dublin, Ireland                                                                                   Sep 2025 – present
+Associate Software Engineer (Sep 2026 – present) · Graduate Software Engineer (Sep 2025 – Sep 2026)
+  Current team (2026 – present): Full-stack product engineering (C#/.NET, TypeScript/React, AWS). Now heavily involved
+  in AI at Fenergo and Fenergo’s AI transformation.
+  AI initiative under the CTO (from Jan 2026, for several months; completed): One of three engineers reporting to the CTO.
+  Built an enterprise AI application full-stack with Claude ahead of company-wide adoption; demoed it live to the C-suite
+  weekly. The CTO presented it at the client council.
+  Domain engineering (Sep 2025 – Jan 2026): Core platform domains (event-driven C#/.NET, CQRS, EventStoreDB,
+  DynamoDB). Built an MCP server and tools on a VP-led project, demoed to the CTO.
+  Outcomes: promoted from Graduate to Associate a year after joining; rated Exceeding in my performance review.
+Freelance Software Developer · MaLi IT, Ireland · remote                                                           2024 – 2025
+Front-end and Java back-end work for an early-stage technology-services start-up, alongside final-year study.
+SELECTED PROJECTS
+Vesta and ONE Oddlings are my own products, built with AI coding agents under my direction.
+Vesta · AI coding workspace · private alpha                                                                               2026
+Sole developer of a desktop app and CLI (Python, PySide6, JavaScript) with cost-aware model routing, a live activity log,
+cancellation that ends the whole process tree, and spending limits.
+ONE Oddlings · browser puzzle game · in development                                                                    2026
+Sole developer (TypeScript, React, Vite). Built a seeded board generator checked by an independent verifier, on-device
+adaptive difficulty, daily runs and streaks.
+SaveThePlanet · Hack the Climate 2026, Dublin                                                                   Sep 2026
+Product Owner and Team Lead of a four-person team. A prototype that replays curtailment forecasts on recorded EirGrid
+data and plans charging for a simulated EV fleet, with every figure labelled by source.
+
+EDUCATION                                                          SKILLS
+BSc (Hons) in Software Development                  2024 – 2025    Languages         C#, TypeScript, JavaScript, Python,
+Dundalk Institute of Technology · Level 8 honours degree ·                           Java, SQL, Swift
+Second Class Honours, Grade 2                                      Frameworks        .NET, React, Node.js, Vite, PySide6
+BSc in Computing                                    2021 – 2024    Cloud and         AWS, Docker, DynamoDB,
+Dundalk Institute of Technology · Level 7 degree                   data              EventStoreDB, PostgreSQL, SQLite
+                                                                   AI                LLM integration, agent workflows,
+TRAINING                                                                             model routing
+Career Essentials in Generative AI · Microsoft and LinkedIn, Jul   Quality           Playwright, Vitest, pytest, CI with
+2026                                                                                 GitHub Actions and Azure DevOps
+Microsoft Azure AI Essentials Professional Certificate ·           LANGUAGES
+Microsoft and LinkedIn, Jun 2026
+                                                                   English           Native
+React Essential Training · LinkedIn Learning, Oct 2025
+                                                                   Portuguese        Native
+                                                                   Chinese           Limited working proficiency

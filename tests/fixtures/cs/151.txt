@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+Full-stack software engineer with experience building scalable web applications using React, .NET, SQL, and AWS. Skilled in API design, cloud
+deployment, and shipping production-ready features in high-impact environments.
+EXPERIENCE
+Full-Stack Development Intern | Legislative Services Agency, Indianapolis, IN                                                Jun – Aug 2025
+  • Built and deployed React + SQL features in a large-scale government system serving thousands of public users.
+  • Improved performance and WCAG accessibility compliance across high-traffic Indiana General Assembly tools.
+  • Delivered production-ready code in a large government codebase with a focus on performance, accessibility, and maintainability.
+Software Intern | Rose-Hulman Ventures, Terre Haute, IN                                                                        Mar – Aug 2024
+  • Built full-stack features in C#, .NET, and SQL supporting compliance-critical healthcare and judicial workflow operations.
+  • Built backend logic to support accurate participant tracking and compliance enforcement in regulated workflows.
+  • Built automated load-testing and benchmarking scripts to identify performance and scalability risks.
+  • Acted as primary client liaison, running weekly agile sprints and shipping production-ready features on tight timelines.
+PROJECTS
+Hacker News Job Board — Next.js, FastAPI, PostgreSQL, Docker, AWS ECS & Amplify, Tailwind CSS | Link                             Jan 2026
+ • Designed and deployed containerized architecture on AWS ECS Fargate achieving <200ms API response times and 99.9% uptime in
+    production.
+ • Built FastAPI REST backend with JWT auth, user preferences, and scalable PostgreSQL design supporting real-time job-matching and
+    automated email notifications.
+ • Implemented CI/CD via AWS Amplify and built a responsive Next.js frontend with filtering and job discovery flows, reducing average job
+    search time by 50%.
+Outfit Genie — React Native, DeepSeek LLM API, REST APIs | Link                                                                 Mar 2026
+ • Built a cross-platform iOS/Android app in React Native integrating the DeepSeek LLM API and a live weather API for personalized outfit
+     recommendations.
+ • Designed the end-to-end flow from user wardrobe input to AI-generated recommendations and contextual UI output.
+Government Document Viewer — Python, Flask, JavaScript, AWS S3 & EC2, Transformers | Link                                      Dec 2025
+ • Engineered a full-stack web app on AWS EC2 with Flask/S3 PDF streaming, full-text search, and AI summarization for 10,000+ public
+    documents.
+ • Built an automated daily sync pipeline; reduced document access time from hours to seconds.
+AI Breast Cancer Detection System — PyTorch, Hugging Face, EfficientNetV2-S, NumPy, Pandas | Link                                Dec 2025
+ • Developed a deep learning image classifier achieving AUC 0.84 with balanced precision and recall across cancerous and non-cancerous
+    classes.
+ • Implemented a reproducible training pipeline with data augmentation, BCEWithLogitsLoss, and Adam optimizer to support rapid
+    experimentation and evaluation.
+EDUCATION
+MS, Engineering Management, Rose-Hulman Institute of Technology                                                                             GPA: 3.53
+Relevant Coursework: Human-Centered Computing, Measuring User Experience, Health Technology Design, Risk Analysis & Management, Strategic Thinking
+BS, Software Engineering, Rose-Hulman Institute of Technology                                                                   GPA: 3.0 | May 2025
+Relevant Coursework: OOP, Data Structures & Algorithms, Software Architecture, Software QA, Software Requirements Engineering, Project Management
+
+SKILLS
+Languages & Frameworks: React.js, Next.js, .NET/C#, SQL, TypeScript, JavaScript, Node.js, Python, FastAPI, Java, C++, HTML/CSS
+Tools & Platforms: AWS (ECS, Amplify, EC2, S3), Docker, PostgreSQL, Git, CI/CD, REST APIs, Firebase, Jira, Figma, Vite
+Competencies: Full-Stack Development, API Design, Cloud Deployment, Containerization, Responsive Web Design, Accessibility (WCAG),
+Agile/Scrum, User Empathy
+LEADERSHIP
+Teaching Assistant — Object-Oriented Programming & Software Requirements Engineering                                               Aug 2024 – Present
+President — Alpha Phi Omega                                                                                                   Feb 2023 – Dec 2024

@@ -1,0 +1,67 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL SUMMARY
+B.Tech Computer Science (Data Science, CGPA 8.4/10) undergraduate with 3 AI/ML internships, 2 AI/ML conference papers under review, and 1 published paper.
+Proficient in Python, Java, C/C++, SQL, data structures & algorithms (300+ LeetCode problems), and statistical modeling, with hands-on experience designing,
+debugging, documenting, and unit-testing modular software and AI/ML components in collaborative engineering teams.
+EDUCATION
+Vellore Institute of Technology (VIT), Vellore, Tamil Nadu — B.Tech, Computer Science & Engineering (Data Science)                            2023 – 2027 (Expected)
+CGPA: 8.4 / 10 (No Standing Arrears) | Class XII (PCM): SSA Vidyapeeth, Agra — 79.6% (2023) | Class X: St. Paul's School, Agra — 94.6% (2021)
+Relevant Coursework: Data Structures & Algorithms, OOP (C++/Java), Statistical Modeling, DBMS, Operating Systems, Software Engineering, Machine Learning
+TECHNICAL SKILLS
+Languages & Databases: Python, Java, C/C++, SQL, JavaScript (ES6), TypeScript, HTML5/CSS3 | PostgreSQL, MySQL, SQLite, Cloud Firestore
+AI / ML & Statistical Modeling: PyTorch, TensorFlow, Keras, Scikit-learn, LightGBM, XGBoost, YOLOv8, OpenCV, Reinforcement Learning (PPO/MAPPO), Stacking
+Ensembles, Transfer Learning (VGG16, MobileNetV2, WavLM), ARIMA Time-Series, Statistical Modeling, Feature Engineering, Grad-CAM (XAI)
+Generative AI, NLP & Analytics: Google Gemini (2.5 Flash), Vertex AI, Multimodal RAG, Prompt Engineering, GlotLID, Pandas, NumPy, Statsmodels, Matplotlib, Seaborn,
+Power BI, Exploratory Data Analysis (EDA), Class-Imbalance Handling
+Software Design, APIs & Cloud: FastAPI, REST APIs, WebSockets, React, Vite, Streamlit, Flask, Gradio, Docker, ONNX, Git, OOP, Data Structures & Algorithms, Unit,
+Integration & Product Testing, Debugging, Technical Documentation, GCP Cloud Run, Hugging Face Spaces, Cloudflare Pages
+EXPERIENCE
+Data Science Intern — Pinnacle Labs Pvt. Ltd. [GitHub | Live Demo] (Python, PyTorch, YOLOv8, OpenCV, Gradio)                                      Jun 2026 – Jul 2026
+   Designed and implemented a modular Road Lane Detection pipeline for ADAS; diagnosed limitations in classical CV (Gaussian filtering, Canny, Hough Transform)
+   and PyTorch CNN segmentation (BCEWithLogitsLoss) under shadow/curvature variance before selecting YOLOv8 Nano.
+   Built a custom Pascal VOC XML-to-YOLO converter, fine-tuned YOLOv8 Nano (50 epochs, 640px, Adam), benchmarked via Precision, Recall, mAP, and confusion
+   matrices, and deployed an interactive Gradio inference app on Hugging Face Spaces.
+Data Science Intern — Skillified Mentor [Fraud Repo | Regression Repo | ARIMA Repo]                                                              May 2026 – Jul 2026
+   Executed end-to-end EDA, preprocessing, and statistical modeling for Logistic Regression credit-card fraud detection across 284,807 transactions
+   (StandardScaler, stratified split), achieving 99.92% accuracy, 83% precision, and 64% recall on a 0.17% minority class.
+   Developed a Linear Regression sensor model over 701,548 records (evaluated via MSE and R²) and an ARIMA(2,1,2) forecasting module with seasonal
+   decomposition and resampling; documented reproducible workflows across all deliverables.
+AI/ML Intern — Edunet Foundation × AICTE (IBM SkillsBuild) [GitHub | Live Demo] (Python, Pandas, Streamlit, Pillow)                              Jan 2026 – Feb 2026
+   Automated a 3-stage Pandas pipeline (TSV-to-CSV, deduplication, text/length validation) filtering 212,422 raw entries down to 10,196 curated captions (~95%
+   reduction) under mentor-led milestone reviews and modular coding standards.
+   Built and deployed a modular Streamlit + Pillow AI Meme & Poster Creator (16 templates, 12 fonts, PNG export) while completing 8+ IBM SkillsBuild certifications
+   in AI, ML/DL, NLP, Computer Vision, and AI Ethics.
+KEY PROJECTS (GITHUB)
+ARTEMIS — Autonomous Rail Dispatcher [GitHub] (Python, PyTorch, RL, FastAPI, WebSockets, SQLite, React 19, SUMO)                                       3-Member Team
+  Co-engineered a 5-subsystem product suite (procedural track generator over 291 nodes/776 edges, 242-run SQLite timetable, 8 RL/heuristic dispatchers including
+  PPO/MAPPO/Comm-MAPPO, FastAPI/WebSocket server with session sandboxing, and React 19 Canvas UI).
+  Benchmarked across 56 parallel 24-hour simulations (1,446 weekly train runs): Hybrid Lookahead reached 96.7% punctuality (46.89s mean delay) and Centralized
+  PPO cut dispatcher actions by 89.2% (649 vs. 6,004); verified via unit tests (test_backend.py) and product-level safety validators (0 collisions/teleports).
+Audio Forensics — AI Voice Security Platform [GitHub] (Python, PyTorch, WavLM, LightGBM, FastAPI, WebSockets, Docker, GCP)                             2-Member Team
+  Debugged and iterated through 8+ model generations (CRNN → Wav2Vec2 → Siamese WavLM → WavLM + LFCC 848-dim fusion with LightGBM), reaching 99.84%
+  accuracy (1.00 F1, 23 errors) on 14,671 test samples across a 90,000-clip multilingual dataset (9 languages, GlotLID filtering, noise augmentation).
+  Engineered FastAPI REST (/analyze) and 4s-chunk WebSocket (/ws/stream) services with 5-tier threat scoring, React + Firebase UI, Docker containerization,
+  and Google Cloud Run deployment.
+ConstructGuard AI — Building Defect Detection [GitHub | Live Demo | API] (Python, TensorFlow, VGG16, Gemini 2.5 Flash, Grad-CAM, FastAPI, Hackathon 1st Place
+React)
+  Led Team ThunderBuddies (3 members; Team & AI/ML Lead) to architect a 4-stage cascaded pipeline (Gemini validation → router → class-weighted VGG16
+  specialists + Grad-CAM → Gemini report), achieving 76% accuracy, 76% macro precision, 72% macro recall, and 73% macro F1 across 9 defect classes.
+  Built FastAPI endpoints (/predict, /health) and a React + Vite frontend with PDF export; continued post-hackathon to add configurable API keys and deploy
+  full-stack on Hugging Face Spaces and Cloudflare Pages.
+RESEARCH & PUBLICATIONS
+1. PoultryHealth Intelligence: Hierarchical Deep Learning and Grounded Generative AI for Poultry Disease Diagnosis — Conference Paper (Under Review), ICRCICN
+2027 (Paper ID: 2672) [GitHub | Live Demo]. MobileNetV2 screener attains 82.1% accuracy (0.884 AUC-ROC, N=425); cost-sensitive triage (p=0.35) raises sensitivity to
+92.1% (-56.9% missed cases). 4-class specialist achieves 71.7% accuracy (0.65 macro F1) with Grad-CAM + MSD Veterinary Manual grounded GenAI at 145 ms CPU
+inference; deployed via FastAPI + React.
+2. Intelligent Intrusion Detection in Modern Network Ecosystems — Conference Paper (Under Review), ICRM 2026 (Paper ID: 694). Stacking ensemble IDS combining
+6 classifiers (KNN, XGBoost, Random Forest, Gradient Boosting, Decision Tree, MLP) with an XGBoost meta-learner on UNSW-NB15 (2.54M network flows, 10 classes),
+achieving 97.5% multi-class F1-score and 99.2% AUC (+3–6% F1 gain over individual baselines).
+3. Attitudes to Language in Different Societies — Published, IJPREMS (Vol. 04, Issue 11, Nov 2024, pp. 2557–2566 | IF: 7.001 | DOI: 10.58257/IJPREMS37360). First-
+authored peer-reviewed literature review on sociolinguistics, multilingualism, language policy, and technology-driven language attitudes.
+COMPETITIONS, PROBLEM SOLVING & CERTIFICATIONS
+  Hackathons: 1st Place Winner — Build & Beyond 36-Hour Hackathon & Designathon, VIT Vellore (Team Lead & AI/ML Lead, Team ThunderBuddies, Apr 2026) |
+  Participant — ISRO Bharatiya Antariksh Hackathon 2025 (Team BYTE CHANGE, Cert: 2025H2S06BAH25-P27249).
+  DSA & SQL: 300+ LeetCode problems in Java & SQL (Top Interview 150, LeetCode 75, Top SQL 50) | 5-Star Gold Badge in SQL (HackerRank).
+  Certifications: Google (Vertex AI Prompt Design, Multimodal RAG) | IBM (AI, ML/DL, NLP, CV) | Oracle (OCI 2025 AI & Data Platform Associate) | SmartBridge ×
+  Google (AI) | Udemy (Python, SQL, C++) | HackerRank (SQL Basic, C539E273389F).

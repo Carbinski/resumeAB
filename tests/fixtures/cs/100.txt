@@ -1,0 +1,74 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ Stony Brook University                                                                              Stony Brook, NY
+ Bachelor of Science with Honors in Computer Science and Math                   Expected Graduation: May 2028
+    • GPA: 3.77/4.00 | Relevant Coursework: Computer Vision, Operating Systems, Systems Fundamentals
+
+Experience
+ Amazon Web Services                                                                              Sep 2026 – Current
+ Software Engineer Intern (EC2 Hyperplane Networking)                                                        Seattle, WA
+    • Engineered a Python CLI to rebuild historical VPC network state by replaying distributed events across EC2
+
+      instances, speeding up manual context gathering from hours to minutes during critical incidents
+    • Deployed a canary to continuously validate results against production state and detect inconsistencies/regressions
+
+    • Closed observability gaps in the VPC data-plane controller by logging network ACL and route table state
+
+    • Surfaced past VPC state on the team’s operations dashboard so on-call engineers can recreate and triage incidents
+
+ Roblox                                                                                         May 2026 – Aug 2026
+ Software Engineer Intern (Content Core Systems)                                                        San Mateo, CA
+    • Architected and delivered a C# AI investigation harness using Microsoft Agents Framework, enabling engineers and
+
+      cross-functional stakeholders to access metadata across all Roblox assets in production CockroachDB databases
+    • Cut incident resolution time by 16% through automated investigation and PagerDuty alert triage
+
+    • Optimized agent tool use, reducing token usage by 28% and improving correctness by 17% on curated evals
+
+    • Instrumented per-request logging in a multiget API in a 10M+ QPS service exposing opaque batch failures
+
+ Scale AI                                                                                       May 2025 – Dec 2025
+ Technical Advisor Intern (Generative AI)                                                                   Remote
+    • Developed reference patches and regression test suites for 100+ SWE-Bench Pro tasks on open-source repos
+
+    • Evaluated LLM performance on 1k+ complex reasoning tasks, such as competitive coding and Olympiad math
+
+    • Uncovered Gemini deep research failure modes across 15 domains by testing on 50+ prompt variations
+
+Projects
+ crowdtest.ai | Demo Video | Python, FastAPI, OpenAI Agents SDK, Next.js, TypeScript
+    • Generated 3.3M views on a single X post, with the product generating $26K in launch revenue
+
+    • Built a multi-agent prediction system to simulate A/B testing of X posts and forecast engagement before posting
+
+    • Leveraged OpenAI Agents SDK to simulate hundreds of X user reactions in parallel, reducing runtime by 80%
+
+    • Implemented genetic algorithm to refine tweets based on the user’s tone, diction, and style in past tweets
+
+ Social Stockfish | Demo Video | Python, TypeScript, Flask, React, Node.js, Together.ai
+   • Won best Overall Hack at Columbia Devfest Hackathon; $1200 won and 2M+ views across X and LinkedIn
+
+   • Created multi-agent system to optimize messages to likely replies and evaluate conversation trees in context
+
+   • Used parallel processing to simulate 5 messages ahead in 243 conversations with Llama 3.3 70B in 10 seconds
+
+   • Created iMessage integration in live chat emulator, showing conversation branches with analysis in real-time
+
+ SATA for Segmentation | Python, PyTorch, HuggingFace Transformers
+   • Extended spatial autocorrelation (SATA) module to EoMT segmentation model via runtime layer patching
+
+   • Diagnosed and resolved architectural incompatibility improving mIoU from 2.5% on naive integration to 23.8%
+
+   • Built a 15K-image ADE20K-C robustness benchmark spanning 15 corruptions and 5 severity levels
+
+Technical Skills
+ Languages: Python, C++, C, Java, C#, TypeScript, JavaScript, SQL, Bash/Unix Scripting
+ Cloud & DevOps: AWS (EC2, CloudWatch), Docker, Kubernetes, GitHub Actions, Git (GitLab), CI/CD, Linux
+ Web & Testing: FastAPI, Flask, REST APIs, Microservices, React, Next.js, Node.js, Tailwind CSS, pytest, Postman
+ Data/ML: PostgreSQL, MongoDB, SQLite, NumPy, Pandas, Matplotlib, PyTorch, Hugging Face, scikit-learn, OpenCV
+Activities
+Teamfight Tactics – Ranked 99.9th percentile (Grandmaster Top 500) in North America, Top 4 SF Invitational
+SBU CompProg – 2x Top 30 at Greater New York ICPC
+HopperHacks – Runner-up UI/UX Design (Arrr-guMentor [Devpost])
+Chinese Association at Stony Brook (CASB) – Fundraising Chair

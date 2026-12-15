@@ -1,0 +1,71 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+ University of Waterloo                                                                September 2024 - April 2028
+ Bachelor of Computer Science                                                                      Waterloo, Ontario
+    • 3.93/4.0 GPA and one of ten Mathematics National Scholarship recipients ($12,000)
+
+    • Relevant Coursework: Object-Oriented Software Development, Compilers, Data Structures, Algorithm Design
+
+    • Undergraduate Teaching Assistant for MATH115 - Linear Algebra for Engineering
+
+SKILLS
+ Languages: Python, C, C++, JavaScript, TypeScript, Java, SQL, Bash
+ Tools & Technologies: Git, Linux, Docker, Kubernetes, Helm, Kafka, AWS, Django, FastAPI, React
+ AI & ML: Coding Agents (Cursor, Claude Code), LLMs, Agent Orchestration, RAG, MCP, Pandas, NumPy, Matplotlib
+
+EXPERIENCE
+ Software Engineer Intern                                                                       May 2026 – Present
+ Shopify                                                                                               Toronto, Ontario
+    • Incoming Summer 2026, on the Shop app team
+
+ AI Software Developer Intern | Helm, Kubernetes, LiteLLM, Python, Typescript             January 2026 – April 2026
+ Solace Corporation                                                                                   Ottawa, Ontario
+    • Contributed to BM25 indexing for user-uploaded knowledge bases, cutting prompt churn for ﬁle citations by 7x
+
+    • Developed and validated a Helm/Kubernetes migration protocol for SAM 2.0 supporting both standard and
+
+      air-gapped deployments, enabling reliable setup in under 30 minutes
+    • Hardened backend services by implementing safeguards in Python including stricter validation, abuse controls, and
+
+      safer request handling, resulting in reduced vulnerability surface area
+ Robotics Software Engineer | C++, ROS2, Docker                                             January 2026 – Present
+ WATonomous                                                                                          Waterloo, Ontario
+   • Built a ROS 2 navigation stack in C++ by implementing costmap generation and global map fusion using odometry
+
+   • Integrated a YOLO computer vision model into the perception stack for real-time object detection
+
+ Software Developer Intern | React Native, Java, Angular, AWS, OpenAI SDK                   May 2025 - August 2025
+ Poket Inc.                                                                                            Toronto, Ontario
+    • Improved accessibility on mobile by developing RTL interfaces and translation support for 100+ languages
+
+    • Streamlined DevOps workﬂows for iOS deployment, cutting build-to-release time by 55% through a CI/CD pipeline
+
+      with Xcode, GitHub Actions, and AI-powered code review for automated quality checks
+    • Shipped a high-performance transcription system using OpenAI Whisper, delivering 96% faster processing than
+
+      audio playback by leveraging AWS CloudFront and FFmpeg
+PROJECTS
+ Re-Prompt That | Next.js, Node.js, Socket.IO, AWS, Docker
+    • Engineered a multiplayer LLM prompt reverse-engineering game, implementing vector embeddings for scoring
+
+    • Developed and deployed a JavaScript backend with cached Hugging Face models, hosted on AWS EC2
+
+    • Reduced cloud deployment time to under 10 seconds by leveraging a Docker workﬂow on GitHub Actions
+
+ MatchMadeIn.Tech - Hack the North Winner | Python, Scikit-learn, GitHub, GraphQL, React
+   • Developed a GitHub user-matching app to connect users with similar commit frequencies and language proﬁles
+
+   • Optimized GitHub API data queries using GraphQL, enabling querying up to 100,000 users per hour
+
+   • Contributed to a robust matching API leveraging K-Means clustering with Scikit-learn, Flask, and Postman
+
+ VM Text Editor | C++, Makeﬁle
+   • Built a Vim-like text editor in modern C++ using MVC, Command/Observer patterns, and SOLID principles
+
+   • Implemented a parser for the Vim grammar with functionality to execute and undo repeatable commands
+
+ Project Metropolis App | React Native, Git, Android/iOS SDK
+    • Led a team of ﬁve to engineer and ship a React Native app mirroring [URL REDACTED], reaching 800+ installs
+
+    • Integrated dynamic event data from a Django REST API with push notiﬁcations and real-time updates

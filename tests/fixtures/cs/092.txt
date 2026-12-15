@@ -1,0 +1,52 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of North Carolina at Chapel Hill                                                                                        Expected May 2030
+B.S. in Computer Science & B.S. in Data Science (Double Major), Minor in Mathematics                                                   Chapel Hill, NC
+Phillip O. Berry Academy of Technology                                                                                                Graduated 2026
+High School Diploma | GPA: 4.43                                                                                                          Charlotte, NC
+EXPERIENCE
+Data Analyst Intern                                                                                                             Jun 2026 – Aug 2026
+Local Crafts                                                                                                                                 Remote
+ ● Built sales forecasting models using Python and R, analyzing economic and business data to support planning.
+ ● Created Power BI reports and worked with NetSuite and Shopify workflows for business intelligence and process automation.
+ ● Assisted with customer survey analysis using clustering, UMAP, and data visualization techniques.
+Software Engineer Intern                                                                                                        Jun 2024 – Aug 2024
+GitLab                                                                                                                                       Remote
+ ● Improved the Web IDE user experience as a contributor using TypeScript and modern web development practices.
+ ● Shipped a commit-message warning feature that validates messages against project push rules before commit, reducing failed pushes.
+ ● Refactored existing code and removed unused code/files, improving overall codebase clarity.
+Software Developer, Contract Project — “Getsupporttogether”                                                                      Spring 2026 (1 mo.)
+Code2College                                                                                                                                 Remote
+ ● Developed a script to automate data matching between Zoho Forms and Zoho CRM, reducing manual data entry.
+Co-Founder & Lead Developer — "A Light from Above"                                                                                    2021 – Present
+Independent Roblox game studio (2-person team)                                                                                   Roblox Studio · Luau
+ ● Co-founded and led a two-person Roblox development studio, architecting and scripting original multiplayer games end-to-end in Luau across
+    combat, horror-simulation, and card-based ability-collection genres.
+ ● Directed engineering, marketing, and player-acquisition strategy; managed contracted freelance talent (via Fiverr) for art and audio assets, and
+    analyzed engagement and retention analytics to guide iterative design.
+ ● Shipped titles include "Kick Wars," "Totally Awesome Ability Randomizer," "The Pizzeria," "Sleep Walking," and "+1 Speed Slime Keyboard
+    Escape"; open-sourced "InfectAFriend" ([URL REDACTED]).
+VESL Competitor                                                                                                                Sep 2025 – May 2026
+Varsity Esports & STEM League (VESL)                                                                                           North Carolina, Hybrid
+ ● Earned 1st place in North Carolina in Game Development, Cybersecurity, and Robotics as part of 2-person competitive teams.
+PERSONAL PROJECTS
+Soccer Match Forecaster | Python, Machine Learning                                                                                     In Progress
+ ● Building a data pipeline and ML models (Poisson/logistic regression, XGBoost) to forecast soccer match outcomes, scores, and player
+    performance from historical and squad data.
+StudyAI | Firebase, JavaScript, HTML/CSS
+ ● Built an assignment-tracking web app where users create, edit, and delete tasks organized on a calendar by priority and due date.
+AP Bio Study Guide | JavaScript, HTML/CSS
+ ● Developed an interactive quiz website to help students prepare for the AP Biology exam.
+Personal Portfolio Site | JavaScript, CSS, HTML
+ ● Designed and built an interactive portfolio website showcasing projects and technical background.
+LEADERSHIP & COMMUNITY SERVICE
+Code2College                                                                                                                               2024 – 2025
+Volunteer                                                                                                                                 Charlotte, NC
+ ● Coached students on technical/behavioral interview strategies and led resume-building workshops (9+ hrs).
+TECHNICAL SKILLS
+Languages: Python, R, SQL, JavaScript, TypeScript, Java, Kotlin, C++, HTML/CSS, Lua, Luau, XML
+Frameworks & Tools: React, Vue.js, Power BI, Excel, NetSuite, Shopify, Git, GitLab, Docker, Firebase, SQLite, Jira, Miro, Slack, Replit, VS Code,
+Android Studio, Xcode
+AWARDS
+A-B Honor Roll (2022–2025) • Junior Marshal (2024–2025) • AP Scholar with Honor (2023–2024) • National Honor Society (2024–2025)

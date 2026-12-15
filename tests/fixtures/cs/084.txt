@@ -1,0 +1,63 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+  University of Waterloo                                                                                  Waterloo, ON
+  Bachelor of Computer Science                                                                              2021 – 2026
+  Coursework: Algorithms, Operating Systems, Data Structures, Object-Oriented Programming, Functional
+  Programming, Distributed Systems, Databases, Concurrency, Networks, Data Structures, Compilers
+
+TECHNICAL SKILLS
+Languages: C++, Python, Java, Go, Rust, JavaScript, TypeScript, Kotlin, Swift, SQL
+Technologies & Tools: React, Angular, Next.js, Node.js, Spring Boot, Django, FastAPI, PyTorch, TensorFlow,
+LangChain, Docker, Kubernetes, AWS, GCP, PostgreSQL, MongoDB, Supabase, pgvector, Redis, Bash, CI/CD
+
+EXPERIENCE
+  Tenstorrent                                                                            January 2026 – August 2026
+  Software Engineer Intern                                                                           Toronto, Ontario, CA
+     • Optimized the tensor tilize operator by refactoring the data transformation pipeline, achieving a 77% reduction in
+       operation latency and directly improving LLM inference throughput
+     • Diagnosed & ﬁxed L1 data corruption across 9 dataﬂow kernels caused by incorrect circular-buffer pointer usage
+
+     • Optimized the reshape operator by eliminating intermediate sharded-to-interleaved and interleaved-to-sharded
+
+       conversions for tiled inputs, reducing operation latency by 21%
+     • Authored 2D-fabric CCL tests and end-to-end MoE inference tests on a 32-chip Galaxy system, integrating them into
+
+       post-commit & nightly CI to catch distributed multi-chip LLM inference regressions early
+     • Built a memory sanitizer for AI accelerator kernels, detecting silent hardware bugs (OOB writes, buffer misuse,
+
+       synchronization violations) in emulation; built dedicated testing in CI, ﬁnding bugs in 20+ production kernels
+     • Uniﬁed the cross-device back-prop handshake used by all LLM inference pipeline stages into a shared abstraction,
+
+       and overlapped incoming data transfer with the handshake wait to hide inter-chip synchronization latency
+  Payments Canada                                                                            May 2025 – August 2025
+  Software Engineer Intern                                                                          Toronto, Ontario, CA
+     • Developed and optimized participant search functionality (Angular + Spring Boot) in the RTR payments system,
+
+       improving query ﬂexibility and reducing errors for 100+ ﬁnancial institutions
+     • Redesigned REST API response payloads across RTR and FIF systems to return richer, consolidated data, reducing
+
+       frontend API calls and improving load performance by 25%
+     • Implemented robust data validation and error-handling middleware in RTR and FIF APIs, resolving 4 recurring
+
+       500-level errors and preventing duplicate submissions or intentionally manipulated user inputs
+  Teranet                                                                                  January 2024 – April 2024
+  Software Engineer Intern                                                                        Toronto, Ontario, CA
+     • Implemented core components of GeoWarehouse, optimizing load times for 100,000+ real estate professionals
+
+     • Refactored and optimized database search query logic through indexing and query restructuring, improving query
+
+       efﬁciency by 25%
+  Teranet                                                                                  January 2023 – April 2023
+  Software Engineer Intern                                                                            Toronto, Ontario, CA
+     • Built internal DevOps tooling (Angular, TypeScript, Node.js) aggregating health data from 30+ backend services into
+
+       a real-time dashboard, cutting manual status checks by 75% and speeding incident detection
+
+TECHNICAL PROJECTS
+  Aware In Medicine Next.js, TypeScript, Supabase, pgvector, OpenAI Embeddings, Anthropic API, PostgreSQL
+    • Built and deployed a nonproﬁt medical education platform with 50+ monthly users, hosts a conditions library,
+
+      weekly content system, and an AI semantic search via a RAG pipeline over a pgvector store
+  CastorOS C, C++
+     • Operating system built in C, capable of threading, scheduling, and synchronization, through system calls

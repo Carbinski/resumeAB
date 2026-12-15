@@ -1,0 +1,49 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+The University of Texas at Austin       Pursuing Bachelor of Science, Computer Science                     May 2027
+Relevant Coursework                   Programming for Performance, Cloud Computing, Data Structures,
+                                    Operating Systems, Computer Architecture, Discrete Math, Linear Algebra.
+SKILLS –––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+Programming Languages: Fluent in Java, C, C++, Python; Intermediate in Go, JavaScript, HTML/CSS, Typescript; Familiar with
+Kotlin, C#.
+Technical skills: Kubernetes (custom controllers, CRDs), Docker, Linux, WebAssembly, Emscripten, Playwright, AWS, GCP, Git,
+SQL, Node, Flask, Spring Boot, JPA, React, Electron, REST APIs, Bash, Cucumber, PyTorch/fastai.
+Agent systems: Agent runtimes and harnesses, context engineering, tool use / function calling, MCP servers, agent evals and
+benchmarks, prompt caching; Cursor, Claude Code, Codex CLI, Anthropic / OpenAI / xAI APIs, Claude Agent SDK, OpenAI
+Agents SDK, BAML, tree-sitter, embeddings and vector search, Playwright.
+Languages: Native in Spanish, Fluent in English.
+EXPERIENCE –––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+Google – Software Engineering Intern, Google Cloud Workspace                                           May 2025 – Aug 2025
+    ● Designed and shipped server-side filtering for a production Workspace API to eliminate a critical performance
+       bottleneck: 98% less data fetched, ~80% lower server resource utilization, and ~79% lower latency.
+    ● Drove modernization of a core backend component in a large-scale data migration, moving it off a legacy service onto
+       a scalable one; reduced latency 54% at 600+ queries per second and retired technical debt.
+Netspend (formerly Ouro, fintech) – Back-end Development Intern                                       May 2024 – July 2024
+    ● Enhanced quality assurance process by implementing a new web action used to test and validate calls made by the
+       company’s internal user creation API flow, improving the reliability of new feature deployments.
+    ● Identified and resolved critical production bugs on the custom testing suite built for Ouro’s backend, using the
+       Cucumber framework and Groovy.
+VOLUNTEERING ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+Cursor student community – Volunteer Community Organizer, UT Austin                                      Aug 2025 – July 2026
+    ●   Volunteered with UT Austin's student developer community, organizing free workshops and campus events that
+        introduced students to AI coding tools (unpaid, voluntary role).
+PROJECTS ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
+    ● Kontext: Built an open-source, Kubernetes-native control plane in Go (kontext.run) that runs AI agents as production
+        cluster workloads: Agent and AgentRun custom resources reconcile into Pods with controller-enforced wall-clock
+        budgets, cron-scheduled runs, self-healing service agents, and any container image as a runtime; kubectl is the entire
+        operator interface.
+    ● AgentNet: Built an infrastructure layer that makes existing codebases agent-native: indexes a repository into a
+        tree-sitter code graph, clusters files into context-window-sized ownership zones, and deploys each zone as a
+        persistent code-owner agent on Kubernetes (via Kontext), routing work down the ownership tree with LLM
+        confidence scoring, scoped context packs, and coordinator review; benchmarked against cursor-agent with a
+        PR-replay harness across fastify, vue, tokio, django, redis, hugo, and xv6.
+    ● serna64: Built a full N64 emulator (MIPS core compiled to WebAssembly) that runs on my website, plus a homebrew
+        C/libdragon ROM that syncs state to the page over a shared-RAM mailbox; fixed RSP DMA and exception-handling
+        bugs, doubled the frame rate, and verified gameplay with a Playwright harness.
+    ● Random Number Generation: Wrote an academic paper evaluating Python’s Mersenne Twister and JavaScript’s
+        Xorshift128+ pseudo-random number generators across one billion samples each, using chi-square and PractRand
+        statistical testing.
+    ● Minecraft AI Bot: Trained a ResNet34 image classifier with fastai to recognize in-game entities, served it from a
+        Python (Bottle) inference endpoint, and wrote a Mineflayer (Node.js) bot that screenshots the world every 5 seconds
+        via Playwright, queries the model, and posts predictions in game chat (2022).
