@@ -1,0 +1,4 @@
+# Install as /etc/sudoers.d/ladder-update (mode 0440). The ladder user may
+# restart only the app unit. Use the path of systemctl on that machine.
+Defaults:ladder !requiretty
+ladder ALL=(root) NOPASSWD: /usr/bin/systemctl restart ladder.service

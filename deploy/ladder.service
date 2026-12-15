@@ -1,14 +1,20 @@
 # Ladder on one machine: the API, Next.js, and the address gate
 # (scripts/start.sh). Copy this file to /etc/systemd/system/ladder.service.
-# Replace User=ladder and every /path/to/checkout with the account that owns
-# the production checkout and the path of that checkout. Edit the copy, so
-# the checkout stays clean. Then:
+# The account is ladder. The layout is /opt/ladder:
+#
+#   /opt/ladder/releases/<sha>/   one checkout, its .venv, and web/.next
+#   /opt/ladder/current           symlink to the release that should run
+#   /opt/ladder/shared/.env       TYPESAFE_API_KEY and the other settings
+#   /opt/ladder/shared/data       LADDER_DATA (ladder.db and blobs)
+#
+# scripts/update.sh links each release's .env to shared/.env. LADDER_DATA
+# is set here so the database stays outside every release. Then:
 #
 #   systemctl daemon-reload
 #   systemctl enable --now ladder.service
 #
-# This file does not enable itself. start.sh reads .env from the checkout
-# (shell values win). Put LADDER_PORT and PORT there. Do not set
+# This file does not enable itself. start.sh reads .env from the release
+# (shell values win). Put LADDER_PORT and PORT in shared/.env. Do not set
 # EnvironmentFile, and do not put TYPESAFE_API_KEY in this unit.
 # Caddy (deploy/Caddyfile) or nginx (deploy/nginx.conf) is a separate
 # service and keeps the public port.
@@ -21,8 +27,9 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=ladder
-WorkingDirectory=/path/to/checkout
-ExecStart=/path/to/checkout/scripts/start.sh
+WorkingDirectory=/opt/ladder/current
+Environment=LADDER_DATA=/opt/ladder/shared/data
+ExecStart=/opt/ladder/current/scripts/start.sh
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=30
