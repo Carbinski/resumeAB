@@ -1,9 +1,13 @@
 """The daily ceiling on judge comparisons."""
 
 import logging
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from threading import Event
 
+import pytest
 from fastapi.testclient import TestClient
 
 from resume_ab.api import create_app
@@ -15,7 +19,7 @@ from resume_ab.budget import (
     daily_comparisons,
 )
 from resume_ab.load import Document
-from resume_ab.store import Store
+from resume_ab.store import SCHEMA, Store
 from tests.fakes import ScriptedJudge
 from tests.test_security import RESUME, SECOND, _signup, _upload
 
@@ -124,14 +128,18 @@ def test_the_default_app_counts_comparisons_from_before_a_restart(
     from resume_ab.api import build_default_app
 
     data = tmp_path / "data"
-    store = Store(data / "ladder.db", data / "blobs")
-    store.save_comparison("overall", "a" * 64, "b" * 64, "{}")
-    store.save_comparison("overall", "c" * 64, "d" * 64, "{}")
-    store._conn.execute(
-        "UPDATE comparisons SET created_at = ? WHERE left_sha = ?",
-        ((datetime.now(timezone.utc) - timedelta(days=2)).isoformat(), "c" * 64),
-    )
-    store._conn.commit()
+    data.mkdir()
+    # Simulate the previous release: successful cache entries were its only ledger.
+    legacy = sqlite3.connect(data / "ladder.db")
+    legacy.executescript(SCHEMA)
+    now = datetime.now(timezone.utc)
+    with legacy:
+        for age in (0, 2):
+            legacy.execute(
+                "INSERT INTO comparisons VALUES ('overall', ?, 'b', '{}', ?)",
+                (str(age), (now - timedelta(days=age)).isoformat()),
+            )
+    legacy.close()
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LADDER_DATA", str(data))
@@ -139,6 +147,41 @@ def test_the_default_app_counts_comparisons_from_before_a_restart(
     judge = build_default_app().state.judge
     assert isinstance(judge, BudgetedJudge)
     assert (judge.per_day, judge.used()) == (10, 1)
+    assert build_default_app().state.judge.used() == 1
 
     monkeypatch.setenv("LADDER_DAILY_COMPARISONS", "0")
     assert not isinstance(build_default_app().state.judge, BudgetedJudge)
+
+
+def test_reservation_survives_failure_and_restart_but_expires(tmp_path):
+    clock = Clock()
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    entered, release = Event(), Event()
+
+    class TimeoutJudge(ScriptedJudge):
+        def compare(self, *args, **kwargs):
+            entered.set()
+            assert release.wait(5)
+            raise TimeoutError
+
+    judge = BudgetedJudge(TimeoutJudge(), 1, store=store, clock=clock)
+    with ThreadPoolExecutor(1) as pool:
+        first = pool.submit(_compare, judge)
+        try:
+            assert entered.wait(5)
+            assert store.judge_attempts(0) == [clock.now]
+            with pytest.raises(JudgeBudgetSpent):
+                _compare(judge)
+        finally:
+            release.set()
+        with pytest.raises(TimeoutError):
+            first.result()
+    store.close()
+
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    judge = BudgetedJudge(ScriptedJudge(), 1, store=store, clock=clock)
+    with pytest.raises(JudgeBudgetSpent):
+        _compare(judge)
+    clock.now += DAY_SECONDS
+    _compare(judge)
+    assert store.judge_attempts(0) == [clock.now]

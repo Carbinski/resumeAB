@@ -14,7 +14,6 @@ import sqlite3
 import threading
 import time
 from collections import deque
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import (
@@ -42,7 +41,6 @@ from resume_ab.analytics import (
 )
 from resume_ab.archive import ParsedArchive, archive_budget
 from resume_ab.budget import (
-    DAY_SECONDS,
     BudgetedJudge,
     JudgeBudgetSpent,
     daily_comparisons,
@@ -1176,8 +1174,7 @@ def build_default_app() -> FastAPI:
     judge: Judge = JevJudge()
     per_day = daily_comparisons()
     if per_day:
-        since = datetime.now(timezone.utc) - timedelta(seconds=DAY_SECONDS)
-        judge = BudgetedJudge(judge, per_day, already=store.comparison_times(since))
+        judge = BudgetedJudge(judge, per_day, store=store)
         status_log.warning(
             "At most %s judge comparisons per 24 hours; %s used so far.",
             per_day,

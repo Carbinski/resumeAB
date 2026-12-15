@@ -468,6 +468,18 @@ class Store:
                 PRAGMA user_version = 1;
                 COMMIT;
             """)
+        if version < 2:
+            # Only the upgrade uses cache writes as a proxy for earlier spend.
+            self._conn.executescript("""
+                BEGIN;
+                CREATE TABLE judge_attempts (at REAL NOT NULL);
+                CREATE INDEX judge_attempts_at ON judge_attempts (at);
+                INSERT INTO judge_attempts (at)
+                    SELECT (julianday(created_at) - 2440587.5) * 86400
+                    FROM comparisons WHERE julianday(created_at) > julianday('now', '-1 day');
+                PRAGMA user_version = 2;
+                COMMIT;
+            """)
 
     def close(self) -> None:
         with self._lock:
@@ -1477,14 +1489,18 @@ class Store:
                 (extra,),
             )
 
-    def comparison_times(self, since: datetime) -> list[float]:
-        """When each judge result stored after ``since`` was saved, as Unix times."""
+    def judge_attempts(self, since: float) -> list[float]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT created_at FROM comparisons WHERE created_at > ?",
-                (since.isoformat(),),
+                "SELECT at FROM judge_attempts WHERE at > ?", (since,)
             ).fetchall()
-        return [datetime.fromisoformat(row["created_at"]).timestamp() for row in rows]
+        return [row["at"] for row in rows]
+
+    def reserve_judgment(self, now: float, cutoff: float) -> None:
+        """Commit before contacting the judge: a timeout can still incur a charge."""
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM judge_attempts WHERE at <= ?", (cutoff,))
+            self._conn.execute("INSERT INTO judge_attempts (at) VALUES (?)", (now,))
 
     def pool_rows(self, pool_id: str) -> list[sqlite3.Row]:
         with self._lock:
