@@ -124,9 +124,6 @@ export function Standing({ version }: { version: ResumeVersion }) {
               );
             })}
           </div>
-          <p className="mt-3 text-[0.78rem] leading-snug text-olive">
-            The bars include example resumes from the public set, so the shape stays filled in.
-          </p>
 
           <p className="mt-5 text-[0.86rem] text-olive">
             {version.company ? `Your card shows ${version.company}` : "Your card has no company."}
