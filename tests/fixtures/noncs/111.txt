@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Texas A&M University                                                                                       College Station, Texas
+Master of Science in Finance                                                                                              May 2026
+Mays Business School                                                                                      Cumulative GPA: In Progress
+
+Texas A&M University                                                                                       College Station, Texas
+Bachelor of Science in Civil Engineering                                                                                  May 2025
+College of Engineering                                                                                    Cumulative GPA: 3.41/4.00
+
+PROFESSIONAL EXPERIENCE
+Enterprise Products                                                                                                 Houston, Texas
+Commercial Natural Gas Intern                                                                               May 2025 – August 2025
+• Enhanced investment model by evaluating discounted cash flows (DCF) and competitor analysis for a natural gas
+   development, incorporating CapEx, OpEx, and production revenue; analysis supported $10.2 MM NPV and 32% IRR
+• Investigated SAP OpEx reports for three natural gas assets and identified a $400K cost discrepancy caused by incorrect
+   expense attributions; delivered findings to SVP informing cost realignment, optimization strategy, and slipstream revenue
+• Analyzed contract invoices using SAP, and CMS data to identify a $0.54 MM monthly revenue shortfall in previous 2 years;
+   initiating an investigation with four teams to design corrective protocols and balance client relationships in revenue recovery
+
+TASK Consulting                                                                                              College Station, Texas
+Consultant                                                                                                      January 2025 – Present
+• Consulted a boutique fitness company on pursuing a new venture as an expansion of their current location or through
+    acquisition of new real estate, evaluating financial feasibility and market conditions while maintaining open revenue streams
+• Optimized a unique fitness company’s revenue opportunity by conducting revenue analysis to restructure the existing floor
+    plan and create a larger, more functional space, enhancing safety and increasing appeal for potential new members
+
+Kimley-Horn                                                                                                         Celina, Texas
+Civil Engineering Intern                                                                                    May 2024 – August 2024
+• Managed four disciplines to produce draft and final designs that met client expectations for their multi-phase, single-family
+     development and provided recommendations to optimize development expenses and cost per lot for forecasting purposes
+• Assisted in the acquisition of three clients by preparing accurate opinions of probable costs that ensured the conservatism of
+     the client’s resources by 5% to maintain greater than a 4.16x profit multiplier on all Kimley-Horn projects
+• Prepared exhibits for the purpose of consulting clients on proposed improvements that decreased development costs by 95%
+LEADERSHIP & INVOLVEMENT
+Alvarez & Marsal Case Competition                                                                        College Station, Texas
+Participant                                                                                              March 2024 – April 2025
+• Engaged with two team members to assess and consult on the financial health of a leading, quality-focused, energy drink
+     company with the aim of reversing the current downward trajectory of profitability and profit margins
+• Conducted financial analysis to identify cost efficiencies and underperforming revenue streams, and developed a
+     comprehensive, actionable plan focused on margin recovery and long-term financial performance
+Kappa Sigma Fraternity                                                                                   College Station, Texas
+President                                                                                             January 2024 – January 2025
+• Oversaw a $750,000 budget for all events with a focus on investing in the future of the organization; compiled a social
+     calendar by networking and collaborating with 10+ outside companies to coordinate events
+• Optimized and integrated a rewarding point system to increase the participation of all 259 active brothers by 80% to ensure
+     the operation of chapter meetings and philanthropic events, which lead to a 300% increase in donations, totaling $130,000+
+
+SKILLS, ACTIVITIES & INTERESTS
+Technical Skills: Python, Arduino IDE, Microsoft Power BI, Tableau, Civil 3D, SolidWorks, AutoCAD
+Certifications & Training: Wall Street Prep Excel and PowerPoint, Khan Academy Finance and Capital Markets, AutoCAD
+Activities: Kids First Golf Coach, ASCE, STEM to Stocks, The Big Event, PREP, IFC, Student Government Association (SGA)
+Interests: International Travel, Wake Surfing, Snowboarding, Target Shooting, Real Estate, Futures & Options Trading

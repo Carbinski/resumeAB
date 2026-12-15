@@ -1,0 +1,58 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Ateneo de Manila University - B.S. Management Engineering                            Quezon City · Expected Jun 2029
+QPI 3.56 · Director's List · 2× Dean's Lister
+Grace Christian College - STEM, Engineering Track                                  Quezon City · Jun 2025
+GPA 96.17% · Top 4 of batch · Honors Class
+EXPERIENCE
+Ritual Matcha Co.                                                     Remote
+Business Systems Consultant                                            Jul 2026 – Present
+    - Proposed and now lead RMC’s move from Google Sheets to one central database after personally flagging that
+       2-minute dashboard loads would hit timeouts within a year; it now handles 9-figure Shopify sales and hundreds
+       of daily transactions.
+    - Ended conflicting numbers across 10+ scattered spreadsheets by having each record entered once, giving the
+       founders one trusted source for restocking decisions, and replaced ID-only logins with role-based access.
+    - Delivered the platform in 2 months with no new hires or software spend by directing AI agents under review,
+       migrating every record with zero data lost and managing 1 intern.
+Sales Operations Intern                                                Mar 2026 – Jul 2026
+    - Rebuilt the broken Sheets tools running operations for a 500+ café supplier, giving founders numbers they trust
+       and saving ~100 hours a year of manual reporting.
+    - Digitized internal purchase orders (~20 a week), cutting turnaround from a week to same-day.
+    - Revived 5 slow, unreliable tools across receiving, inventory, purchasing, dispensing and dashboards into ones
+       staff found 2x faster and easier to use, with zero downtime, including cutting receiving from 8 minutes to 1.
+GoRocky                                                            Remote
+Growth Analyst Intern                                               Jan 2026 – Apr 2026
+   - Built an end-to-end financial model for a joint venture projecting PHP 1.7M in monthly EBITDA, securing
+      leadership approval to launch.
+   - Automated 1,000+ Viber/SMS messages per week with an n8n CRM pipeline, removing manual outreach.
+   - Worked directly with the German founders of GoRocky, a men’s health startup, learning to collaborate across
+      cultures and adapt to different communication and work styles.
+Klick n Code                                                       Remote
+Owner & Founder                                                     Mar 2021 – Apr 2026
+    - Founded a dev studio at 13; won 30+ clients (many repeat) in the US, UK and SG, earning PHP 390K+ profit.
+    - Shipped bots for 10K+ users and a 700+ client company, cutting build time 40% with a reusable framework.
+LEADERSHIP
+Ateneo Celadon                                                                 Ateneo de Manila University
+Associate Vice President of Organization Strategies & Research Department             Jun 2026 – Present
+    - Led a 17-person department running 3+ operations and finance workshops for 100+ participants; built Celadon’s
+        first website with an applicant portal, PM toolkit, and the first URL shortener by an ADMU org.
+Project Manager, Recruitment Week and Welcome Week '26                       Jun 2026 – Sep 2026
+    - Directed a 44-person, 6-committee team that recruited 832 members (+24% YoY) and generated PHP 81,770 in
+        revenue against ~PHP 8K in costs despite record typhoon class suspensions, through contingency planning and a
+        shorter sign-up flow.
+    - Launched 3 first-time initiatives, drawing 350+ users, 80+ core-team applicants and 2x expected turnout.
+TEDxAteneodeManilaU                                                             Ateneo de Manila University
+Web Development Core Head                                                       Nov 2026 – Present
+    - Developed MEA’s first core team dashboard app; leading a 3-person team on the event’s registration website.
+Ateneo Management Engineering Association                                          Ateneo de Manila University
+Recruitment & Secretariat Core Head, LEADS 2627                                    Sep 2026 – Present
+    - Proposed and led MEA’s first custom applicant portal, drawing a record 142 applicants (+67% YoY).
+    - Saved 8+ hours of manual work by automating tracking, emails and grouping for 100+ participants.
+SKILLS & RECOGNITION
+AI & Automation: n8n workflow automation, AI-assisted development (Claude, GPT), Model Context Protocol (MCP).
+Technical: Google Apps Script, Python, SQL (Supabase), JavaScript, React, Shopify, Cloudflare, Excel VBA, Power BI.
+Languages: English & Tagalog (native); Mandarin & Hokkien (conversational).
+Case Competitions: Case Consilium 2026 International Semifinalist (top 4% of 5,861+); L’Oréal Brandstorm 2026 National
+Top 24 of 5,000+ teams; FUSION 2026 1st Runner-Up; Nestlé ACTS ‘25 Top 25. Team Leader in all four.
+Other Awards: BPI DataWave 2026 AI Hackathon Finalist (job offer); McKinsey Forward Graduate; FLL PH 2024 1st.

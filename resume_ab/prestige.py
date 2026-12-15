@@ -66,6 +66,7 @@ _LEGAL_SUFFIXES = {
     "ltd",
     "nv",
     "pc",
+    "pbc",
     "plc",
     "pllc",
     "private",
@@ -140,6 +141,7 @@ _ALIASES = {
     "square": "block",
     "swri": "southwest research institute",
     "tata consultancy services": "tcs",
+    "tesla motors": "tesla",
     "texas instruments india": "texas instruments",
     "thermo fisher scientific": "thermo fisher",
     "ti": "texas instruments",
@@ -220,6 +222,8 @@ def _strip_legal_tail(words: list[str]) -> None:
         if len(words) > 1 and last in _LEGAL_SUFFIXES:
             words.pop()
             continue
+        if words and words[-1] == "and":
+            words.pop()
         return
 
 

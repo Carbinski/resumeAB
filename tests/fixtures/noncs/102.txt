@@ -1,0 +1,48 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Bachelor of Science in Mechanical Engineering                                                                    May 2027
+Gonzaga University, Spokane, WA
+Minor in Physics and Entrepreneurial Leadership
+GPA: 3.84
+
+ENGINEERING EXPERIENCE
+Biomedical Engineering Intern: Medical Bridges | Houston, Texas                          June 2026 – August 2026
+   • Aided in the repair, sorting, and cleaning of repurposed specialized medical equipment for international
+       shipment and distribution to communities in need around the world
+Gas Plant Engineering Intern: Vistra Corp | Graham, Texas                                 June 2025 - August 2025
+   • Researched new equipment and purchased parts
+   • Coordinated onsite work and ensured the following of environmental and electrical regulations
+   • Created a site wide list of all valves in the plant
+Winding Assembly Technician Intern: Alamo Transformer Supply Co. | San Antonio, Texas Summers of 2021 – 2023
+   • Prepped and oversaw winding of electrical coils
+   • Assembled electrical cores and performed hook-up of 3 phase core and coils in accordance with designs
+   • Tested, inspected, and disassembled incoming transformers for reclamation services
+   • Organized the transformer receiving and inventory yard for better storage management
+   • Audited and updated the transformer tracking database to maintain environmental compliance
+
+RESEARCH EXPERIENCE
+Physics Research Assistant: GU Physics Department | Spokane, Washington                    May 2024 – August 2024
+   • Joined a physics professor in his research on the primordial helium abundance in blue compact dwarf galaxies
+   • Coded in Python to pull data from the DESI database and used Fortran code to analyze that data
+   • Utilized a software program to visually map the data to gather further information
+   • Compiled the gathered data to extrapolate back to a statistical value for the primordial helium abundance
+
+RELEVANT COURSEWORK
+Fluid Mechanics        Materials Engineering       Mechanics of Materials     Thermodynamics I & II Physics I & II
+Heat Transfer          Dynamics                    Manufacturing Processes Machine Design
+TECHNICAL SKILLS
+Solidworks, C++, Python, Fortran, voltage electrical testing equipment, Microsoft Programs, Google Programs
+
+STUDENT AFFILIATIONS
+Gonzaga University Division 1 Men’s Rowing Team                                                           Fall 2023 – Present
+Gonzaga Hogan Entrepreneurial Leadership Program                                                          Fall 2023 – Present
+Gonzaga Science in Action! Program (weekly elementary school outreach)                                    Fall 2023 – Present
+Physics Lab TA                                                                                                   Spring 2026
+Tau Beta Pi Engineering Honor Society                                                                     Fall 2024 – Present
+Alpha Sigma Nu Honor Society                                                                          SpringResume
+                                                                               Gonzaga Senior Student Athlete  2026Book
+                                                                                                                    – Present
+                                                                                                                        123
+The National Society of Leadership and Success                                                        Spring 2026 – Present
+NASA HAS Program                                                                                    Fall 2022 – Spring 2023

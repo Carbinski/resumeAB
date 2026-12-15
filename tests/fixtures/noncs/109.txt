@@ -1,0 +1,52 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+09/25 - 12/26   NEW YORK UNIVERSITY                                                                 New York, NY
+                 The Courant Institute School of Mathematics, Computing, and Data Science
+                 M.S. in Mathematics in Finance
+                  ● Coursework: portfolio management, market microstructure, alternative data, statistical arbitrage,
+                      financial data science, deep learning, stochastic calculus, derivatives, crypto & blockchain
+09/21 - 03/25   UNIVERSITY OF CALIFORNIA, SANTA BARBARA                                         Santa Barbara, CA
+               B.S. in Financial Mathematics and Statistics (Honors, Top 10%)
+                   ● Coursework: linear regression, machine learning, time series, scientific computing, fixed income
+
+EXPERIENCE
+07/26 - 09/26    MORGAN STANLEY INVESTMENT MANAGEMENT                                                  Shenzhen, China
+                 AI Quantitative Research Intern (Python)
+                  ● Developed GFlowNet-based alpha factor framework to address low factor diversity in traditional
+                     methods, generating 200 factors from OHLCV data with mean Rank IC/ICIR of 0.079/1.698
+                  ● Designed algorithm to correct dimensional inconsistency in GFlowNet-generated factors
+                  ● Selected factors from 200 candidates by predictive power, stability, robustness, interpretability,
+                     and diversity; constructed composite factor using XGBoost and neutralized for cap and industry
+                  ● Backtested composite factor via long-only portfolios across CSI1000 with weekly rebalancing
+                     and performance evaluation, achieving 0.244 annualized excess return and 0.095 tracking error
+                  ● Presented weekly findings to portfolio managers and non-technical team members
+07/24 - 08/24    CHINA MERCHANTS SECURITIES CO., LTD.                                               Shenzhen, China
+                 Quantitative Research Intern (Python)
+                  ● Built price-volume correlation factor using standardized monthly price and volume statistics,
+                     delivering 18.52% annualized long-short returns with 9.87% maximum drawdown
+                  ● Refined price-volume signal by removing reversal effects, reducing max drawdown by 5%
+07/23 - 08/23   BANK OF BEIJING CO., LTD.                                                             Beijing, China
+                 R&D Engineer Intern (Python)
+                  ● Built 500+ features through feature engineering; applied tree-based interactions, automated WOE
+                     binning, IV, correlation analysis, stepwise regression, and PSI checks to select 10 final predictors
+                  ● Developed logistic regression-based credit scorecard, achieving AUC/KS/PSI of 0.81/0.42/0.10
+
+PROJECTS
+01/26 - 05/26   NYU COURANT                                                                     New York, NY
+                 Dynamic Factor ETF Allocation Strategy (Python)
+                  ● Applied Sparse Jump Model with technical/macro features to identify factors bull/bear regimes
+                  ● Converted regime signals into Black-Litterman relative views; optimized long-only, fully
+                     invested, benchmark-relative MVO portfolio with EWMA covariance and ridge regularization
+                  ● Backtested out-of-sample with 10 bps transaction costs, outperforming monthly rebalanced
+                     equal-weight benchmark: +9.5% cumulative return, +0.32 Sharpe, -0.4% max drawdown
+01/26 - 05/26   Quantitative Strategy & Market Microstructure Research (Python)
+                  ● Applied factor model to analyze AQR Equity Market Neutral Fund Class I QMNIX
+                  ● Built residual reversion signal and designed trading strategy with alpha, risk, and cost models
+                  ● Analyzed Bank of America raw tick data to identify intraday market microstructure patterns
+                  ● Applied ML models on minute-level bar data to forecast realized volatility across 100 stocks
+
+COMPUTATIONAL SKILLS / OTHER
+Programming Languages: Python, SQL
+Languages: English (fluent), Mandarin (native)
+Award: Chess (Top 1%, Beijing Mind Sports Competition)

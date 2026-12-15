@@ -1,0 +1,46 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Texas A&M University                                                                                    College Station, Texas
+Master of Science in Finance                                                                                           May 2026
+Mays Business School                                                                                   Cumulative GPA: In Progress
+Texas A&M University                                                                                    College Station, Texas
+Bachelor of Business Administration in Finance                                                                         May 2025
+Mays Business School                                                                                   Cumulative GPA: 3.69/4.00
+Study Abroad: United Kingdom, France, Germany, Switzerland, Belgium, Costa Rica
+PROFESSIONAL EXPERIENCE
+Texas Regional Bank                                                                                           Harlingen, Texas
+Summer Analyst                                                                                           May 2025 – August 2025
+●  Built an automated weekly P&L model for fixed-income traders, saving the accounting team over three hours per week
+●  Co-developed a predictive model to forecast prepayment risk based on loan age, loan type, interest rate type, and outstanding
+   principal balance
+●  Analyzed and presented credit trends of underlying municipalities to support bond portfolio risk management decisions
+Summer Analyst                                                                                           May 2024 – August 2024
+●  Automated asset-backed securities analysis using Excel and Bloomberg, focusing on geographic and property-type exposure
+●  Evaluated mortgage-backed risk concentrations by region and compared them with peer firms and national averages
+●  Supported monthly and quarterly reporting processes with financial statement analysis, Excel modeling, and data validation
+First Community Bank                                                                                           Harlingen, Texas
+Commercial Banking Intern                                                                                 June 2023 – August 2023
+●   Led a time-study initiative to evaluate the adoption of Accounting Standard 310-20 for transparency purposes
+●   Coordinated with lenders, assistants, and credit analysts to map out end-to-end origination procedures for nine different loan
+    types and create a standardized time-tracking Excel tool
+●   Delivered findings and visual process documentation to executive leadership, enabling informed policy discussions
+LEADERSHIP & INVOLVEMENT
+Reveille Fund                                                                                             College Station, Texas
+Student Investment Manager                                                                            August 2024 – December 2024
+●   Collaborated with 23 student investment managers to pursue alpha by executing long-only equity strategies based on
+    macroeconomic trends as well as individual company fundamentals
+●   Contributed to monthly reporting by analyzing top and bottom performers and identifying portfolio drivers
+●   Researched and pitched three equities in the real estate sector with supporting valuation models and investment theses
+Sinn Fund                                                                                                College Station, Texas
+Student Hedge Fund Manager                                                                               January 2024 – May 2024
+●   Partnered with 8 other student managers to pursue alpha through long/short equity and directional macro strategies
+●   Delivered 3% return in long short and 9% in directional portfolios over the semester through active risk management
+●   Presented and defended investment thesis and fund performance to professors and other student managers
+SKILLS, ACTIVITIES & INTERESTS
+Technical Skills: Bloomberg, Google Workspace, Data Analytics, Mathematics
+Certifications & Training: Wall Street Prep PowerPoint, Wall Street Prep Excel, Khan Academy Finance and Capital Markets,
+Bloomberg Market Concepts
+Awards: Adam Sinn ’00 MSF Scholarship Recipient (July 2025), Eagle Scout
+Activities: Aggie Investment Club, Future Business Leaders of America, Association of Latino Professionals for America
+Interests: Weightlifting, Distance Running, Cycling, Racquetball, Options Trading, College Football, Pop Culture

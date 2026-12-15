@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Expected 12/26 NEW YORK UNIVERSITY                                                           New York, NY
+                The Courant Institute School of Mathematics, Computing, and Data Science
+                M.S. in Mathematics in Finance
+                 ● Expected Coursework: object-oriented programming, Brownian motion, Ito integral, Black-Scholes,
+                     derivatives valuation, stochastic processes
+09/21 - 05/25   NEW YORK UNIVERSITY                                                                    New York, NY
+                 B.A. in Mathematics and Economics
+                   ● Coursework: corporate finance, data structure, probability & statistics, numerical analysis, ordinary
+                      differential equations, optimization, stochastic calculus
+                   ● Honors/Awards: Founders Day Award, cum laude
+
+EXPERIENCE
+06/26 - 08/26   RA CAPITAL MANAGEMENT                                                                     Boston, MA
+                 Quantitative Research Intern (Python, SQL, Excel, Bloomberg Terminal, Databricks)
+                  ● Automated a biotech M&A database of 1,000+ transactions with a Python pipeline consolidating
+                     FactSet and PitchBook feeds, replacing a manual refresh process with a scheduled weekly job
+                  ● Cleaned and classified 800+ China out-licensing transactions by deal structure, counterparty type, and
+                     payment terms, reconciling deal- and asset-level records across multi-asset agreements
+                  ● Built an interactive dashboard surfacing licensing deal trends by modality, target, and phase, letting
+                     the investment team benchmark upfront-versus-milestone splits across comparable deals
+                  ● Modeled post-lockup exit liquidity for 150 China biotech IPOs on the STAR Market and Hong Kong,
+                     computing days-to-liquidate from daily trading volume and conduct sensitivity analysis
+12/22 - 01/23   TAKENAKA PARTNERS                                                                     Los Angeles, CA
+                 Investment Banking Winter Analyst (SQL, PitchBook)
+                   ● Evaluated and identified more than 100 targets for each client as part of targeted screening process for
+                      2 buyside mandates in surgical navigation and kitchen maintenance service industries
+                   ● Brainstormed potential synergies through market research, and ranked targets using internal
+                      scoreboard with various criteria; estimated targets’ annual revenue and revenue multiple ranges
+05/22 - 08/22   BONDCLIFF PARTNERS                                                                      Boston, MA
+                 Private Equity Summer Analyst (Excel, PitchBook)
+                   ● Conducted proprietary deal origination and screened 500 healthcare software companies for potential
+                      buyouts; updated database, drafted outreach emails, and prepared for conference calls
+                   ● Researched electronic health records industry, including summarizing annual filings of industry
+                      leaders and gauging key trends by speaking to industry experts
+
+PROJECTS
+                 NEW YORK UNIVERSITY                                                                  New York, NY
+03/26 - 05/26    Statistical Arbitrage Portfolio Optimization (Python)
+                   ● Designed and implemented a quantitative equity trading pipeline in Python, including factor model
+                       estimation, AR(1) forecasting, and daily portfolio optimization using CRSP market data
+                   ● Optimized portfolio rebalancing under transaction costs by incorporating liquidity-based market
+                       impact and smoothed trading rules, comparing net P&L to evaluate execution efficiency
+01/26 - 03/26   Intraday Realized Volatility Forecasting using OLS, LASSO, and XGBoost (Python)
+                   ● Built high-frequency data pipeline in Python to construct 5-minute realized volatility from 1-minute
+                      equity data, and generate expanding-window out-of-sample forecasts for 87 stocks.
+                   ● Implemented and benchmarked AR(21)-OLS, LASSO, and XGBoost models for intraday volatility
+                      prediction, evaluating forecast accuracy using MSE and QLIKE
+
+COMPUTATIONAL SKILLS / OTHER
+Programming Languages: Python, Java, SQL
+Languages: English (fluent), Mandarin (native)
+Activity/Affiliation: NYU Chinese Finance Club (Mentee), NYU Math for Economics Recitation Leader

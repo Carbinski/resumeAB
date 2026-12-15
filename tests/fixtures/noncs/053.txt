@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Calvin University – Grand Rapids, MI                                              Expected Graduation Date: May 2027
+
+Bachelor of Science in Engineering | Electrical and Computer Engineering Concentration              GPA: 3.9/4.0
+
+    -   Honors: President's Scholarship, Engineering Scholarship, Dean’s List during all completed semesters
+    -   Relevant Coursework: Circuit Analysis and Electronics, Applied Computing with Python, Data Structures with C++,
+        Engineering Statistics
+
+EXPERIENCE
+Work: Controls Engineering Intern @Dematic – Grand Rapids, MI                                     May 2025 – August 2025
+
+    -   Improved system integration by producing and reviewing 10+ detailed electrical and network drawings using
+        Bluebeam and project proposals, which led to clearer documentation and faster troubleshooting
+    -   Increased system reliability by programming PLCs (Siemens & Rockwell) using TIA portal and Studio 5000 and creating
+        handshake communications between systems, which led to seamless coordination of subsystems
+    -   Analysed system operational data to define impacts of inefficiencies and propose design changes to provide 30%
+        more system uptime
+    -   Accelerated project delivery by helping engineering close a major project in <30% of the original timeline, which led to
+        a 40+% controls cost underrun
+    -   Enhanced operational throughput by decreasing system upgrade downtime by 30%, which led to faster customer
+        equipment availability and increased profit
+    -   Proposed an inventory management app concept by analyzing operational data and identifying inefficiencies, which
+        was embraced by upper leadership and is projected to save 6 figures across all projects in NA
+
+Projects: Calvin University Robotic Football | Co-President                                        September 2024 – Present
+
+    -   Design and implement power distribution boards, wiring, and motor control systems, which led to higher on-field
+        reliability and control precision
+    -   Deploy code to robots using C++ and PlatformIO which integrates and controls all hardware and software on the robot
+    -   Improved robot size to weight ratios and electrical efficiency by designing custom PCBs using KiCad
+    -   Helped the team earn Best Quarterback and Best Receiver awards (2024) by engineering precise control pathways
+        and calibration procedures, which led to consistent signal integrity and actuator response
+    -   Calibrate and define motors using Python and Odrive controllers to ensure proper actuator responses
+    -   Mentor new members in electrical integration, and coordinate system development, which has led to faster
+        onboarding and improved build velocity
+    -   Manage operating budgets and logistical operations using project management tools to ensure all deadlines are met
+        with 100% accuracy and 0 cost overruns
+
+        FPGA State Machine Project – Calvin University                                                             October 2024
+
+    -   Designed and simulated a finite state machine in Quartus II to store a specific sequence of numbers with the ability to
+        count forwards or backwards.
+    -   Verified functionality through waveform simulations prior to deployment, ensuring correct state transitions and
+        reducing design errors.
+    -   Programmed the validated design onto an FPGA chip mounted on a breadboard, integrating switches and LEDs for
+        real-time user input and output display.
+    -   Debugged and optimized the system to eliminate invalid states, improving both simulation efficiency and hardware
+        reliability.
+
+SKILLS
+Quartus II | ORCAD | FPGA Programming | AutoCAD | Python | Soldering | C++ | Woodworking | Project Management | Microsoft
+Office | Google Workspace | Canva | Power BI | Oscilloscopes | R | MATLAB | PLC Programming

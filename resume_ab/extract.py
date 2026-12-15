@@ -28,7 +28,7 @@ _RANGE = re.compile(
 )
 _GPA = re.compile(
     r"(?ix)\b(?:c\.?\s*g\.?\s*p\.?\s*a\.?|s\.?\s*g\.?\s*p\.?\s*a\.?|"
-    r"g\.?\s*p\.?\s*a\.?|gp[eé])\s*[:\-]?\s*"
+    r"g\.?\s*p\.?\s*a\.?|gp[eé])\s*(?:[:\-]|of)?\s*"
     r"(\d{1,2}(?:\.\d{1,2})?)\s*(?:/\s*(\d{1,2}(?:\.\d{1,2})?))?"
 )
 _GPA_TILL = re.compile(r"(?i)\b(\d{1,2}\.\d{1,2})\s*\(\s*till\b")
@@ -38,7 +38,7 @@ _GPA_BEFORE = re.compile(
 )
 _SCHOOL = re.compile(
     r"(?i)\b(?:universit\w*|colleges?|institutes?|schools?|iit|iiit|nit|bits|"
-    r"fast(?:\s*-\s*nuces)?|nuces)\b"
+    r"fast(?:\s*-\s*nuces)?|nuces|polytechnics?|univ\.)\b"
 )
 _DEGREE = re.compile(
     r"(?i)\b(?:bachelor|master|ph\.?d|doctor|b\.?\s*tech|m\.?\s*tech|b\.?\s*e\b|"
@@ -49,7 +49,9 @@ _TITLE = re.compile(
     r"(?i)\b(?:intern(?:ship)?|engineer(?:ing)?|developer|researcher|analyst|"
     r"scientist|technician|specialist|founder|consultant|assistant|associate|"
     r"member|lead|manager|architect|designer|officer|sde|swe|programmer|"
-    r"coordinator|tutor|contributor|instructor|freelance)\b"
+    r"coordinator|tutor|contributor|instructor|freelance|admin(?:istrator)?|"
+    r"advis[eo]r|banker|accountant|auditor|treasurer|director|supervisor|"
+    r"operator|fellow|trainee|representative|recruiter|president|support)\b"
 )
 _SECONDARY = re.compile(
     r"(?i)\b(?:senior secondary|higher secondary|high school|class\s+xii\b|"
@@ -60,6 +62,8 @@ _CITIES = (
     "gurgaon|gurugram|kolkata|ahmedabad|indore|lucknow|nagpur|trichy|"
     "tiruchirappalli|jaipur|surat|seattle|phoenix|atlanta|charlotte|tempe|"
     "madison|montreal|montréal|mississauga|glassboro|victoria|stockton|"
+    "new york|ann arbor|grand rapids|lansing|morristown|fresno|providence|"
+    "clemson|minneapolis|fort worth|state college|"
     "philadelphia|san diego|gainseville|gainesville|karachi|london|austin|"
     "boston|chicago|denver|houston|dallas|remote"
 )
@@ -92,11 +96,23 @@ _TO_RANGE = re.compile(
 _TO_SPAN = re.compile(
     rf"(?ix)(?P<sm>{_MONTH})\.?\s+to\s+(?P<em>{_MONTH})\.?\s+(?P<ey>{_YEAR})"
 )
-_DATE_PATTERNS = (_RANGE, _APOS_RANGE, _NUM_RANGE, _MONTH_SPAN, _TO_RANGE, _TO_SPAN)
+_OPEN_RANGE = re.compile(rf"(?ix)(?P<sm>{_MONTH})\.?\s*(?P<sy>{_YEAR})\s*[-–—]+\s*$")
+_DATE_PATTERNS = (
+    _RANGE,
+    _APOS_RANGE,
+    _NUM_RANGE,
+    _MONTH_SPAN,
+    _TO_RANGE,
+    _TO_SPAN,
+    _OPEN_RANGE,
+)
 _SECTIONS: tuple[tuple[str, str], ...] = (
     ("professional experience", "experience"),
+    ("research experience", "experience"),
     ("work experience", "experience"),
     ("employment history", "experience"),
+    ("employment", "experience"),
+    ("work history", "experience"),
     ("professional summary", "other"),
     ("technical skills", "skills"),
     ("positions of responsibility", "other"),
@@ -122,6 +138,99 @@ _SECTIONS: tuple[tuple[str, str], ...] = (
     ("activities", "other"),
     ("leadership", "other"),
     ("coursework", "other"),
+)
+# Words that can appear in a real heading. A job line such as
+# "Research Assistant, Ann Arbor" shares a prefix with a heading and must not
+# close the experience section.
+_HEADER_VOCAB = frozenset(
+    word for name, _kind in _SECTIONS for word in name.split()
+) | {
+    "abilities",
+    "ability",
+    "achievements",
+    "activities",
+    "activity",
+    "additional",
+    "and",
+    "applied",
+    "attended",
+    "by",
+    "campus",
+    "certification",
+    "client",
+    "co",
+    "community",
+    "conference",
+    "conferences",
+    "course",
+    "courses",
+    "curricular",
+    "data",
+    "detail",
+    "details",
+    "development",
+    "distinction",
+    "distinctions",
+    "documentation",
+    "engineering",
+    "experiences",
+    "honor",
+    "honors",
+    "honour",
+    "honours",
+    "independent",
+    "industry",
+    "information",
+    "interest",
+    "interests",
+    "involvement",
+    "involvements",
+    "job",
+    "jobs",
+    "key",
+    "language",
+    "languages",
+    "mentoring",
+    "of",
+    "organization",
+    "organizational",
+    "organisation",
+    "other",
+    "paper",
+    "papers",
+    "personal",
+    "presentation",
+    "presentations",
+    "proficiencies",
+    "proficiency",
+    "program",
+    "programs",
+    "project",
+    "qualification",
+    "qualifications",
+    "recognition",
+    "relevance",
+    "relevant",
+    "science",
+    "selected",
+    "service",
+    "software",
+    "teaching",
+    "training",
+    "trainings",
+}
+_ACTION = re.compile(
+    r"(?i)^(?:achieved|acquired|advised|analysed|analyzed|assisted|authored|"
+    r"automated|benchmarked|built|collaborated|completed|conducted|constructed|"
+    r"coordinated|created|delivered|derived|designed|developed|documented|"
+    r"drove|enabled|engineered|established|evaluated|executed|expanded|"
+    r"facilitated|generated|guided|hand|helped|identified|implemented|"
+    r"improved|increased|interviewed|launched|led|liaised|liaising|maintained|"
+    r"managed|modeled|modelled|monitored|operated|optimized|organised|"
+    r"organized|owned|performed|planned|prepared|presented|produced|"
+    r"programmed|proposed|provided|reduced|researched|resolved|reviewed|"
+    r"ran|served|streamlined|studied|supported|synthesized|taught|tested|"
+    r"tracked|trained|translated|used|utilised|utilized|worked|wrote)\b"
 )
 _MONTHS = {
     "jan": 1,
@@ -164,6 +273,7 @@ class ResumeExtract:
 def clean_ocr(text: str) -> str:
     """Repair slips that change a heading, a degree, or an employer token."""
     cleaned = text.replace("\u00a0", " ").replace("\u2011", "-")
+    cleaned = cleaned.replace("\f", "\n").replace("\v", "\n")
     cleaned = re.sub(r"(?m)^[ \t]*e@\s*", "- ", cleaned)
     cleaned = re.sub(r"(?m)^[ \t]*¢+\s*", "- ", cleaned)
     cleaned = re.sub(r"(?<![A-Za-z])Al(?![A-Za-z])", "AI", cleaned)
@@ -172,6 +282,9 @@ def clean_ocr(text: str) -> str:
     cleaned = re.sub(r"\bIntemship\b", "Internship", cleaned)
     cleaned = re.sub(r"\bIntemational\b", "International", cleaned)
     cleaned = re.sub(r"\bEngincering\b", "Engineering", cleaned)
+    cleaned = re.sub(r"\bCorportation\b", "Corporation", cleaned)
+    cleaned = re.sub(r"(?i)\bjo\s+b\b", "Job", cleaned)
+    cleaned = re.sub(r"(?i)\bpresenet\b", "Present", cleaned)
     cleaned = re.sub(r"\bGP[eé]\b", "GPA", cleaned)
     return cleaned
 
@@ -203,6 +316,14 @@ def _sections(text: str) -> dict[str, str]:
     buckets: dict[str, list[str]] = {"preamble": []}
     current = "preamble"
     for line in text.splitlines():
+        inline = _split_inline_header(line)
+        if inline:
+            label, rest = inline
+            current = _header_kind(label) or current
+            buckets.setdefault(current, [])
+            if rest:
+                buckets[current].append(rest)
+            continue
         kind = _header_kind(line)
         if kind:
             current = kind
@@ -210,6 +331,16 @@ def _sections(text: str) -> dict[str, str]:
             continue
         buckets.setdefault(current, []).append(line)
     return {name: "\n".join(lines) for name, lines in buckets.items()}
+
+
+def _split_inline_header(line: str) -> tuple[str, str] | None:
+    """``Education      Yale University`` keeps the label and the school."""
+    if _header_kind(line):
+        return None
+    match = re.match(r"^([A-Za-z][A-Za-z&/ ]{1,42}?)\s{2,}(\S.*)$", line.strip())
+    if match and _header_kind(match.group(1)):
+        return match.group(1).strip(), match.group(2).strip()
+    return None
 
 
 def _join_spaced_caps(line: str) -> str:
@@ -230,15 +361,28 @@ def _join_spaced_caps(line: str) -> str:
 def _header_kind(line: str) -> str | None:
     raw = re.sub(r"[#*`]", "", line).strip()
     raw = _join_spaced_caps(raw)
+    raw = re.sub(r"\([^)]*\)", " ", raw)
     raw = re.sub(r"[\s\-–—_=.]{3,}$", "", raw).strip().strip(":").strip()
-    if not raw or len(raw) > 48 or raw[:1] in "-–—•":
+    if not raw or len(raw) > 64 or raw[:1] in "-–—•" or raw[:1].islower():
         return None
-    key = re.sub(r"[^a-z& ]+", "", raw.lower())
+    # "Research Assistant, Dec 2025 – Present" is a role, not a heading.
+    if _find_range(raw):
+        return None
+    key = re.sub(r"[^a-z& ]+", " ", raw.lower()).replace("&", " ")
     key = re.sub(r"\s+", " ", key).strip()
+    words = [word for word in key.split() if word != "and"]
+    if not words or len(words) > 8 or any(word not in _HEADER_VOCAB for word in words):
+        return None
+    # "Leadership & Experience" is the work block. A longer leadership heading is not.
+    if (
+        set(words) <= {"leadership", "experience", "experiences"}
+        and "experience" in words
+    ):
+        return "experience"
     for name, kind in _SECTIONS:
         if key == name or key.startswith(name + " ") or key.startswith(name + "&"):
             return kind
-    if key == "projects" or key.endswith(" projects"):
+    if key == "projects" or key.endswith(" projects") or key.endswith(" project"):
         return "projects"
     if key in {"experience", "experiences"} or key.endswith(
         (" experience", " experiences")
@@ -247,10 +391,23 @@ def _header_kind(line: str) -> str | None:
     return None
 
 
+def _prepare_dates(line: str) -> str:
+    """Make arrow ranges and ``March 10, 2025`` look like ``March 2025``."""
+    text = line.replace("→", " - ").replace("⇒", " - ")
+    text = re.sub(r"->", " - ", text)
+    text = re.sub(
+        rf"(?i)\b({_MONTH})\.?\s+\d{{1,2}}(?:st|nd|rd|th)?(?:,|\s)+(?=(?:19|20)\d{{2}})",
+        r"\1 ",
+        text,
+    )
+    return text
+
+
 def _strip_dates(line: str) -> str:
+    text = _prepare_dates(line)
     for pattern in _DATE_PATTERNS:
-        line = pattern.sub(" ", line)
-    return line
+        text = pattern.sub(" ", text)
+    return text
 
 
 def _is_margin_note(fragment: str) -> bool:
@@ -277,6 +434,8 @@ def _is_margin_note(fragment: str) -> bool:
         r"(?:github\s*\|\s*)?live demo|\[url redacted\]|expected(?:\s+graduation)?)",
         text,
     ):
+        return True
+    if re.fullmatch(r"(?:19|20)\d{2}\s*[-–—]*", text.strip()):
         return True
     if re.search(r"(?i)\bexpected\b", text) and len(text) < 40:
         return True
@@ -397,14 +556,25 @@ def _jobs(section: str) -> list[Job]:
         line = _strip_md(raw)
         if _header_kind(line):
             break
-        if len(line) > 180:
+        # Right-aligned dates pad a short role out past the length guard.
+        if len(_strip_margin_notes(line)) > 180:
             continue
         # Wrapped bullet lines start lowercase. "emSphere" still has a capital.
         if not re.match(r"[A-Za-z0-9*]", line):
             continue
-        # A wrapped sentence, not "emSphere Technologies" or "i4nnova Ltd".
-        if line[:1].islower() and (
-            len(line.split()) > 4 or not re.search(r"[A-Z]", line[1:])
+        if _is_prose(line):
+            continue
+        # A wrapped sentence, not "emSphere Technologies" or "iMerit" beside a city.
+        compact = _strip_margin_notes(line)
+        camel = bool(re.match(r"[a-z][A-Za-z0-9]*[A-Z]", compact))
+        if (
+            compact[:1].islower()
+            and not camel
+            and (
+                len(compact.split()) > 4
+                or compact.rstrip().endswith(".")
+                or not re.search(r"[A-Z]", compact[1:])
+            )
         ):
             continue
         # "Avon 2" is the employer plus a footnote mark. Read it before the
@@ -609,7 +779,7 @@ def _drop_degree_clauses(text: str) -> str:
         r"(?i)\s+\b(?:expected|graduated|present|current|pursuing)\b.*$", "", text
     )
     text = re.sub(rf"(?i)\s+(?:{_MONTH})\.?\s+{_YEAR}\b", "", text)
-    text = re.sub(r"\s+\b(?:19|20)\d{2}\b\s*$", "", text)
+    text = re.sub(r"\s+\b(?:19|20)\d{2}\b(?:\s*[-–—]+)?\s*$", "", text)
     text = re.sub(r"\s*--\s*$", "", text)
     return re.sub(r"\s+", " ", text).strip(" ,-|()")
 
@@ -681,6 +851,8 @@ def _major(education: str) -> str:
         ("chemical", r"chemical engineering"),
         ("civil", r"civil engineering"),
         ("computer", r"computer engineering"),
+        ("consulting", r"\bconsult"),
+        ("finance", r"financ|account|econom"),
         ("electrical", r"electrical|electronics|e\s*&\s*tc"),
         (
             "software",
@@ -747,6 +919,15 @@ def _comma_role(line: str, company: str | None) -> tuple[str | None, str | None]
         ):
             return _clean_title(right), left
         if _org_marker(right) and not _TITLE.search(right):
+            # "FlowSafe, Inc. (Dresser)" is one employer. The suffix is not the name.
+            suffix = re.sub(r"\([^)]*\)", " ", right)
+            suffix = re.sub(r"\s+", " ", suffix).strip(" .")
+            if re.fullmatch(
+                r"(?i)(?:inc|incorporated|ltd|limited|llc|llp|corp|corporation|"
+                r"co|company|pvt|plc|gmbh)",
+                suffix,
+            ):
+                return None, line
             title = _clean_title(left) if _TITLE.search(left) else None
             return title, right
         if (
@@ -819,6 +1000,12 @@ def _clean_company(value: str) -> str | None:
     cleaned = re.sub(r"(?i)\[URL REDACTED\]", " ", value)
     cleaned = _LINK_NOTE.sub(" ", cleaned)
     cleaned = re.sub(r"\([^)]*\)", " ", cleaned)
+    cleaned = re.sub(
+        r"(?i)^(?:company|employer|organization|organisation)\s*[:\-]?\s+(?=[A-Z])",
+        "",
+        cleaned,
+    )
+    cleaned = re.sub(r"(?i)^franchisee\s+(?=[A-Z])", "", cleaned)
     cleaned = _NOISE.sub(" ", cleaned)
     cleaned = re.sub(r"(?i),\s*(?:India|USA|Canada)\b\.?$", "", cleaned)
     cleaned = re.sub(
@@ -970,6 +1157,8 @@ def _strip_city(text: str) -> str:
     remain = text[: match.start()].strip(" ,")
     if re.fullmatch(r"(?i)(?:city|university|college|institute) of", remain):
         return text
+    if re.search(r"(?i)\b(?:of|at|de|du)$", remain):
+        return text
     if len(remain.split()) < 1:
         return text
     return remain
@@ -1001,6 +1190,7 @@ def _redacted(value: str) -> bool:
 
 
 def _find_range(line: str) -> tuple[int, int, int, int, bool] | None:
+    line = _prepare_dates(line)
     match = _RANGE.search(line)
     if match:
         built = _range_from_match(match, numeric=False, span=False)
@@ -1019,7 +1209,35 @@ def _find_range(line: str) -> tuple[int, int, int, int, bool] | None:
         built = _range_from_match(match, numeric=numeric, span=span)
         if built:
             return built
+    open_ended = _OPEN_RANGE.search(line.strip())
+    if open_ended:
+        year = _flex_year(open_ended.group("sy"))
+        if year:
+            return (year, _month(open_ended.group("sm")), year, 0, True)
     return None
+
+
+def _is_prose(line: str) -> bool:
+    """A bullet sentence that lost its marker, not a role or an employer."""
+    words = re.findall(r"[A-Za-z0-9’']+", line)
+    # A dated employer line can be long. A dated bullet still starts with a verb.
+    if _find_range(line) and not _ACTION.match(line):
+        return False
+    if _ACTION.match(line) and len(words) >= 7 and not _org_marker(line):
+        return True
+    if (
+        re.match(r"\d", line)
+        and len(words) >= 6
+        and not _org_marker(line)
+        and not _TITLE.search(line)
+        and not _find_range(line)
+    ):
+        return True
+    if len(words) >= 14 and not _org_marker(line) and not _TITLE.search(line):
+        return True
+    if line.rstrip().endswith(".") and len(words) >= 8 and not _org_marker(line):
+        return True
+    return False
 
 
 def _range_from_match(

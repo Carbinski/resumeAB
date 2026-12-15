@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+TECHNICAL SKILLS
+
+Software: AutoCAD, Power BI, Autodesk Inventor, Python, Quartus II, Microsoft Office Suite (Excel, Word, etc.), RStudio, R, AtlasCopco
+Manufacturing: Equipment operation (crimping machines, chop saws, etc.), Metal & Woodwork (drilling, welding, fabrication), LEAN 6-Sigma
+
+WORK EXPERIENCE
+
+Cummins Power Generation, Fridley, MN                                                                              May 2025 – August 2025
+Quality Engineering Intern – Hydrolyzer Accelera
+   • Eliminated 81% redundant audit entries through automation
+   • Boosted efficiency by 30% via barcode & network integration
+   • Achieved 99.5% accuracy through programmed tolerances
+   • Collaborated with 45+ employees to optimize workflows
+
+Calvin University, Grand Rapids, MI                                                                                  August 2024 – Present
+Resident Assistant
+    •   Support and lead 39 residents, fostering a positive and inclusive community
+    •   Grow monthly event attendance 4x (5 to 20 attendees) through strategic advertising
+    •   Lead 2 monthly events on/off campus to promote community engagement
+    •   Collaborate with 20 RAs and staff to maintain a respectful and safe living environment
+
+EDUCATION
+
+Calvin University, Grand Rapids, MI
+Bachelor of Science in Engineering, Mechanical Engineering Concentration                                                           May 2027
+Cumulative GPA: 3.9/4.0
+Relevant Coursework: Engineering Design/CAD, Statics & Dynamics, Thermal & Fluid Sciences, Manufacturing, Materials Science, Oral and
+Written Rhetoric, Electricity and Magnetism, Circuit Analysis, Solid & Fluid Mechanics, Statistics, Applied Computing, CS50 Harvard Python
+
+PROJECTS and RESEARCH
+
+Biomedical Circuit Design Research for High Temperature Sensing | Team of 2 | BiliRoo                                  May 2025 – Present
+Circuit Analyst
+    •    Spearhead circuit optimization for neonatal sensor under high temperatures
+    •    Identify critical design constraints and align hardware choices with real-world use cases
+    •    Engineer a PWM-based power-saving system, reducing energy consumption by 45%
+
+Robot Navigation Control through a Warehouse | Team of 9 | Open Avenues Foundation                                      July – August 2024
+Python Programmer
+    •  Reduced obstacle collisions by 45% through A* cost map algorithm
+    •  Leveraged ROS2 for multi-process navigation, ensuring efficiency in dynamic environments
+    •  Utilized Gazebo Simulator and Rviz2 to visualize and troubleshoot results
+
+Water Chlorinator Design Research | Team of 5 | Calvin University                                              October 2023 – March 2024
+CAD and Structural Testing Assistant
+   •   Designed & installed a T-Chlorinator, improving water sanitation and reducing chlorine waste by 20%
+   •   Conducted Finite Element Analysis (FEA) and physically strained parts to assess rigidity and flex
+   •   Leveraged Autodesk Inventor to design a Responsive Tablet Tube, enhancing efficiency by 30%
+
+COMMUNITY ENGAGEMENT AND ACTIVITIES
+
+Leadership: Events Committee Planner—Black Student Union, International Student Coaching Lead—Calvin Center for Student Success
+Member: NSBE, EngUnlimited, EEEC Volunteer, FSAE Club, Intramurals

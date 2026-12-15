@@ -1,0 +1,51 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Expected 12/26 NEW YORK UNIVERSITY                                                           New York, NY
+                The Courant Institute of Mathematical Sciences
+                M.S. in Mathematics in Finance
+                 ● Coursework: market microstructure, advanced topics in equity derivatives trading, risk &
+                     portfolio management, machine learning and computational statistics
+09/21 - 06/25   FUDAN UNIVERSITY                                                                    Shanghai, China
+               B.S. in Applied Mathematics
+                   ● Coursework: functions of real variables, functional analysis, probability theory, stochastic
+                       processes, stochastic calculus, mathematical statistics, partial differential equations
+                   ● Award: First-class Joint Scholarship (top 2%)
+
+EXPERIENCE
+05/26 - 08/26   ONE RIVER ASSET MANAGEMENT                                                           Stamford, CT
+                 Quantitative Research Intern (Python, SQL)
+                  ● Built dockerized CI/CD pipeline with GitHub Actions and Jenkins, automating testing,
+                     production deployment, and daily runs of volatility strategies with Snowflake data updates
+                  ● Modularized vectorized equity volatility backtester with multi-timestamp execution pricing and
+                     per-leg PnL attribution, plus full pytest suite reconciled against event-driven backtester
+                  ● Backtested vega-neutral and theta-neutral volatility strategies, including constituent-versus-index
+                     dispersion on IGV, SOXX, and sector-based long-short baskets
+                  ● Built volatility long-short baskets by ranking single-name volatility forecasts against implied
+                     volatility, evaluated through delta-hedged straddle backtests with transaction costs
+03/25 - 06/25   SHENZHEN HANRONG PRIVATE FUND CO., LTD                                             Shanghai, China
+                 Quantitative Research Intern (C++, Python)
+                  ● Built C++ pipeline to reconstruct limit order books for crypto perpetual contracts from tick-level
+                     incremental data, generating full-depth snapshots and microstructure-based features
+                  ● Designed order book factors including depth-asymmetry measures and imbalance signals at
+                     multiple depth levels, with streaming online statistics for per-bar computation
+                  ● Evaluated factors cross-sectionally with LightGBM and grouped return analysis, identifying
+                     signals with consistent monotonic performance across quantiles
+
+PROJECTS
+                 NEW YORK UNIVERSITY                                                         New York, NY
+03/26          Quantitative Trading Strategies for WTI Crude Oil Futures (Python)
+                  ● Enhanced WTI momentum and carry strategies with CFTC positioning filters and
+                     volatility-adaptive thresholds
+                  ● Added PMPU short positioning as low-correlation hedging-pressure signal, improving portfolio
+                     Sharpe and drawdown over 2011–2023
+                 FUDAN UNIVERSITY                                                               Shanghai, China
+01/24 - 11/24   Data-pooling Algorithms in Contextual Bandits (Python)
+                  ● Reformulated adaptive-pooling methods from reinforcement learning literature to stochastic
+                      multi-armed bandit and contextual bandit settings, improving theoretical regret guarantees
+                  ● Developed weighted-loss regression framework enabling time-varying data pooling, with refined
+                      regret bounds based on confidence-radius aggregation
+
+COMPUTATIONAL SKILLS / OTHER
+Programming Languages: Python, C++, SQL (Snowflake)
+Languages: English (fluent), Mandarin (native)

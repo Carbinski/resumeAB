@@ -1,0 +1,67 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+University of Michigan, Ann Arbor, MI Aug. 2024 — May 2027
+B.S.E. in Electrical Engineering
++ Activities: Women in ECE, First Generation Engineers, Michigan EV Scholars, IEEE, FIRST Robotics Alumni
++ Coursework: Computer Architecture, Embedded Systems Design, Digital Integrated Circuits, Logic Design, Computer
+Organization, Data Structures & Algorithms, Quantum Nanotechnology, and Electromagnetics
+
+TECHNICAL SKILLS
+
+Programming & HDLs: C/C++, SystemVerilog/Verilog, Haskell (Copilot), Bluespec, Python, MATLAB/Simulink
+Hardware & Embedded: ZedBoard FPGA, RTL Design, UART, STM32, Logic Analyzer, Oscilloscope, Soldering
+Digital Design, EDA & CAD: Vivado, Cadence Virtuoso, Quartus Prime, ModelSim, Altium Designer, LTspice
+
+EXPERIENCE
+NASA Langley Research Center May 2026 — Aug. 2026
+Runtime Verification and FPGA Intern, Formal Methods Group Hampton, VA
+
++ Designed 8+ hardware runtime verification monitors by specifying formal safety properties in NASA Copilot (a
+Haskell-embedded DSL) and synthesizing them to ZedBoard FPGAs via Bluespec/Verilog RTL for real-time safety checking.
+
++ Implemented an autonomous safety-stop system for an RC-controlled rover in Copilot, incorporating ultrasonic sensor readings
+with a dedicated communication protocol to detect obstacles within 1m and override PWM servo signals to halt motion.
+
++ Developed a Copilot PID controller for a wing-mounted servo actuated by an ultrasonic sensor (US-100), using a custom
+Copilot UART protocol to trigger real-time obstacle avoidance within a configurable 10in detection threshold.
+
++ Debugged a matrix-multiplication monitor in Copilot that failed to synthesize to Verilog due to unbounded loop unrolling
+during Copilot-to-Bluespec compilation, resolving the issue with Copilot’s local construct to bound resource usage.
+
+Society of Women Engineers (SWE) Aug. 2025 — Present
+Professional Development Day Co-Officer Ann Arbor, MI
++ Planned a two-day Professional Development Day for 100+ College of Engineering students, coordinating headshots, resume
+reviews, mock interviews, and recruiter-led seminars to prepare them for the Career Fair and the recruiting cycle.
+* Hosted 50+ Corporate Information Sessions across SWE, building relationships with 400+ companies to recruit volunteers,
+guest speakers, and sustain employer engagement with our chapter.
+
+Fermilab / Brookhaven National Laboratory June 2025 — Aug. 2025
+Department of Energy Intern Batavia, IL & Upton, NY
++ Created models in Python (Pandas, Matplotlib, TensorFlow, PyTorch) to analyze large-scale experimental datasets from
+particle accelerators, accurately identifying signatures of specific subatomic neutrino interaction events.
++ Applied deep learning and quantum algorithms, including convolutional neural networks (CNNs), for image synthesis, feature
+interpolation, and multi-source data merging under the mentorship of senior physics researchers.
+
+PROJECT EXPERIENCE
+
+Cache Memory Simulator | C, LC-2K Architecture May 2026 — June 2026
++ Wrote a flexible cache simulator in C supporting variable block sizes and configurable mapping structures ranging from
+direct-mapped to fully associative, integrating it into an existing CPU simulator’s execution cycle.
++ Validated hit/miss logic and memory transfer behavior through a dedicated suite of LC-2K assembly test cases, ensuring 100%
+accurate state transitions for cache evictions and write-back operations.
+
+8-Bit Dual-Mode Ripple-Carry Adder | Cadence Virtuoso, Custom CMOS Mar. 2026 — Apr. 2026
++ Engineered a full-custom 8-bit dual-mode ripple-carry adder in Cadence Virtuoso with symmetric mirror full-adders, cutting
+carry-chain stack height from 3 to 2 transistors via Boolean re-derivation of the sum and carry logic.
++ Minimized critical-path delay by sizing carry-chain transistors to 240-480nm and cascading a two-stage output buffer (up to
+1.441m) to isolate and drive an 8fF load without violating output-register setup time.
++ Simulated speed-optimized operation up to 1.5GHz at 0.13mW (versus 0.062mW at 500MHz) across ~500um total transistor
+width, validating power/timing tradeoffs via transient simulation with worst-case carry vectors.
+
+FPGA RTL Calculator & Traffic Controller | Verilog, ModelSim, Altera DE2-115 Aug. 2025 — Dec. 2025
++ Architected an 11-bit datapath RTL system with a 9-state synchronous FSM on an Altera DE2-115 FPGA, unifying arithmetic
+operations and multi-flow intersection traffic control from a single shared controller.
++ Optimized a Booth Multiplier with dedicated clock-division modules to reduce multiplication latency, verifying timing to
+under 5% error across 100+ ModelSim simulations covering diverse execution scenarios.

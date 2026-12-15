@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Clemson University, Wilbur O. and Ann Powers College of Business Clemson, South Carolina
+Bachelor of Science in Financial Management, Emphasis in Real Estate; Minor in Accounting Expected May 2027
+
+e GPA: 3.7/4.0
+
+WORK EXPERIENCE
+G2M Insights Denver, Colorado
+Consulting Analyst & Data Analytics Intern . June 2026 — August 2026
+
+© Delivered a fiber market expansion analysis for a telecom client, building a competitive tiering framework and
+developing segmentation and propensity models on G2M's proprietary ML platform to validate high-potential
+markets
+e Built an address matching algorithm in Python to clean and link disparate market datasets, achieving a 91% match
+rate and creating the enriched base for the ticring and propensity work
+« Analyzed a~$500M media plan using marketing mix modeling, identifying misallocated spend and presenting
+reallocation recommendations to firm leadership
+© Designed Power BI dashboards from scratch, including custom DAX measures, to turn model outputs into
+presentation-ready visuals
+Spring Global Denver, Colorado
+Consulting Analyst Intern May 2025 — August 2025
+e Partnered directly with the CEO to translate complex financial and technical analysis into executive-level
+presentations for customers, investors, and other stakeholders
+© Built financial models and P&L statements projecting revenue, margins, and cash runway scenarios through 2030
+* Supported client strategy proposals for Fortune 500 accounts, highlighting Al-driven compliance, automation, and
+
+growth opportunities
+KOMO Biosciences Clemson, South Carolina
+Strategy Intern January 2025 ~ May 2025
+
+« Developed a pitch deck used in meetings with Saudi investors to support a multi-million-dollar fundraising effort,
+incorporating market analysis, competitive positioning, and key company milestones
+
+e Partnered with the CEO and senior leaders across finance, operations, and R&D to refine the company’s business
+model, growth strategy, and market positioning
+
+INVOLVEMENT & VOLUNTEER EXPERIENCE
+Clemson University Tour Guide Association Clemson, South Carolina
+Tour Guide November 2024 — Present
+« Selected from a pool of 600+ applicants through a competitive, multi-round interview process to represent Clemson
+University as a campus tour guide
+* Led 1,000+ prospective students and families on campus tours, delivering persuasive presentations and adapting
+messaging to diverse audiences
+Thomas F, Chapman Leadership Scholar Clemson, South Carolina
+Scholar May 2024 ~ Present
+© Selected as one of 14 students for a competitive leadership program focused on intellectual growth, ethical
+leadership, and community service
+© Serve as Head of Finance for Christmas for Kids, managing the budget for a holiday gift and programming event
+benefiting over 150 underprivileged children in the Clemson-Seneca area
+
+BUSINESS SKILLS
+Technical: Excel, Power BI, SQL, Snowflake, Databricks, Python, PowerPoint, Canva, Claude
+Analytics: Marketing mix modeling, segmentation, propensity modeling, regression, A/B testing

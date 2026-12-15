@@ -11,7 +11,7 @@ import {
   prestigeDomain,
   prestigeKey,
 } from "../web/lib/employers.ts";
-import { SAMPLE_FRIENDS, SAMPLE_PRESTIGE } from "../web/lib/sampleFriends.ts";
+import { EXAMPLE_RESUMES, SAMPLE_FRIENDS, SAMPLE_PRESTIGE } from "../web/lib/sampleFriends.ts";
 
 describe("job prestige scale", () => {
   test("the scale is the integers from 1 to 100", () => {
@@ -101,5 +101,30 @@ describe("job prestige scale", () => {
     const blob = JSON.stringify(SAMPLE_FRIENDS);
     assert.equal(blob.includes("reddit.com"), false);
     assert.equal(blob.includes("@"), false);
+  });
+
+  test("example elo stays loosely tied to prestige", () => {
+    for (const row of EXAMPLE_RESUMES) {
+      assert.ok(row.elo >= 900 && row.elo <= 1350, row.id);
+      assert.ok(row.prestige >= 10 && row.prestige <= 90, row.id);
+    }
+    const elo = EXAMPLE_RESUMES.map((row) => row.elo);
+    const prestige = EXAMPLE_RESUMES.map((row) => row.prestige);
+    const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const eloMean = mean(elo);
+    const prestigeMean = mean(prestige);
+    let numerator = 0;
+    let eloSquare = 0;
+    let prestigeSquare = 0;
+    for (let index = 0; index < elo.length; index += 1) {
+      const eloDelta = elo[index] - eloMean;
+      const prestigeDelta = prestige[index] - prestigeMean;
+      numerator += eloDelta * prestigeDelta;
+      eloSquare += eloDelta * eloDelta;
+      prestigeSquare += prestigeDelta * prestigeDelta;
+    }
+    const correlation = numerator / Math.sqrt(eloSquare * prestigeSquare);
+    assert.ok(correlation < 0.6, `correlation ${correlation}`);
+    assert.ok(correlation > 0.2, `correlation ${correlation}`);
   });
 });

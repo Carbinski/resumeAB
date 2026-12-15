@@ -1,0 +1,51 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan                                                                             Ann Arbor, MI
+Bachelor of Science in Engineering in Industrial and Operations Engineering                        December 2027
+GPA: 3.95 / 4.00
+Relevant Coursework: Optimization Methods, Lean Manufacturing, Advanced Data Analytics, Corporate Finance
+Awards: Clyde W. Johnson Scholarship (2026-2027, 1 of 5 awarded for top performance in IOE department), James B.
+                                                                                                 2023-2024)
+WORK EXPERIENCE
+The Walt Disney Company | Incoming Industrial Engineering Intern                                  January 2027    May 2027
+
+PepsiCo (Frito-Lay North America)                                                                          Wooster, OH
+Warehouse Supply Chain Intern                                                                  June 2026 August 2026
+   Built a $330K+ financial impact model evaluating warehouse pallet materials, quantifying $126K in direct unit cost
+   savings and $205K in labor efficiency gains by eliminating logistical bottlenecks.
+   Redesigned the pallet board return process across warehouse and distribution operations by closing communication
+   gaps, creating management scorecards, and piloting tracking improvements to increase asset visibility and ownership.
+   Led daily pre-shift meetings for 10+ frontline team members across two shifts in a 24/7 plant, driving cross-shift
+   alignment and partnering with the on-site physical therapist to implement ergonomic safety routines.
+
+Johnson Electric Automotive                                                                                  Plymouth, MI
+Industrial Launch Intern                                                                          May 2025 August 2025
+    Designed a process flow to optimize manufacturing operations, reducing time delays by 18% to minimize costs.
+    Directed meetings with cross-functional teams across 7+ countries to identify bottlenecks and correct misalignments.
+    Built a centralized repository of standard operating procedures, work instructions, and sourcing data from Oracle ERP
+    systems to be used by team members across 2 plants to streamline supply procurement and material management.
+PROJECT EXPERIENCE
+University of Michigan                                                                                Ann Arbor, MI
+Comparative Analysis of Classification Methods for Predicting Credit Card Default                         April 2026
+   Implemented supervised machine learning models (Logistic Regression, KNN, XGBoost) on a 30,000-observation
+   dataset to determine the most robust classification method for predicting credit card delinquency.
+   Quantified model performance through F1, AUROC, and PR metrics to drive a final assessment of loan delinquency
+   impacts and implications of improper data handling in financial risk management.
+
+LEADERSHIP EXPERIENCE
+Alpha Pi Mu (Honor Society for Industrial and Systems Engineering)                                      Ann Arbor, MI
+Co-President (April 2026 Present)                                                             September 2025 Present
+   Developing a 9-month roadmap of initiatives to drive member engagement and strengthen departmental presence.
+   Collaborating with faculty to identify new revenue streams and secure expanded funding, targeting a 40% increase in
+   capital to enhance organizational programming and resources.
+
+Institute of Industrial and Systems Engineers                                                               Ann Arbor, MI
+Director of PR, External Outreach Committee Lead (October 2025 April 2026)                         September 2025 Present
+    Revitalized in-person certification courses for 45+ students to bridge theoretical gaps with industry application.
+    Achieved a 35% increase in certification enrollment by redesigning marketing initiatives and faculty collaboration.
+    Managed corporate recruiter relations to facilitate networking events, directly supporting career placement for students.
+
+SKILLS & INTERESTS
+Technical Skills: Microsoft Office, R, C++, Python, SQL, VBA, Lean Methodologies
+Certifications: Six Sigma Green Belt, Human Subjects Protection, Responsible Conduct of Research and Scholarship

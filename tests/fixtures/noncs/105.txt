@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+2025 - 2026      NEW YORK UNIVERSITY                                                            New York, NY
+                 The Courant Institute School of Mathematics, Computing, and Data Science
+                 M.S. in Mathematics in Finance
+                  ● Coursework: stochastic calculus for finance, risk and portfolio management, financial securities
+                      and markets, computing in finance, fixed income, interest rates and fx
+2016 - 2021     INSTITUTO TECNOLÓGICO AUTÓNOMO DE MÉXICO (ITAM)                                Mexico City, Mexico
+               B.S. in Applied Mathematics
+                   ● Thesis: “Clustering Financial Time Series: An Application to FX Markets“
+                   ● Honors: Awarded "Special Distinction" for thesis during formal dissertation exam
+
+EXPERIENCE
+05/26 - 07/26   LONDON STOCK EXCHANGE GROUP, LSEG                                                New York, NY
+                 MBS Pricing and Analytics Summer Intern (Securitized Products, Python)
+                  ● Leveraged agentic AI workflows to build interactive HTML calibration tool, enabling evaluators
+                     to dynamically tune model parameters and model observations
+                  ● Developed calibration framework for RMBS WAL-Support OAS surfaces, using cubic-spline
+                     interpolation and priority-weighted Gaussian kernel to incorporate new market observations
+                  ● Automated production of price challenge reports in Python for securitized products, streamlining
+                     pricing validation and monitoring workflows
+02/23 - 07/25   BANCO BILBAO VIZCAYA ARGENTARIA, BBVA                                          Mexico City, Mexico
+                 (Top Mexican financial services firm by consumer market share)
+               Data Scientist Associate (Python, Pyspark)
+                   ● Engineered and deployed 3 production-grade ML systems that optimized credit risk, client
+                      retention, and investment strategies, directly shaping high-stakes business decisions
+                   ● Designed financial health scoring framework adopted firm-wide for client segmentation, which
+                      was later published into BBVA’s internal methodology archive
+                   ● Co-developed churn prediction engine that flagged at-risk clients up to 6 months early, enabling
+                      precision campaigns that reduced attrition by 0.5%
+                   ● Designed model to identify investment fund eligible clients, powering campaign that attracted 2K
+                      new clients
+                   ● Synthesized complex model outputs into actionable insights and visual dashboards that guided
+                      executive decision-making
+12/20 - 01/23   AFORE PROFUTURO                                                            Mexico City, Mexico
+               (Mexican pension fund; 8mm clients; $63B AUM)
+               FX and Fixed Income Analyst (R, SQL)
+                   ● Increased annualized alpha by 24 bps using topic modeling to extract signals from research
+                      reports
+                   ● Automated fixed income and FX reporting pipelines, cutting delivery times from hours to
+                      minutes and enhancing real-time decision-making
+                   ● Built interactive dashboards utilized daily by senior portfolio managers to guide investment
+                      decisions
+                   ● Leveraged Bloomberg and Eikon Reuters data to engineer features and conduct hierarchical
+                      clustering in R, enhancing FX market analysis and business-as-usual deliverables
+
+COMPUTATIONAL SKILLS / OTHER
+Programming Languages/ Software: R, Python, Pyspark, SQL, LaTex, MATLAB, Microsoft Office Suite
+Languages: English (fluent), Spanish (native)
