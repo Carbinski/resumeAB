@@ -133,43 +133,45 @@ class Box:
     def _write_fakes(self) -> None:
         self.bin.mkdir()
         (self.bin / "listen.py").write_text(
-            "\n".join(
-                [
-                    "import os",
-                    "import socket",
-                    "import threading",
-                    "from http.server import BaseHTTPRequestHandler",
-                    "from http.server import ThreadingHTTPServer",
-                    "",
-                    "api = int(os.environ['LADDER_PORT'])",
-                    "site = int(os.environ['PORT'])",
-                    "",
-                    "class Handler(BaseHTTPRequestHandler):",
-                    "    def do_GET(self):",
-                    "        body = b'{\"ok\": true}'",
-                    "        self.send_response(200)",
-                    "        self.send_header('Content-Type', 'application/json')",
-                    "        self.send_header('Content-Length', str(len(body)))",
-                    "        self.end_headers()",
-                    "        self.wfile.write(body)",
-                    "",
-                    "    def log_message(self, fmt, *args):",
-                    "        return",
-                    "",
-                    "def gate():",
-                    "    sock = socket.socket()",
-                    "    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)",
-                    "    sock.bind(('127.0.0.1', site))",
-                    "    sock.listen()",
-                    "    while True:",
-                    "        conn, _ = sock.accept()",
-                    "        conn.close()",
-                    "",
-                    "threading.Thread(target=gate, daemon=True).start()",
-                    "ThreadingHTTPServer(('127.0.0.1', api), Handler).serve_forever()",
-                    "",
-                ]
-            )
+            """import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+api = int(os.environ["LADDER_PORT"])
+site = int(os.environ["PORT"])
+marker = Path(os.environ["LADDER_ROOT"]) / "current" / "FAILURE"
+failure = marker.read_text().strip() if marker.exists() else ""
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.server.server_port == api and self.path == "/health":
+            status = 503 if failure == "database" else 200
+            body = b'{"ok": false}' if failure == "database" else b'{"ok": true}'
+            content_type = "application/json"
+        elif self.server.server_port == site and self.path == "/":
+            status = 500 if failure == "homepage" else 200
+            body = b"<html>Ladder</html>"
+            if failure == "offline":
+                body = b"<html>The rating service is not running.</html>"
+            content_type = "text/html; charset=utf-8"
+        else:
+            self.send_error(404)
+            return
+        print(f"GET {self.path} {status} {failure}", flush=True)
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, fmt, *args):
+        return
+
+gate = ThreadingHTTPServer(("127.0.0.1", site), Handler)
+threading.Thread(target=gate.serve_forever, daemon=True).start()
+ThreadingHTTPServer(("127.0.0.1", api), Handler).serve_forever()
+"""
         )
         self._exe(
             "uv",
@@ -438,6 +440,8 @@ def test_first_green_commit_becomes_the_current_release(box: Box) -> None:
     assert log.index("npm run build") < log.index("systemctl restart ladder.service")
     assert "sudo -n systemctl restart ladder.service" in log
     assert f"ports={api}:{site}" in log
+    assert "GET /health 200" in log
+    assert "GET / 200" in log
     assert _restart_count(log) == 1
     again = box.run()
     _assert_code(again, 0)
@@ -541,6 +545,35 @@ def test_health_failure_points_current_back(box: Box) -> None:
     assert not box.release(target).exists()
     log = box.tool_log()
     assert _restart_count(log) == 3
+    assert (box.shared / "data" / "ladder.db").read_text() == "db-bytes\n"
+
+
+@pytest.mark.parametrize(
+    ("failure", "probe"),
+    [
+        ("homepage", "GET / 500"),
+        ("offline", "GET / 200"),
+        ("database", "GET /health 503"),
+    ],
+)
+def test_unhealthy_release_rolls_back(box: Box, failure: str, probe: str) -> None:
+    ports = {"LADDER_PORT": str(_free_port()), "PORT": str(_free_port())}
+    _assert_code(box.run(extra=ports), 0)
+    previous = box.current_sha()
+    target = box.advance("FAILURE", failure, "broken release")
+
+    result = box.run(extra=ports, ready_seconds=2)
+    _assert_code(result, 1)
+    assert "did not become ready" in result.stderr
+    assert "Rollback did not" not in result.stderr
+    assert box.current_sha() == previous
+    assert not box.release(target).exists()
+    log = box.tool_log()
+    assert f"{probe} {failure}" in log
+    assert _restart_count(log) == 3
+    restored = log.rsplit("systemctl restart", 1)[1]
+    assert "GET /health 200" in restored
+    assert "GET / 200" in restored
     assert (box.shared / "data" / "ladder.db").read_text() == "db-bytes\n"
 
 

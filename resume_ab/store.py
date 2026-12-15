@@ -485,6 +485,11 @@ class Store:
         with self._lock:
             self._conn.close()
 
+    def check_readable(self) -> None:
+        """Read an application table without requiring any accounts to exist."""
+        with self._lock:
+            self._conn.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+
     def _ensure_focus_column(self) -> None:
         self._add_column("users", "focus", "TEXT NOT NULL DEFAULT ''")
         self._add_column("users", "discipline", "TEXT NOT NULL DEFAULT ''")

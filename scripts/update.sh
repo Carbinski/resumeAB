@@ -146,19 +146,27 @@ restart_unit() {
 health_ok() {
   local python_bin="python3"
   "$python_bin" - "$LADDER_PORT" "$PORT" >/dev/null 2>&1 <<'PY'
-import socket
+import json
 import sys
-import urllib.request
+from contextlib import closing
+from http.client import HTTPConnection
 
-api_port = int(sys.argv[1])
-site_port = int(sys.argv[2])
-url = f"http://127.0.0.1:{api_port}/health"
-with urllib.request.urlopen(url, timeout=2) as response:
-    body = response.read().decode("utf-8", "replace")
-compact = "".join(body.split()).lower()
-if '"ok":true' not in compact:
+def get(port, path, content_type):
+    with closing(HTTPConnection("127.0.0.1", int(port), timeout=2)) as conn:
+        conn.request("GET", path)
+        with conn.getresponse() as response:
+            if response.status != 200 or response.headers.get_content_type() != content_type:
+                raise SystemExit(1)
+            return response.read()
+
+api_port, site_port = sys.argv[1:]
+health = json.loads(get(api_port, "/health", "application/json"))
+if health.get("ok") is not True:
     raise SystemExit(1)
-socket.create_connection(("127.0.0.1", site_port), 2).close()
+# The gate can listen before Next.js can render a page, even an offline one.
+page = get(site_port, "/", "text/html")
+if not page.strip() or b"The rating service is not running." in page:
+    raise SystemExit(1)
 PY
 }
 

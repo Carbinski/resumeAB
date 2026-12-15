@@ -410,7 +410,12 @@ def create_app(
         )
 
     @app.get("/health")
-    def health() -> dict:
+    def health(response: Response) -> dict:
+        try:
+            store.check_readable()
+        except sqlite3.Error:
+            response.status_code = 503
+            return {"ok": False}
         return {"ok": True}
 
     @app.post("/auth/signup")
