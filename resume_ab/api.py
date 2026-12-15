@@ -1048,7 +1048,7 @@ def _start_pool(store: Store, spawn, resume, pool_id: str) -> None:
     if membership.status == "error":
         store.set_status(resume.id, pool_id, "placing", None)
         spawn(resume.id, pool_id)
-    elif membership.status == "placing" and membership.match_count == 0:
+    elif membership.status in {"placing", "provisional"}:
         spawn(resume.id, pool_id)
 
 

@@ -16,13 +16,14 @@ import secrets
 import sqlite3
 import threading
 import uuid
-from weakref import WeakValueDictionary
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from weakref import WeakValueDictionary
 
 from resume_ab.analytics import summarize
 from resume_ab.anchors import all_anchors
+from resume_ab.cohort import FIELD_IDS, OVERALL_POOL, field_pool
 from resume_ab.load import SUPPORTED_SUFFIXES, content_sha256
 from resume_ab.rating import fit_elo
 from resume_ab.redact import redact
@@ -449,7 +450,24 @@ class Store:
         self._ensure_focus_column()
         self._ensure_matches_keyed_by_id()
         self._conn.executescript(INDEXES)
+        self._migrate()
         self._drop_original_files()
+
+    def _migrate(self) -> None:
+        """Additive migrations: the previous release can still read this file."""
+        version = self._conn.execute("PRAGMA user_version").fetchone()[0]
+        if version < 1:
+            self._conn.executescript("""
+                BEGIN;
+                CREATE TABLE placement_plans (
+                    resume_id TEXT NOT NULL,
+                    pool_id TEXT NOT NULL,
+                    opponents TEXT NOT NULL,
+                    PRIMARY KEY (resume_id, pool_id)
+                );
+                PRAGMA user_version = 1;
+                COMMIT;
+            """)
 
     def close(self) -> None:
         with self._lock:
@@ -961,7 +979,7 @@ class Store:
         provided = _clean_label(label)
         note = _clean_note(note)
         file_name = clean_file_name(file_name)
-        with self._lock:
+        with self._lock, self._conn:
             existing = self._conn.execute(
                 """
                 SELECT * FROM resumes
@@ -990,9 +1008,9 @@ class Store:
                         "UPDATE resumes SET published = 1, label = ?, note = ? WHERE id = ?",
                         (stored_label, note or resume.note, resume.id),
                     )
+                    self._publication_jobs(resume.id, resume.discipline)
                 elif not restored:
                     return resume, False
-                self._conn.commit()
                 return self._resume_by_id(resume.id), restored
 
             resume_id = uuid.uuid4().hex
@@ -1024,11 +1042,18 @@ class Store:
                 ),
             )
             self._purge_overflow(user.id)
-            self._conn.commit()
+            if published:
+                self._publication_jobs(resume_id, user.discipline)
             return self._resume_by_id(resume_id), True
 
+    def _publication_jobs(self, resume_id: str, discipline: str) -> None:
+        """The restart scan must see both jobs as soon as it can see the publication."""
+        self._insert_membership(resume_id, OVERALL_POOL, "placing")
+        if discipline in FIELD_IDS:
+            self._insert_membership(resume_id, field_pool(discipline), "placing")
+
     def publish(self, user_id: str, resume_id: str) -> Resume | None:
-        with self._lock:
+        with self._lock, self._conn:
             row = self._conn.execute(
                 """
                 SELECT * FROM resumes
@@ -1046,7 +1071,7 @@ class Store:
                 "UPDATE resumes SET published = 1, label = ? WHERE id = ?",
                 (label, resume_id),
             )
-            self._conn.commit()
+            self._publication_jobs(resume_id, resume.discipline)
             return self._resume_by_id(resume_id)
 
     def rename_resume(self, user_id: str, resume_id: str, label: str) -> Resume | None:
@@ -1177,12 +1202,32 @@ class Store:
     def set_status(
         self, resume_id: str, pool_id: str, status: str, error: str | None = None
     ) -> None:
-        with self._lock:
+        with self._lock, self._conn:
             self._conn.execute(
                 "UPDATE memberships SET status = ?, error = ? WHERE resume_id = ? AND pool_id = ?",
                 (status, error, resume_id, pool_id),
             )
-            self._conn.commit()
+            if status == "rated":
+                self._conn.execute(
+                    "DELETE FROM placement_plans WHERE resume_id = ? AND pool_id = ?",
+                    (resume_id, pool_id),
+                )
+
+    def placement_plan(self, resume_id: str, pool_id: str) -> list[str] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT opponents FROM placement_plans WHERE resume_id = ? AND pool_id = ?",
+                (resume_id, pool_id),
+            ).fetchone()
+            return json.loads(row["opponents"]) if row else None
+
+    def save_plan(self, resume_id: str, pool_id: str, opponents: list[str]) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                """INSERT INTO placement_plans (resume_id, pool_id, opponents) VALUES (?, ?, ?)
+                   ON CONFLICT (resume_id, pool_id) DO UPDATE SET opponents = excluded.opponents""",
+                (resume_id, pool_id, json.dumps(opponents)),
+            )
 
     def candidates(self, pool_id: str, *, exclude_sha: str = "") -> list[Candidate]:
         with self._lock:
@@ -1229,6 +1274,7 @@ class Store:
                 """
                 SELECT left_id, right_id, p_left FROM matches
                 WHERE pool_id = ? AND (left_id = ? OR right_id = ?)
+                ORDER BY created_at, rowid
                 """,
                 (pool_id, resume_id, resume_id),
             ).fetchall()

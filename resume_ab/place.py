@@ -53,7 +53,8 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
 
     role_description = description_for_pool(pool_id)
     store.ensure_pool_anchors(pool_id)
-    store.ensure_membership(resume_id, pool_id)
+    if store.ensure_membership(resume_id, pool_id).status == "rated":
+        return
 
     try:
         finished = _play(store, judge, resume_id, pool_id, role_description)
@@ -346,9 +347,11 @@ def _play(
     Leaves the ladder at ``placing`` or ``provisional``. ``place_resume`` marks it
     rated after category scores are stored.
     """
-    outcomes: list[float] = []
     attempted: set[str] = set()
-    scheduled: list[str] = []
+    scheduled = store.placement_plan(resume_id, pool_id)
+    if scheduled == []:
+        # The fit was committed, but category scoring or finalization was interrupted.
+        return True
 
     while True:
         # Deleting a version mid-placement must stop its text reaching the judge.
@@ -356,8 +359,15 @@ def _play(
         if resume is None or resume.tombstoned or resume.redacted_text is None:
             return False
         membership = store.memberships_for(resume_id)[pool_id]
-        already = store.played_with(pool_id, resume_id)
-        if len(already) >= MATCH_BUDGET:
+        outcomes = store.match_outcomes(pool_id, resume_id)
+        already = {opponent for opponent, _ in outcomes}
+        if len(already) >= PROVISIONAL_AFTER and membership.status == "placing":
+            store.set_status(resume_id, pool_id, "provisional")
+        recent = [p for _, p in outcomes[-3:]]
+        if len(already) >= MATCH_BUDGET or (
+            len(already) >= EARLY_STOP_AFTER
+            and max(recent) - min(recent) <= EARLY_STOP_GAP
+        ):
             break
         if not scheduled:
             scheduled = select_opponents(
@@ -369,6 +379,7 @@ def _play(
             )
             if not scheduled:
                 break
+            store.save_plan(resume_id, pool_id, scheduled)
         opponent_id = scheduled.pop(0)
         if opponent_id in already:
             continue
@@ -396,18 +407,9 @@ def _play(
             model=result.first.model,
         )
         store.refit(pool_id)
-        outcomes.append(probability)
-        played = len(store.played_with(pool_id, resume_id))
-        if played >= PROVISIONAL_AFTER and membership.status == "placing":
-            store.set_status(resume_id, pool_id, "provisional")
-        if (
-            played >= EARLY_STOP_AFTER
-            and len(outcomes) >= 3
-            and max(outcomes[-3:]) - min(outcomes[-3:]) <= EARLY_STOP_GAP
-        ):
-            break
 
     store.refit(pool_id)
+    store.save_plan(resume_id, pool_id, [])
     return True
 
 
