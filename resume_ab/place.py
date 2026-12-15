@@ -7,7 +7,7 @@ import logging
 
 from resume_ab.analytics import track
 from resume_ab.budget import JudgeBudgetSpent
-from resume_ab.categories import FIELD_DESCRIPTIONS
+from resume_ab.categories import FIELD_DESCRIPTIONS, PROMPTS
 from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, OVERALL_POOL, field_pool
 from resume_ab.compare import (
     CompareResult,
@@ -110,7 +110,7 @@ def score_categories(
     if previous is not None:
         if previous.redacted_text is None:
             return
-        result = run_compare(
+        result, _ = run_compare(
             store,
             judge,
             resume,
@@ -221,7 +221,7 @@ def _score_against_anchor(
     anchor = _first_with_text(store, ordered)
     if anchor is None:
         raise ValueError("No calibration résumé is available for category scores.")
-    result = run_compare(
+    result, _ = run_compare(
         store,
         judge,
         resume,
@@ -298,31 +298,42 @@ def run_compare(
     role_description: str | None,
     pool_key: str,
     categories: bool,
-) -> CompareResult:
+) -> tuple[CompareResult, bool]:
+    """Return the result in caller order and whether this call reused a result."""
     if left.redacted_text is None or right.redacted_text is None:
         raise ValueError("That version's text has been removed.")
-    cached = store.comparison_payload(
-        pool_key, left.content_sha256, right.content_sha256
-    )
-    if cached is not None:
-        return _load_result(cached)
-    flipped = store.comparison_payload(
-        pool_key, right.content_sha256, left.content_sha256
-    )
-    if flipped is not None:
-        loaded = _load_result(flipped)
-        return CompareResult(first=loaded.second, second=loaded.first)
+    # Only overall was shared by Lab and placement. Old entries can be
+    # reused if the questions actually answered match the request.
+    scope = pool_key
+    if pool_key == OVERALL_POOL:
+        scope = "lab:overall" if categories else "placement:overall"
+    a, b = left.content_sha256, right.content_sha256
+    with store.comparison_lock(scope, a, b):
+        for key in (scope, pool_key) if scope != pool_key else (scope,):
+            for x, y in ((a, b), (b, a)):
+                cached = store.comparison_payload(key, x, y)
+                if cached is None:
+                    continue
+                result = _load_result(cached)
+                if key == OVERALL_POOL:
+                    if categories and len(aggregate_categories(result)) != len(PROMPTS):
+                        continue
+                    if not categories and (
+                        result.first.categories or result.second.categories
+                    ):
+                        continue
+                if x != a:
+                    result = CompareResult(first=result.second, second=result.first)
+                return result, True
 
-    result = judge.compare(
-        Document(left.redacted_text, left.source_type or "plain"),
-        Document(right.redacted_text, right.source_type or "plain"),
-        role_description,
-        categories=categories,
-    )
-    store.save_comparison(
-        pool_key, left.content_sha256, right.content_sha256, _dump_result(result)
-    )
-    return result
+        result = judge.compare(
+            Document(left.redacted_text, left.source_type or "plain"),
+            Document(right.redacted_text, right.source_type or "plain"),
+            role_description,
+            categories=categories,
+        )
+        store.save_comparison(scope, a, b, _dump_result(result))
+        return result, False
 
 
 def _play(
@@ -363,7 +374,7 @@ def _play(
         opponent = store.get_resume(opponent_id)
         if opponent is None or opponent.redacted_text is None:
             continue
-        result = run_compare(
+        result, _ = run_compare(
             store,
             judge,
             resume,

@@ -16,6 +16,7 @@ import secrets
 import sqlite3
 import threading
 import uuid
+from weakref import WeakValueDictionary
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -441,6 +442,7 @@ class Store:
         self._lock = threading.RLock()
         # One refit per pool at a time. The fit itself runs outside ``_lock``.
         self._refit_locks: dict[str, threading.Lock] = {}
+        self._comparison_locks: WeakValueDictionary = WeakValueDictionary()
         self._conn = sqlite3.connect(path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
@@ -1346,6 +1348,12 @@ class Store:
 
     def has_categories(self, resume_id: str) -> bool:
         return bool(self.category_scores(resume_id))
+
+    def comparison_lock(self, scope: str, left_sha: str, right_sha: str):
+        """Serialize equivalent cache misses, never holding the database lock during I/O."""
+        key = (scope, *sorted((left_sha, right_sha)))
+        with self._lock:
+            return self._comparison_locks.setdefault(key, threading.Lock())
 
     def comparison_payload(
         self, pool_key: str, left_sha: str, right_sha: str

@@ -93,7 +93,6 @@ from resume_ab.present import (
 )
 from resume_ab.redact import redact
 from resume_ab.store import (
-    Resume,
     Store,
     User,
     clean_file_name,
@@ -787,9 +786,8 @@ def create_app(
             response_role = "overall"
         else:
             raise HTTPException(status_code=400, detail="Unknown discipline.")
-        cached = _comparison_cached(store, pool_key, left, right)
         try:
-            result = run_compare(
+            result, cached = run_compare(
                 store,
                 judge,
                 left,
@@ -977,17 +975,6 @@ def _placement_reason(message: str | None) -> str:
     if message and "no longer stored" in message:
         return "missing"
     return "judge"
-
-
-def _comparison_cached(
-    store: Store, pool_key: str, left: Resume, right: Resume
-) -> bool:
-    if store.comparison_payload(pool_key, left.content_sha256, right.content_sha256):
-        return True
-    return (
-        store.comparison_payload(pool_key, right.content_sha256, left.content_sha256)
-        is not None
-    )
 
 
 def _too_many(wait: int) -> HTTPException:
