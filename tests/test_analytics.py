@@ -107,6 +107,45 @@ def test_signup_upload_and_compare_are_counted_without_personal_text(
     ]
     assert {item["pool"] for item in placements} == {"overall", "software"}
     assert {item["status"] for item in placements} == {"rated"}
+    for item in placements:
+        assert item["refit_count"] == item["matches"] + 1
+        assert 0 <= item["refit_ms"] <= item["execution_ms"]
+        assert abs(item["age_ms"] - item["queue_ms"] - item["execution_ms"]) <= 1
+
+
+def test_placement_medians_ignore_missing_timings_on_older_events(tmp_path: Path):
+    store = Store(tmp_path / "ladder.db", tmp_path / "blobs")
+    for props in (
+        {"age_ms": 100},
+        {"age_ms": 125, "queue_ms": 25, "execution_ms": 100, "refit_ms": 5},
+        {"age_ms": 30, "queue_ms": 0, "execution_ms": 30, "refit_ms": 3},
+    ):
+        store.record_event("placement.finished", user_id=None, props=props)
+    placements = store.analytics_summary(7)["placements"]
+    assert placements["medianAgeMs"] == 100
+    assert placements["medianQueueMs"] == 12
+    assert placements["medianExecutionMs"] == 65
+    assert placements["medianRefitMs"] == 4
+
+
+def test_p95_uses_only_recent_get_versions_requests():
+    stats = RequestStats()
+    for elapsed in range(1, 21):
+        stats.record("GET", "/versions", 200, elapsed)
+    stats.record("POST", "/versions", 200, 10_000)
+    reads, uploads = stats.snapshot()
+    assert reads["p95Ms"] == 19
+    assert reads["p95Samples"] == 20
+    assert "p95Ms" not in uploads
+
+    for _ in range(100):
+        stats.record("GET", "/versions", 200, 10_000)
+    for _ in range(1024):
+        stats.record("GET", "/versions", 200, 1.25)
+    reads, _ = stats.snapshot()
+    assert reads["p95Samples"] == 1024
+    assert reads["p95Ms"] == 1.25
+    assert reads["maxMs"] == 10_000
 
 
 def test_client_events_are_whitelisted_and_account_deletion_drops_theirs(

@@ -1349,6 +1349,13 @@ class Store:
         request, and two refits of one pool cannot write stale ratings over a
         newer fit.
         """
+        from resume_ab.analytics import measure_refit
+
+        # Include time waiting on the per-pool lock as well as the fit and commit.
+        with measure_refit():
+            self._refit(pool_id)
+
+    def _refit(self, pool_id: str) -> None:
         with self._lock:
             pool_lock = self._refit_locks.setdefault(pool_id, threading.Lock())
         with pool_lock:
