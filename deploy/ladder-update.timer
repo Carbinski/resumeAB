@@ -5,17 +5,17 @@
 #   systemctl daemon-reload
 #   systemctl enable --now ladder-update.timer
 #
-# The first run is a couple of minutes after boot. The next run is five
-# minutes after the previous one finishes. scripts/update.sh exits without
-# restarting when origin/main is already checked out, and a second run
-# exits while an update is still in progress.
+# The first run is a couple of minutes after boot. Later runs are every
+# two minutes after the previous one finishes. scripts/update.sh exits
+# without restarting when the green main commit is already the current
+# release, and a second run exits while an update is still in progress.
 
 [Unit]
-Description=Check origin/main for a Ladder update
+Description=Check main for a Ladder update
 
 [Timer]
 OnBootSec=2min
-OnUnitInactiveSec=5min
+OnUnitInactiveSec=2min
 AccuracySec=30s
 Unit=ladder-update.service
 

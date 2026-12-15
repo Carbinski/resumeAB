@@ -1,21 +1,18 @@
-"""The production checkout fast-forwards itself. No GitHub deploy, no webhook."""
+"""The production machine builds a sibling release and restarts once."""
 
 import fcntl
+import json
 import os
 import signal
 import socket
 import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-MARKERS = {
-    "data/ladder.db": "db-bytes\n",
-    ".venv/pyvenv.cfg": "home = stay\n",
-    "web/node_modules/keep.txt": "modules\n",
-    "web/.next/keep.txt": "next\n",
-}
 
 
 def _git_env() -> dict[str, str]:
@@ -56,6 +53,56 @@ def _free_port() -> int:
         return int(sock.getsockname()[1])
 
 
+class CiServer:
+    def __init__(self) -> None:
+        self.conclusion = "success"
+        self.status = "completed"
+        self.hits = 0
+        owner = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                owner.hits += 1
+                body = json.dumps(
+                    {
+                        "workflow_runs": [
+                            {
+                                "id": 1,
+                                "head_sha": self.path.split("head_sha=")[-1].split("&")[
+                                    0
+                                ],
+                                "status": owner.status,
+                                "conclusion": owner.conclusion,
+                                "event": "push",
+                                "head_branch": "main",
+                                "run_started_at": "2026-12-15T00:00:00Z",
+                            }
+                        ]
+                    }
+                ).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, fmt: str, *args: object) -> None:
+                return
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.port = int(self.httpd.server_address[1])
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self.port}"
+
+    def close(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
 class Box:
     def __init__(self, tmp: Path) -> None:
         self.tmp = tmp
@@ -65,12 +112,16 @@ class Box:
         self.uv_fails = tmp / "uv-fails"
         self.bin = tmp / "bin"
         self.seed = tmp / "seed"
-        self.checkout = tmp / "checkout"
         self.origin = tmp / "origin.git"
+        self.root = tmp / "ladder"
+        self.shared = self.root / "shared"
+        self.releases = self.root / "releases"
+        self.ci = CiServer()
         self._write_fakes()
         self._init_repos()
 
     def close(self) -> None:
+        self.ci.close()
         if not self.pids.exists():
             return
         for line in self.pids.read_text().split():
@@ -173,12 +224,20 @@ if [[ -f "$restarts" ]]; then
 fi
 n=$((n + 1))
 printf '%s\n' "$n" > "$restarts"
+pids="${LADDER_TEST_PIDS:?}"
+if [[ -f "$pids" ]]; then
+  while read -r pid; do
+    kill "$pid" 2>/dev/null || true
+  done < "$pids"
+  : > "$pids"
+  sleep 0.2
+fi
 from="${LADDER_TEST_LISTEN_FROM:-1}"
 if [[ "$n" -lt "$from" ]]; then
   exit 0
 fi
 python3 "${LADDER_TEST_BIN}/listen.py" >> "$log" 2>&1 &
-echo $! >> "${LADDER_TEST_PIDS:?}"
+echo $! >> "$pids"
 exit 0
 """,
         )
@@ -212,11 +271,12 @@ exit 0
         self._git(self.seed, "commit", "-m", "seed")
         self._git(self.seed, "remote", "add", "origin", str(self.origin))
         self._git(self.seed, "push", "origin", "main")
-        _run(["git", "clone", str(self.origin), str(self.checkout)], self.tmp)
-        self._git(self.checkout, "config", "user.email", "ladder@example.test")
-        self._git(self.checkout, "config", "user.name", "Ladder Test")
+        self.shared.mkdir(parents=True)
+        (self.shared / "data").mkdir()
+        (self.shared / "data" / "ladder.db").write_text("db-bytes\n")
+        (self.shared / ".env").write_text("TYPESAFE_API_KEY=secret\n")
 
-    def advance(self, relative: str, content: str, message: str) -> None:
+    def advance(self, relative: str, content: str, message: str) -> str:
         path = self.seed / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
@@ -225,19 +285,19 @@ exit 0
         self._git(self.seed, "add", relative)
         self._git(self.seed, "commit", "-m", message)
         self._git(self.seed, "push", "origin", "main")
-
-    def plant(self) -> None:
-        for relative, content in MARKERS.items():
-            path = self.checkout / relative
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content)
-
-    def assert_planted(self) -> None:
-        for relative, content in MARKERS.items():
-            assert (self.checkout / relative).read_text() == content
+        return self.head(self.seed)
 
     def head(self, cwd: Path | None = None) -> str:
-        return self._git(cwd or self.checkout, "rev-parse", "HEAD").strip()
+        return self._git(cwd or self.seed, "rev-parse", "HEAD").strip()
+
+    def current_sha(self) -> str:
+        link = self.root / "current"
+        if not link.exists():
+            return ""
+        return Path(os.path.realpath(link)).name
+
+    def release(self, sha: str) -> Path:
+        return self.releases / sha
 
     def tool_log(self) -> str:
         if not self.log.exists():
@@ -248,7 +308,6 @@ exit 0
         self,
         *,
         extra: dict[str, str] | None = None,
-        cwd: Path | None = None,
         listen_from: int = 1,
         ready_seconds: int = 5,
         uv_fails: int = 0,
@@ -266,13 +325,17 @@ exit 0
         env["LADDER_TEST_BIN"] = str(self.bin)
         env["LADDER_TEST_LISTEN_FROM"] = str(listen_from)
         env["LADDER_UPDATE_READY_SECONDS"] = str(ready_seconds)
+        env["LADDER_ROOT"] = str(self.root)
+        env["LADDER_ORIGIN"] = str(self.origin)
+        env["LADDER_GITHUB_API"] = self.ci.url
+        env["LADDER_GITHUB_REPO"] = "carbinski/resumeab"
         if uv_fails:
             env["LADDER_TEST_UV_FAILS"] = str(self.uv_fails)
         if extra:
             env.update(extra)
         return subprocess.run(
-            [str(self.checkout / "scripts" / "update.sh")],
-            cwd=cwd or self.checkout,
+            [str(REPO / "scripts" / "update.sh")],
+            cwd=self.tmp,
             env=env,
             check=False,
             capture_output=True,
@@ -299,55 +362,50 @@ def _restart_count(log: str) -> int:
     return sum(1 for line in log.splitlines() if line.startswith("systemctl "))
 
 
-def _assert_clean(checkout: Path) -> None:
-    status = _run(
-        ["git", "status", "--porcelain", "--untracked-files=all"],
-        checkout,
-    )
-    assert status == ""
-
-
-def test_update_script_and_units_are_local_templates() -> None:
+def test_update_script_and_units_describe_the_release_layout() -> None:
     script = (REPO / "scripts" / "update.sh").read_text()
     app = (REPO / "deploy" / "ladder.service").read_text()
     update = (REPO / "deploy" / "ladder-update.service").read_text()
     timer = (REPO / "deploy" / "ladder-update.timer").read_text()
+    sudoers = (REPO / "deploy" / "ladder-update.sudoers").read_text()
     readme = (REPO / "README.md").read_text()
     assert "set -euo pipefail" in script
-    assert 'root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"' in script
     assert "flock -n 9" in script
-    assert "git fetch origin main" in script
-    assert "pull --ff-only origin main" in script
+    assert "fetch origin" in script
     assert "uv sync --frozen --no-dev" in script
     assert "npm ci" in script
     assert "npm run build" in script
-    assert "git checkout --force -B main" in script
+    assert "actions/workflows/ci.yml/runs" in script
     assert "git clean" not in script
-    assert "api.github.com" not in script
-    assert "docker" not in script.lower()
     assert "webhook" not in script.lower()
-    assert "ExecStart=/path/to/checkout/scripts/start.sh" in app
+    assert "WorkingDirectory=/opt/ladder/current" in app
+    assert "ExecStart=/opt/ladder/current/scripts/start.sh" in app
+    assert "Environment=LADDER_DATA=/opt/ladder/shared/data" in app
     assert "User=ladder" in app
-    assert "WorkingDirectory=/path/to/checkout" in app
     assert "Restart=on-failure" in app
     assert "Type=oneshot" in update
-    assert "ExecStart=/path/to/checkout/scripts/update.sh" in update
+    assert "ExecStart=/opt/ladder/current/scripts/update.sh" in update
+    assert "WorkingDirectory=/opt/ladder" in update
     assert "User=ladder" in update
-    assert "WorkingDirectory=/path/to/checkout" in update
     assert "TimeoutStartSec=infinity" in update
     assert "Unit=ladder-update.service" in timer
-    assert "OnUnitInactiveSec=5min" in timer
-    for text in (app, update, timer, script):
+    assert "OnUnitInactiveSec=2min" in timer
+    assert (
+        "ladder ALL=(root) NOPASSWD: /usr/bin/systemctl restart ladder.service"
+        in sudoers
+    )
+    assert "Defaults:ladder !requiretty" in sudoers
+    for text in (app, update, timer, script, sudoers):
         assert "/home/" not in text
-        assert "/opt/" not in text
-        assert "/srv/" not in text
         assert "TYPESAFE_API_KEY=" not in text
+    assert "/opt/ladder/releases/<sha>/" in readme
+    assert "/opt/ladder/current" in readme
+    assert "/opt/ladder/shared/.env" in readme
+    assert "/opt/ladder/shared/data" in readme
     assert "scripts/update.sh" in readme
-    assert "separate production checkout" in readme
     assert "read-only deploy key" in readme
     assert "systemctl enable --now" in readme
-    assert "GitHub checks API" in readme
-    assert "origin/main" in readme
+    assert "CI workflow" in readme
     assert "ladder.db" in readme
     assert "WorkingDirectory" in readme
     for workflow in (REPO / ".github" / "workflows").glob("*.yml"):
@@ -357,23 +415,39 @@ def test_update_script_and_units_are_local_templates() -> None:
         assert "webhook" not in text
 
 
-def test_already_current_does_not_restart_even_if_the_worktree_is_dirty(
-    box: Box,
-) -> None:
-    box.plant()
-    (box.checkout / "notes.txt").write_text("local edit\n")
+def test_first_green_commit_becomes_the_current_release(box: Box) -> None:
+    api = _free_port()
+    site = _free_port()
+    (box.shared / ".env").write_text(
+        f"LADDER_PORT=\"{api}\"\nPORT='{site}'\nTYPESAFE_API_KEY=secret\n"
+    )
+    target = box.head()
     result = box.run()
     _assert_code(result, 0)
-    assert "systemctl" not in box.tool_log()
-    assert "uv " not in box.tool_log()
-    assert (box.checkout / "notes.txt").read_text() == "local edit\n"
-    box.assert_planted()
+    assert box.current_sha() == target
+    assert (box.release(target) / "VERSION").read_text() == "1\n"
+    assert (box.release(target) / ".env").is_symlink()
+    assert (box.release(target) / ".env").resolve() == (box.shared / ".env").resolve()
+    assert (box.shared / "data" / "ladder.db").read_text() == "db-bytes\n"
+    assert "secret" not in result.stdout
+    assert "secret" not in result.stderr
+    log = box.tool_log()
+    assert f"uv sync --frozen --no-dev pwd={box.release(target)}" in log
+    assert f"npm ci pwd={box.release(target) / 'web'}" in log
+    assert f"npm run build pwd={box.release(target) / 'web'}" in log
+    assert log.index("npm run build") < log.index("systemctl restart ladder.service")
+    assert "sudo -n systemctl restart ladder.service" in log
+    assert f"ports={api}:{site}" in log
+    assert _restart_count(log) == 1
+    again = box.run()
+    _assert_code(again, 0)
+    assert _restart_count(box.tool_log()) == 1
+    assert (box.shared / "data" / "ladder.db").read_text() == "db-bytes\n"
 
 
 def test_second_run_exits_while_the_lock_is_held(box: Box) -> None:
-    box.advance("VERSION", "2\n", "second")
-    before = box.head()
-    lock_path = box.checkout / ".git" / "ladder-update.lock"
+    box.root.mkdir(exist_ok=True)
+    lock_path = box.root / "update.lock"
     fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -383,170 +457,144 @@ def test_second_run_exits_while_the_lock_is_held(box: Box) -> None:
     _assert_code(result, 0)
     assert result.stdout == ""
     assert result.stderr == ""
-    assert box.head() == before
+    assert box.current_sha() == ""
     assert box.tool_log() == ""
 
 
-def test_dirty_worktree_is_refused_and_ignored_files_stay(box: Box) -> None:
-    box.plant()
-    (box.checkout / "notes.txt").write_text("local edit\n")
-    box.advance("VERSION", "2\n", "second")
-    before = box.head()
-    result = box.run()
-    assert result.returncode != 0, result.stderr
-    assert "Refusing to fast-forward" in result.stderr
-    assert box.head() == before
-    assert "systemctl" not in box.tool_log()
-    assert (box.checkout / "notes.txt").read_text() == "local edit\n"
-    box.assert_planted()
-
-
-def test_diverged_history_is_not_fast_forwarded(box: Box) -> None:
-    (box.checkout / "local.txt").write_text("local\n")
-    box._git(box.checkout, "add", "local.txt")
-    box._git(box.checkout, "commit", "-m", "local")
-    local = box.head()
-    box.advance("VERSION", "2\n", "remote")
-    result = box.run()
-    assert result.returncode != 0, result.stderr
-    assert "not an ancestor" in result.stderr
-    assert box.head() == local
-    assert "uv " not in box.tool_log()
-
-
-def test_a_branch_other_than_main_is_refused(box: Box) -> None:
-    box._git(box.checkout, "checkout", "-b", "dev")
-    before = box.head()
-    box.advance("VERSION", "2\n", "second")
-    result = box.run()
-    assert result.returncode != 0, result.stderr
-    assert "not main" in result.stderr
-    assert box.head() == before
-    assert box._git(box.checkout, "branch", "--show-current").strip() == "dev"
-    assert "uv " not in box.tool_log()
-
-
-def test_fast_forward_restarts_when_health_answers(box: Box) -> None:
+def test_unfinished_ci_stays_on_the_current_release(box: Box) -> None:
     api = _free_port()
     site = _free_port()
-    env_file = (
-        f"# comment\nLADDER_PORT=\"{api}\"\nPORT='{site}'\nTYPESAFE_API_KEY=secret\n"
-    )
-    (box.checkout / ".env").write_text(env_file)
-    box.plant()
-    _assert_clean(box.checkout)
+    first = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(first, 0)
+    previous = box.current_sha()
     box.advance("VERSION", "2\n", "second")
-    target = box.head(box.seed)
-    result = box.run(cwd=Path("/tmp"))
-    _assert_code(result, 0)
-    assert box.head() == target
-    assert box._git(box.origin, "rev-parse", "main").strip() == target
-    assert "Ready at" in result.stdout
-    assert "secret" not in result.stdout
-    assert "secret" not in result.stderr
-    log = box.tool_log()
-    assert f"uv sync --frozen --no-dev pwd={box.checkout}" in log
-    assert f"npm ci pwd={box.checkout / 'web'}" in log
-    assert f"npm run build pwd={box.checkout / 'web'}" in log
-    assert log.index("uv sync") < log.index("npm ci") < log.index("npm run build")
-    assert log.index("npm run build") < log.index("systemctl restart ladder.service")
-    assert "sudo -n systemctl restart ladder.service" in log
-    assert f"ports={api}:{site}" in log
-    assert _restart_count(log) == 1
-    box.assert_planted()
-    assert (box.checkout / ".env").read_text() == env_file
-    assert (box.checkout / "VERSION").read_text() == "2\n"
-    _assert_clean(box.checkout)
-    again = box.run(cwd=Path("/tmp"))
-    _assert_code(again, 0)
-    assert _restart_count(box.tool_log()) == 1
-    box.assert_planted()
-
-
-def test_running_update_survives_the_pull_replacing_the_script(box: Box) -> None:
-    api = _free_port()
-    site = _free_port()
-    marker = box.checkout / "replaced-ran"
-    replacement = f"#!/bin/bash\necho ran > {marker}\nexit 42\n"
-    box.advance("scripts/update.sh", replacement, "replace the updater")
+    box.ci.status = "in_progress"
+    box.ci.conclusion = ""
     result = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
     _assert_code(result, 0)
-    assert not marker.exists()
-    assert (box.checkout / "scripts" / "update.sh").read_text() == replacement
-    assert "systemctl restart ladder.service" in box.tool_log()
-    assert box.head() == box.head(box.seed)
+    assert "not successful yet" in result.stdout
+    assert box.current_sha() == previous
+    assert _restart_count(box.tool_log()) == 1
+
+
+def test_failed_ci_stays_on_the_current_release(box: Box) -> None:
+    api = _free_port()
+    site = _free_port()
+    first = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(first, 0)
+    previous = box.current_sha()
+    box.advance("VERSION", "2\n", "second")
+    box.ci.status = "completed"
+    box.ci.conclusion = "failure"
+    result = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(result, 0)
+    assert box.current_sha() == previous
+    assert (box.release(previous) / "VERSION").read_text() == "1\n"
+    assert _restart_count(box.tool_log()) == 1
+
+
+def test_green_commit_builds_beside_the_live_release(box: Box) -> None:
+    api = _free_port()
+    site = _free_port()
+    first = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(first, 0)
+    previous = box.current_sha()
+    target = box.advance("VERSION", "2\n", "second")
+    result = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(result, 0)
+    assert box.current_sha() == target
+    assert (box.release(target) / "VERSION").read_text() == "2\n"
+    assert (box.release(previous) / "VERSION").read_text() == "1\n"
+    assert "Ready at" in result.stdout
+    log = box.tool_log()
+    assert f"pwd={box.release(target)}" in log
+    assert _restart_count(log) == 2
+    assert (box.shared / "data" / "ladder.db").read_text() == "db-bytes\n"
 
 
 def test_shell_port_wins_over_the_env_file(box: Box) -> None:
     api = _free_port()
     site = _free_port()
-    env_file = "LADDER_PORT=1\nPORT=2\n"
-    (box.checkout / ".env").write_text(env_file)
-    box.advance("VERSION", "2\n", "second")
+    (box.shared / ".env").write_text("LADDER_PORT=1\nPORT=2\n")
     result = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
     _assert_code(result, 0)
     assert f"ports={api}:{site}" in box.tool_log()
     assert "ports=1:2" not in box.tool_log()
-    assert (box.checkout / ".env").read_text() == env_file
 
 
-def test_health_failure_checks_out_the_previous_commit(box: Box) -> None:
-    box.plant()
-    previous = box.head()
-    box.advance("VERSION", "2\n", "second")
+def test_health_failure_points_current_back(box: Box) -> None:
     api = _free_port()
     site = _free_port()
+    first = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(first, 0)
+    previous = box.current_sha()
+    target = box.advance("VERSION", "2\n", "second")
     result = box.run(
         extra={"LADDER_PORT": str(api), "PORT": str(site)},
-        listen_from=2,
+        listen_from=3,
         ready_seconds=2,
     )
     _assert_code(result, 1)
     assert "did not become ready" in result.stderr
-    assert box.head() == previous
-    assert box.head(box.seed) != previous
-    assert box._git(box.checkout, "branch", "--show-current").strip() == "main"
-    assert (box.checkout / "VERSION").read_text() == "1\n"
+    assert box.current_sha() == previous
+    assert (box.release(previous) / "VERSION").read_text() == "1\n"
+    assert not box.release(target).exists()
     log = box.tool_log()
-    assert log.count("uv sync --frozen --no-dev") == 2
-    assert log.count("npm ci") == 2
-    assert _restart_count(log) == 2
-    box.assert_planted()
-    _assert_clean(box.checkout)
+    assert _restart_count(log) == 3
+    assert (box.shared / "data" / "ladder.db").read_text() == "db-bytes\n"
 
 
-def test_build_failure_checks_out_the_previous_commit(box: Box) -> None:
-    box.plant()
-    previous = box.head()
-    box.advance("VERSION", "2\n", "second")
+def test_build_failure_leaves_the_live_release(box: Box) -> None:
     api = _free_port()
     site = _free_port()
+    first = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(first, 0)
+    previous = box.current_sha()
+    target = box.advance("VERSION", "2\n", "second")
     result = box.run(
         extra={"LADDER_PORT": str(api), "PORT": str(site)},
         uv_fails=1,
     )
     _assert_code(result, 1)
     assert "Install or build failed" in result.stderr
-    assert box.head() == previous
-    assert (box.checkout / "VERSION").read_text() == "1\n"
-    log = box.tool_log()
-    assert log.count("uv sync --frozen --no-dev") == 2
-    assert log.count("npm ci") == 1
-    assert _restart_count(log) == 1
-    assert log.index("uv sync") < log.index("npm ci")
-    box.assert_planted()
+    assert box.current_sha() == previous
+    assert not box.release(target).exists()
+    assert _restart_count(box.tool_log()) == 1
+    assert (box.shared / "data" / "ladder.db").read_text() == "db-bytes\n"
+
+
+def test_prune_keeps_the_current_release_and_the_one_before_it(box: Box) -> None:
+    api = _free_port()
+    site = _free_port()
+    first = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(first, 0)
+    oldest = box.current_sha()
+    middle = box.advance("VERSION", "2\n", "second")
+    second = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(second, 0)
+    newest = box.advance("VERSION", "3\n", "third")
+    third = box.run(extra={"LADDER_PORT": str(api), "PORT": str(site)})
+    _assert_code(third, 0)
+    assert box.current_sha() == newest
+    assert box.release(newest).is_dir()
+    assert box.release(middle).is_dir()
+    assert not box.release(oldest).exists()
 
 
 def test_default_ports_are_8000_and_3000(box: Box) -> None:
-    before = box.head()
-    box.advance("VERSION", "2\n", "second")
-    # Fail the probe without binding 8000 or 3000. A fake python3 is enough,
-    # and the restart log still records the ports the script chose.
     python = box.bin / "python3"
-    python.write_text("#!/bin/bash\nexit 1\n")
+    # The CI check also uses python3. Keep that working, and fail the health probe.
+    real = subprocess.check_output(
+        ["bash", "-lc", "command -v python3"], text=True
+    ).strip()
+    python.write_text(
+        "#!/bin/bash\n"
+        'if [[ "${1:-}" == "-" && "${2:-}" =~ ^[0-9]+$ ]]; then\n'
+        "  exit 1\n"
+        "fi\n"
+        f'exec {real} "$@"\n'
+    )
     python.chmod(0o755)
     result = box.run(listen_from=99, ready_seconds=1)
     _assert_code(result, 1)
     assert "ports=8000:3000" in box.tool_log()
-    assert box.head() == before
-    assert _restart_count(box.tool_log()) == 2
