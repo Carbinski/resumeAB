@@ -17,6 +17,8 @@ export interface PlotPoint {
   /** Major whose Elo and job prestige this point uses. Also the point color. */
   major: FieldId;
   self?: boolean;
+  /** Pre-populated example résumé. Drawn differently from a real person. */
+  example?: boolean;
 }
 
 const ELO_LO = 800;
@@ -48,12 +50,16 @@ export function FriendsPlot({
   empty,
   eloCaption,
   extraPrestige = {},
+  examplePrestige = {},
   sample = false,
 }: {
   points: readonly PlotPoint[];
   empty: string;
   eloCaption: string;
+  /** Scores fetched for real people. Example numbers are not in this map. */
   extraPrestige?: Readonly<Record<string, number>>;
+  /** Example-only prestige. Real friends do not read this map. */
+  examplePrestige?: Readonly<Record<string, number>>;
   /** Stand-in points. Real friends are not on this chart. */
   sample?: boolean;
 }) {
@@ -80,7 +86,11 @@ export function FriendsPlot({
         blank += 1;
         continue;
       }
-      const prestige = jobPrestige(point.company, point.major, extraPrestige);
+      const prestige = jobPrestige(
+        point.company,
+        point.major,
+        point.example ? { ...examplePrestige, ...extraPrestige } : extraPrestige,
+      );
       if (prestige == null) {
         waiting += 1;
         continue;
@@ -130,6 +140,7 @@ export function FriendsPlot({
   }, [
     points,
     extraPrestige,
+    examplePrestige,
     width,
     height,
     margin.left,
@@ -206,7 +217,6 @@ export function FriendsPlot({
       ? "You and friends"
       : "Friends";
   const majors = FIELD_IDS.filter((id) => placed.some((point) => point.major === id));
-  const offAxis = (geometry?.blank ?? 0) + (geometry?.waiting ?? 0);
 
   return (
     <figure className="rounded-[32px] border border-bark/10 bg-white/40 p-4 sm:p-6">
@@ -309,7 +319,7 @@ export function FriendsPlot({
               Elo
             </text>
             <text
-              x={margin.left}
+              x={4}
               y={12}
               textAnchor="start"
               className="fill-taupe font-mono text-[10px]"
@@ -332,7 +342,7 @@ export function FriendsPlot({
                 className="absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
                 style={{ left: point.x, top: point.y, zIndex: selected || point.self ? 2 : 1 }}
                 aria-pressed={pinned && selected}
-                aria-label={`${point.self ? "You, " : ""}${point.name}, ${point.scoreLabel} ${point.elo}${
+                aria-label={`${point.self ? "You, " : ""}${point.example ? "Example, " : ""}${point.name}, ${point.scoreLabel} ${point.elo}${
                   point.provisional ? ", provisional" : ""
                 }, ${company ?? "no company listed"}, prestige ${point.prestige}`}
                 onMouseEnter={() => {
@@ -346,13 +356,24 @@ export function FriendsPlot({
               >
                 <span
                   className={cn(
-                    "rounded-full border-2",
-                    point.self ? "size-3.5" : "size-2.5",
-                    point.provisional && !selected && "border-dashed",
+                    "border-2",
+                    point.example
+                      ? "size-2.5 rotate-45 rounded-[1px]"
+                      : point.self
+                        ? "size-3.5 rounded-full"
+                        : "size-2.5 rounded-full",
+                    (point.example || (point.provisional && !selected)) && "border-dashed",
                   )}
                   style={{
-                    backgroundColor: point.self && !selected ? "transparent" : color,
-                    borderColor: point.provisional && !selected ? "#2A221C" : color,
+                    backgroundColor:
+                      point.example || (point.self && !selected) ? "transparent" : color,
+                    borderColor:
+                      point.example
+                        ? color
+                        : point.provisional && !selected
+                          ? "#2A221C"
+                          : color,
+                    opacity: point.example && !selected ? 0.78 : 1,
                     boxShadow: selected ? "0 0 0 2px #F7F6F5, 0 0 0 4px #2A221C" : undefined,
                   }}
                 />
@@ -370,7 +391,7 @@ export function FriendsPlot({
         </div>
       </div>
 
-      {majors.length > 0 ? (
+      {majors.length > 0 || placed.some((point) => point.example) ? (
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-2" aria-label="Majors">
           {majors.map((id) => (
             <li key={id} className="flex items-center gap-2 text-[0.78rem] text-olive">
@@ -382,6 +403,15 @@ export function FriendsPlot({
               {FIELD_BY_ID[id].label}
             </li>
           ))}
+          {placed.some((point) => point.example) ? (
+            <li className="flex items-center gap-2 text-[0.78rem] text-olive">
+              <span
+                className="size-2.5 shrink-0 rotate-45 rounded-[1px] border-2 border-dashed border-olive bg-transparent"
+                aria-hidden="true"
+              />
+              Example resume
+            </li>
+          ) : null}
         </ul>
       ) : null}
 
@@ -399,21 +429,16 @@ export function FriendsPlot({
         )}
       </div>
 
-      {offAxis > 0 ? (
+      {geometry?.waiting ? (
         <p className="mt-2 text-[0.82rem] text-olive">
-          {geometry?.blank
-            ? "A blank company stays off the scale. "
-            : null}
-          {geometry?.waiting
-            ? "A company with no cached score stays off the axis until it is scored."
-            : null}
+          A company with no cached score stays off the axis until it is scored.
         </p>
       ) : null}
 
       <p className="mt-3 max-w-2xl text-[0.82rem] leading-relaxed text-olive">
         {sample
-          ? "Example profiles stand in until you add a friend. Elo runs left to right. The prestige numbers are examples, not scored jobs, and a real connection replaces this chart."
-          : "Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top. The axis is fitted to the scores on this chart. Color is the major. A blank company stays off the scale. A company with no cached score stays off the axis until it is scored. The card shows the company they typed and the prestige number."}
+          ? "Example profiles stand in until you add a friend. Elo runs left to right. The prestige numbers are examples, not scored jobs. Hollow diamonds are the pre-populated example resumes."
+          : "Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top. The axis is fitted to the scores on this chart. Color is the major. Hollow diamonds are pre-populated example resumes. A company with no cached score stays off the axis until it is scored. The card shows the company they typed and the prestige number."}
       </p>
     </figure>
   );
@@ -432,7 +457,14 @@ function PlotDetail({
   return (
     <div className="rounded-2xl bg-cream/70 px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-[0.98rem] text-ink">{point.self ? "You" : point.name}</p>
+        <p className="text-[0.98rem] text-ink">
+          {point.self ? "You" : point.name}
+          {point.example ? (
+            <span className="ml-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-taupe">
+              Example
+            </span>
+          ) : null}
+        </p>
         <p className="flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
           <span
             className="size-2 shrink-0 rounded-full"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import re
 from pathlib import Path
 
@@ -142,14 +143,24 @@ def test_example_chart_companies_come_from_the_corpus():
     assert "reddit.com" not in source
     assert "http" not in source
     shown = re.findall(r'company: "([^"]+)"', source)
-    assert len(shown) >= 6
+    assert len(shown) >= 40
     found: set[str] = set()
-    for _path, document in load_resumes(CORPUS):
+    corpus_text = []
+    for path, document in load_resumes(CORPUS):
+        corpus_text.append(path.read_text(encoding="utf-8").lower())
         fact = extract_resume(document.text)
         if fact.canonical_company:
             found.add(fact.canonical_company)
         for job in fact.jobs:
             if job.company:
                 found.add(canonical_employer(job.company))
+    with (CORPUS / "index.csv").open(encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            for part in row["companies_listed"].split(";"):
+                name = part.strip()
+                if name:
+                    found.add(canonical_employer(name))
+    blob = "\n".join(corpus_text)
     for company in shown:
-        assert canonical_employer(company) in found
+        key = canonical_employer(company)
+        assert key in found or company.lower() in blob

@@ -125,6 +125,14 @@ def test_judge_prompts_match_the_api():
     assert site == PROMPTS
 
 
+def test_example_elos_match_the_site():
+    from resume_ab.examples import EXAMPLE_ELOS
+
+    source = _source("sampleFriends.ts")
+    site = tuple(int(value) for value in re.findall(r"\belo: (\d+)", source))
+    assert site == EXAMPLE_ELOS
+
+
 def test_job_prestige_is_a_numeric_scale():
     source = _source("employers.ts")
     assert _export_number(source, "PRESTIGE_MIN") == 1

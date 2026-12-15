@@ -2,6 +2,7 @@ import { CATEGORIES, type CategoryId } from "./categories";
 import { winProbability } from "./elo";
 import { FIELD_IDS, type FieldId } from "./fields";
 import { categoryElo, placedRoleScore, type JudgeRole } from "./ratings";
+import { EXAMPLE_ELOS } from "./sampleFriends";
 import type {
   CategoryDuel,
   CompareResult,
@@ -14,19 +15,38 @@ import type {
 
 /** Client-only scores for Jordan Hale. Nothing here is uploaded or judged. */
 const BANDS = [
-  { id: "under-900", label: "Under 900" },
-  { id: "900–1000", label: "900–1000" },
-  { id: "1000–1100", label: "1000–1100" },
-  { id: "1100–1250", label: "1100–1250" },
-  { id: "1250+", label: "1250+" },
+  { id: "under-850", label: "Under 850", upper: 850 },
+  { id: "850–900", label: "850–900", upper: 900 },
+  { id: "900–950", label: "900–950", upper: 950 },
+  { id: "950–1000", label: "950–1000", upper: 1000 },
+  { id: "1000–1050", label: "1000–1050", upper: 1050 },
+  { id: "1050–1100", label: "1050–1100", upper: 1100 },
+  { id: "1100–1150", label: "1100–1150", upper: 1150 },
+  { id: "1150–1200", label: "1150–1200", upper: 1200 },
+  { id: "1200–1250", label: "1200–1250", upper: 1250 },
+  { id: "1250–1300", label: "1250–1300", upper: 1300 },
+  { id: "1300–1350", label: "1300–1350", upper: 1350 },
+  { id: "1350+", label: "1350+", upper: Number.POSITIVE_INFINITY },
 ] as const;
 
 type BandLabel = (typeof BANDS)[number]["label"];
 type CategoryScores = Record<CategoryId, number>;
 type NeighborSpec = readonly [company: string | null, relation: NeighborCard["relation"]];
 
-function histogram(counts: readonly [number, number, number, number, number]) {
-  return BANDS.map((band, index) => ({ ...band, count: counts[index] }));
+function bandIndex(elo: number): number {
+  const index = BANDS.findIndex((band) => elo < band.upper);
+  return index < 0 ? BANDS.length - 1 : index;
+}
+
+function bandLabel(elo: number): BandLabel {
+  return BANDS[bandIndex(elo)].label;
+}
+
+function histogram(elo: number) {
+  const counts = BANDS.map(() => 0);
+  for (const score of EXAMPLE_ELOS) counts[bandIndex(score)] += 1;
+  counts[bandIndex(elo)] += 1;
+  return BANDS.map((band, index) => ({ id: band.id, label: band.label, count: counts[index] }));
 }
 
 function card(company: string | null, relation: NeighborCard["relation"]): NeighborCard {
@@ -48,17 +68,16 @@ function fieldScores(scores: Partial<Record<FieldId, number>>): Record<FieldId, 
 }
 
 function standing(
-  band: BandLabel,
+  elo: number,
   percentile: number,
-  counts: readonly [number, number, number, number, number],
   neighbors: readonly NeighborSpec[],
 ): Standing {
   return {
     status: "rated",
     message: null,
-    band,
+    band: bandLabel(elo),
     percentile,
-    histogram: histogram(counts),
+    histogram: histogram(elo),
     neighbors: neighbors.map(([company, relation]) => card(company, relation)),
     matchesPlayed: 8,
     matchBudget: 8,
@@ -74,9 +93,7 @@ function sample(row: {
   overall: number;
   fields: Record<FieldId, number>;
   categories: CategoryScores;
-  band: BandLabel;
   percentile: number;
-  counts: readonly [number, number, number, number, number];
   neighbors: readonly NeighborSpec[];
 }): ResumeVersion {
   return {
@@ -90,8 +107,8 @@ function sample(row: {
     ratings: { overall: row.overall },
     fields: fieldScores(row.fields),
     categories: row.categories,
-    standing: standing(row.band, row.percentile, row.counts, row.neighbors),
-    overallStanding: standing(row.band, row.percentile, row.counts, row.neighbors),
+    standing: standing(row.fields.software, row.percentile, row.neighbors),
+    overallStanding: standing(row.overall, row.percentile, row.neighbors),
   };
 }
 
@@ -123,9 +140,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     overall: 978,
     fields: jordanFields(978),
     categories: { impact: 940, depth: 1012, leadership: 888, fit: 966, trajectory: 952, clarity: 1034 },
-    band: "900–1000",
     percentile: 0.35,
-    counts: [5, 12, 8, 4, 2],
     neighbors: [["Keel", "same"], ["Brightline", "above"], [null, "below"]],
   }),
   sample({
@@ -137,9 +152,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     overall: 1116,
     fields: jordanFields(1116),
     categories: { impact: 1148, depth: 1162, leadership: 1040, fit: 1124, trajectory: 1088, clarity: 1090 },
-    band: "1100–1250",
     percentile: 0.62,
-    counts: [5, 12, 10, 8, 3],
     neighbors: [["Brightline", "same"], ["Fieldnote", "above"], ["Keel", "below"]],
   }),
   sample({
@@ -151,9 +164,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     overall: 1104,
     fields: jordanFields(1104),
     categories: { impact: 1096, depth: 1188, leadership: 1074, fit: 1088, trajectory: 1120, clarity: 1062 },
-    band: "1100–1250",
     percentile: 0.58,
-    counts: [6, 13, 12, 7, 3],
     neighbors: [["Fieldnote", "same"], ["Halcyon", "above"], ["Brightline", "below"]],
   }),
   sample({
@@ -165,9 +176,7 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     overall: 1122,
     fields: jordanFields(1122),
     categories: { impact: 1110, depth: 1174, leadership: 1060, fit: 1136, trajectory: 1104, clarity: 1198 },
-    band: "1100–1250",
     percentile: 0.64,
-    counts: [6, 14, 12, 8, 4],
     neighbors: [["Fieldnote", "same"], ["Halcyon", "above"], ["Brightline", "below"]],
   }),
   sample({
@@ -179,18 +188,14 @@ export const SAMPLE_HISTORY: ResumeVersion[] = [
     overall: 1274,
     fields: jordanFields(1274),
     categories: { impact: 1288, depth: 1304, leadership: 1260, fit: 1292, trajectory: 1244, clarity: 1310 },
-    band: "1250+",
     percentile: 0.88,
-    counts: [7, 16, 14, 11, 5],
     neighbors: [["Halcyon", "same"], ["Northwind", "same"], ["Fieldnote", "below"]],
   }),
 ];
 
 /** Lab pair, separate from Jordan Hale and off the rating chart. Winners differ by discipline. */
 const LAB_STANDING = {
-  band: "1100–1250" as const,
   percentile: 0.72,
-  counts: [6, 14, 12, 8, 3] as const,
   neighbors: [
     ["Fieldnote", "same"],
     ["Halcyon", "above"],
