@@ -151,9 +151,9 @@ class Handler(BaseHTTPRequestHandler):
             content_type = "application/json"
         elif self.server.server_port == site and self.path == "/":
             status = 500 if failure == "homepage" else 200
-            body = b"<html>Ladder</html>"
+            body = b'<html><main data-ladder-offline="false">Ladder</main></html>'
             if failure == "offline":
-                body = b"<html>The rating service is not running.</html>"
+                body = b'<html><main data-ladder-offline="true">Retrying</main></html>'
             content_type = "text/html; charset=utf-8"
         else:
             self.send_error(404)

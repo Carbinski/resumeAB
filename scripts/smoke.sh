@@ -100,9 +100,8 @@ grep -qi "^content-security-policy:.*frame-ancestors 'none'" "$page_headers" \
 grep -qi "^x-frame-options: DENY" "$page_headers" || fail "X-Frame-Options is not DENY"
 grep -qi "^x-content-type-options: nosniff" "$page_headers" \
   || fail "X-Content-Type-Options is not nosniff"
-if grep -q "The rating service is not running." "$page_body"; then
-  fail "The homepage rendered the offline state, so Next.js did not reach the API."
-fi
+grep -q 'data-ladder-offline="false"' "$page_body" \
+  || fail "The homepage did not confirm a successful API read."
 
 cross_body="$(mktemp)"
 cross_code="$(

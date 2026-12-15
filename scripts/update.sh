@@ -163,9 +163,9 @@ api_port, site_port = sys.argv[1:]
 health = json.loads(get(api_port, "/health", "application/json"))
 if health.get("ok") is not True:
     raise SystemExit(1)
-# The gate can listen before Next.js can render a page, even an offline one.
+# Older releases restored by rollback signal an offline page only through copy.
 page = get(site_port, "/", "text/html")
-if not page.strip() or b"The rating service is not running." in page:
+if b"<main" not in page or b'data-ladder-offline="true"' in page or b"The rating service is not running." in page:
     raise SystemExit(1)
 PY
 }
