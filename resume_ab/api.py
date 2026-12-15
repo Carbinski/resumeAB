@@ -11,10 +11,7 @@ import os
 import re
 import secrets
 import sqlite3
-import threading
 import time
-from collections import deque
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import (
@@ -37,12 +34,13 @@ from resume_ab.analytics import (
     SECTIONS,
     RequestStats,
     analytics_token_from_env,
+    collect_refits,
     configure_process_logging,
+    duration_ms,
     track,
 )
 from resume_ab.archive import ParsedArchive, archive_budget
 from resume_ab.budget import (
-    DAY_SECONDS,
     BudgetedJudge,
     JudgeBudgetSpent,
     daily_comparisons,
@@ -76,6 +74,7 @@ from resume_ab.load import (
     load_resume,
 )
 from resume_ab.place import place_resume, rescore_categories, run_compare
+from resume_ab.placement_queue import PlacementQueue, placement_limit
 from resume_ab.prestige import (
     apply_judge_key,
     cache_key,
@@ -93,7 +92,6 @@ from resume_ab.present import (
 )
 from resume_ab.redact import redact
 from resume_ab.store import (
-    Resume,
     Store,
     User,
     clean_file_name,
@@ -125,31 +123,6 @@ _MAX_FIELD = 2_000
 _COOKIE = "ladder_session"
 # Set by the site's proxy. Trusted only on connections from this machine.
 _CLIENT_ADDRESS_HEADER = "x-ladder-client-ip"
-_DEFAULT_PLACEMENT_LIMIT = 2
-_MAX_PLACEMENT_LIMIT = 32
-
-
-def placement_limit(explicit: int | None = None) -> int:
-    """How many placement threads may call the judge at once.
-
-    ``LADDER_MAX_PLACEMENTS`` overrides the default of 2. A blank value, a
-    non-integer, or a number below 1 keeps that default. A number above 32
-    stays at 32, so a bad env file cannot stall every rating or open one
-    thread per résumé.
-    """
-    if explicit is None:
-        raw = os.environ.get("LADDER_MAX_PLACEMENTS", "").strip()
-        if not raw:
-            return _DEFAULT_PLACEMENT_LIMIT
-        try:
-            explicit = int(raw)
-        except ValueError:
-            return _DEFAULT_PLACEMENT_LIMIT
-    if explicit < 1:
-        return _DEFAULT_PLACEMENT_LIMIT
-    if explicit > _MAX_PLACEMENT_LIMIT:
-        return _MAX_PLACEMENT_LIMIT
-    return explicit
 
 
 class _BodyTooLarge(HTTPException):
@@ -298,53 +271,16 @@ def create_app(
     app.state.judge = judge
     limiter = rate_limiter or RateLimiter()
     app.state.rate_limiter = limiter
-    limit = placement_limit(max_placements)
-    inflight: set[tuple[str, str]] = set()
-    pending: deque[tuple[str, str]] = deque()
-    pending_keys: set[tuple[str, str]] = set()
-    inflight_lock = threading.Lock()
 
-    def start(resume_id: str, pool_id: str) -> None:
-        def job() -> None:
+    def job(resume_id: str, pool_id: str, queued_at: float) -> None:
+        with collect_refits() as refits:
             started = time.perf_counter()
             try:
                 place_resume(store, judge, resume_id, pool_id)
             finally:
-                _record_placement(store, resume_id, pool_id, started)
-                release(resume_id, pool_id)
+                _record_placement(store, resume_id, pool_id, queued_at, started, refits)
 
-        if sync:
-            job()
-        else:
-            threading.Thread(
-                target=job, name=f"place-{resume_id[:8]}", daemon=True
-            ).start()
-
-    def release(resume_id: str, pool_id: str) -> None:
-        nxt: tuple[str, str] | None = None
-        with inflight_lock:
-            inflight.discard((resume_id, pool_id))
-            if pending and len(inflight) < limit:
-                nxt = pending.popleft()
-                pending_keys.discard(nxt)
-                inflight.add(nxt)
-        if nxt is not None:
-            start(*nxt)
-
-    def spawn(resume_id: str, pool_id: str) -> None:
-        # A duplicate pair is skipped. Extra pairs wait, so a burst cannot
-        # open one judge thread per résumé.
-        key = (resume_id, pool_id)
-        with inflight_lock:
-            if key in inflight or key in pending_keys:
-                return
-            if len(inflight) >= limit:
-                pending.append(key)
-                pending_keys.add(key)
-                return
-            inflight.add(key)
-        start(resume_id, pool_id)
-
+    spawn = PlacementQueue(job, limit=max_placements, sync=sync).spawn
     if resume_jobs:
         for resume_id, pool_id in store.incomplete_jobs():
             spawn(resume_id, pool_id)
@@ -413,7 +349,12 @@ def create_app(
         )
 
     @app.get("/health")
-    def health() -> dict:
+    def health(response: Response) -> dict:
+        try:
+            store.check_readable()
+        except sqlite3.Error:
+            response.status_code = 503
+            return {"ok": False}
         return {"ok": True}
 
     @app.post("/auth/signup")
@@ -787,9 +728,8 @@ def create_app(
             response_role = "overall"
         else:
             raise HTTPException(status_code=400, detail="Unknown discipline.")
-        cached = _comparison_cached(store, pool_key, left, right)
         try:
-            result = run_compare(
+            result, cached = run_compare(
                 store,
                 judge,
                 left,
@@ -920,8 +860,14 @@ def _log_request(
 
 
 def _record_placement(
-    store: Store, resume_id: str, pool_id: str, started: float
+    store: Store,
+    resume_id: str,
+    pool_id: str,
+    queued_at: float,
+    started: float,
+    refits: list[float],
 ) -> None:
+    finished = time.perf_counter()
     try:
         label = _pool_label(pool_id)
         if label is None:
@@ -934,13 +880,16 @@ def _record_placement(
         matches = max(
             0, min(32, membership.match_count if membership is not None else 0)
         )
-        age_ms = min(86_400_000, max(0, int((time.perf_counter() - started) * 1000)))
         reason = _placement_reason(membership.error if membership is not None else None)
         props: dict[str, object] = {
             "pool": label,
             "status": status,
             "matches": matches,
-            "age_ms": age_ms,
+            "age_ms": duration_ms(finished - queued_at),
+            "queue_ms": duration_ms(started - queued_at),
+            "execution_ms": duration_ms(finished - started),
+            "refit_ms": duration_ms(sum(refits)),
+            "refit_count": len(refits),
         }
         if status == "error":
             props["reason"] = reason
@@ -951,11 +900,10 @@ def _record_placement(
             **props,
         )
         status_log.info(
-            "placement pool=%s status=%s matches=%s age_ms=%s",
-            label,
-            status,
-            matches,
-            age_ms,
+            "placement pool=%(pool)s status=%(status)s matches=%(matches)s "
+            "age_ms=%(age_ms)s queue_ms=%(queue_ms)s execution_ms=%(execution_ms)s "
+            "refit_ms=%(refit_ms)s refit_count=%(refit_count)s",
+            props,
         )
     except Exception:
         status_log.warning("placement analytics failed")
@@ -977,17 +925,6 @@ def _placement_reason(message: str | None) -> str:
     if message and "no longer stored" in message:
         return "missing"
     return "judge"
-
-
-def _comparison_cached(
-    store: Store, pool_key: str, left: Resume, right: Resume
-) -> bool:
-    if store.comparison_payload(pool_key, left.content_sha256, right.content_sha256):
-        return True
-    return (
-        store.comparison_payload(pool_key, right.content_sha256, left.content_sha256)
-        is not None
-    )
 
 
 def _too_many(wait: int) -> HTTPException:
@@ -1061,7 +998,7 @@ def _start_pool(store: Store, spawn, resume, pool_id: str) -> None:
     if membership.status == "error":
         store.set_status(resume.id, pool_id, "placing", None)
         spawn(resume.id, pool_id)
-    elif membership.status == "placing" and membership.match_count == 0:
+    elif membership.status in {"placing", "provisional"}:
         spawn(resume.id, pool_id)
 
 
@@ -1189,8 +1126,7 @@ def build_default_app() -> FastAPI:
     judge: Judge = JevJudge()
     per_day = daily_comparisons()
     if per_day:
-        since = datetime.now(timezone.utc) - timedelta(seconds=DAY_SECONDS)
-        judge = BudgetedJudge(judge, per_day, already=store.comparison_times(since))
+        judge = BudgetedJudge(judge, per_day, store=store)
         status_log.warning(
             "At most %s judge comparisons per 24 hours; %s used so far.",
             per_day,

@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { compareVersions } from "@/lib/api";
 import { compareSampleVersions, compareStoredScores, tiedComparison } from "@/lib/sampleHistory";
 import { cn } from "@/lib/cn";
-import { formatDate, placedRoleScore, viewTitle, type JudgeRole } from "@/lib/ratings";
+import { formatDate, placedRoleScore, roleStatus, STATUS_LABELS, viewTitle, type JudgeRole } from "@/lib/ratings";
 import type { CompareResult, ResumeVersion } from "@/lib/types";
 import { Balance } from "../Balance";
 import { useLadder } from "../LadderProvider";
@@ -97,13 +97,13 @@ function VersionList({
   selectedId,
   onSelect,
   label,
-  scoreOf,
+  role,
 }: {
   versions: ResumeVersion[];
   selectedId?: string;
   onSelect: (v: ResumeVersion) => void;
   label: string;
-  scoreOf: (version: ResumeVersion) => number | null;
+  role: JudgeRole;
 }) {
   const rows = [...versions].reverse();
   return (
@@ -114,7 +114,8 @@ function VersionList({
     >
       {rows.map((version) => {
         const selected = version.id === selectedId;
-        const score = scoreOf(version);
+        const score = placedRoleScore(version, role);
+        const status = roleStatus(version, role);
         return (
           <button
             key={version.id}
@@ -134,7 +135,8 @@ function VersionList({
               </span>
             </span>
             <span className={cn("shrink-0 font-mono text-[0.78rem]", selected ? "text-rose" : "text-olive")}>
-              {score ?? "—"}
+              {score ?? STATUS_LABELS[status]}
+              {status === "provisional" ? " · Provisional" : null}
             </span>
           </button>
         );
@@ -162,8 +164,7 @@ function Slot({ active, children }: { active: boolean; children: React.ReactNode
 
 export function Lab() {
   const { history, current, scoreView, setScoreView, major, demo } = useLadder();
-  const role: JudgeRole = scoreView === "overall" ? "overall" : major;
-  const scoreOf = (version: ResumeVersion) => placedRoleScore(version, role);
+  const role: JudgeRole = scoreView === "major" && major ? major : "overall";
   const lenis = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -259,7 +260,7 @@ export function Lab() {
             <VersionList
               label="Baseline version"
               versions={labVersions}
-              scoreOf={scoreOf}
+              role={role}
               selectedId={a.id}
               onSelect={(v) => {
                 setAId(v.id);
@@ -274,7 +275,7 @@ export function Lab() {
             <VersionList
               label="Challenger version"
               versions={labVersions}
-              scoreOf={scoreOf}
+              role={role}
               selectedId={challenger?.id}
               onSelect={(v) => {
                 setBId(v.id);
@@ -338,22 +339,24 @@ export function Lab() {
                 Sample history. Scored from the Elo gap on this page, not a live rating.
               </p>
             ) : null}
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <span className="text-[0.85rem] text-olive">Judge for</span>
-              <Segmented
-                label="Score to judge"
-                size="sm"
-                options={[
-                  { id: "overall" as const, label: "Overall" },
-                  { id: "major" as const, label: viewTitle("major", major) },
-                ]}
-                value={scoreView}
-                onChange={(next) => {
-                  setScoreView(next);
-                  reset();
-                }}
-              />
-            </div>
+            {major ? (
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <span className="text-[0.85rem] text-olive">Judge for</span>
+                <Segmented
+                  label="Score to judge"
+                  size="sm"
+                  options={[
+                    { id: "overall" as const, label: "Overall" },
+                    { id: "major" as const, label: viewTitle("major", major) },
+                  ]}
+                  value={scoreView}
+                  onChange={(next) => {
+                    setScoreView(next);
+                    reset();
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
         </div>
       </Reveal>

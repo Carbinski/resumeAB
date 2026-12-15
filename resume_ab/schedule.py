@@ -29,8 +29,8 @@ def select_opponents(
 ) -> list[str]:
     """Up to ``limit`` opponent ids.
 
-    Two anchors (the weakest slot and the strongest), one clearly weaker
-    résumé, one clearly stronger, then the closest remaining ratings.
+    Put both ends of the calibration range and a peer before early stop.
+    Fill remaining seats with spread-out anchors or cross-gap and nearby ratings.
     """
     pool = [
         candidate
@@ -57,18 +57,20 @@ def select_opponents(
     spread = max(candidate.elo for candidate in pool) - min(
         candidate.elo for candidate in pool
     )
-    if spread < FLAT_RANGE and len(anchors) >= 2:
-        # Hold two seats for other people so a flat ladder still connects them.
-        real_slots = min(2, len(reals), max(0, limit - 2))
-        for index in _spread_indexes(len(anchors), limit - real_slots):
-            add(anchors[index])
-        for candidate in reals[:real_slots]:
-            add(candidate)
-        return [candidate.id for candidate in picked]
-
     if anchors:
         add(anchors[0])
         add(anchors[-1])
+    if spread < FLAT_RANGE and len(anchors) >= 2:
+        # Hold two seats for other people so a flat ladder still connects them.
+        real_slots = min(2, len(reals), max(0, limit - 2))
+        for candidate in reals[:real_slots]:
+            add(candidate)
+        for index in _spread_indexes(len(anchors), limit - real_slots):
+            add(anchors[index])
+        return [candidate.id for candidate in picked]
+
+    if reals:
+        add(min(reals, key=lambda candidate: abs(candidate.elo - self_elo)))
 
     weaker = [
         candidate

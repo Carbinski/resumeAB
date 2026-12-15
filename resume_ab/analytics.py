@@ -15,13 +15,19 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import os
 import sqlite3
 import sys
 import threading
 import time
+from collections import deque
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 
 from resume_ab.cohort import FIELD_IDS
 
@@ -40,6 +46,13 @@ CONNECT_ACTIONS = frozenset({"request", "accept", "decline", "remove"})
 # The browser may report only these. Product actions are recorded by the API.
 CLIENT_EVENTS = frozenset({"page.view", "section.view"})
 _AGE_CAP = 86_400_000
+_REFITS: ContextVar[list[float] | None] = ContextVar("refits", default=None)
+_PLACEMENT_TIMINGS = {
+    "age_ms": "medianAgeMs",
+    "queue_ms": "medianQueueMs",
+    "execution_ms": "medianExecutionMs",
+    "refit_ms": "medianRefitMs",
+}
 _GROUP_KEYS = frozenset(
     {
         "section",
@@ -50,7 +63,6 @@ _GROUP_KEYS = frozenset(
         "kind",
         "action",
         "cached",
-        "age_ms",
     }
 )
 
@@ -74,7 +86,8 @@ EVENT_PROPS: dict[str, dict[str, object]] = {
         "pool": POOLS,
         "status": STATUSES,
         "matches": INT,
-        "age_ms": INT,
+        **dict.fromkeys(_PLACEMENT_TIMINGS, INT),
+        "refit_count": INT,
         "reason": REASONS,
     },
     "judge.error": {"kind": JUDGE_KINDS},
@@ -115,6 +128,32 @@ def analytics_token_from_env() -> str | None:
         )
         return None
     return raw
+
+
+def duration_ms(seconds: float) -> int:
+    return min(_AGE_CAP, max(0, round(seconds * 1000)))
+
+
+@contextmanager
+def collect_refits() -> Iterator[list[float]]:
+    """Keep timings local to one placement, without an event write per match."""
+    durations: list[float] = []
+    token = _REFITS.set(durations)
+    try:
+        yield durations
+    finally:
+        _REFITS.reset(token)
+
+
+@contextmanager
+def measure_refit() -> Iterator[None]:
+    durations = _REFITS.get()
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        if durations is not None:
+            durations.append(time.perf_counter() - started)
 
 
 def track(
@@ -179,9 +218,11 @@ def summarize(conn: sqlite3.Connection, *, days: int) -> dict:
         if empty
         else _grouped(conn, since, "placement.finished", "status"),
         "byPool": {} if empty else _grouped(conn, since, "placement.finished", "pool"),
-        "medianAgeMs": None
-        if empty
-        else _median(conn, since, "placement.finished", "age_ms"),
+        **(
+            dict.fromkeys(_PLACEMENT_TIMINGS.values())
+            if empty
+            else _timings(conn, since, "placement.finished", _PLACEMENT_TIMINGS)
+        ),
     }
     slow_count = 0 if empty else totals.get("request.slow", 0)
     return {
@@ -207,9 +248,11 @@ def summarize(conn: sqlite3.Connection, *, days: int) -> dict:
         "judgeErrors": {} if empty else _grouped(conn, since, "judge.error", "kind"),
         "slowVersionReads": {
             "count": slow_count,
-            "medianAgeMs": None
-            if empty
-            else _median(conn, since, "request.slow", "age_ms"),
+            **(
+                {"medianAgeMs": None}
+                if empty
+                else _timings(conn, since, "request.slow", {"age_ms": "medianAgeMs"})
+            ),
         },
     }
 
@@ -258,25 +301,24 @@ def _compare_counts(conn: sqlite3.Connection, since: str) -> dict[str, int]:
     return {"cached": cached, "judged": judged}
 
 
-def _median(conn: sqlite3.Connection, since: str, name: str, key: str) -> int | None:
-    if key not in _GROUP_KEYS:
-        raise ValueError(key)
+def _timings(
+    conn: sqlite3.Connection, since: str, name: str, keys: dict[str, str]
+) -> dict[str, int | None]:
+    """Read all durations in one scan. Older events lack the new timings."""
+    columns = ", ".join("CAST(json_extract(props, ?) AS INTEGER)" for _ in keys)
     rows = conn.execute(
-        f"""
-        SELECT CAST(json_extract(props, '$.{key}') AS INTEGER) AS value
-        FROM events
-        WHERE name = ? AND at >= ? AND json_extract(props, '$.{key}') IS NOT NULL
-        ORDER BY value
-        """,
-        (name, since),
-    ).fetchall()
-    values = [int(row["value"]) for row in rows if row["value"] is not None]
-    if not values:
-        return None
-    mid = len(values) // 2
-    if len(values) % 2 == 1:
-        return values[mid]
-    return int(round((values[mid - 1] + values[mid]) / 2))
+        f"SELECT {columns} FROM events WHERE name = ? AND at >= ?",
+        (*(f"$.{key}" for key in keys), name, since),
+    )
+    samples: dict[str, list[int]] = {label: [] for label in keys.values()}
+    for row in rows:
+        for label, value in zip(keys.values(), row):
+            if value is not None:
+                samples[label].append(value)
+    return {
+        label: round(median(values)) if values else None
+        for label, values in samples.items()
+    }
 
 
 class _Route:
@@ -295,6 +337,7 @@ class RequestStats:
     def __init__(self, *, max_routes: int = 64, slow_gap_seconds: float = 60) -> None:
         self._lock = threading.Lock()
         self._routes: dict[tuple[str, str], _Route] = {}
+        self._version_reads: deque[float] = deque(maxlen=1024)
         self._max_routes = max_routes
         self._slow_gap = slow_gap_seconds
         # None means no sample yet. Zero would look like a sample at boot, and
@@ -317,6 +360,8 @@ class RequestStats:
             row.total_ms += elapsed_ms
             if elapsed_ms > row.max_ms:
                 row.max_ms = elapsed_ms
+            if key == ("GET", "/versions"):
+                self._version_reads.append(elapsed_ms)
 
     def take_slow_sample(self, now: float | None = None) -> bool:
         """True at most once per gap, so a slow poll loop cannot fill the event table."""
@@ -329,6 +374,7 @@ class RequestStats:
 
     def snapshot(self) -> list[dict]:
         with self._lock:
+            version_reads = sorted(self._version_reads)
             items = [
                 {
                     "method": method,
@@ -340,6 +386,12 @@ class RequestStats:
                 }
                 for (method, path), row in self._routes.items()
             ]
+        for item in items:
+            if item["method"] == "GET" and item["path"] == "/versions":
+                # Nearest rank over recent reads, not just sampled slow requests.
+                item["p95Samples"] = len(version_reads)
+                rank = math.ceil(0.95 * len(version_reads))
+                item["p95Ms"] = round(version_reads[rank - 1], 2)
         items.sort(
             key=lambda item: (
                 -int(item["count"]),

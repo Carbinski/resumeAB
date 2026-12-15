@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { fieldLabel } from "@/lib/fields";
-import { viewStanding } from "@/lib/ratings";
-import type { ResumeVersion } from "@/lib/types";
+import { STATUS_LABELS, viewStanding } from "@/lib/ratings";
+import type { NeighborCard, ResumeVersion } from "@/lib/types";
 import { useLadder } from "../LadderProvider";
 
 const RELATION = {
@@ -26,9 +27,35 @@ function ordinal(n: number): string {
   }
 }
 
+function companyKey(company: string | null): string {
+  if (!company || !company.trim()) return "";
+  const words = company
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const suffixes = new Set(["inc", "llc", "ltd", "corp", "corporation", "co", "company", "pvt", "limited", "plc"]);
+  while (words.length > 1 && suffixes.has(words[words.length - 1] ?? "")) words.pop();
+  return words.join(" ");
+}
+
+function uniqueNeighbors(cards: readonly NeighborCard[]): NeighborCard[] {
+  const seen = new Set<string>();
+  const unique: NeighborCard[] = [];
+  for (const card of cards) {
+    const key = companyKey(card.company) || "__blank__";
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(card);
+  }
+  return unique;
+}
+
 export function Standing({ version }: { version: ResumeVersion }) {
   const { scoreView, major } = useLadder();
   const standing = viewStanding(version, scoreView, major);
+  const placed = standing.status === "rated" || standing.status === "provisional";
   const peak = Math.max(1, ...standing.histogram.map((band) => band.count));
   const percentile =
     standing.percentile == null ? null : Math.round(standing.percentile * 100);
@@ -39,11 +66,22 @@ export function Standing({ version }: { version: ResumeVersion }) {
   const lead =
     standing.status === "placing"
       ? `Placing this resume · ${standing.matchesPlayed} of ${standing.matchBudget} matchups.`
-      : standing.status === "unrated"
-        ? "Not rated on this ladder yet."
+      : !placed
+        ? "No standing on this ladder yet."
         : percentile == null
           ? "You're the first placed resume on this ladder."
           : `About the ${ordinal(percentile)} percentile of ${place}.`;
+  const neighbors = uniqueNeighbors(standing.neighbors);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const activeBandRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const band = activeBandRef.current;
+    const scroller = scrollerRef.current;
+    if (!band || !scroller) return;
+    const left = band.offsetLeft - (scroller.clientWidth - band.offsetWidth) / 2;
+    scroller.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [standing.band, placed]);
 
   return (
     <div className="mt-5 rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-8">
@@ -52,7 +90,9 @@ export function Standing({ version }: { version: ResumeVersion }) {
           <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
             Around you
           </p>
-          <h3 className="font-display mt-2 text-[1.8rem] leading-none text-ink">{standing.band}</h3>
+          <h3 className="font-display mt-2 text-[1.8rem] leading-none text-ink">
+            {placed ? standing.band : STATUS_LABELS[standing.status]}
+          </h3>
         </div>
         <p className="max-w-sm text-[0.88rem] leading-snug text-olive">
           {lead}
@@ -62,23 +102,27 @@ export function Standing({ version }: { version: ResumeVersion }) {
         </p>
       </div>
 
-      {standing.status === "unrated" ? null : (
+      {placed ? (
         <>
-          <div className="mt-6 grid grid-cols-5 gap-2">
+          <div ref={scrollerRef} className="mt-6 flex gap-1.5 overflow-x-auto pb-1">
             {standing.histogram.map((band) => {
               const active = band.label === standing.band;
               return (
-                <div key={band.label} className="text-center">
-                  <div className="flex h-16 items-end">
+                <div
+                  key={band.id || band.label}
+                  ref={active ? activeBandRef : undefined}
+                  className="min-w-[4.4rem] flex-1 text-center"
+                >
+                  <div className="flex h-20 items-end">
                     <div
-                      className={`w-full rounded-t-xl ${active ? "bg-clay" : "bg-bark/15"}`}
+                      className={`w-full rounded-t-lg ${active ? "bg-clay" : "bg-bark/15"}`}
                       style={{ height: `${Math.max(8, (band.count / peak) * 100)}%` }}
                     />
                   </div>
-                  <p className={`mt-2 font-mono text-[0.66rem] ${active ? "text-ink" : "text-taupe"}`}>
+                  <p className={`mt-2 font-mono text-[0.62rem] ${active ? "text-ink" : "text-taupe"}`}>
                     {band.count}
                   </p>
-                  <p className="mt-1 text-[0.68rem] leading-tight text-olive">{band.label}</p>
+                  <p className="mt-1 text-[0.58rem] leading-tight text-olive">{band.label}</p>
                 </div>
               );
             })}
@@ -88,20 +132,20 @@ export function Standing({ version }: { version: ResumeVersion }) {
             {version.company ? `Your card shows ${version.company}` : "Your card has no company."}
           </p>
 
-          {standing.neighbors.length > 0 ? (
+          {neighbors.length > 0 ? (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-              {standing.neighbors.map((card, index) => (
+              {neighbors.map((card, index) => (
                 <li key={`${card.company ?? "anon"}-${card.relation}-${index}`} className="rounded-2xl bg-cream/70 px-4 py-3">
                   <p className="text-[0.95rem] text-ink">{card.company ?? "Company not listed"}</p>
                   <p className="mt-1 font-mono text-[0.72rem] text-taupe">{RELATION[card.relation]}</p>
                 </li>
               ))}
             </ul>
-          ) : standing.status !== "placing" ? (
+          ) : (
             <p className="mt-5 text-[0.86rem] text-olive">No other resumes in the neighboring bands yet.</p>
-          ) : null}
+          )}
         </>
-      )}
+      ) : null}
 
       {standing.status === "error" && standing.message ? (
         <p role="alert" className="mt-4 text-[0.86rem] text-clay">

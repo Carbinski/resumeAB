@@ -18,6 +18,7 @@ from collections.abc import Callable, Iterable
 from resume_ab.compare import CompareResult
 from resume_ab.judge import Judge
 from resume_ab.load import Document
+from resume_ab.store import Store
 
 log = logging.getLogger(__name__)
 
@@ -50,8 +51,9 @@ def daily_comparisons(explicit: int | None = None) -> int:
 class BudgetedJudge:
     """Counts each comparison (two Jev requests) and refuses once ``per_day`` ran in the last 24 hours.
 
-    ``already`` seeds the window with earlier comparison times, so a restart
-    does not hand out a fresh day. Cached pairs never reach the judge and cost nothing.
+    The single API process owns one window. When a store is provided, every
+    attempt survives restart, even if the second request or cache write fails.
+    Cached pairs never reach the judge and cost nothing.
     """
 
     def __init__(
@@ -59,12 +61,16 @@ class BudgetedJudge:
         judge: Judge,
         per_day: int,
         *,
+        store: Store | None = None,
         already: Iterable[float] = (),
         clock: Callable[[], float] = time.time,
     ):
         self._judge = judge
         self.per_day = per_day
         self._clock = clock
+        self._store = store
+        if store is not None:
+            already = store.judge_attempts(clock() - DAY_SECONDS)
         self._calls: deque[float] = deque(sorted(already))
         self._lock = threading.Lock()
         self._warn_at = max(1, math.ceil(per_day * 0.8))
@@ -98,6 +104,8 @@ class BudgetedJudge:
                 oldest = self._calls[0] if self._calls else now
                 raise JudgeBudgetSpent(max(1, math.ceil(oldest + DAY_SECONDS - now)))
             self._spent_logged = False
+            if self._store is not None:
+                self._store.reserve_judgment(now, now - DAY_SECONDS)
             self._calls.append(now)
             if used + 1 == self._warn_at:
                 log.warning(

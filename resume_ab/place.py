@@ -7,7 +7,7 @@ import logging
 
 from resume_ab.analytics import track
 from resume_ab.budget import JudgeBudgetSpent
-from resume_ab.categories import FIELD_DESCRIPTIONS
+from resume_ab.categories import FIELD_DESCRIPTIONS, PROMPTS
 from resume_ab.cohort import FIELD_IDS, MATCH_BUDGET, OVERALL_POOL, field_pool
 from resume_ab.compare import (
     CompareResult,
@@ -53,7 +53,8 @@ def place_resume(store: Store, judge: Judge, resume_id: str, pool_id: str) -> No
 
     role_description = description_for_pool(pool_id)
     store.ensure_pool_anchors(pool_id)
-    store.ensure_membership(resume_id, pool_id)
+    if store.ensure_membership(resume_id, pool_id).status == "rated":
+        return
 
     try:
         finished = _play(store, judge, resume_id, pool_id, role_description)
@@ -107,10 +108,8 @@ def score_categories(
         return
 
     previous = store.previous_published(resume.user_id, resume.created_at)
-    if previous is not None:
-        if previous.redacted_text is None:
-            return
-        result = run_compare(
+    if previous is not None and previous.redacted_text is not None:
+        result, _ = run_compare(
             store,
             judge,
             resume,
@@ -212,7 +211,7 @@ def _score_against_anchor(
     elo = membership.elo if membership is not None else 1000.0
     anchors = [
         candidate
-        for candidate in store.candidates(pool_id)
+        for candidate in store.candidates(pool_id, exclude_sha=resume.content_sha256)
         if candidate.anchor_slot is not None
     ]
     ordered = ordered_category_anchors(
@@ -221,7 +220,7 @@ def _score_against_anchor(
     anchor = _first_with_text(store, ordered)
     if anchor is None:
         raise ValueError("No calibration résumé is available for category scores.")
-    result = run_compare(
+    result, _ = run_compare(
         store,
         judge,
         resume,
@@ -298,31 +297,47 @@ def run_compare(
     role_description: str | None,
     pool_key: str,
     categories: bool,
-) -> CompareResult:
+) -> tuple[CompareResult, bool]:
+    """Return the result in caller order and whether this call reused a result."""
     if left.redacted_text is None or right.redacted_text is None:
         raise ValueError("That version's text has been removed.")
-    cached = store.comparison_payload(
-        pool_key, left.content_sha256, right.content_sha256
-    )
-    if cached is not None:
-        return _load_result(cached)
-    flipped = store.comparison_payload(
-        pool_key, right.content_sha256, left.content_sha256
-    )
-    if flipped is not None:
-        loaded = _load_result(flipped)
-        return CompareResult(first=loaded.second, second=loaded.first)
+    # Only overall was shared by Lab and placement. Old entries can be
+    # reused if the questions actually answered match the request.
+    scope = pool_key
+    if pool_key == OVERALL_POOL:
+        scope = "lab:overall" if categories else "placement:overall"
+    a, b = left.content_sha256, right.content_sha256
+    keys = (scope, pool_key) if scope != pool_key else (scope,)
+    with store.comparison_flight(scope, a, b):
+        for key in keys:
+            for x, y in ((a, b), (b, a)):
+                cached = store.comparison_payload(key, x, y)
+                if cached is None:
+                    continue
+                result = _load_result(cached)
+                if key == OVERALL_POOL:
+                    if categories and any(
+                        name not in result.first.categories
+                        or name not in result.second.categories
+                        for name, _ in PROMPTS
+                    ):
+                        continue
+                    if not categories and (
+                        result.first.categories or result.second.categories
+                    ):
+                        continue
+                if x != a:
+                    result = CompareResult(first=result.second, second=result.first)
+                return result, True
 
-    result = judge.compare(
-        Document(left.redacted_text, left.source_type or "plain"),
-        Document(right.redacted_text, right.source_type or "plain"),
-        role_description,
-        categories=categories,
-    )
-    store.save_comparison(
-        pool_key, left.content_sha256, right.content_sha256, _dump_result(result)
-    )
-    return result
+        result = judge.compare(
+            Document(left.redacted_text, left.source_type or "plain"),
+            Document(right.redacted_text, right.source_type or "plain"),
+            role_description,
+            categories=categories,
+        )
+        store.save_comparison(scope, a, b, _dump_result(result))
+        return result, False
 
 
 def _play(
@@ -337,8 +352,11 @@ def _play(
     Leaves the ladder at ``placing`` or ``provisional``. ``place_resume`` marks it
     rated after category scores are stored.
     """
-    outcomes: list[float] = []
     attempted: set[str] = set()
+    scheduled = store.placement_plan(resume_id, pool_id)
+    if scheduled == []:
+        # The fit was committed, but category scoring or finalization was interrupted.
+        return True
 
     while True:
         # Deleting a version mid-placement must stop its text reaching the judge.
@@ -346,24 +364,35 @@ def _play(
         if resume is None or resume.tombstoned or resume.redacted_text is None:
             return False
         membership = store.memberships_for(resume_id)[pool_id]
-        already = store.played_with(pool_id, resume_id)
-        if len(already) >= MATCH_BUDGET:
+        outcomes = store.match_outcomes(pool_id, resume_id)
+        already = {opponent for opponent, _ in outcomes}
+        if len(already) >= PROVISIONAL_AFTER and membership.status == "placing":
+            store.set_status(resume_id, pool_id, "provisional")
+        recent = [p for _, p in outcomes[-3:]]
+        if len(already) >= MATCH_BUDGET or (
+            len(already) >= EARLY_STOP_AFTER
+            and max(recent) - min(recent) <= EARLY_STOP_GAP
+        ):
             break
-        chosen = select_opponents(
-            self_id=resume_id,
-            self_elo=membership.elo,
-            candidates=store.candidates(pool_id),
-            already=already | attempted,
-            limit=MATCH_BUDGET - len(already),
-        )
-        if not chosen:
-            break
-        opponent_id = chosen[0]
+        if not scheduled:
+            scheduled = select_opponents(
+                self_id=resume_id,
+                self_elo=membership.elo,
+                candidates=store.candidates(pool_id, exclude_sha=resume.content_sha256),
+                already=already | attempted,
+                limit=MATCH_BUDGET - len(already),
+            )
+            if not scheduled:
+                break
+            store.save_plan(resume_id, pool_id, scheduled)
+        opponent_id = scheduled.pop(0)
+        if opponent_id in already:
+            continue
         attempted.add(opponent_id)
         opponent = store.get_resume(opponent_id)
         if opponent is None or opponent.redacted_text is None:
             continue
-        result = run_compare(
+        result, _ = run_compare(
             store,
             judge,
             resume,
@@ -383,18 +412,9 @@ def _play(
             model=result.first.model,
         )
         store.refit(pool_id)
-        outcomes.append(probability)
-        played = len(store.played_with(pool_id, resume_id))
-        if played >= PROVISIONAL_AFTER and membership.status == "placing":
-            store.set_status(resume_id, pool_id, "provisional")
-        if (
-            played >= EARLY_STOP_AFTER
-            and len(outcomes) >= 3
-            and max(outcomes[-3:]) - min(outcomes[-3:]) <= EARLY_STOP_GAP
-        ):
-            break
 
     store.refit(pool_id)
+    store.save_plan(resume_id, pool_id, [])
     return True
 
 

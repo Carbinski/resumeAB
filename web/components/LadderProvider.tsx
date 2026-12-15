@@ -14,7 +14,6 @@ import { useLenis } from "lenis/react";
 import { useReducedMotion } from "motion/react";
 import {
   deleteVersion,
-  getHistory,
   isSupportedResume,
   publishVersion,
   rateField,
@@ -23,8 +22,9 @@ import {
 } from "@/lib/api";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { isFieldId, type FieldId } from "@/lib/fields";
+import { createHistoryReader } from "@/lib/history";
 import { labelFromFileName } from "@/lib/labels";
-import { type ScoreView } from "@/lib/ratings";
+import { applyRetry, needsPoll, type JudgeRole, type ScoreView } from "@/lib/ratings";
 import { SAMPLE_HISTORY } from "@/lib/sampleHistory";
 import type { Account, ResumeVersion } from "@/lib/types";
 
@@ -32,7 +32,7 @@ export type UploadStatus =
   | { phase: "idle" }
   | { phase: "naming"; fileName: string; suggested: string }
   | { phase: "processing"; fileName: string; label: string }
-  | { phase: "done"; version: ResumeVersion; delta: number }
+  | { phase: "saved"; id: string }
   | { phase: "error"; message: string };
 
 interface LadderState {
@@ -44,7 +44,7 @@ interface LadderState {
   scoreView: ScoreView;
   setScoreView: (view: ScoreView) => void;
   /** The account major, or the sample résumé's major when nobody is signed in. */
-  major: FieldId;
+  major: FieldId | "";
   setUser: (user: Account | null) => void;
   upload: UploadStatus;
   proposeFile: (file: File) => void;
@@ -57,10 +57,9 @@ interface LadderState {
   addVersion: (version: ResumeVersion) => Promise<ResumeVersion | null>;
   resetUpload: () => void;
   pickFile: () => void;
-  refresh: () => Promise<void>;
-  /** Restarts overall, or the account major, on the latest résumé. */
-  retryScore: () => Promise<void>;
-  scoreRun: boolean;
+  refresh: (account?: Account) => Promise<void>;
+  retryScore: (id: string, role: JudgeRole) => Promise<void>;
+  retries: Record<string, { busy: boolean; error?: string }>;
   signOut: () => void;
   hasLiveVersion: boolean;
   /** Sample history is the page while nobody is signed in. */
@@ -76,14 +75,6 @@ export function useLadder(): LadderState {
 }
 
 const KEEP_HASH = new Set(["#people", "#lab", "#rating"]);
-
-function needsPoll(version: ResumeVersion): boolean {
-  const runs = [version.standing, version.overallStanding];
-  if (runs.some((run) => run?.status === "placing" || run?.status === "provisional")) return true;
-  return Object.values(version.fields).some(
-    (run) => run?.status === "placing" || run?.status === "provisional",
-  );
-}
 
 function useOpenOnTimeline(email: string | undefined) {
   const lenis = useLenis();
@@ -118,53 +109,15 @@ function messageFrom(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-function appendIfNew(items: ResumeVersion[], version: ResumeVersion): ResumeVersion[] {
-  return items.some((item) => item.id === version.id) ? items : [...items, version];
-}
-
-function replaceVersion(items: ResumeVersion[], version: ResumeVersion): ResumeVersion[] {
-  return items.map((item) => (item.id === version.id ? version : item));
-}
-
-/** Keep a name that was just saved when an older history response arrives. */
-function withPendingNames(next: ResumeVersion[], pending: Map<string, string>): ResumeVersion[] {
-  if (pending.size === 0) return next;
-  const ids = new Set(next.map((version) => version.id));
-  for (const id of pending.keys()) {
-    if (!ids.has(id)) pending.delete(id);
-  }
-  return next.map((version) => {
-    const label = pending.get(version.id);
-    if (label == null) return version;
-    if (version.label === label) {
-      pending.delete(version.id);
-      return version;
-    }
-    return { ...version, label };
-  });
-}
-
 function upsertVersion(items: ResumeVersion[], version: ResumeVersion): ResumeVersion[] {
-  return items.some((item) => item.id === version.id) ? replaceVersion(items, version) : [...items, version];
-}
-
-function refreshedUpload(state: UploadStatus, next: ResumeVersion[]): UploadStatus {
-  if (state.phase !== "done") return state;
-  const updated = next.find((version) => version.id === state.version.id);
-  if (!updated) return state;
-  const index = next.findIndex((version) => version.id === updated.id);
-  const previous = index > 0 ? next[index - 1] : undefined;
-  return {
-    phase: "done",
-    version: updated,
-    delta: previous ? updated.ratings.overall - previous.ratings.overall : state.delta,
-  };
+  if (!items.some((item) => item.id === version.id)) return [...items, version];
+  return items.map((item) => (item.id === version.id ? version : item));
 }
 
 export function LadderProvider({
   initialHistory,
   initialUser,
-  offline,
+  offline: initialOffline,
   children,
 }: {
   initialHistory: ResumeVersion[];
@@ -174,60 +127,81 @@ export function LadderProvider({
 }) {
   const [liveHistory, setLiveHistory] = useState(initialHistory);
   const [user, setUser] = useState(initialUser);
-  const [scoreView, setScoreView] = useState<ScoreView>("overall");
+  const [offline, setOffline] = useState(initialOffline);
+  const [selectedView, setScoreView] = useState<ScoreView>("overall");
   const [upload, setUpload] = useState<UploadStatus>({ phase: "idle" });
-  const [scoreRun, setScoreRun] = useState(false);
-  useOpenOnTimeline(user?.email);
+  const [retries, setRetries] = useState<LadderState["retries"]>({});
+  useOpenOnTimeline(offline && !liveHistory.length ? undefined : user?.email);
   const pendingFile = useRef<File | null>(null);
   const confirming = useRef(false);
-  const removedIds = useRef(new Set<string>());
-  const pendingNames = useRef(new Map<string, string>());
-
-  const withoutRemoved = useCallback((next: ResumeVersion[]) => {
-    const hidden = removedIds.current;
-    if (hidden.size === 0) return next;
-    return next.filter((version) => !hidden.has(version.id));
+  const session = useRef(0);
+  const clearSession = useCallback(() => {
+    session.current++;
+    pendingFile.current = null;
+    setUser(null);
+    setLiveHistory([]);
+    setUpload({ phase: "idle" });
+    setScoreView("overall");
+    setRetries({});
+    setOffline(false);
   }, []);
 
-  const applyServerHistory = useCallback(
-    (next: ResumeVersion[]) => withPendingNames(withoutRemoved(next), pendingNames.current),
-    [withoutRemoved],
-  );
+  const [reader] = useState(createHistoryReader);
+  useEffect(() => reader.invalidate, [reader]);
+  const refresh = useCallback((account?: Account) => {
+    return reader.refresh(account ?? user, (next) => {
+      setOffline(next.offline);
+      if (!next.offline && !next.user) {
+        clearSession();
+        return;
+      }
+      setUser((known) => known ?? next.user);
+      // Keep the last good history through transient failures.
+      if (next.offline) return;
+      setLiveHistory(next.history);
+      setUpload((state) =>
+        state.phase === "saved" && !next.history.some((v) => v.id === state.id)
+          ? { phase: "idle" }
+          : state,
+      );
+    });
+  }, [reader, user, clearSession]);
 
   const hasLiveVersion = liveHistory.length > 0;
-  const demo = user == null;
+  const demo = user == null && !offline;
   const history = demo ? SAMPLE_HISTORY : liveHistory;
   const current = history.length > 0 ? history[history.length - 1] : null;
-  const major: FieldId = isFieldId(user?.discipline)
+  const major = isFieldId(user?.discipline)
     ? user.discipline
     : isFieldId(current?.discipline)
       ? current.discipline
-      : "software";
-
-  const refresh = useCallback(async () => {
-    setLiveHistory(applyServerHistory(await getHistory()));
-  }, [applyServerHistory]);
-
+      : "";
+  const scoreView = major ? selectedView : "overall";
+  const polling = offline || (!demo && liveHistory.some(needsPoll));
   useEffect(() => {
-    if (demo || !liveHistory.some(needsPoll)) return;
-    const timer = setInterval(() => {
-      void getHistory()
-        .then((next) => {
-          const visible = applyServerHistory(next);
-          setLiveHistory(visible);
-          setUpload((state) => refreshedUpload(state, visible));
-        })
-        .catch(() => undefined);
-    }, 2000);
-    return () => clearInterval(timer);
-  }, [demo, liveHistory, applyServerHistory]);
+    if (!polling) return;
+    let stopped = false;
+    const delay = offline ? 5000 : 2000;
+    async function poll() {
+      await refresh();
+      if (!stopped) timer = window.setTimeout(poll, delay);
+    }
+    let timer = window.setTimeout(poll, delay);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [polling, offline, refresh]);
 
   const requireAccount = useCallback(() => {
     if (user) return true;
-    setUpload({ phase: "error", message: "Create an account before uploading." });
+    setUpload({
+      phase: "error",
+      message: offline ? "Could not load your account." : "Create an account before uploading.",
+    });
     document.getElementById("account")?.scrollIntoView({ behavior: "smooth" });
     return false;
-  }, [user]);
+  }, [user, offline]);
 
   const proposeFile = useCallback(
     (file: File) => {
@@ -259,31 +233,26 @@ export function LadderProvider({
       if (!requireAccount()) return null;
       confirming.current = true;
       setUpload({ phase: "processing", fileName: file.name, label: name });
-      const baseline = current;
+      const started = session.current;
       try {
         const version = await uploadResume(file, { label: name });
+        if (started !== session.current) return null;
+        reader.invalidate();
         pendingFile.current = null;
-        setLiveHistory((items) => appendIfNew(items, version));
-        setUpload({
-          phase: "done",
-          version,
-          delta: baseline ? version.ratings.overall - baseline.ratings.overall : 0,
-        });
+        setLiveHistory((items) => upsertVersion(items, version));
+        setUpload({ phase: "saved", id: version.id });
         return version;
       } catch (error) {
+        if (started !== session.current) return null;
         pendingFile.current = null;
         setUpload({ phase: "error", message: messageFrom(error, "Something went wrong.") });
-        try {
-          setLiveHistory(applyServerHistory(await getHistory()));
-        } catch {
-          // The dropzone already shows the upload error.
-        }
+        await refresh();
         return null;
       } finally {
         confirming.current = false;
       }
     },
-    [applyServerHistory, current, requireAccount],
+    [reader, refresh, requireAccount],
   );
 
   const cancelNaming = useCallback(() => {
@@ -292,57 +261,62 @@ export function LadderProvider({
   }, []);
 
   const removeVersion = useCallback(async (id: string) => {
+    const started = session.current;
     await deleteVersion(id);
-    removedIds.current.add(id);
-    pendingNames.current.delete(id);
+    if (started !== session.current) return;
+    reader.invalidate();
     setLiveHistory((items) => items.filter((item) => item.id !== id));
     setUpload((state) =>
-      state.phase === "done" && state.version.id === id ? { phase: "idle" } : state,
+      state.phase === "saved" && state.id === id ? { phase: "idle" } : state,
     );
-  }, []);
+  }, [reader]);
 
   const renameResume = useCallback(async (id: string, label: string) => {
+    const started = session.current;
     const version = await renameVersion(id, label);
-    pendingNames.current.set(id, version.label);
-    setLiveHistory((items) => replaceVersion(items, version));
-    setUpload((state) =>
-      state.phase === "done" && state.version.id === id ? { ...state, version } : state,
+    if (started !== session.current) return;
+    reader.invalidate();
+    setLiveHistory((items) =>
+      items.map((item) => (item.id === id ? { ...item, label: version.label } : item)),
     );
-  }, []);
+  }, [reader]);
 
   const addVersion = useCallback(async (version: ResumeVersion) => {
+    const started = session.current;
     const published = await publishVersion(version.id);
+    if (started !== session.current) return null;
+    reader.invalidate();
     setLiveHistory((items) => upsertVersion(items, published));
     return published;
-  }, []);
+  }, [reader]);
 
-  const retryScore = useCallback(async () => {
-    const latest = current;
-    if (!latest) return;
-    const target = scoreView === "overall" ? "overall" : major;
-    setScoreRun(true);
+  const retryScore = useCallback(async (id: string, role: JudgeRole) => {
+    const key = `${id}:${role}`;
+    if (!user || retries[key]?.busy) return;
+    const started = session.current;
+    setRetries((runs) => ({ ...runs, [key]: { busy: true } }));
     try {
-      const version = await rateField(latest.id, target);
-      setLiveHistory((items) => replaceVersion(items, version));
+      const version = await rateField(id, role);
+      if (started !== session.current) return;
+      reader.invalidate();
+      setLiveHistory((items) => items.map((item) => applyRetry(item, version, role)));
+      setRetries((runs) => ({ ...runs, [key]: { busy: false } }));
     } catch (error) {
-      setUpload({ phase: "error", message: messageFrom(error, "Could not rate this resume.") });
-    } finally {
-      setScoreRun(false);
+      if (started !== session.current) return;
+      const message = messageFrom(error, "Could not rate this resume.");
+      setRetries((runs) => ({ ...runs, [key]: { busy: false, error: message } }));
+      await refresh();
     }
-  }, [current, major, scoreView]);
+  }, [reader, refresh, retries, user]);
 
   const resetUpload = useCallback(() => {
     pendingFile.current = null;
     setUpload({ phase: "idle" });
   }, []);
   const signOut = useCallback(() => {
-    pendingFile.current = null;
-    removedIds.current.clear();
-    pendingNames.current.clear();
-    setUser(null);
-    setLiveHistory([]);
-    setUpload({ phase: "idle" });
-  }, []);
+    reader.invalidate();
+    clearSession();
+  }, [reader, clearSession]);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const pickFile = useCallback(() => {
@@ -350,7 +324,7 @@ export function LadderProvider({
     inputRef.current?.click();
   }, [requireAccount]);
 
-  const value = useMemo(
+  const value = useMemo<LadderState>(
     () => ({
       history,
       current,
@@ -371,7 +345,7 @@ export function LadderProvider({
       pickFile,
       refresh,
       retryScore,
-      scoreRun,
+      retries,
       signOut,
       hasLiveVersion,
       demo,
@@ -394,7 +368,7 @@ export function LadderProvider({
       pickFile,
       refresh,
       retryScore,
-      scoreRun,
+      retries,
       signOut,
       hasLiveVersion,
       demo,

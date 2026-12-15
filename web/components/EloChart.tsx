@@ -1,27 +1,60 @@
 "use client";
 
-import { scaleLinear, scaleTime } from "d3-scale";
-import { area, curveMonotoneX, line } from "d3-shape";
+import { scaleLinear } from "d3-scale";
+import { area, curveCatmullRom, line } from "d3-shape";
 import { motion, useInView } from "motion/react";
 import { useId, useMemo, useRef, useState } from "react";
 import { ELO_CENTER, formatDelta } from "@/lib/elo";
-import { formatDate } from "@/lib/ratings";
+import { formatDate, ratedDelta, roleStatus, type JudgeRole } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
 import { useElementWidth } from "@/lib/useElementWidth";
 import { EASE } from "./ui/Reveal";
 
 const SPRING = { type: "spring", stiffness: 140, damping: 22 } as const;
+const SMOOTH = curveCatmullRom.alpha(0.6);
 
 interface Props {
   versions: ResumeVersion[];
   history: ResumeVersion[];
   scoreOf: (version: ResumeVersion) => number | null;
+  role: JudgeRole;
   seriesLabel: string;
   activeId: string;
   onActive: (id: string | null) => void;
 }
 
-export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, onActive }: Props) {
+/** Space uploads by order, with a compressed share of the time between them. */
+function spacedXs(times: readonly number[], left: number, right: number): number[] {
+  const count = times.length;
+  if (count === 0) return [];
+  if (count === 1) return [(left + right) / 2];
+  const gaps: number[] = [];
+  for (let index = 1; index < count; index += 1) {
+    const days = Math.max(0, (times[index] - times[index - 1]) / 86_400_000);
+    gaps.push(1.15 + Math.log1p(days) * 0.55);
+  }
+  const total = gaps.reduce((sum, gap) => sum + gap, 0) || 1;
+  const xs = [left];
+  let walked = 0;
+  for (const gap of gaps) {
+    walked += gap;
+    xs.push(left + (walked / total) * (right - left));
+  }
+  const minGap = Math.min(28, (right - left) / Math.max(1, count - 1));
+  for (let index = 1; index < count; index += 1) {
+    if (xs[index] < xs[index - 1] + minGap) xs[index] = xs[index - 1] + minGap;
+  }
+  if (xs[count - 1] > right) {
+    const start = xs[0];
+    const span = Math.max(1, xs[count - 1] - start);
+    for (let index = 0; index < count; index += 1) {
+      xs[index] = left + ((xs[index] - start) / span) * (right - left);
+    }
+  }
+  return xs;
+}
+
+export function EloChart({ versions, history, scoreOf, role, seriesLabel, activeId, onActive }: Props) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(720);
   const inView = useInView(wrapRef, { once: true, margin: "0px 0px -15% 0px" });
   const gradId = useId().replace(/:/g, "");
@@ -33,41 +66,41 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
   const m = { top: 24, right: compact ? 36 : 44, bottom: 52, left: compact ? 44 : 56 };
 
   const plotted = useMemo(
-    () => versions.filter((version) => scoreOf(version) != null),
+    () =>
+      versions
+        .filter((version) => scoreOf(version) != null)
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(a.uploadedAt).getTime() - new Date(b.uploadedAt).getTime() ||
+            a.id.localeCompare(b.id),
+        ),
     [versions, scoreOf],
   );
 
   const geometry = useMemo(() => {
     if (plotted.length === 0) return null;
-    const times = plotted.map((v) => new Date(v.uploadedAt).getTime());
-    const t0 = Math.min(...times);
-    const t1 = Math.max(...times);
-    const spanPad = t0 === t1 ? 86_400_000 * 7 : 0;
-    const x = scaleTime()
-      .domain([t0 - spanPad, t1 + spanPad])
-      .range([m.left + 12, width - m.right - 12]);
+    const times = plotted.map((version) => new Date(version.uploadedAt).getTime());
+    const xs = spacedXs(times, m.left + 12, width - m.right - 12);
+    const byId = new Map(plotted.map((version, index) => [version.id, xs[index] ?? m.left]));
 
-    const values = plotted.map((v) => scoreOf(v) as number);
+    const values = plotted.map((version) => scoreOf(version) as number);
     const y = scaleLinear()
-      .domain([Math.min(...values) - 28, Math.max(...values) + 28])
+      .domain([Math.min(...values) - 36, Math.max(...values) + 36])
       .nice(4)
       .range([height - m.bottom, m.top]);
 
-    const px = (v: ResumeVersion) => x(new Date(v.uploadedAt));
-    const yRole = (v: ResumeVersion) => y(scoreOf(v) as number);
-    const roleLine =
-      line<ResumeVersion>()
-        .x(px)
-        .y(yRole)
-        .curve(curveMonotoneX)(plotted) ?? "";
+    const px = (version: ResumeVersion) => byId.get(version.id) ?? m.left;
+    const yRole = (version: ResumeVersion) => y(scoreOf(version) as number);
+    const roleLine = line<ResumeVersion>().x(px).y(yRole).curve(SMOOTH)(plotted) ?? "";
     const roleArea =
       area<ResumeVersion>()
         .x(px)
         .y0(height - m.bottom)
         .y1(yRole)
-        .curve(curveMonotoneX)(plotted) ?? "";
+        .curve(SMOOTH)(plotted) ?? "";
 
-    return { x, y, px, roleLine, roleArea };
+    return { y, px, roleLine, roleArea };
   }, [plotted, scoreOf, width, height, m.left, m.right, m.top, m.bottom]);
 
   if (!geometry) {
@@ -75,19 +108,20 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
   }
 
   const { y, px, roleLine, roleArea } = geometry;
-  const active = plotted.find((v) => v.id === activeId) ?? plotted[plotted.length - 1];
+  const active = plotted.find((version) => version.id === activeId) ?? plotted[plotted.length - 1];
   const activeScore = active ? scoreOf(active) : null;
   if (!active || activeScore == null) {
     return <div ref={wrapRef} className="relative" style={{ height }} />;
   }
-  const activeIndex = history.findIndex((v) => v.id === active.id);
+  const activeIndex = history.findIndex((version) => version.id === active.id);
   const before = activeIndex > 0 ? history[activeIndex - 1] : undefined;
   const ax = px(active);
   const ay = y(activeScore);
-  const beforeScore = before ? scoreOf(before) : null;
-  const delta = beforeScore != null ? activeScore - beforeScore : null;
+  const delta = ratedDelta(active, before, role);
+  const provisional = roleStatus(active, role) === "provisional";
   const ticks = y.ticks(4);
   const showCenter = ELO_CENTER > y.domain()[0] && ELO_CENTER < y.domain()[1];
+  const labelGap = compact ? 42 : 78;
 
   const nearestId = (clientX: number): string | null => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -124,12 +158,23 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
   };
 
   const step = (dir: 1 | -1) => {
-    const i = plotted.findIndex((v) => v.id === active.id);
+    const i = plotted.findIndex((version) => version.id === active.id);
     const next = plotted[Math.min(plotted.length - 1, Math.max(0, i + dir))];
     if (!next) return;
     if (pinnedId) setPinnedId(next.id);
     onActive(next.id);
   };
+
+  const labeledIds = new Set<string>();
+  let lastLabeled = Number.NEGATIVE_INFINITY;
+  for (const [index, version] of plotted.entries()) {
+    const x = px(version);
+    const endpoint = index === 0 || index === plotted.length - 1;
+    if (version.id === active.id || endpoint || x - lastLabeled >= labelGap) {
+      labeledIds.add(version.id);
+      lastLabeled = x;
+    }
+  }
 
   const tipW = Math.min(220, Math.max(140, width - 16));
   const tipHalf = tipW / 2;
@@ -144,7 +189,7 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${seriesLabel} ELO across ${plotted.length} resume versions. Currently ${activeScore} at ${active.label}.`}
+        aria-label={`${seriesLabel} ELO across ${plotted.length} resume versions. Currently ${activeScore}${provisional ? " provisional" : ""} at ${active.label}.`}
         tabIndex={0}
         className="touch-pan-y outline-offset-8"
         onPointerMove={(e) => {
@@ -239,20 +284,22 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
           transition={SPRING}
         />
 
-        {plotted.map((v, i) => {
-          const isActive = v.id === active.id;
-          const score = scoreOf(v) as number;
+        {plotted.map((version, i) => {
+          const isActive = version.id === active.id;
+          const score = scoreOf(version) as number;
+          const x = px(version);
+          const showLabel = labeledIds.has(version.id);
           return (
-            <g key={v.id}>
+            <g key={version.id}>
               <motion.circle
                 r={isActive ? 7 : 4.5}
                 fill={isActive ? "#BC7767" : "#F7F6F5"}
                 stroke="#2A221C"
                 strokeWidth={isActive ? 0 : 1.8}
-                initial={{ opacity: 0, cx: px(v), cy: y(score) }}
+                initial={{ opacity: 0, cx: x, cy: y(score) }}
                 animate={{
                   opacity: inView ? 1 : 0,
-                  cx: px(v),
+                  cx: x,
                   cy: y(score),
                 }}
                 transition={{
@@ -261,26 +308,28 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
                   cy: SPRING,
                 }}
               />
-              <text
-                x={px(v)}
-                y={height - m.bottom + 22}
-                textAnchor="middle"
-                className={`font-mono text-[10px] transition-colors duration-300 ${
-                  isActive ? "fill-ink" : "fill-olive"
-                }`}
-              >
-                {compact ? formatDate(v.uploadedAt) : v.label}
-              </text>
-              {!compact && (
+              {showLabel ? (
                 <text
-                  x={px(v)}
+                  x={x}
+                  y={height - m.bottom + 22}
+                  textAnchor="middle"
+                  className={`font-mono text-[10px] transition-colors duration-300 ${
+                    isActive ? "fill-ink" : "fill-olive"
+                  }`}
+                >
+                  {compact ? formatDate(version.uploadedAt) : version.label}
+                </text>
+              ) : null}
+              {!compact && showLabel ? (
+                <text
+                  x={x}
                   y={height - m.bottom + 37}
                   textAnchor="middle"
                   className="fill-taupe text-[9.5px]"
                 >
-                  {formatDate(v.uploadedAt)}
+                  {formatDate(version.uploadedAt)}
                 </text>
-              )}
+              ) : null}
             </g>
           );
         })}
@@ -316,6 +365,7 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
             </div>
             <p className="font-display mt-0.5 text-[1.9rem] leading-none text-ink">
               {activeScore}
+              {provisional ? <span className="ml-2 text-[0.8rem] text-olive">Provisional</span> : null}
             </p>
             <p className="mt-1.5 text-[0.74rem] leading-snug text-olive [overflow-wrap:anywhere]">{active.note}</p>
           </div>
