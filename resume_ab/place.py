@@ -307,15 +307,20 @@ def run_compare(
     if pool_key == OVERALL_POOL:
         scope = "lab:overall" if categories else "placement:overall"
     a, b = left.content_sha256, right.content_sha256
-    with store.comparison_lock(scope, a, b):
-        for key in (scope, pool_key) if scope != pool_key else (scope,):
+    keys = (scope, pool_key) if scope != pool_key else (scope,)
+    with store.comparison_flight(scope, a, b):
+        for key in keys:
             for x, y in ((a, b), (b, a)):
                 cached = store.comparison_payload(key, x, y)
                 if cached is None:
                     continue
                 result = _load_result(cached)
                 if key == OVERALL_POOL:
-                    if categories and len(aggregate_categories(result)) != len(PROMPTS):
+                    if categories and any(
+                        name not in result.first.categories
+                        or name not in result.second.categories
+                        for name, _ in PROMPTS
+                    ):
                         continue
                     if not categories and (
                         result.first.categories or result.second.categories

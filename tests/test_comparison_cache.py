@@ -1,8 +1,9 @@
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Event
 
 import pytest
 
+from resume_ab.budget import BudgetedJudge
 from resume_ab.compare import aggregate_categories, aggregate_result
 from resume_ab.place import run_compare
 from resume_ab.store import Store
@@ -60,26 +61,42 @@ def test_overall_cache_only_reuses_equivalent_questions(pair, lab_first, legacy)
     assert len(judge.calls) == 2
 
 
-def test_concurrent_reversed_calls_share_one_judgment(pair):
+@pytest.mark.parametrize("fail", [False, True])
+def test_concurrent_reversed_calls_share_one_judgment(pair, monkeypatch, fail):
     store, a, b = pair
-    entered, release = Event(), Event()
+    entered, waiting = Event(), Event()
+
+    class NotifyingFuture(Future):
+        def result(self, timeout=None):
+            waiting.set()
+            return super().result(timeout)
+
+    monkeypatch.setattr("resume_ab.store.Future", NotifyingFuture)
 
     class GatedJudge(ScriptedJudge):
         def compare(self, *args, **kwargs):
             entered.set()
-            assert release.wait(5)
+            assert waiting.wait(5)
+            if fail:
+                raise TimeoutError("judge timeout")
             return super().compare(*args, **kwargs)
 
-    judge = GatedJudge()
+    judge = BudgetedJudge(GatedJudge(), 2, store=store)
     with ThreadPoolExecutor(2) as pool:
         first = pool.submit(compare, store, judge, a, b, True)
         assert entered.wait(5)
         second = pool.submit(compare, store, judge, b, a, True)
-        # Unrelated database reads remain available while the judge is blocked.
-        assert store.get_resume(a.id) == a
-        release.set()
-        forward, hit = first.result()
-        reverse, reused = second.result()
-    assert not hit and reused
-    assert len(judge.calls) == 1
-    assert forward.first == reverse.second
+        if fail:
+            for request in (first, second):
+                with pytest.raises(TimeoutError, match="judge timeout"):
+                    request.result()
+        else:
+            forward, hit = first.result()
+            reverse, reused = second.result()
+            assert not hit and reused
+            assert forward.first == reverse.second
+    retry = BudgetedJudge(ScriptedJudge(), 2, store=store)
+    assert retry.used() == 1
+    _, hit = compare(store, retry, b, a, True)
+    assert hit == (not fail)
+    assert retry.used() == (2 if fail else 1)

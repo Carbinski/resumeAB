@@ -16,12 +16,14 @@ import secrets
 import sqlite3
 import threading
 import uuid
+from collections.abc import Iterator
+from concurrent.futures import Future
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from weakref import WeakValueDictionary
 
-from resume_ab.analytics import summarize
+from resume_ab.analytics import measure_refit, summarize
 from resume_ab.anchors import all_anchors
 from resume_ab.cohort import FIELD_IDS, OVERALL_POOL, field_pool
 from resume_ab.load import SUPPORTED_SUFFIXES, content_sha256
@@ -443,7 +445,7 @@ class Store:
         self._lock = threading.RLock()
         # One refit per pool at a time. The fit itself runs outside ``_lock``.
         self._refit_locks: dict[str, threading.Lock] = {}
-        self._comparison_locks: WeakValueDictionary = WeakValueDictionary()
+        self._comparisons_inflight: dict[tuple[str, str, str], Future[None]] = {}
         self._conn = sqlite3.connect(path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
@@ -1349,8 +1351,6 @@ class Store:
         request, and two refits of one pool cannot write stale ratings over a
         newer fit.
         """
-        from resume_ab.analytics import measure_refit
-
         # Include time waiting on the per-pool lock as well as the fit and commit.
         with measure_refit():
             self._refit(pool_id)
@@ -1421,11 +1421,32 @@ class Store:
     def has_categories(self, resume_id: str) -> bool:
         return bool(self.category_scores(resume_id))
 
-    def comparison_lock(self, scope: str, left_sha: str, right_sha: str):
-        """Serialize equivalent cache misses, never holding the database lock during I/O."""
-        key = (scope, *sorted((left_sha, right_sha)))
+    @contextmanager
+    def comparison_flight(
+        self, scope: str, left_sha: str, right_sha: str
+    ) -> Iterator[None]:
+        """Waiters read the saved result or share the failure, not a second paid attempt."""
+        a, b = sorted((left_sha, right_sha))
+        key = (scope, a, b)
         with self._lock:
-            return self._comparison_locks.setdefault(key, threading.Lock())
+            flight = self._comparisons_inflight.get(key)
+            leader = flight is None
+            if leader:
+                flight = self._comparisons_inflight[key] = Future()
+        if not leader:
+            flight.result()
+            yield
+            return
+        try:
+            yield
+        except BaseException as error:
+            flight.set_exception(error)
+            raise
+        else:
+            flight.set_result(None)
+        finally:
+            with self._lock:
+                del self._comparisons_inflight[key]
 
     def comparison_payload(
         self, pool_key: str, left_sha: str, right_sha: str
