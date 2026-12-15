@@ -24,6 +24,8 @@ export function ScoreStatus({
   const delta = ratedDelta(version, before, role);
   const retry = retries[`${version.id}:${role}`];
   const actionable = !demo && (status === "error" || status === "unrated");
+  const run = role === "overall" ? version.overallStanding : version.fields[role];
+  const message = retry?.error || (status === "error" ? run?.message : null);
   const action = status === "error" ? "Retry" : "Rate";
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem] text-ink">
@@ -46,7 +48,7 @@ export function ScoreStatus({
           >
             {retry?.busy ? "Starting…" : action}
           </button>
-          {retry?.error ? <span role="alert" className="text-clay">{retry.error}</span> : null}
+          {message ? <span role="alert" className="text-clay">{message}</span> : null}
         </>
       ) : null}
     </div>
