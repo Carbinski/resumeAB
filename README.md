@@ -32,7 +32,7 @@ That machine picks up new commits with `scripts/update.sh`. The layout is `/opt/
 - `/opt/ladder/releases/<sha>/` is one checkout, its `.venv`, and `web/.next`.
 - `/opt/ladder/current` is a symlink to the release that should be running.
 - `/opt/ladder/shared/.env` holds `TYPESAFE_API_KEY` and the other settings. Each release links `.env` to that file.
-- `/opt/ladder/shared/data` is `LADDER_DATA` (`ladder.db` and blobs). Back this directory up. It stays outside every release.
+- `/opt/ladder/shared/data` is `LADDER_DATA` (`ladder.db` and blobs). It stays outside every release. [Back up only the database](#backup-and-restore).
 
 Give the bare mirror at `/opt/ladder/repo.git` a read-only deploy key so it can `git fetch`. Create it with `git clone --bare` of this repository, or set `LADDER_ORIGIN` before the first update. Copy `deploy/ladder.service`, `deploy/ladder-update.service`, and `deploy/ladder-update.timer` to `/etc/systemd/system/`. The app unit runs `/opt/ladder/current/scripts/start.sh` with `WorkingDirectory=/opt/ladder/current` and `LADDER_DATA=/opt/ladder/shared/data`. Allow the `ladder` user to restart only the app unit. Install `deploy/ladder-update.sudoers` as `/etc/sudoers.d/ladder-update`:
 
@@ -48,6 +48,38 @@ Set `TYPESAFE_API_KEY` in `.env` before uploading. Each published résumé is co
 For debugging extraction and redaction, `LADDER_TEXT_LOG=1` appends each upload's extracted text (before redaction) and redacted text to `data/logs/resume-text.log`. It is off by default. That log rotates at 8 MiB, keeps three older files, stays on the API machine, and is not copied to the process output. The browser never receives it. Deleting a version or an account removes its records from the current and rotated files. With the log off, the API warns at startup if files from an earlier run are still there; delete them with `rm data/logs/resume-text.log*`.
 
 `LADDER_KEEP_PARSED=1` keeps a second copy of each stored upload: the parser's plain text, before redaction, at `data/archive/<user id>/<resume id>.txt` (mode 600). The original file is still deleted after extraction. The archive stops accepting new files once writing one would pass `LADDER_KEEP_PARSED_BYTES` (default 64 MiB). The upload and its rating still succeed, and copies already saved stay. Deleting a version or an account removes its files and frees that space, including when the switch is off. With the switch off, the API warns at startup if `data/archive` still has files; delete them with `rm -r data/archive`. The directory stays on the API machine and is not served to the browser.
+
+### Backup and restore
+
+As `ladder`, take a daily snapshot and another before migrations. Run from `/opt/ladder/current` with the API online:
+
+```bash
+umask 077
+backups=/opt/ladder/shared/backups
+mkdir -p "$backups"
+snapshot="$backups/ladder-$(date -u +%Y%m%dT%H%M%SZ).db"
+.venv/bin/python scripts/backup.py /opt/ladder/shared/data/ladder.db "$snapshot"
+```
+
+The script opens the source read-only, uses SQLite's online backup API (including committed WAL changes), checks integrity and core tables, then publishes a single mode `0600` file. It refuses to overwrite an existing database or reuse a path with SQLite sidecars. Never copy the live file directly or archive the directory. Exclude `.env`, keys, `blobs/`, `archive/` and `logs/`: uploads and debug files can contain unredacted text. No API key is needed.
+
+Snapshots still contain sensitive account data, password and session hashes, notes and redacted résumés. Keep them outside the checkout on encrypted storage. After a successful run, encrypt and transfer **only the snapshot** to restricted off-host storage with separate key management. Verify receipt, remove local staging copies and expire off-host copies after 30 days. Alert on failure or a missed daily backup. Scheduling, transfer and expiry are operator tasks; the script runs locally only.
+
+**Restore drill:** in a development checkout, run `uv run --frozen pytest -q tests/test_backup.py` to check two versions, match counts, Elo and category ratings with a fake judge in temporary directories. Periodically retrieve and decrypt a trusted off-host snapshot into a private location. Set `snapshot` to that file and restore into an empty directory, never the live data path:
+
+```bash
+drill=$(mktemp -d /opt/ladder/shared/drill.XXXXXXXX) &&
+  .venv/bin/python scripts/backup.py "$snapshot" "$drill/ladder.db"
+```
+
+Check the exit status and compare version and rating counts with expectations offline. Don't start the API for a drill: startup can resume scoring. Remove drill copies when done.
+
+**Disaster recovery:**
+
+1. Pause `ladder-update.timer`, wait for any update to finish, stop `ladder.service` and keep traffic blocked. Restore the latest verified snapshot into a fresh drill directory as above. Changes since that snapshot may be lost.
+2. A restore can resurrect deleted data. Reconcile later account and version deletions against surviving tombstones or a separate protected deletion record. Reapply them on the isolated copy with `Store.delete_account` and `Store.delete_resume`. If deletion history is uncertain, keep the restore offline until reconciled.
+3. Clear restored sessions (`DELETE FROM sessions;`), commit and verify deletions and `PRAGMA integrity_check` again. Close all connections. Move the old data directory aside intact, including any SQLite sidecars. Install the verified directory as `/opt/ladder/shared/data` owned by `ladder` (directory `0700`, database `0600`).
+4. Restart the service, check `/health`, version history and ratings, then reopen traffic and restart the timer. Dispose of superseded local copies securely.
 
 ### Logging and analytics
 
