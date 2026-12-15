@@ -1,0 +1,52 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+Third-year B.Tech Computer Science student (CGPA 9.62/10) with strong fundamentals in data structures,
+algorithms, OOP and databases. Built and deployed three full-stack applications (React, TypeScript, PostgreSQL),
+two of them live for real clients. Experienced in debugging production issues, designing concurrency-safe database
+logic, and shipping clean, maintainable code. Seeking a Software Developer Intern role in an agile team.
+EDUCATION
+B.Tech in Computer Science — Indira College of Engineering and Management (ICEM), Pune      Expected 2028
+CGPA: 9.62 / 10 | Coursework: Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer
+Networks, AI, Web Dev
+TECHNICAL SKILLS
+Languages: C++, C, Python, JavaScript, TypeScript, SQL
+Web: React.js, Node.js, REST APIs, HTML5, CSS3, Tailwind CSS
+APIs: OpenAI API, Groq API, payment gateways, Google Maps/Places API, Geoapify
+Databases: PostgreSQL, MySQL, MongoDB, Supabase
+Deployment & Tools: Vercel, Netlify, CI/CD fundamentals, Git, GitHub, VS Code
+EXPERIENCE
+Software Intern | Codexslinger Software Services Pvt. Ltd. - View                                   October 2026
+ • Contributed to the development, maintenance, support and day-to-day operation of the live darshan pass
+    system at Shri Devi Chattushringi Mandir, Pune.
+ • Fixed frontend UI components and resolved issues reported on-site.
+Freelance Full-Stack Developer | Client projects                                            Jun 2026 – Sep 2026
+Grain Crumbs - Live D2C E-Commerce Platform | GitHub
+React, TypeScript, Supabase, LLM APIs, Vercel
+ • Sole engineer: owned design, development, deployment, DNS setup and client handover for a live store.
+ • Built the complete order flow and OTP-based secure admin authentication.
+ • Shipped four LLM-powered features: concierge chat, message generation, WhatsApp assistance and gift
+    recommendations.
+Little Brownie Co. - Live D2C E-Commerce Platform | GitHub
+React, TypeScript, Tailwind CSS, Supabase, Payment Gateway API, Vercel
+ • Built and deployed a production e-commerce platform with sequential order IDs, secure anonymous order
+    tracking via a custom database RPC function, and a client admin dashboard.
+ • Diagnosed and fixed live payment-gateway failures (auth tokens, domain whitelisting), restoring payments.
+ • Integrated Geoapify geocoding to pinpoint delivery landmarks and calculate distance-based delivery pricing.
+PROJECTS
+CineBook - Online Movie Ticket Booking System | GitHub                                                    Aug 2026
+React, TypeScript, PostgreSQL, Auth, Tailwind CSS
+ • Designed a concurrency-safe seat-booking system with a 10-minute seat lock, using PostgreSQL transactions
+   and unique constraints to prevent double-booking.
+ • Implemented the full booking pipeline: seat selection, pre-ordering, digital tickets, and an admin dashboard.
+HACKATHONS & ACHIEVEMENTS
+ • Semi-Finalist - Flipkart GRiD 8.0 (2026)
+ • Semi-Finalist - ET GenAI Hackathon, The Economic Times (2026)
+ • Winner - National AI-Driven Business Problem-Solving Competition (UDAAN 2K25), IICMR Pune (2025)
+ • 3rd Place - WOW-Verse Hackathon, GDGoC ICEM (2025)
+ • Open-Source Contributor - GSSoC '26: feature development, debugging, testing and merged pull requests
+   across multiple repositories.
+CERTIFICATIONS
+ • HackerRank: Software Engineer Certification - view ; Frontend Developer (React) Certificate - view
+ • Google Cloud Generative AI Virtual Internship - SmartBridge (Oct 2025) - view
+ • Google Skills Diamond League - view

@@ -1,0 +1,56 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+        EDUCATION
+        Brown University | B.S. Computer Science                                                                           May 2025
+            ▪ Awarded a $350,000 full-ride QuestBridge scholarship as one of 1,400 inalist from 18,500 applicants.
+            ▪ Won "Best First Time Hack" at Hack Harvard 2022, standing out among 500 students.
+            ▪ Relevant Coursework: Machine Learning Algorithms, Deep Learning, Computational Linguistics, Computer Systems.
+
+        PROFESSIONAL EXPERIENCE
+        Software Engineer | Silkline                                                                            Oct 2025 – Oct 2026
+            ▪   Joined as the irst non-founding engineer, helping scale from $675k to $2M in ARR and begin raising a Series A.
+            ▪   Merged 500 PRs across the full stack and wrote a design doc or incident report for the team nearly every week.
+            ▪   Owned triage for all engineering tickets and managed weekly production releases, reviewing 200 PRs.
+            ▪   Worked directly with 30+ customers to debug integration issues and ix their data with GraphQL mutations.
+            ▪   Built an in-memory rule engine that replicates Hasura’s ilter logic, letting customers choose which records sync.
+            ▪   Created email bounce tracking with SendGrid webhooks after a customer’s order silently failed to send for a month.
+            ▪   Set up Datadog dashboards for sync jobs, tracing over half of production compute to a single neglected automation.
+        Teaching Assistant | Brown University                                                                  Dec 2022 – May 2025
+            ▪ Provided individual and group tutoring in proof-writing, combinatorics, and algorithms for 100+ students every week.
+            ▪ Worked directly with professors to revise handouts, lecture slides, and homework assignments each semester.
+        Software Engineer Intern | Procter & Gamble                                                           May 2024 – Aug 2024
+            ▪ Developed a low-code package solution for tracing microservice calls across 150+ micro-services, used by 9 teams.
+            ▪ Automated distributed tracing using OpenTelemetry, integrated with Google Cloud Platform, and visualized in Grafana.
+            ▪ Migrated from Spring Boot to OpenTelemetry Instrumentation to provide lexible con igurations for each team’s needs.
+        Product Manager | Full Stack @ Brown                                                                   Sep 2022 – Dec 2023
+            ▪ Led a team of 4 over 3 months to re-engineer Brown University’s course review website, used by over 11,000 students.
+            ▪ Integrated a Firebase solution, reducing authentication failures by 95% and allowing real-time data synchronization.
+        Founder | [URL REDACTED]                                                                               Jun 2023 – Sep 2023
+            ▪ Identi ied and addressed an unmet need among students for a scalable solution to writing personalized cover letters.
+            ▪ Created, in one week, a form that generates cover letters from user input using LangChain, Firebase, and OpenAI’s API.
+            ▪ Collected hundreds of valuable insights across 25 user-testing sessions, informing continued product development.
+
+        PROJECTS
+        Search Engine | Python
+            ▪ Developed a Python-based search engine that ranks XML pages according to keyword relevance and backlink authority.
+            ▪ Implemented PageRank, Term Frequency, and Inverse Document Frequency algorithms to optimize search results.
+            ▪ Sacri iced storage ef iciency for near-instant search results by employing extensive preprocessing and indexing.
+        Concurrent Database | C++
+            ▪ Designed and implemented a database that ef iciently handles concurrent operations like get, put, append, and delete.
+            ▪ Avoided deadlocks and data races by integrating synchronization primitives like mutexes and conditional variables.
+            ▪ Built a read-write lock to allow concurrent reads while keeping writes exclusive, improving throughput and stability.
+
+        SKILLS
+        Programming Languages: TypeScript, Python, SQL, Java, C/C++, HTML/CSS
+        Frameworks & Libraries: React, Next.js, GraphQL (Apollo, Hasura), Tailwind, PyTorch, TensorFlow, OpenTelemetry
+        Infrastructure and Tools: PostgreSQL, AWS, GCP, Docker, Pulumi, [URL REDACTED], Datadog, Sentry, PostHog, Auth0, SendGrid
+f
+    f
+            f
+                   f
+                                             f
+                                                       f
+                                                                    f
+                                                                        f
+                                                                            f
+                                                                                    f

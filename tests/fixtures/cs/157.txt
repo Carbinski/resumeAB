@@ -1,0 +1,51 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+  University of British Columbia                                                                  Sep 2020 - May 2026
+  BASc. Computer Engineering – GPA: 3.8                                                                 Vancouver, BC
+
+EXPERIENCE
+
+  Software Engineer Intern                                                                         Sep 2025 - Apr 2026
+  Apera AI                                                                                             Vancouver, BC
+    • Shipped a self-serve asset deployment feature with live status tracking using React, Redux and Typescript,
+       replacing manual workflow to cut deployment time from 12 hours to 5 minutes
+    • Extended DAG-based job scheduler with a new node, using Python and Docker to enable isolated execution and
+       scoped credential access for self-service asset deployment
+    • Developed simulation tooling with Redux and React, adding support for a new class of 7-axis robots, enabling
+       sales team to validate product fit for prospective customers
+    • Reworked cross-user content sharing with recursive object copying and DynamoDB transactional writes,
+       maintaining referential integrity in nested objects
+    • Implemented collision detection using spatial hashing in Three.js, maintaining 60+ FPS with 100+ objects
+  Software Developer Co-op                                                                        May 2025 - Aug 2025
+  Natural Resources Canada                                                                              Vancouver, BC
+    • Ported the Windows only ANSE simulation engine to .NET Core, replacing incompatible dependencies and
+       refactoring platform-specific code to add support for Linux and macOS
+    • Shipped a C# library to validate and convert Excel data into ANSE-compatible inputs, supporting multiple object
+       types and schema versions through configurable parsing logic
+    • Automated ANSE build and release with GitHub Actions and Docker, replacing manual builds on workstations
+  Software Developer Co-op                                                                         Jan 2023 - Aug 2023
+  UBC Cloud Innovation Center                                                                            Vancouver, BC
+    • Partnered with UBC Chemistry Lab to build a campus-wide harm reduction drug checking platform, delivering a
+       full-stack application using React and AWS Amplify for students to access results anonymously
+    • Implemented JWT-based auth to enforce role-specific access to sensitive drug checking results
+    • Led internal project evaluating feasibility of WebRTC video ingestion on AWS, designing a serverless pipeline
+       using Kinesis Video Streams, Rekognition, and Lambda for facial anonymization
+
+PROJECTS
+
+  Kangaroo - Job Board | Python, Typescript, Preact, Docker, Deepseek API                            Oct 2026 - Present
+    • Engineered concurrent scanning across 1,797 job boards, collecting 29K+ postings in a 7-day window
+    • Containerized parallel job-scan workers and implemented a DNS caching layer to reduce resolver bottlenecks
+    • Built a LLM pipeline with specialized system prompts to extract job requirements and cross-validate responses
+  bc.[URL REDACTED] | Python, Javascript, Preact, Cloudflare Web Worker                                     Oct 2026
+    • Optimized browser-side geographic lookup with custom binary geometry encoding, lazy-loaded boundary data,
+         and Web Workers to handle complex spatial calculations without blocking the UI
+    • Developed data ingestion pipeline in Python for election data, publishing static datasets with Cloudflare Pages
+
+SKILLS
+
+  Languages: TypeScript, Python, C++, C#, JavaScript, HTML/CSS, SQL
+  Frameworks: React, Node.js, GraphQL, REST APIs, .NET, Flask, Three.js
+  Tools: Agile, Claude, Git, Docker, AWS, Jira, Ubuntu, Terraform, Cloudwatch

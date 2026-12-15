@@ -1,0 +1,49 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Texas Christian University, College of Science and Engineering                                               Fort Worth, TX
+Bachelor of Science, Computer Science                                                                             May 2025
+Awards: 90% Merit Scholarship, 2x TCU Scholar, 4x Dean’s List                                                   GPA: 3.6/4.0
+
+TECHNICAL SKILLS
+Languages: Python, Go, C++, Rust | Cloud Platforms: Terraform, Kubernetes, Docker, AWS (EC2, S3, ECR, EKS)
+Databases: PostgreSQL, MongoDB, Redis | API Frameworks: FastAPI, Express, Spring| Frontend Frameworks: React, Next
+AI: Langchain, LangGraph, RAG, MCP/tool-calling
+
+EXPERIENCE
+Trailspur Capital Partners, Fort Worth TX | Software Engineer                                        Sep 2024 - Apr 2025
+  ● Built an end-to-end commercial real estate analytics platform with automated data aggregation, transformation and
+      investment criteria-based data filtering, reducing manual deal sourcing workflows by 80%.
+  ● Implemented a vector overlay algorithm to spatially join 50K+ property parcels with CoStar marketplace listings, enabling
+      quantitative trend analysis across 4 industrial submarkets.
+  ● Implemented a pandas based boolean mask algorithm to track ownership changes in quarterly data diffs, enabling
+      identification of high market volatility areas and ownership movements.
+  ● Led weekly client/team meetings for requirements gatherings, progress demos, and agile software development.
+Rubiscape | Distributed Systems Intern                                                              May 2024 - Aug 2024
+  ● Slashed ML workflow execution times from 3.5 hours to ~30 minutes by rewriting the event-driven asynchronous task
+     queue orchestrating sandbox code execution containers across distributed nodes on a Kubernetes cluster.
+  ● Implemented graceful retries and termination of sandboxed code execution container environments by writing
+     Infrastructure as Code to define K8s services and jobs to maintain cluster state and webhook messages for failed tasks.
+  ● Automated compute parallelization (HPA) based on queue depth and CPU utilization, improving response times by 5%.
+  ● Implemented Prometheus metrics tracking and Loki pod execution logging and improved observability through Grafana.
+  ● Documented system architecture and created team knowledge-sharing resources for distributed systems design patterns
+Headstorm, Addison TX | Software Engineering Intern                                                    May 2023 - Aug 2023
+  ● Built a reusable React/Typescript profile interface used by 150+ employees internally to highlight skills and experience.
+  ● Achieved 15% faster page loading speed by migrating REST API calls to GraphQL across the user interface.
+  ● Met 95% code coverage target using JUnit and Playwright for Unit + End-to-End tests, automated by GitHub Actions.
+  ● Collaborated in Agile environment: Participated in pair programming, code reviews, Agile Scrum, and UAT feedback
+
+PROJECTS
+Rust implementation of Redis Cluster                                                                               Jun 2025
+●TCP request handling, Redis parser, Leader election, Data replication,
+Turbo: LLM Aided Writing – TypeScript, Express, Next.js                                                      Jun 2025
+●Built an online document writing assistant with integrated AI chat window, agentic text replacement, and version
+  control for writing sessions. Implemented server-side sessions and OAuth2 Authentication workflow..
+Rust CLI Tool for Coding ToDos                                                                                  Jul 2025
+●Initializes a text-based todo for your project, cmd-line tool for coding agents to safely write, manage and remove tasks.
+PDF RAG Chatbot – Golang, Weaviate, React                                                                    Apr 2025
+●Developed a performant Question Answering chatbot API with concurrent request handling, PDF parsing, chunking &
+  embedding, hosted weaviate vector-store, and cosine-similarity retrieval for context-chained LLM queries
+
+LEADERSHIP EXPERIENCE
+Student Government Representative, Resident Advisor, CS Teaching Assistant, Orientation Leader, Senior Design Lead.

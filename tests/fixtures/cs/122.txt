@@ -1,0 +1,52 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+
+Software Engineer · Astrik, Karachi                                                                     Oct 2026 – Present
+  Build and maintain production web applications with .NET, ASP.NET Core, React.js, and SQL. Own feature delivery, API
+  design, debugging, and code reviews in a collaborative engineering team.
+Student Teaching Assistant · FAST-NUCES, Karachi                                                             Sep 2026 – Present
+  Lead recitations and office hours for Discrete Structures and Design & Analysis of Algorithms; evaluate assessments and
+  mentor students on proofs, complexity, and algorithm design.
+Software Engineer Intern · Astrik, Karachi                                                              Jul 2026 – Oct 2026
+  Selected for the Future Tech Leaders Internship Program 2026. Contributed to web application development, code reviews,
+  and team delivery before transitioning into a full-time engineering role.
+AI Intern · Apexcify Technologies, Remote                                                                    Mar 2026 – Apr 2026
+  Built applied AI workflows across NLP, image classification, and real-time object detection using Python, TensorFlow,
+  OpenCV, NLTK, and scikit-learn.
+Full-Stack Development Intern · DevelopersHub Corporation, Remote                                           Feb 2026 – Mar 2026
+   Developed full-stack features with JavaScript, REST APIs, and cloud authentication; worked with WebSockets, payment
+   gateways, and deployment workflows.
+Teaching & Lab Assistant · FAST-NUCES, Karachi                                        Jan 2025 – May 2025 · Aug 2025 – Apr 2026
+   Supported Digital Logic Design and Programming Fundamentals; ran labs, graded assessments, and helped students with
+   C/C++, debugging, and algorithm design.
+
+SELECTED PROJECTS
+
+Nexus — Investor-Entrepreneur Collaboration Platform · React, Node.js, MongoDB, Socket.IO, Stripe
+Built e-signatures, real-time communication, conflict-aware meeting scheduling, 2FA/JWT auth, and 18+ REST APIs;
+integrated Stripe payments and deployed on Vercel and Render.
+Milestone Course Platform · Next.js 14, TypeScript, Supabase, Tailwind CSS
+Full-stack course platform with secure authentication, student enrollment, role-based admin dashboards, and milestone-based
+progress tracking.
+ShopNest — eCommerce Platform · Next.js 16, Firebase, TypeScript, Tailwind CSS
+Premium storefront with 148 seeded products, cart, wishlist, multi-step checkout, gift cards, authentication, and admin order
+management.
+Multi-Utility Chatbot · LangGraph, LangChain, Groq, FAISS, Streamlit
+RAG assistant for PDFs across 50+ languages with persistent multi-conversation history, web search, calculator, and live
+stock-price tools.
+
+TECHNICAL SKILLS
+
+Languages: C++, C#, Python, JavaScript, TypeScript, SQL, HTML5, CSS3
+Frameworks & APIs: .NET, ASP.NET Core, React, Next.js, Node.js, Express.js, Flask, FastAPI, TailwindCSS
+Databases & Cloud: PostgreSQL, MySQL, MongoDB, SQLite, Firebase, Supabase, Vercel, Render
+AI / ML & GenAI: TensorFlow, Keras, scikit-learn, NLTK, YOLOv8, OpenAI & Gemini APIs, LangChain, LangGraph, RAG, AI
+agents, FAISS, embeddings, NLP, computer vision
+Tools: Git, GitHub, Docker, Streamlit, Gradio, Stripe, Swagger, n8n, CI/CD pipelines
+
+E D U C AT I O N
+
+BS Computer Science · FAST-NUCES, Karachi · 2023 – 2027 · Class of 2027
+Coursework: Data Structures & Algorithms, Operating Systems, Databases, Artificial Intelligence, Machine Learning, Natural
+Language Processing, Computer Vision.

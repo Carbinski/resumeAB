@@ -1,0 +1,47 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+CAREER OBJECTIVE
+I am a B.Tech Computer Science student passionate about technology and problem-solving, seeking to grow in a dynamic
+environment where I can apply my knowledge, contribute effectively through meaningful projects, and continuously develop
+my technical and professional skills.
+
+EDUCATION
+Bachelor of Technology (B.Tech) in Computer Science and Engineering                                                  2023 – 2027
+S. B. Jain Institute of Technology, Management and Research
+   •   CGPA: 8.19
+
+Higher Secondary (Class XII)                                                                                               2023
+Hislop College
+   •   Percentage: 60.33%
+
+Secondary School (Class X)                                                                                                 2021
+B.K.C.P School,
+   •   Percentage: 86.40%
+
+SKILLS
+
+Technical Skills: C, C#, Python, HTML, CSS, SQL
+
+Soft Skills: Communication, Leadership, Teamwork, Time Management, Adaptability, Interpersonal Skills
+
+PROJECTS
+
+Personal Portfolio Website
+Designed and developed a responsive personal portfolio website using HTML, CSS, and JavaScript to showcase projects,
+skills, certifications, and contact information with a modern user interface.
+E-commerce Recommendation System
+Developed a system to recommend products based on user behavior, preferences, and search queries, providing
+personalized suggestions and improving user experience.
+
+EXPERIENCE
+
+Full Stack Web Development Intern                                                                                2026
+TechnoHacks Solutions Pvt. Ltd.
+  ∗ Designed and developed two full-stack web applicationsa Weather Dashboard with real-time API integration and a
+       General Knowledge Quiz Applicationusing HTML, CSS, JavaScript, Node.js, and Express.js. Strengthened practical
+       skills in REST API integration, responsive UI/UX design, and frontend-backend communication.
+
+EXTRA-CURRICULAR ACTIVITIES
+
+Technical Head (3rd Year), Sui-GENERiS Leading technical planning and event coordination
+Documentation Coordinator (2nd Year), Sui-GENERiS Managed event reports and official records

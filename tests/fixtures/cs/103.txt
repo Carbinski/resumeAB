@@ -1,0 +1,48 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Experience
+Intern, PayGlocal — Bengaluru                                                                        Sep 2026 – Present
+• Shipped a conversational agent workflow with tool integrations, persistent memory, structured transcript
+  extraction, and human escalation; implemented scheduling, retries, concurrency controls, and execution tracing on
+  AWS Lambda/EventBridge.
+• Built a knowledge-grounded agent evaluation framework using an LLM user simulator and LLM-as-judge across
+  123 multi-turn scenarios, including 22 from real calls, to assess factual grounding, conversational behavior, and
+  guardrails.
+SWE Intern, Adobe — Express AIF Team, Bengaluru                                                 May 2026 – Jul 2026
+• Designed a multimodal layout-repair pipeline combining vision-language models, semantic relationship detection,
+  and deterministic optimization; compared solver, heuristic, and LLM-planning approaches, achieving 77.5%
+  complete repair on an internal benchmark.
+Freelance Developer — Remote                                                                        Jul 2024 – Apr 2026
+• Delivered full-stack applications across fintech, e-commerce, and SaaS using TypeScript, Node.js, Next.js, and
+  PostgreSQL; integrated payment APIs and deployed services with Docker, Nginx, AWS, and CI/CD.
+
+Projects
+Sisyphus — AI Job Matching and Founder Outreach                                                          GitHub | Live
+• Built an agentic job-search harness with tools to search jobs, refine preferences, manage matches, research
+  founders, and prepare personalized outreach through a single conversational workflow.
+• Designed context management around a cited candidate knowledge base, saved preferences, cached research, and
+  persisted shortlist state so matching and email drafts stay grounded in user-specific evidence.
+• Orchestrated specialized AI steps for profile research, match ranking, founder lookup, and email drafting, with tool
+  validation, per-account budgets, request deduplication, and explicit user approval before sending.
+Flow AI — AI Marketing Workflow                                                                           GitHub
+• Owned generative AI integration, knowledge-base retrieval, and API orchestration for a team-built workflow
+   connecting product imagery and email/voice campaigns; TechSprint 2nd Runner-Up, INR 100,000 prize among
+   2,000+ entries.
+Maklach AI — Configurable Voice-Agent Platform                                                            GitHub | Live
+• Developed a self-hosted Next.js/PostgreSQL application with configurable agent prompts, PDF/DOCX context
+  ingestion, Ultravox browser conversations, Twilio call routing, and transcript history; integrated Prisma and Stripe
+  credit checkout.
+School ERP — School Management Platform                                                                   Live
+• Architected a deployed PostgreSQL-backed ERP spanning 30+ workflows and 13 role-based portals, with dynamic
+  RBAC, audit trails, payments, and real-time RFID tracking using Next.js, Prisma, and Docker.
+
+Technical Skills
+AI Engineering: Prompt/context engineering, agent workflows, tool integration, memory/state management, structured
+extraction, RAG, LangChain, LLM-as-judge evaluation, tracing, vision-language models
+Languages: TypeScript, JavaScript, Python, Go, SQL, C/C++
+Backend & Data: Node.js, Express.js, REST APIs, WebSockets, PostgreSQL, MongoDB, Redis, Prisma
+Infrastructure & Frontend: AWS (Lambda, EventBridge, S3, EC2), Docker, Nginx, CI/CD, React, Next.js
+
+Education
+Chitkara University — B.Tech in Computer Science                                         Aug 2023 – May 2027
+GPA: 8.87 | Coursework: Data Structures & Algorithms, DBMS, Operating Systems, Computer Networks

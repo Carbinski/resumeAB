@@ -1,0 +1,113 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+  AI/ML intern keenly interested in developing intelligent systems and utilizing machine learning to solve complex, real-world problems.
+  •
+
+  Expertise includes Python, modeling, data processing, and deploying production ML models.
+  •
+
+  Seeking to contribute my skills and learn through an AI/ML internship at a dynamic organization.
+  •
+
+EXPERIENCE
+Machine Learning Intern, FlyRank AI                                                                07/2026 – Present | US, Chicago (Remote)
+ Engineered LLM workflows around humans, leveraging state-of-the-art prompt engineering techniques to reduce research & software dev
+  •
+
+ time by understanding and automating critical pipeline bottlenecks.
+ Engineered reliable Python & Jupyter pipelines for supervised and unsupervised learning workflows, enabling consistent experimentation
+  •
+
+ and faster team iteration.
+ Orchestrated AI workflow audits, designed and deployed solutions, eliminating pipeline bottlenecks and increasing overall team velocity & ML
+  •
+
+ production readiness.
+AI Automation Intern, A Consultancy                                                                     04/2026 – Present | India, Pune (Onsite)
+  Designed & implemented full stack python + Playwright based automation pipeline to self deploy 250+ digital curriculum artifacts to a React-
+  •
+
+  based CMS and thus eliminate content operations entirely.
+  Developed a resilient, idempotent, openpyxl ETL pipeline featuring regex-based classification to process real-time CBSE & MH-SSC data
+  •
+
+  sources. Reduced manual input by approx 95% and enhanced mapping accuracy.
+  Implemented Idempotent state-tracking with checkpoints & error-handling strategies yielding completion rates of approx 98% for runs lasting
+  •
+
+  >10 hours despite UI outages.
+Al & Machine Learning Intern, Deepsurg                                                          Oct 2025 – Apr 2026 | London, UK (Remote)
+  Improved Surgical Video Analysis Model Accuracy by 10-20% with structured hyper-parameter tuning and comprehensive PyTorch
+  •
+
+  experiments.
+  Developed large, organized and annotated Laparoscopic and endoscopic video datasets improving model generalization and data quality.
+  •
+
+  Implemented robust data processing pipelines and confirmed model prediction with expert surgeons, providing clinical confidence when
+  •
+
+  operating the model in real time.
+
+PROJECTS
+Lumina — Multi-Agent Research Platform
+  An AI-based multi-agent system has been developed to execute automated internet research and create structured reports along with
+  •
+
+  references using LangGraph technology as a management tool.
+  The system is designed to handle the research operation in real-time with active search, browser automation, and LLM agents management
+  •
+
+  methods.
+  A complete web application using FastAPI and React has been designed to facilitate communication with the user.
+  •
+
+GeoVision — Satellite Intelligence Platform
+  An AI-based platform has been introduced to retrieve, process and present satellite imagery data using Google Earth Engine.
+  •
+
+  Data processes have been automated using pipelines to facilitate geospatial data analysis and monitoring of environmental factors.
+  •
+
+  Design of a modular architecture facilitates the implementation of machine learning and computer vision in future.
+  •
+
+Financial MCP — Financial AI Assistant
+  Constructed an AI-based financial assistant leveraging Model Context Protocol (MCP) to utilize natural language approaches to interact with
+  •
+
+  financial data.
+  Designed easily expandable APIs and efficient structure that accommodates upcoming LangChain and agentic functionalities.
+  •
+
+  Created top-notch backend system with emphasis on modularization and ease of maintenance.
+  •
+
+SKILLS
+Languages: Python, SQL, Java, JavaScript, HTML/CSS
+ML/AI: PyTorch, TensorFlow, Keras, scikit-learn, Transformers, Hugging Face
+LLMs / GenAI: LLM orchestration, multi-agent systems, RAG, prompt engineering, Model Context Protocol (MCP), Langchain
+Cloud & Databases: AWS , Azure, MongoDB, Pinecone, Chroma
+MLOps & Deployment: Docker, FastAPI, Vercel, Render,
+
+EDUCATION
+Diploma in Artificial Intelligence (AI) and Machine Learning (ML), Rajarambapu Institute of Technology                      2024 – 2027 | Pune
+CGPA: 8.6 Relevant coursework: Machine Learning, Deep Learning, Natural Language Processing, Computer Vision
+
+HACKATHONS
+ISRO - Bharatiya Antariksh Hackathon 2025
+  Built a bilingual (English/Hindi) AI chatbot using Botpress and a satellite data knowledge graph, reducing data discovery time by ~70%
+  •
+
+Google Pune - Build & GrowAI Hackathon AI Hackathon 2.0
+ Designed and implemented an AI-based focus assistant to help users manage tasks and maintain productivity.
+  •
+
+CERTIFICATIONS
+Oracle AI Foundations Associate
+Topics covered: AI/ML concepts, Generative AI, and Oracle Cloud Infrastructure (OCI).
+Microsoft Azure AI Essentials Professional Certificate by Microsoft
+Topics covered: AI/ML fundamentals, NLP, Computer Vision, and Azure AI services.
+AWS Academy Graduate - Generative AI Foundations
+Topics covered: Generative AI principles, foundation models, prompt engineering, and Amazon Bedrock.

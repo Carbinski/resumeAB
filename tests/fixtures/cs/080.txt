@@ -1,0 +1,77 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ University of Waterloo                                                                        September 2024 - April 2028
+ Bachelor of Software Engineering (Co-op), Joint Honours Combinatorics & Optimization                  GPA: 3.7/4.0
+    • Relevant Coursework: Object-Oriented Programming, Programming Principles, Embedded Systems, Data Structures
+
+Technical Skills
+ Languages: Python, C++, C, JavaScript, TypeScript, Ruby, SQL
+ Frameworks/Libraries: React, React Native, Node.js, PyTorch, Ray, LeRobot, GraphQL, Firebase, MongoDB
+ Tools & Platforms: Git, Linux, Docker, Terraform, OPA, Hugging Face, AWS, GCP, Azure, MySQL, GTest, GitHub Actions
+Experience
+ Shopify                                                                                           May 2026 – August 2026
+ Software Engineering Intern                                                                                   Toronto, ON
+    • Led zero-downtime migration of 3,000+ GCP buckets from a deprecated internal controller to Terraform
+
+    • Standardized OPA and organization policies across AWS, Azure, and GCP, ensuring multi-cloud policy parity
+
+    • Migrated network policies for 300+ apps from a legacy service to centrally managed Terraform infrastructure
+
+    • Prototyped a gamified storefront at Shopify Hack Days with loot-box drops and double-or-nothing checkout
+
+ Hyperic                                                                                         January 2026 – April 2026
+ Machine Learning Engineer                                                                             San Francisco, CA
+   • Fine-tuned SmolVLA, Pi0.5, and Qwen VLA models using SFT and RL for autonomous drone navigation
+
+   • Built a distributed auto-labeling pipeline that streamed and annotated 250 TB of LeRobot-format drone video
+
+   • Developed a VLA evaluation pipeline in a custom NVIDIA Isaac Sim environment to benchmark navigation
+
+   • Scaled tuning to 256 Ray Tune trials across 16 H200 GPUs, resolving OOM and checkpoint bottlenecks
+
+ Stack                                                                                   September 2025 – December 2025
+ Software Engineering Intern                                                                                New York, NY
+    • Shipped an end-to-end investment product for buying tokenized stock shares on-chain, processing $1M+ in volume
+
+    • Built an internal Claude-based agent that turned Linear tickets into GitHub PRs, automating 20+ issues/week
+
+    • Wired GitHub Actions CI/CD to run EAS Expo builds and upload to Autosana, saving 700+ hours of manual QA
+
+    • Integrated Alchemy webhooks for event-driven balance updates, cutting fetch latency by 500 ms
+
+ Heavy Influence                                                                                   May 2025 – August 2025
+ Founding Engineer                                                                                             Toronto, ON
+    • Launched React Native creator app from scratch, shipping MVP in 6 weeks and onboarding 120 creators into beta
+
+    • Integrated Meta, TikTok, and YouTube via OAuth, sustaining 99% auth success across multi-account linking flows
+
+    • Engineered a timezone-aware scheduler using Cloud Tasks + Cloud Scheduler to process up to 10K jobs/day
+
+    • Designed Firebase backend for accounts, subscriptions, and scheduled posts, supporting up to 300K posts/month
+
+ Savi Finance                                                                                    January 2025 – April 2025
+ Software Engineering Intern                                                                                   Toronto, ON
+    • Delivered a Social Insights dashboard in React & Redux, scaling to 1K+ weekly active users in 6 weeks
+
+    • Engineered GraphQL API with Apollo, halving median latency while handling 50K+ transactions/month
+
+    • Integrated Coinbase Wallet sync across 13K+ accounts, reconciling 95% of balances with zero manual intervention
+
+    • Implemented tests with Jest and Cypress, catching regressions pre-release and maintaining 92% code coverage
+
+Projects
+ TradeSmart AI | React, Flask (Python), Random Forest, Chart.js, Firebase
+    • Shipped a trading platform with React and Flask, enabling real-time stock tracking and trading for retail users
+    • Designed interactive financial charts with Chart.js and connected Firebase for real-time data syncing
+    • Implemented Random Forest models on 25+ market indicators to generate 1-year price forecasts
+
+ StepGuide | Python, PyTorch, OpenCV, YOLOv11, COCO, Coqui TTS, TensorRT
+    • Built smart glasses using Python, PyTorch, and OpenCV to guide visually impaired users through real-world spaces
+    • Trained a custom YOLOv11 model on COCO and paired it with Coqui TTS for spoken scene descriptions
+    • Optimized inference via PyTorch → ONNX → TensorRT with FP16, sustaining 30+ FPS on edge hardware
+
+ Get “Stuff ” Done | React Native, FastAPI, Stripe, Twitter/X API, OpenAI, Gemini, MongoDB
+    • Co-built a React Native + FastAPI app at LA Hacks 2025 that gamifies habits with real-world stakes
+    • Implemented penalties like spam texts, AI calls, donations, and public Twitter/X posts when tasks are missed
+    • Set up secure Stripe payment flows for automated donations, resolving OAuth and webhook issues for reliable execution

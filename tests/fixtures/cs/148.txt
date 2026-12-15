@@ -1,0 +1,61 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of North Carolina at Charlotte, Charlotte, North Carolina.                                         Aug 2025 – Present
+Master of Science, Computer Science.
+New Horizon College of Engineering, Bengaluru, India.                                                        Aug 2021 – Jun 2025
+Bachelor of Technology, Computer Science & Engineering, CGPA: 9.80 /10
+TECHNICAL SKILLS
+Web Dev & DB: NodeJS, AngularJS, ReactJS, Spring Boot, PostgreSQL, MySQL, MongoDB
+Cloud: AWS, Docker, Kubernetes, Azure, Terraform, Jenkins, GCP
+ML & Mobile: Flutter, FAISS, CNN/RNN, Flask, Generative AI, Gradio, Android
+Tools & Testing: Git/GitHub, REST API, Grafana, Webpack, Selenium, JIRA, CI/CD
+Languages: Python, Java, JavaScript, HTML, CSS, TypeScript, Julia, C, C++
+PROFESSIONAL EXPERIENCE
+Computer Vision Intern, Schmid Vision Soft, Bengaluru                                                        Jan 2025 – May 2025
+    • Developed and maintained real-time object-tracking pipelines using TensorFlow and OpenCV within a 10-member team,
+       sustaining 25 FPS during live-feed inference.
+    • Elevated throughput by 32 % after profiling GPU kernels and refining convolutional layer execution.
+    • Containerized deep-learning workloads within GPU clusters using Docker Compose, achieving stable performance across
+       nodes.
+    • Monitored training metrics through Grafana dashboards, maintaining > 90 % resource utilization.
+Machine Learning Intern, STARC, Bengaluru                                                                    Oct 2024 – Dec 2024
+    • Constructed an acoustic-signal classification engine using TensorFlow and NumPy on embedded hardware to detect drones
+       and human voices in real time, collaborating with a three-member ML team on model design and data preprocessing.
+    • Boosted detection precision from 87% to 95.3% through systematic hyperparameter tuning, adaptive noise filtering, and
+       iterative evaluation on diverse acoustic datasets.
+    • Optimized inference throughput by 28% via batched vector operations, parallel data pipelines, and memory-efficient model
+       deployment on constrained hardware.
+    • Built a cross-platform validation framework ensuring deterministic model behavior, version-controlled experiments, and
+       reproducible team-wide benchmarking.
+Software Development Intern, Motion Cut, Lucknow                                                              Sep 2023 – Oct 2023
+    • Engineered four end-to-end web platforms (portfolio, e-commerce, task-tracker, quiz) using HTML, CSS, JavaScript, and
+       RESTful APIs, attracting 500 active trial users during testing.
+    • Refactored front-end architecture with modular components, reducing code size by 35%, improving maintainability, and
+       cutting load time from 2.4 s to 1.4 s, raising Lighthouse performance by 25 points.
+    • Automated deployment pipelines via GitHub Actions and Docker, decreasing release effort from 2 hours to 10 minutes and
+       ensuring consistent multi-system delivery.
+    • Led Agile Scrum practices including sprint planning, peer reviews, and retrospectives, resulting in a 40% drop in post-merge
+       defects and smoother collaboration.
+PROJECTS
+FaceTrace: Facial Recognition Attendance System (Python, OpenCV, KNN, Flask, Docker)                       Jul 2024 – Aug 2024
+    • Headed a 4-member team in building a face-recognition attendance system, designing a pipeline integrating LBP features with
+       a KNN classifier for real-time detection and data logging.
+    • Achieved 97% recognition accuracy on a 120-person dataset and reduced inference latency by 25% through optimized vector
+       preprocessing and efficient memory management.
+    • Deployed Flask microservices in Docker containers and implemented REST-based synchronization, automating attendance
+       uploads and removing 90% of manual entries across systems.
+Human Resource Management System (Java, MySQL, Spring Boot, REST API)                                      Nov 2023 – Feb 2024
+    • Engineered a modular enterprise portal managing payroll, leave, and employee records via Spring Boot microservices and
+       REST APIs, integrating role-based access control and secure data operations.
+    • Refined database interactions using indexed queries and connection pooling, reducing query latency by 35% and improving
+       throughput under concurrent requests.
+    • Configured Jenkins CI/CD pipelines for automated builds, testing, and deployment, enabling 25% faster release cycles and
+       consistent environment delivery.
+ATM Operations and Processing System (C, PostgreSQL, Docker, Grafana)                                     Nov 2022 – Jan 2023
+   • Developed a secure ATM transaction framework in C with PostgreSQL backend, featuring AES-256 encryption, multi-factor
+       authentication, and real-time transaction auditing.
+   • Instrumented system metrics with Grafana dashboards and Dockerized monitoring services, providing instant anomaly
+       detection and traceable performance insights.
+   • Refined memory footprint by refining pointer reuse and stack allocation, lowering runtime consumption by 15% and improving
+       execution stability.

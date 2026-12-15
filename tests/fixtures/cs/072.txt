@@ -1,0 +1,51 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University Of Michigan                                                                                   Aug 2023 - Dec 2026
+B.S. in Computer Science                                                                                        GPA: 3.7/4.0
+ ● Relevant Coursework: Operating System, Distributed System, Computer Network, Compiler, Advanced Algorithms, Quantum
+    Computing, Computer Security, Computer Organization.
+Award: Placed 50th at the 2025 ICPC ECNA
+WORK EXPERIENCE
+Amazon Web Services (AWS)                                                                                May 2026 - Jul 2026
+Software Development Engineer Intern                                                                        Santa Clara, CA
+● Incoming summer SDE intern, selected to build and deploy AI-driven security agents using Rust and Java.
+Amazon Leo                                                                                              May 2025 - Aug 2025
+Software Development Engineer Intern                                                                         Northridge, CA
+● Delivered a production-ready feature to visualize real-time network traffic metrics, developing the AWS Lambda backend in
+   Kotlin and the React + TypeScript frontend for government customers worldwide.
+● Improved system reliability through backend (JUnit, MockK) and frontend (Cypress, Playwright) testing in CI/CD.
+● Automated customer onboarding using AWS CDK to provision IAM roles and policies, eliminating manual setup by 100%.
+● Owned and built a Go-based CLI tool with 48 commands to interface with internal service APIs, streamlining troubleshooting.
+● Worked with functional teams in Agile sprints with iterative feature delivery and leveraged Git-based code reviews.
+Kodely & NalaAI                                                                                         Sep 2024 - May 2025
+Software Engineer Intern                                                                                             Remote
+ ● Led full-stack development of NalaAI, an AI-powered classroom platform, shipping features including real-time lip-sync
+    animation, LeetCode-style code editor, and intelligent quiz generator— used by over 2,000 students across 200+ schools.
+ ● Scaled and maintained Kodely’s management apps in React + TypeScript, and NestJS, automating 45% of admin workflows.
+ ● Migrated authentication from JWT to Firebase Auth, improving security, scalability, and UX across all applications.
+ ● Designed and managed a production PostgreSQL database supporting 200+ schools, 500+ instructors, and educational data.
+
+PROJECTS & INVOLVEMENTS
+BitTorrent Client (C++)                                                                                                Github
+● Built a zero-dependency BitTorrent client in C++20, implementing the BitTorrent v1.0 protocol for distributed file sharing.
+● Implemented the Peer Wire Protocol over raw TCP sockets, managing state and synchronization between concurrent peers.
+● Designed a single-threaded kqueue for asynchronous I/O multiplexing, to concurrently manage non-blocking TCP connection.
+● Created a custom Bencoding parser and serializer, utilizing raw memory management and buffer manipulation.
+● Verified HTTP/TCP compliance using Google Test, executing end-to-end scenarios with real-world trackers and echo servers.
+University of Michigan Programming Team                                                                     Aug 2025 - Present
+● Represented UM for the ICPC 2025 North America East Division, solving complex coding problems under time constraints.
+● Practice weekly in team-based sessions focused on algorithm optimization, time-space complexity, and pair programming to
+   strengthen analytical and collaborative problem-solving skills.
+Super Game Engine & Shape Dungeon (C++)                                                                                Github
+● Collaborated in a team of 2 to build a game engine in modern C++ with a data-oriented Entity Component System (ECS),
+   featuring an OpenGL renderer, shader pipelines, event handling, and networking.
+● Designed and implemented Shape Dungeon, an action roguelike game served as a real-world stress test for our engine,
+   validating ECS scalability, rendering performance, and gameplay extensibility.
+● Leveraged CMake for build orchestration and Doxygen to document the full engine interface and game class structures.
+
+TECHNICAL SKILLS
+Languages: C++, Python, Go, Rust, Java, Kotlin, TypeScript, Javascript, SQL
+Frameworks/Library: React, NestJs, Node, Express, Tailwind, Smithy, Rive React, Cobra, Log4j
+Cloud/Devops: AWS (Lambda, EC2, IAM, S3, CDK), Google Cloud, Docker, Kubernetes, Git, CI/CD, Linux, Firebase, CMake
+Testing/QA: JUnit, MockK, Jacoco, Cypress, Playwright, Google Test

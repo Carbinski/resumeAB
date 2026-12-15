@@ -1,0 +1,63 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Technical Skills
+ Languages: Python, Java, C, C++, SQL, R, Bash, HTML, CSS, JavaScript, TypeScript
+ Developer Tools: Git, Docker, Kubernetes, Airflow, Linux, GitLab, Redash, AWS, GCP, Azure, REDCap
+ Libraries: Discord, Matplotlib, PySimpleGUI, Pandas, Tkinter, Airflow, PyArrow, PySpark, JUnit
+
+Work Experience
+ Data Engineer Co-op                                                                   January 2025 - August 2025
+ Macrohealth                                                                                          Vancouver, Canada
+   • Implemented complex row ranking and scoring logic in Databricks using PySpark and SQL as part of a critical ETL
+
+     pipeline, iteratively refining the solution through multiple feedback cycles to ensure accurate and efficient data
+     selection.
+   • Built a document extraction pipeline for tabular data using OCR with DocTR, applying adaptive thresholding and
+
+     morphological operations selectively to enhance text extraction when standard OCR results were insufficient.
+   • Generated synthetic demo datasets using Faker and PySpark to support customer-facing dashboards, collaborating
+
+     with stakeholders to refine dashboard requirements and data presentation.
+ Data Engineer Intern                                                                      May 2024 - August 2024
+ Mobikwik                                                                                             New Delhi, India
+   • Developed an internal Python library deployed on Airflow, reducing deployment time for new pipelines by over 80%
+
+      while improving performance, and helped develop a script to add table metadata to MySQL.
+   • Improved data extraction from SQL databases and file write time to AWS S3 by over 2x by using parallel
+
+      processing of SQL queries split over indexed columns to improve query performance using libraries such as Arrows
+      and Connectorx.
+   • Modernized code by creating a unified design philosophy for the new framework. Applied OOP principles to create
+
+      common code for SQL replication for future expansion of supported databases.
+ Software Engineer Intern                                                                     June 2023 – July 2023
+ Dat Bike                                                                                 Ho Chi Minh City, Vietnam
+    • Developed a proof of concept, linking a touchscreen display connected to an ESP32 running C++ and wirelessly
+
+      connected to a custom Android application running an HTTP server serving data to integrate maps into bike
+      screens.
+    • Set up servers in Docker containers to stream OSM map data to an ESP32 to directly send data which was then
+
+      rendered and displayed.
+    • Created a data pipeline as proof of concept using Java Spring to create a CRUD API for a MSSQL database
+
+      running in Docker to stream telemetry data from bike.
+
+Projects
+ Canvas AI Assistant | Python, JavaScript, React, Canvas API, OpenAI API                           November 2023
+   • Full-stack application ingesting Canvas LMS data and integrating with ChatGPT for natural language querying of
+
+     course information; won Most Innovative Idea award at UBC Learning Analytics Datathon.
+ UBC Insight | TypeScript, React, Yarn                                              September 2024 - December 2024
+   • Parsed classroom data from ZIP files into in-memory datasets with async TypeScript, integrated external API for
+
+     location data, and built React frontend displaying searchable, filterable room data on interactive maps.
+ Store Management GUI | Python, PySimpleGUI                                            January 2022 - March 2022
+    • Built store management system with customer billing, inventory updates, CSV persistence, and security features
+
+      including user blocking and Base64 encryption.
+
+Education
+ The University of British Columbia                                                    September 2022 – May 2027
+ Bachelor of Science in Computer Science and Statistics                                           Vancouver, Canada
+    • GPA: 86.4%

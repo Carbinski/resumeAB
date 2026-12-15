@@ -1,0 +1,102 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ National Institute of Technology Karnataka (NITK Surathkal)                                                        Surathkal, India
+ B.Tech in Electrical and Electronics Engineering     CGPA: 7.36 / 10                                           Sep. 2024 – Present
+
+Experience
+ Vidyera Tech — StudyNode                                                                                    EdTech Platform
+ Backend & AI Engineer Intern | Microservices, FastAPI, gRPC, Celery, RabbitMQ, Redis, Qdrant                Dec 2026 – Present
+  • Built across a microservice architecture: a Next.js frontend, a FastAPI core API and a separate Python AI-layer service
+
+    called over gRPC (versioned Protobuf contracts with CI drift tests), with Celery ingestion, assessment and deletion workers on
+    RabbitMQ, shipped as Docker containers.
+  •   Built the RAG study-help pipeline across both services (LlamaParse, Qdrant, gRPC RagService) with server-graded quiz
+      checks, credit-aware uploads and a SHA-256 global book catalog that reuses already-embedded textbooks.
+  •   Secured service-to-service traffic with native mTLS (hot-reloaded certificates) and made ingestion resilient with RabbitMQ
+      publisher confirms, back-pressure, a dead-letter queue and per-project in-flight caps; added Redis-backed rate limits,
+      PostgreSQL RLS, Grafana Cloud alerting and a Telegram ops bot with kill switches.
+  •   Built an OpenAPI-to-TypeScript contract generator with a CI drift gate and typed key registries for Redis, TanStack Query
+      and browser storage; fixed assessment grading bugs (fractional marks, attempt windows).
+
+ SPIRE (Signal Processing, Interpretation and REpresentation) Lab                  Indian Institute of Science ( IISC )
+ Research Intern | Multimodal Retrieval Systems & LLM Evaluation                                   May 2026 – July 2026
+  • Built a multilingual (English & Kannada) multimodal RAG system for SBI banking forms and documentation,
+
+    integrating OCR and web scraping, alongside a multi-agent retrieval framework that dynamically routed queries across
+    PDF, Markdown, Excel, and HTML sources for accurate, context-aware question answering.
+  •   Implemented a Knowledge-Augmented Generation (KAG) architecture to overcome limitations of traditional RAG on
+      complex banking queries, enhancing context recall and faithfulness.
+  •   Fine-tuned a Qwen3-27B-Instruct model on a custom evaluation dataset to act as an answer-quality critic, scoring
+      responses on Accuracy, Answer Relevancy, and Faithfulness to enable a DeepThink feedback loop.
+
+ HALE (Healthcare Analytics and Language Engineering) Lab                                       IT Dept. NITK
+ Research Intern | Kubernetes, Redis, RAG, Ansible, Raspberry PI                               Jan 2026 – Present
+  • Engineered and operated a multi-node Raspberry Pi k3s cluster with MetalLB and NGINX Ingress, enabling
+
+    load-balanced, TLS-secured service delivery.
+  •   Built a full observability stack using Prometheus, Grafana, Loki, and Promtail for centralized monitoring and log
+      aggregation.
+  •   Deployed distributed AWS S3 compatible object storage with MinIO, Flask/React applications, and JupyterHub, addressing
+      multi-node storage, image distribution, and service discovery challenges.
+  •   Ansible-based provisioning and orchestration for reproducible edge inference workloads on a Raspberry Pi 5 Kubernetes cluster.
+  •   Led the experimental testbed, fault injection (Chaos Mesh) and evaluation pipeline for the first-author RCA research paper
+      listed under Research (312 labelled episodes).
+
+ Urban Records                                                                                                Remote
+ Freelance Full-Stack Engineer | Django, ReactJs, Docker, PostgreSQL, Dokploy                    Sep. 2025 – Nov. 2025
+  • Built and deployed a containerized full-stack document management platform using Django REST Framework and React
+
+    serving 500+ users and reducing document processing time from days to hours.
+
+ SENA (Shiksha Evam Naitik Abhiyaan) NGO                                                                                Bengaluru
+ Backend Engineering Intern & Convenor NITK Chapter | Django, Bootstrap, Docker                              May 2025 – Jul. 2025
+  • Developed and integrated a secure donations pipeline using the Cashfree Python SDK and built form-driven publishing workflows,
+
+    enabling reliable payment processing, transaction tracking, and self-service content publishing for non-technical contributors.
+Research
+ Knowledge Graph Retrieval for Edge Root-Cause Analysis Using Small Local Models and Cloud LLMs
+ J. Prasad, S. Kamath S., A. Kumar M., P. Warrier                       NITK Surathkal | Manuscript, unpublished
+  • Evaluated whether 1–4B parameter models can perform root-cause analysis on a five-node Raspberry Pi 5 k3s cluster
+    using 312 labelled episodes (11 fault types + control) injected via Chaos Mesh and monitored with ATLAS.
+  • Designed a deterministic, in-process knowledge graph retrieval (KAG-inspired, no LLM-based extraction), lifting
+
+    Llama-3.2-1B strict top-1 accuracy from 6.8% to 54.5%; zero-shot Qwen3.5-4B reached 64.8% vs. 65.9% for a cloud LLM (no
+    significant difference).
+  • A QLoRA-tuned 1B model reached 79.5%, 14.8 pp above the best zero-shot local model (Holm-corrected p = 0.032).
+
+Projects
+ Memora — Redis compatible In-Memory Database | Go, Python, TCP, Concurrent Systems
+ [URL REDACTED]
+  •   Built a Redis-compatible in-memory key-value database in Go with RESP protocol support, concurrent TCP client handling,
+      custom hash-table storage, TTL expiration, and RDB-style snapshot persistence.
+  •   Developed CLI and Python GUI clients for administration and monitoring, achieving 226K+ ops/sec over 1M benchmarked
+      operations with 39µs P50 and 2.0ms P99 latency under concurrent workloads.
+
+ ATLAS — Distributed Monitoring and Observability Platform | ReactJS, Django, NATS JetStream, AI, Redis, Cloudflare
+ [URL REDACTED]
+  •   Built a distributed Linux fleet management and observability platform for managing servers without direct SSH access,
+      using a centralized ATLAS control plane and lightweight Beacon agents.
+  •   Engineered secure NATS JetStream communication with durable delivery, offline buffering, message replay, dead-letter queues,
+      and mTLS, enabling resilient remote fleet operations.
+  •   Developed real-time observability for CPU, RAM, disk, network, processes, Docker, and Kubernetes, with historical
+      metrics, live telemetry streaming, diagnostics, and centralized log analysis.
+  •   Implemented multi-tenant RBAC, immutable audit logging, network diagnostics, and Multi-Agent AI-assisted log, telemetry,
+      anomaly, and root-cause analysis; deployed with Docker, Nginx, Cloudflare Tunnel, and Vercel.
+
+Technical Skills
+ Languages: Python, JavaScript/TypeScript, C++, Go, MATLAB
+ Frameworks & Libraries: Django, FastAPI, React, Next.js, LangChain, PyTorch, TensorFlow/Keras, OpenCV
+ Tools & Platforms: Linux, Docker, Kubernetes, PostgreSQL, pgvector, Qdrant, Redis, RabbitMQ, Celery, gRPC, Grafana, Git,
+ MCP, RAG, Knowledge Graphs, Ansible, AWS (basics)
+
+Certifications
+ Anthropic: Advanced Topics in Model Context Protocol        |   The Linux Foundation: Introduction to Kubernetes (LFS158)
+ Google Cloud: Build Intelligent Agents with Agent Development Kit (ADK); Google Cloud Infrastructure Foundation
+ AWS: Cloud Computing Foundations
+
+Leadership & Extracurriculars
+ Top 10 / 1,922 Teams — Caterpillar Autonomy Challenge, IIT Madras    Team Member, NITK CATERBOTS
+ Amateur Astronomy Club (AAC) — Chief Technical Coordinator
+ Open Source Contributions to Homelab-Monitor & Tabularis; GSSoC’25,’26
+ Smart India Hackathon (NITK Internal Round) Top 1 in problem statement

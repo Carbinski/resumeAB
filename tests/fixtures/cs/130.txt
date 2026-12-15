@@ -1,0 +1,252 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+   VIT-AP University                                                                                      Amaravati, India
+   B.Tech in Computer Science and Engineering                                              Aug 2023 – Jun 2027 (Expected)
+      • Relevant Coursework: Data Structures & Algorithms, Operating Systems, Computer Networks, Database
+
+        Management Systems, Computer Organization & Architecture, Machine Learning, Artificial Intelligence, Cyber
+        Security & Digital Forensics, Network Intrusion Detection & Prevention Systems, Linear Algebra, Applied Statistics
+
+   Bhatnagar International School                                                                                      India
+   PCM (Physics, Chemistry, Mathematics)
+
+   Convent of Rani Jhansi                                                                                              India
+   Primary Education
+Professional Experience & Applied Research
+   TechtoGreen Drone & Robotics Private Limited                                        Amaravati, Andhra Pradesh, India
+   AI/ML and Computer Vision Intern                                                                    Dec 2024 – May 2026
+      • PROJECT: Autonomous Precision Agriculture & Telemetry
+      • Engineered a real-time crop disease detection pipeline using YOLO and OpenCV, processing live drone video feeds
+
+        to identify structural anomalies and infections across 7 commercial crops.
+      • Integrated MAVLink telemetry to synchronize model inference with drone GPS coordinates, mapping
+
+        high-confidence infection clusters onto interactive Folium and Streamlit dashboards.
+      • Developed an offline Text-to-Speech engine using VITS (Sherpa-ONNX) to narrate region-specific pesticide
+
+        treatments and agronomic recommendations for field operators.
+      • Designed a multi-threaded PyQt6 graphical interface enabling real-time confidence tuning, sensor monitoring, and
+
+        seamless model switching during flight operations.
+      • Developed a synchronized video and telemetry recording thread, coupled with an automated batch-inference engine
+
+        to run YOLO disease detection on pre-recorded drone flights.
+      • Engineered a smart serial port detection algorithm to automatically identify and connect ESP32/Arduino telemetry
+
+        modules, ensuring seamless field deployments.
+      • Implemented a dynamic mock telemetry injector for hardware-free UI testing and adapted inference pipelines to
+
+        optimize confidence thresholds for high-altitude crop analysis.
+      • PROJECT: Automated Agronomic Reporting Engine
+      • Engineered a dynamic PDF report generation system within a FastAPI backend using the fpdf2 library to
+        summarize YOLO-detected crop diseases, processing metrics, and localized treatments.
+      • Implemented a robust internationalization (i18n) pipeline to render agricultural reports in both English and Telugu,
+
+        utilizing custom dictionary mappings for precise translation of crop names and pathology terms.
+      • Integrated text shaping logic via uharfbuzz and custom Noto Sans typography fallback mechanisms to guarantee the
+
+        accurate rendering of complex regional scripts and glyphs in cross-platform PDF exports.
+      • PROJECT: Warehouse Inventory & Occupational Safety
+      • Developed a real-time box and SKU counting system utilizing custom-trained YOLO models (nSKU/BoxE) to
+        automate inventory management from live camera feeds.
+      • Engineered a bespoke Non-Maximum Suppression (NMS) algorithm using Intersection over Union (IoU) metrics to
+
+        eliminate overlapping bounding boxes and ensure high-precision counting.
+      • Designed a frame-history tracking mechanism to filter transient false positives in live video, automatically logging
+
+        verified count changes for stable inventory tracking.
+      • Developed a real-time worker safety pipeline combining YOLOv8 person detection and MediaPipe Pose to evaluate
+
+        ergonomic posture by computing spinal angles from skeletal landmarks.
+      • Integrated a custom-trained YOLO model into the vision pipeline to verify hardhat compliance by analyzing isolated
+
+        worker regions of interest.
+      • Engineered a dynamic collision-avoidance system deploying dual YOLO models to track personnel and forklifts,
+
+        utilizing a bounding box intersection algorithm to trigger visual proximity warnings.
+      • Designed a video ingestion and logging architecture using OpenCV to overlay real-time posture diagnostics and
+
+        helmet status, exporting timestamped footage for safety compliance auditing.
+      •   PROJECT: Autonomous Aquatic Surface Robot (TGWV1)
+   • Engineered the primary computer vision pipeline for a water surface cleaning robot (TGWV1), deploying custom
+     YOLO models to detect, classify, and track floating waste and wildlife obstacles.
+   • Interfaced a YDLIDAR G2 sensor with a custom C++ application using the YDLidar-SDK to process 360-degree
+
+     point cloud data in real-time.
+   • Developed a spatial filtering algorithm to isolate a 30-degree forward-facing Field of View (FOV), identifying
+
+     obstacles within a 1.2-meter safe zone to trigger GPIO haptic feedback.
+   • Built a parallel computer vision pipeline in Python using OpenCV and a custom-trained YOLO model to detect
+
+     environmental hazards like fires and potholes from live webcam feeds.
+   • Implemented a focal-length-based spatial estimation algorithm to calculate the proximity and relative intercept angle
+
+     of aquatic debris directly from 2D bounding box data.
+   • Developed the directional signaling logic utilizing the lgpio library to translate visual target coordinates into
+
+     hardware-level motor control triggers, guiding the vessel’s navigation microcontrollers.
+   • PROJECT: 3D Scene Reconstruction & Vegetation Analysis
+   • Developed a dual-model vision pipeline combining VGGT monocular depth estimation and YOLO instance
+     segmentation to isolate nearby vegetation. Engineered a bitwise mask intersection algorithm to filter foliage within a
+     1.0-meter proximity threshold.
+   • Implemented a 3D point-cloud generation tool using Trimesh to convert VGGT depth predictions and camera
+
+     extrinsics into interactive GLB environments. Integrated an ONNX-based sky segmentation model to filter out
+     background noise from the reconstructed scenes.
+   • Created an automated OpenCV pipeline to overlay real-time camera coordinates, timestamps, and segmentation
+
+     masks onto video feeds for precise geospatial tracking of overgrown bushes.
+   • PROJECT: SentinelHelm Intelligent Surveillance
+   • Engineered a real-time AI security platform integrating YOLO-based weapon detection and DeepFace facial
+     recognition to identify threats in live video feeds.
+   • Developed a Person of Interest (POI) tracking pipeline using ArcFace embeddings and FAISS for high-speed vector
+
+     similarity search, linked to an SQLite metadata database. Offloaded embedding extraction to a QThreadPool to
+     prevent UI freezing.
+   • Designed a custom heuristic algorithm utilizing YOLO pose keypoints to identify fighting stances and calculate limb
+
+     velocity for physical hit detection. Integrated a 5-class weapon and fist detection model to minimize false positives.
+   • Built a responsive Material Design interface using PyQt6 and QML (QtQuick) for live stream viewing and database
+
+     management. Implemented dynamic GPU memory allocation via TensorFlow to resolve Windows-specific memory
+     crashes.
+   • PROJECT: Cross-Modal Spectral & Visual Analysis
+   • Engineered a cross-modal pseudo-labeling pipeline, utilizing DBSCAN clustering on FT-IR spectra to generate
+     chemical ground-truth labels for training visual anomaly detection models.
+   • Developed an unsupervised anomaly detection pipeline for FT-IR spectra, applying Savitzky-Golay filtering, SNV
+
+     scatter correction, and PCA dimensionality reduction prior to Isolation Forest classification.
+   • Built a custom computer vision feature extractor to quantify turmeric purity, fusing 1D arrays of Hue/Saturation
+
+     histograms and Local Binary Pattern (LBP) texture maps to bypass deep learning overhead.
+   • Trained Random Forest and One-Class SVM classifiers on the extracted visual features, implementing SMOTE for
+
+     minority class synthesis and PCA for component compression.
+   • PROJECT: Visual SLAM & Odometry Engine
+   • Engineered a synchronized data capture pipeline integrating stereo webcams, an MPU9250 IMU, and NMEA GPS
+     receivers via PySerial to generate multi-modal datasets for odometry evaluation.
+   • Developed a monocular VO system utilizing ORB feature extraction and FLANN-based matching, implementing
+
+     Essential matrix decomposition and point triangulation to mathematically recover relative camera scale.
+   • Built a complete visual SLAM architecture featuring StereoSGBM disparity mapping, FAST corner detection, and
+
+     Lucas-Kanade (KLT) optical flow tracking to process binocular video streams.
+   • Implemented Levenberg-Marquardt optimization to minimize 3D-2D reprojection residuals for accurate 6-DOF
+
+     camera pose estimation, reconstructing and exporting global 3D point cloud environments.
+
+The Machine Learning Club, VIT-AP                                                    Amaravati, Andhra Pradesh, India
+Technical & Project Team Member                                                                     Oct 2023 – May 2025
+   • Game Engine Architecture: Engineered a 3D survival game (PAC 3D) in Godot Engine using GDScript,
+
+     implementing custom physical environments, ambient audio systems, and state-persistent UI overlays.
+   • AI & Pathfinding: Programmed dynamic enemy AI utilizing Godot’s NavigationMesh for spatial pathfinding,
+
+     featuring smooth animation blending and progressive difficulty scaling algorithms.
+   • Gameplay Systems: Designed real-time player HUD components, including a dynamic minimap, pause state
+
+     management, and modular scene transitions. (GitHub Repository)
+   • Contributed to club operations and open-source project development initiatives utilizing machine learning and
+
+     programming tools.
+Projects
+  MemoRe (Cross-Platform N-Back App) | C++26, Qt6/QML, SQLite, CMake, CTest, Android NDK Dec 2026 – Present
+    • Architected a quad-ready, dual-active N-Back core engine (memore core) in C++26 using bitmask channel modeling,
+
+      std::expected configuration validation, deterministic std::mt19937 64 sequence generation, and a clock-agnostic
+      state machine decoupled from UI timers.
+    • Built a Qt6/QML frontend (GameBridge, preloaded QSoundEffect audio, remappable KeyMap, dark/light Theme.qml,
+
+      and animated ScoreScreen.qml) backed by an abstract SessionStore with swappable SQLite persistence.
+    • Configured cross-platform desktop and portrait Android NDK builds via CMakePresets.json, and validated
+
+      sequence math, boundary evaluation, and bridge behavior with automated CTest and QtTest suites under ASan,
+      UBSan, and LeakSanitizer.
+    • Hosted on GitHub: [URL REDACTED]
+
+  vaak-core (C++ Core Engine) | C++26, CMake, CTest, SQLite                                           Oct 2026 – Present
+     • Architected a modular multi-file C++26 core library built with CMake under strict compiler flags (-Wall -Wextra
+
+       -Wpedantic), featuring RAII move-only SQLite wrappers, structured data models, and an FSRS v5 scheduling
+       engine.
+     • Implemented automated unit tests with CTest to verify storage, query, transaction rollback, and scheduling logic
+
+       across clean builds.
+     • Hosted on GitLab: [URL REDACTED]
+
+  Dhwani (AR Accessibility Glasses) | C++, ESP32-S3, Python, Faster-Whisper, SpeechBrain Aug 2026 – Nov 2026
+    • Architected wearable AR accessibility glasses on an ESP32-S3-WROOM-1 (PlatformIO) with a vertically mirrored
+
+      SSD1306 OLED holographic HUD (U8g2) and tinted one-way glass.
+    • Integrated a 4-channel INMP441 MEMS microphone array streaming low-latency audio over 2.4 GHz Wi-Fi UDP
+
+      with custom packet reconstruction.
+    • Built a Python AI pipeline using Faster-Whisper (base.en) with overlap deduplication, GCC-PHAT directional
+
+      localization, and SpeechBrain ECAPA-TDNN speaker tracking.
+    • Implemented VADER sentiment prefixes and fuzzy name-call detection to trigger real-time HUD subtitles alongside
+
+      GPIO haptic motor and RGB LED accessibility alerts.
+    • Hosted on GitHub: [URL REDACTED]
+
+  Chakshu (AI SIEM & MDR Pipeline) | Python, Scikit-Learn, SHAP, LIME                                Jan 2026 – May 2026
+    • Engineered an AI-driven SIEM and MDR framework that normalizes heterogeneous telemetry across network flows,
+
+      web apps, and OS logs (Loghub, LANL, CICIDS) into a standardized JSON schema.
+    • Deployed layer-specific ML models, utilizing Isolation Forests for L3/L4 network anomaly detection and One-Class
+
+      SVMs with TF-IDF character N-grams for L7 web and authentication threat isolation.
+    • Built a central Fusion Engine utilizing a 60-second temporal sliding window for cross-layer cyber threat correlation,
+
+      integrating SHAP and LIME for explainable threat attribution.
+    • Hosted on GitHub: [URL REDACTED]
+
+  Cyber Security & Digital Forensics Labs (CSE2011) | Burp Suite, Nmap, Volatility 3, FTK Imager, PyTorch Jan 2026 –
+    • Web Application Security Testing: Deployed DVWA in Docker and used Burp Suite proxy interception to
+
+      inspect HTTP POST requests, URL-encode payloads, and exploit OS command injection.
+    • Network Reconnaissance & Vulnerability Enumeration: Executed host discovery, TCP/UDP port sweeps,
+
+      OS and service fingerprinting, NSE vulnerability scripts, firewall/IDS evasion (fragmentation, decoys, source-port
+      manipulation), and multi-format reporting (-oA) using Nmap.
+    • Traffic Analysis, MITM & ML Intrusion Detection: Simulated volumetric, protocol, and L7 DoS/DDoS
+
+      floods (hping3, siege, slowloris), ARP spoofing and SSL stripping (Bettercap), and credential harvesting
+      (Zphisher); analyzed captures via Wireshark and NetFlow (nfdump), and trained a PyTorch Transformer flow model
+      on CICIDS2017 (99.79% accuracy, 0.9875 F1) alongside a Random Forest phishing URL detector (97% accuracy).
+    • Disk & Memory Forensics: Investigated Windows disk images (disk.E01) in FTK Imager to extract SOFTWARE,
+
+      SAM, and SYSTEM registry hives, USBSTOR device history, Chrome SQLite records, and deleted artifacts; analyzed
+      Windows RAM dumps (memory.raw) in Volatility 3 (pslist, psscan, malfind, netscan, cmdline, userassist) and
+      captured Linux memory with AVML and dwarf2json.
+
+  Autonomous Sewage Maintenance Submarine | Python, YOLOv8n, NCNN, Open3D, RPi 5 Jul 2024 – Nov 2025
+    • Engineered a neutrally buoyant autonomous submarine for deep sewage inspection to replace manual scavenging,
+
+      utilizing an isolated 11.1V dual-battery architecture to prevent CPU brownouts.
+      • Deployed an NCNN-optimized YOLOv8n instance segmentation model on a headless Raspberry Pi 5 to identify and
+        map structural cracks in real-time at 15.0 FPS.
+      • Designed a mechanical SONAR imaging system (DYP-A08) utilizing Open3D noise reduction and Matplotlib bicubic
+
+        interpolation to generate spatial depth heatmaps for zero-visibility navigation.
+      • Programmed 3D propulsion and robotic arm actuation via lgpio, controlling RS2205 brushless motors via 30A ESCs
+
+        and a PCA9685 PWM controller.
+Technical Skills
+   Languages: Python, C, C++ (C++17/20/26), SQL, Go, Bash, Zsh, Lua, Kotlin, GDScript, Scala
+   AI, ML & Vision: PyTorch, JAX, TensorFlow, Keras, Scikit-Learn, OpenCV, NumPy, Matplotlib, YOLO, MediaPipe,
+   FAISS, Transformers, LangChain, SHAP, LIME
+   Security & Forensics: Burp Suite, Nmap, Wireshark, Snort, Suricata, Volatility 3, FTK Imager, AVML, NetFlow
+   (nfdump), Bettercap
+   Systems, UI & Tools: Linux (KVM, Kernel Tuning, Cron), CMake, CTest, ASan, UBSan, LSan, Qt6 (C++,
+   QML/QtQuick, Qt Test, Multimedia), PyQt6, Android NDK, Docker, Kubernetes, Git, GitHub, GitLab, FastAPI,
+   SQLite, PostgreSQL, Neo4j
+   Hardware & Edge: ESP32-S3, Arduino, LiDAR (YDLIDAR), MAVLink Telemetry, Raspberry Pi
+   Core Domains: Computer Vision, Visual SLAM, Cybersecurity (SIEM, MDR), Digital & Memory Forensics,
+   Unsupervised Learning
+
+Awards & Achievements
+   1st Place, Innovative Model (AI & DS): Siddhartha Academy of Higher Education Innovation Day (Oct 2025).
+   AI Hackathon 2025: AIMERS Letter of Appreciation (Feb 2025).
+   Ideathon 2K25: Innovation Showcase Participant at Chalapathi Institute of Engineering & Technology (Mar 2025).

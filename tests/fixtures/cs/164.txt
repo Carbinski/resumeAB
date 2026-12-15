@@ -1,0 +1,70 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+University of California, Berkeley                                                                     December 2026
+Bachelor of Arts in Computer Science                                                                 Berkeley, California
+   • Relevant Coursework: Introduction to Machine Learning, Efficient Algorithms and Intractable Problems, Data
+
+     Structures and Algorithms, Principles and Techniques of Data Science, Data Mining and Analytics
+Experience
+Capital One                                                                                             Jun 2026 – Aug 2026
+Software Engineer Intern                                                                                              Plano, TX
+   • Implemented multi-tenancy in a production financial decisioning engine (Java, Spring Boot, AWS Neptune), adding
+
+     tenant-aware REST APIs and graph queries that ran alongside legacy endpoints with no disruption to existing
+     functionality; remediated a production deployment outage by introducing a fail-closed feature flag that safely gated the
+     migration rollout.
+   • Built tenant-aware audit logging with dual-write and read-fallback in the core execution service using clean,
+     interface-based design, and propagated tenant data end-to-end across 3 services to enable downstream analytics reporting
+     through AWS DynamoDB.
+   • Designed and provisioned a new AWS DynamoDB audit table through infrastructure-as-code pipelines, modeling a
+     composite partition/sort-key schema with a secondary index (GSI), on-demand capacity, and automatic record expiration
+     (TTL), to back the platform’s multi-tenant audit data model.
+   • Eliminated cross-tenant data-collision risk by re-architecting a shared cache into isolated physical caches, and created a
+     reusable test-fixture framework that removed duplicated code across ∼20 test suites.
+Hortus AI                                                                                                Jan 2026 – Apr 2026
+Software Engineer Intern                                                                                            Oakland, CA
+   • Shipped full-stack features for an enterprise AI marketplace using React + TypeScript and a Django/MongoDB backend,
+
+     enhancing core workflows and platform usability.
+   • Implemented a hybrid semantic search + collaborative filtering recommendation pipeline that matched customer
+     requirements to marketplace tools with a 95% candidate match rate.
+   • Articulated red-teaming evaluations of marketplace models with Google Gemini, improving transparency and
+     strengthening trust with enterprise clients.
+Ask Arthur                                                                                                Jul 2025 – Sep 2025
+Software Engineering Intern                                                                             New York, NY · Remote
+   • Designed a Django-based REST API backend for a customer ordering platform, integrating modules for stores, orders,
+
+     menus, and reservations, with JWT authentication and webhook support for third-party services.
+   • Implemented a responsive React + TypeScript dashboard with dynamic tables, status-based filtering, and interactive
+     modals, which streamlined internal order management and improved operational efficiency.
+   • Conducted end-to-end testing of the voice-based ordering assistant and refined prompt chaining techniques via Retell AI,
+     resulting in more accurate and coherent customer interactions.
+Anchor Logics                                                                                           Jun 2025 – Aug 2025
+Computer Vision Intern                                                                                    Berkeley, CA · Remote
+   • Engineered a pose estimation pipeline in Python using OpenPose’s Body 25 model to extract body keypoints and
+
+     compute gait metrics for ataxia patients.
+   • Co-developed a gait analysis framework integrating Meta SAM 2 and DeepLabCut, achieving near real-time inference at
+     20+ FPS and informing selection of the most deployable model architecture.
+Projects
+Clarity | Interpretable Credit Default Prediction with SHAP                                                          Jul 2026
+   • Built an auto-loan default prediction pipeline on ∼2M records, engineering interpretable credit features and comparing
+     Logistic Regression, Random Forest, and XGBoost to lift minority-class PR-AUC to 0.81 via SMOTE,
+     scale pos weight, and threshold tuning.
+   • Added SHAP explainability that turns risk scores into ECOA-compliant adverse-action reasons, with global,
+     per-applicant, and interaction-level insight for fair-lending auditability.
+   • Deployed an interactive Streamlit app (Hugging Face Spaces) returning real-time default probability and explanations,
+     backed by a reproducible scikit-learn/XGBoost/Optuna/SHAP pipeline.
+
+Berkeley Goggles | Berkeley’s Club Discovery Platform | Technical Contributor                                      Apr 2026
+  • Co-built Bart, a RAG chatbot addressing the lack of reliable club research tools, using a JavaScript-based Firebase Cloud
+    Functions backend to retrieve relevant orgs from a ∼1,500-club Firestore corpus via keyword + embedding search and
+    ground LLM answers in retrieved data to eliminate hallucinated recommendations.
+  • Shipped supporting product surfaces (Directory search/filters, profile-based recommendations) via TypeScript, helping
+    students discover, compare, and onboard into campus orgs.
+Technical Skills
+  Languages: Python, Java, JavaScript, TypeScript, C/C++, Go, SQL, HTML/CSS
+  Developer Tools & Platforms: Git, Docker, Visual Studio Code, IntelliJ, GoLand, Eclipse, Xcode
+  Frameworks, Libraries, Services: Amazon Web Services, Google Cloud Platform, XGBoost, SHAP, Optuna, React,
+  Django, Pandas, NumPy, Seaborn, PyTorch, scikit-learn, Hugging Face, MongoDB

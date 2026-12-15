@@ -1,0 +1,47 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+ Final-year ECE student moving into software development, with two AI/ML internships and C++/Python
+ projects. Strong in DSA, OOP, DBMS and Computer Networks; embedded-systems background suited to IoT,
+ robotics and systems-level roles.
+
+EXPERIENCE
+
+Data Collection Intern, Neocambrian AI Industries Pvt. Ltd.                                                  Jul 2026 – Sep 2026
+ • Modified the open-source FastUMI data collection framework to support bimanual dual-gripper setups,
+   enabling synchronized dual-hand trajectory logging for robotic manipulation policies.
+ • Integrated and calibrated multi-sensor hardware interfaces for handheld teleoperation; achieved
+   sub-millisecond timestamp alignment between vision and joint-pose streams, measured through
+   ground-truth calibration.
+ • Cut setup calibration time from 10 to 8 minutes by scripting the calibration routine.
+
+AI Engineering Intern, Svalync.AI                                                                           Oct 2025 – Dec 2025
+ • Built RAG pipelines with LangChain, the OpenAI SDK and Chroma, letting AI agents answer
+   business-specific queries from internal client documentation.
+ • Resolved critical API bottlenecks and latency issues in client automation pipelines, ensuring 99.9% service
+   availability tracked through automated health checks.
+ • Refined prompt templates and system instructions, improving response accuracy and brand-voice
+   consistency across service-industry clients.
+
+PROJECTS
+
+Redis-Compatible Server in C++                                                                            [URL REDACTED]
+ • Implemented a Redis-compatible in-memory server in C++ using a single-threaded, poll()-based event loop
+   to handle multiple concurrent clients.
+ • Supports the RESP protocol with PING, ECHO, SET, GET, DEL and EXISTS commands.
+
+EDUCATION
+
+B.Tech, Electronics and Communication Engineering                                                           Sep 2023 – Aug 2027
+ Maharaja Agrasen Institute of Technology, Delhi | CGPA: 7.51/10
+ CBSE Class XII (2022): 86.8%, Bal Bharati Public School, Ghaziabad
+ CBSE Class X (2020): 94.6%, Bal Bharati Public School, Ghaziabad
+
+SKILLS
+
+ Languages: C, C++, Python, JavaScript
+ Web & Backend: HTML, CSS, Node.js, Express.js, REST APIs
+ Core CS: Data Structures & Algorithms, OOP, DBMS, Computer Networks, Embedded Systems
+ AI / ML: LangChain, OpenAI SDK, RAG
+ Tools: Git, GitHub, VS Code, MySQL Workbench, Linux, Docker, ROS

@@ -1,0 +1,90 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+    Professional Summary
+
+    To secure an entry-level position in Artificial Intelligence, Machine Learning, or Data Science where I can
+    apply my technical expertise, analytical skills, and passion for innovation to develop intelligent, data-
+    driven solutions while contributing to organizational success and advancing my professional growth.
+    Education
+
+    Sri Ramakrishna College of Engineering | 2023 – 2027
+    Bachelor of Technology (B.Tech.) in Artificial Intelligence and Data Science | CGPA: 8.5/10
+    Technical Skills
+
+        Programming Languages: Python, SQL
+        Machine Learning & Deep Learning: Computer Vision, Data Analytics, Predictive Modeling, EDA,
+        Feature Engineering,NLP,CNN,ANN,RNN.
+        Libraries & Frameworks: Scikit-learn, TensorFlow, PyTorch, Pandas, NumPy, OpenCV, Flask.
+        Web Technologies: HTML5, CSS3, JavaScript, REST APIs.
+        Databases: MySQL, PostgreSQL, Supabase.
+        Developer Tools: Git, GitHub, Docker, Jupyter Notebook, Google Colab, Visual Studio Code.
+    Internship Experience
+
+    Eagle-HiTech Softcloud Pvt. Ltd.
+    Python Full Stack Development Intern | Jan 2025 – Feb 2025
+    Key Contributions
+        Improved 3 responsive full-stack web applications using Python, Flask, HTML, CSS, JavaScript,
+        SQL, and MySQL.
+         Expanded and integrated 10+ REST API endpoints to enable seamless frontend-backend communication.
+        Resolved 20+ functional bugs and optimized application performance through testing, debugging, and code
+        enhancements.
+        Collaborated with a 4-member development team using Git/GitHub for version control and efficient code
+        management.
+        Delivered 100% of assigned modules on schedule while maintaining code quality standards and successfully
+        deploying 3 full-stack applications.
+    Dvein Innovations Pvt. Ltd., Chennai
+    Artificial Intelligence & Machine Learning Intern | Jun 2026 – Jul 2026
+    Key Contributions
+        Developed 4 end-to-end AI applications by implementing the complete Machine Learning lifecycle using
+        Python and real-world datasets.
+        Built, trained, and evaluated 6+ Machine Learning models, including XGBoost, Random Forest, Logistic
+        Regression, LightGBM, CatBoost, and LSTM, selecting the best-performing models using evaluation metrics.
+        Processed and analyzed 15,000+ records through data preprocessing, exploratory data analysis (EDA), and
+         feature engineering to enhance model performance.
+   Planned and deployed 2 Flask-based AI web applications, enabling real-time predictions while
+   managing version control using Git and GitHub.
+   Achieved a 18% reduction in RMSE across multiple real-world datasets by executing rigorous
+   hyperparameter tuning and feature selection strategies
+Projects
+
+E-Commerce Clothing Website
+Technologies: HTML5, CSS3, JavaScript
+    Created a responsive e-commerce website containing 10+ product pages with mobile-friendly layouts.
+    Integrated reusable product components and responsive UI using HTML, CSS, and JavaScript.
+    Streamlined the user interface for seamless performance across desktop, tablet, and mobile devices.
+SMS Spam Detection System
+ Technologies: Python, Flask, Scikit-learn, Natural Language Processing
+    Created an NLP-based spam classifier using CountVectorizer and Logistic Regression to classify SMS
+    messages in real time.
+    Applied text preprocessing and feature extraction techniques to improve spam classification accuracy.
+    Built and deployed a Flask-based web application for instant SMS spam prediction.
+
+Cricket Match Prediction System | Machine Learning Project
+Technologies: Python, XGBoost, Random Forest, LightGBM, CatBoost, LSTM, Pandas, Scikit-
+learn
+    Designed an AI-powered cricket prediction system using 40,000+ ODI match records to predict match
+    winners, team scores, powerplay runs, and player performance.
+    Improved features from multiple historical ODI datasets to improve prediction quality.
+    Evaluated 6 Machine Learning algorithms, XGBoost as the highest-performing classification model.
+    Developed 4 prediction modules for batting, bowling, team score, and match outcome analysis.
+Certifications
+
+Professional Certifications
+    NPTEL – Data Science Using Python (87%).
+    Artificial Intelligence Certification.
+    Power BI Real-Time Project Training.
+    Data Analytics Certification.
+    HTML & CSS Certification.
+
+Internship Certifications
+    Artificial Intelligence & Machine Learning – Dvein Innovations Pvt. Ltd. (Jun 2026 – Jul 2026)
+    Python Full Stack Development – Eagle-HiTech Softcloud Pvt. Ltd. (Jan 2025 – Feb 2025)
+    Frontend Developer – Zane Pvt. Ltd. (Aug 2025 – Mar 2026)
+Achievements
+
+   Secured recognition in technical competitions and innovation-focused events.
+   Presented technical papers and innovative project ideas at academic and technical forums.
+   Participated in the Yuva Hackathon organized by SRM Institute of Science and Technology,
+   Tiruchirappalli.
+   Successfully completed industry internships in Artificial Intelligence, Machine Learning, Frontend
+   Development, and Full Stack Development.

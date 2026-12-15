@@ -1,0 +1,51 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Toronto                                                                                       Toronto, ON
+Master of Engineering, Electrical & Computer Engineering                                               Expected Sep 2027
+    ● Director of Academics, Google Developer Group; Vice President, ECEGSS; GSU Council Representative.
+ McMaster University                                                                                       Hamilton, ON
+Bachelor of Technology, Software Engineering Technology                                                        Aug 2026
+    ● Founder & President, McMaster Open Source Society, Representative, Student Representative Assembly.
+PROFESSIONAL EXPERIENCE
+Ontario Lottery and Gaming Corporation (OLG)                                                                Toronto, ON
+AI Systems Engineer Intern                                                                          Jan 2026 – Aug 2026
+    ● Developed real-time computer vision pipelines using TensorFlow, YOLOv8, MediaPipe, and MoveNet for
+        automated person tracking, pose estimation, and behavioural analysis in safer gambling applications.
+    ● Reduced manual deployment verification by approximately 35% across 25+ enterprise releases through Azure
+        CI/CD automation, regression checks, and release-readiness validation of gaming systems.
+    ● Engineered AI-driven self-healing workflows with Dynatrace and Playwright to detect application failures,
+        investigate root causes, and automate remediation across enterprise gaming environments.
+Ontario Ministry of Transportation (MTO)                                                                 North York, ON
+Software Engineering Associate                                                                     May 2025 – Dec 2025
+     ● Reduced manual LIMS testing by ~75% through automated test utilities, CI/CD pipelines, and regression testing.
+     ● Achieved 98%+ test pass rates through system-level QA, regression testing, and validation of LIMS
+        functionality, data integrity, audit trails, and AODA/WCAG accessibility compliance across enterprise releases.
+Kinectrics                                                                                                Etobicoke, ON
+Systems & Automation Student                                                                         Jan 2023 – Apr 2023
+     ● Reduced system validation runtime by 30% and manual effort by 25% through PowerShell test automation,
+        regression testing, and automated system-level validation of enterprise engineering workflows.
+TECHNICAL LEADERSHIP
+Google Developer Group                                                                                      Toronto, ON
+Director of Academics                                                                                  Sep 2026 – Present
+     ● Coordinate technical workshops and academic initiatives focused on software engineering and AI.
+IEEE Toronto Section                                                                                        Toronto, ON
+Student Branch President                                                                            Aug 2022 – Apr 2024
+     ● Led technical events and branch operations to support engineering collaboration and student engagement.
+TECHNICAL PROJECTS
+Real-Time Computer Vision & Behavioral Analysis System
+Python, YOLOv8, OpenCV, ByteTrack, PyTorch
+    ● Built a real-time multi-person tracking system combining YOLOv8, ByteTrack, pose estimation, and
+        per-person temporal state to detect gestures and behavioural events in live or recorded video.
+    ● Benchmarked MLP, MobileNetV2, and S3D on 120 held-out videos, selecting a pose-based MLP with 0.262 ms
+        CPU inference latency in historical testing, without requiring a second model backbone.
+Multi-Agent LLM Chatroom
+TypeScript, React, Node.js, Express, PostgreSQL, REST APIs
+    ● Built a full-stack chatroom coordinating up to 3 configurable AI agents through independent responses,
+       cross-agent critique, and moderated summaries that highlight agreements and disagreements.
+    ● Engineered a TypeScript/Express API gateway with model allowlists, rate limits, and request validation; added
+       PostgreSQL analytics to monitor API usage and token consumption without persisting chat content.
+SKILLS & DISTINCTIONS
+    ● Languages & AI/ML: Python, SQL, C++, C#, TypeScript, JavaScript, PyTorch, TensorFlow, OpenCV, YOLOv8.
+    ● Software & Cloud: Azure, Linux, Docker, CI/CD, Git, React, Node.js, Express, PostgreSQL, REST APIs.
+    ● President's Honour List: Winter 2022, Summer 2022, Fall 2023, Winter 2024.

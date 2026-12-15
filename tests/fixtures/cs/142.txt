@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+University of Michigan                                                                                      Ann Arbor, MI
+Bachelor of Engineering - Computer Engineering and Physics                                                       May 2027
+
+Skills
+  Languages/Technologies: C++, Python
+  Skills/Courses: Data Structures and Algorithms, System Design, Computer Architecture
+
+Experience
+NASA
+Software Aeronautics Intern | C++, Python, Web-Sockets                                                  Summer 2025 - Present
+   – Designing an autonomous autopilot flight coordination system for helicopters and drones to avoid collisions in real time,
+     with speculated coverage of ∼ 80% of air vehicles
+   – Building a distributed multi-agent simulator with real-time sync; foundation for full-stack autopilot.
+Michigan Solar Racing Team
+Software Simulations Engineer | C++                                                                             2023 – Present
+   – Collaborated on building a C++20 vehicle simulator sponsored by industry giants such as Amazon-AWS, SpaceX,
+     Siemens, Bose, General Motors, Redbull, Altair, and more.
+   – Developed a particle swarm optimizer utilizing ALGLIB to dynamically optimize segment speeds, achieving a 12.25%
+     reduction (∼.49 days) in total race time.
+   – Created a Tesla-inspired regenerative braking model to achieve target speeds within safety limits, boosting simulator
+     accuracy by 4%.
+   – Designed aerodynamic and apparent wind calculation models leveraging Eigen for matrix computations, reducing total
+     drag from headwind by 9.25% across specific turns.
+   – Built a mini solar car simulator with CGAL, modeling 75% of the solar car’s processes for optimization analysis and
+     testing.
+Michigan Robotics - Camera Perception Lab
+Deep Learning/ML Engineer | Python, PyTorch                                                         May 2024 – May 2025
+  – Engineered workflow for vision-language models (VLMs) on recorded video data to detect procedural mistakes made by
+     professionals such as surgeons, construction workers, and assembly line operators
+  – Developed flexible PyTorch algorithms to compute macro-averaged performance metrics (accuracy, precision, recall,
+     F1-score) across diverse datasets and mistake detection models (e.g., PREGO on Assembly101)
+  – Utilized MATLAB for signal processing and data visualization, designing algorithms to analyze and interpret complex
+     datasets effectively.
+
+Projects
+Car Autopilot Simulator | C++, Webots, PID | GitHub | Demo Video
+  – Built a modular C++ controller in Webots to simulate Tesla-style lane keeping, throttle control, and basic obstacle
+    avoidance using virtual camera and lidar input.
+  – Processed real-time camera frames to detect lane markings and computed steering adjustments using a PID controller.
+  – Designed a reactive autonomy loop with perception, control, and actuation components for driving in a 3D simulation
+    environment.
+Satellite Attitude Control Simulator | C++, Eigen, Quaternions | GitHub Worksample
+  – Simulated 3D satellite attitude dynamics using quaternion-based orientation, Euler’s equations, and moment of inertia
+     tensors.
+  – Developed independent PID controllers for each rotational axis using quaternion error decomposition and angle-axis
+     conversion for torque control.
+  – Ensured stable convergence and gimbal lock avoidance by integrating quaternion kinematics; validated performance
+     through custom visualization plots.
+Navigation Algorithm Visualizer | JavaScript, React
+  – Built an interactive pathfinding tool to visualize optimized routes using Dijkstra’s and A* algorithms, simulating
+    real-world navigation.
+  – Handled negative weights to model real-world constraints like traffic and weather, enhancing route accuracy.

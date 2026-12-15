@@ -1,0 +1,66 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+  Motilal Nehru National Institute of Technology (MNNIT), Allahabad                                            Prayagraj, India
+  Bachelor of Technology in Computer Science                                                             Aug. 2023 – May 2027
+  Asian International Private School                                                                          Abu Dhabi, UAE
+  Intermediate Examination (XII), C.B.S.E.                                                               Mar. 2022 – Apr. 2023
+
+Experience
+  Software Engineering Intern (AI/NLP)                                                                                  Remote
+  DeeveloX                                                                                               Mar. 2025 – June 2025
+     • Engineered a modular, object-oriented contextual semantic retrieval and response generation system utilizing Google Gemini
+
+       APIs, implementing strict design patterns to automate production text workflows.
+     • Optimized backend data pipelines preprocessing 5GB+ of domain-specific datasets; utilized custom data structures to
+
+       minimize vector-search processing latency and reduced evaluation error rates by 32%.
+
+Projects
+  AutoPatch AI | GitHub | Python, Docker, LangGraph, SLMs                                                May 2026 – June 2026
+    • Designed a secure, isolated execution sandbox using the Docker SDK; enforced strict OS-level resource quotas (256MB RAM,
+
+      128 PIDs limits) and disabled network interfaces programmatically to safely execute untrusted code.
+    • Developed an asynchronous, non-blocking telemetry data pipeline utilizing FastAPI and thread-safe queues to stream
+
+      real-time events, leveraging socket-based data transfer to prevent blocking active web processes.
+    • Built an AST-based parser to analyze abstract syntax trees and generate precise line-level code modifications, optimizing
+
+      processing latency, memory allocation overhead, and payload size by 80%.
+  SentinelPrime | GitHub | Python, Numba, SQLite, WebSockets                                              June 2025 – Dec. 2025
+    • Architected an asynchronous, low-latency execution engine using the Actor Model; decoupled network I/O and DB writes
+
+      from the critical execution path via thread-safe queues to optimize execution latency.
+    • Engineered a low-overhead, state-reconciliation background process using synchronization primitives to align local SQLite
+
+      states with broker APIs, preventing race conditions and resource state drift.
+    • Accelerated heavy numerical computations using JIT compilation with nogil=True to release the CPython lock dynamically,
+
+      optimizing CPU utilization and preventing process latency during data spikes.
+    • Designed an efficient in-memory data cache using fixed-size circular queues to process streaming telemetry, managing the
+
+      memory footprint dynamically to prevent memory leaks.
+
+Technical Skills
+  Languages: C/C++, Python, Java, SQL (Postgres), JavaScript, HTML/CSS, R
+  Systems & Concurrency: Concurrency (Actor Model, Multi-threading, Thread-safe Queues), POSIX, OS Concepts (PIDs,
+  Sockets, Resource Quotas, Memory Management)
+  Infrastructure & Networks: Linux/Unix, Docker Sandboxing (SDK, Custom Networks), Network Sockets (TCP/UDP
+  concepts, WebSockets), Git, GCP, TravisCI, SSE
+  AI/Data Tools: LangGraph, Local SLMs (Ollama), RAG, Numba JIT, Pandas, NumPy, Matplotlib
+
+Relevant Coursework
+  Operating System | Database Management systems | OOPs | Computer Networks |
+
+Coding Profiles
+  [HANDLE REDACTED]      |   GeeksforGeeks: [HANDLE REDACTED]
+
+Achievements
+• Smart India Hackathon (SIH) Internal: Secured 11th place out of 120+ competing teams at MNNIT.                       Sep. 2025
+
+• Hack36 MNNIT: Achieved a Top 15 finish out of 75+ competing teams at the 36-Hour hackathon.                          Apr. 2025
+
+Positions of Responsibility
+• Final year Coordinator, College Cultural Committee, MNNIT                                                       2026 – Present
+
+• Final Year Coordinator, South Indian Community of MNNIT                                                         2026 – Present

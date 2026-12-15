@@ -1,0 +1,45 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Work experience
+   Associate Software Engineer, Cargill, June 2026 to present
+     I collaborated with Cargill's Food R&D team to implement customer-facing features for a full stack fermentation platform
+      I proactively sought customer feedback and delivered 4+ UX improvements (e.g. error handling), some outside of assigned work
+      I made use of OpenCode and GitHub Copilot to quickly troubleshoot several production bugs, fixing at least 2 critical user flows
+      I also used OpenCode to improve React app performance, bringing user feedback for item selections under 200ms
+   Software Engineering Intern, Cargill, May 2025 to August 2025
+     I led the development of the IDX prototype, a full stack platform shared between drivers and 3 delivery sites
+      I collaborated with a diverse set of stakeholders to create and refine ~15 functional requirements throughout development
+      I led bi-weekly demos with my team and 2 office-wide presentations to demonstrate the business case and technical design
+      I advocated for and utilized an internal platform to integrate SMS sign-on for the app, to improve the login UX for customers
+   Student Tutor, Chapman University, August 2024 to December 2025
+      I led 5-7 tutoring sessions per week for computer science, math, and Chinese classes taught at Chapman University
+      I applied my C++ expertise to debug unfamiliar student code while explaining my approach in 30-minute sessions
+      During these sessions, I also asked leading questions to students to develop their own problem-solving approaches
+      I collaborated with 3 Chinese program professors to promote the Tutoring Center within classes and improve student turnout
+   Android Developer Intern, IGG Inc, May 2024 - July 2024
+     I developed Android UI using Java/Kotlin for a document scanning feature within a PDF annotation app
+      I collaborated with peers using GitLab to support a fast-paced engineering team and implement code changes
+      I created documentation to analyze features of 3+ popular PDF apps, ultimately defining a UX vision for the team
+
+Education
+   Chapman University, graduated May 2026
+     Bachelor of Science in Software Engineering + Minor in Chinese Studies
+
+Projects
+   OpenAppLock, June 2026 to present
+     OpenAppLock is an open source iOS app for blocking apps, with different rules and settings to help you reclaim your screen time
+      I built the app using SwiftUI, working with the relevant Apple screen time APIs to build the features in a privacy-preserving way
+      To promote the app, I posted a picture of some grass on LinkedIn, reaching 1,000+ impressions and ~30 link engagements
+      Working on this app taught me to never trust vibe coding as a means to a workable end result
+   Resonance, January 2026 to July 2026
+     Created with Unity, Resonance is a cyberpunk-themed game show shooter created by a 12-person student team in 6 months
+      I implemented networking logic using PurrNet as well as the logic for Arena, a free-for-all game mode
+      I implemented a framework to create consistent overlay handling across 4+ different UI/UX features (e.g. shop, pause menu)
+      The game was selected as an IEEE GameSig finalist, where we demoed gameplay to 5 judges and other college students
+   Interchange, December 2024 to present
+      I built Interchange, an iOS app focused on improving the UX of Chapman University transit compared to other apps
+      I utilized SwiftUI to create a responsive and fully native iOS experience, so that users feel more familiar with the UI right away
+      I learned how to use test-driven design for iOS, with 200+ unit tests and a suite of automated UI tests driven by XCUITest
+      Interchange currently sits at ~150 lifetime downloads from Chapman students and more!
+
+                                                                                                                                           1/1

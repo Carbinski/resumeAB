@@ -1,0 +1,42 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Experience
+Software Developer Intern, Webamboos                                                    Mar – Aug 2026
+React, TypeScript, NestJS, Prisma, PostgreSQL
+• Shipped 6 features, with guidance from the dev team, for an internal onboarding tracker used by ~10
+  employees across HR, IT, and management
+• Implemented role-based access, reusable checklists, task assignments, and deadlines based on
+  employee start dates, plus dashboards for progress, overdue tasks, and blockers
+Projects
+Nexus                                                                    [URL REDACTED]
+Go, FastAPI, React, PostgreSQL, TimescaleDB                                                 Jan – May 2026
+• Reduced chart data points by approximately 40% using TimescaleDB time-bucket aggregation,
+  lowering response payloads and rendering overhead for sensor dashboards
+• Built most of the incident monitoring platform: webhook ingestion with deduplication, email alerting,
+  threaded incident discussions, real-time dashboards, and natural-language database querying
+CodeReview                                              [URL REDACTED]
+NestJS, Angular, TypeScript, Ollama, Prisma, SQLite                                                    2025
+Haufe Hackathon
+• Delivered a code review assistant in ~8 hours using local CodeLlama 7B via Ollama, so reviewed code
+  never leaves the machine
+• Designed structured prompts for findings across 7 languages, covering security, performance, bugs,
+  style, and documentation, with suggested fixes and effort estimates
+Splito                                                              [URL REDACTED]
+TypeScript, Expo, Firebase                                                                             2025
+ITFest 2025 – 3rd place
+• Placed 3rd out of 30 teams at ITFest 2025 with a bill-splitting app developed in a team of 4
+• Implemented backend and user interface features for receipt scanning, per-item assignment, payment
+  tracking, and Firebase push notifications
+
+Skills
+Programming languages: Python, TypeScript, JavaScript, Go, SQL
+Backend: Node.js, NestJS, FastAPI, REST APIs, webhooks, JWT, Prisma
+Databases: PostgreSQL, TimescaleDB, SQLite
+Frontend: React, Angular, React Native, Tailwind CSS
+Tools and AI: Docker, Git, GitHub, Firebase, Ollama, local LLMs, prompt design
+
+Languages
+Romanian (native) | English (C1)
+Education
+West University of Timișoara                                                           Expected July 2027
+BSc Computer Science

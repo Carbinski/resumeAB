@@ -1,0 +1,71 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ University of Michigan                                                                                      Ann Arbor, MI
+ B.S.E in Computer Science | GPA: 3.6                                                             Aug 2024 - May 2028
+      Coursework: Data Structures and Algorithms, Distributed Systems, Networking, Computer Security, Linux Systems
+
+Experience
+ SpaceX                                                                                         June 2027 – August 2027
+ Software Engineer Intern                                                                                          Seattle, WA
+    • Incoming Software Engineer Intern on Starlink Network Reliability team (Summer 2027)
+
+ Handshake                                                                                          May 2026 – Aug 2026
+ Software Engineer Intern                                                                                   San Francisco, CA
+    • Lifted platform onboarding completion rate from 40% to 59% by identifying bottlenecks and shipping 6 A/B experiments
+
+      with React, Next.js, and PostgreSQL, using Datadog and Hex to track errors and conversion rates
+    • Engineered an internal Go search service for 100 operators querying 2.5M profiles in Elasticsearch over GraphQL with 35
+
+      unit/integration tests, replacing manual profile matching and saving operators 2+ hours daily of manual work
+    • Developed AI tooling to monitor CI/CD and triage automated test failures, increasing average deployment speed by 12%
+
+    • Partnered with product, UX, and legal teams to resolve ambiguous requirements and make architecture decisions
+
+ Synthesis                                                                                           Nov 2025 – Feb 2026
+ Software Engineer Intern                                                                               New York City, NY
+    • Built a leaderboard and profile discovery system with React/TypeScript, deploying onto Google Cloud for 10,000 users
+
+    • Cached orderbooks and trading algorithms with Redis, improving data processing speed by 22% on live markets
+
+    • Replaced a slow external API with a Python job syncing users into PostgreSQL, cutting fetch times from 1.5s to 0.2s
+
+    • Architected a Google Cloud semantic search which mapped 100 news feeds to prediction markets at 86% accuracy
+
+ The Corso Group                                                                                     Jun 2025 – Sep 2025
+ Research Intern                                                                                                   Remote
+    • Constructed a Python data pipeline scraping 3,300+ surgical videos for relevance using OpenAI classification
+
+    • Engineered an OpenCV system detecting and blurring faces over 250,000 surgical video frames at 97% accuracy
+
+ NASA SUITS                                                                                         Sep 2024 – May 2025
+ Software Developer                                                                                         Ann Arbor, MI
+    • Led a 23-person Agile team building a Unity AR app selected for NASA SUITS field testing at Johnson Space Center
+
+    • Built a hands-free C# voice assistant using OpenAI Whisper, lowering astronaut task completion time by 18%
+
+Projects
+ Fashion Archive AI | LangChain, ChromaDB, MongoDB, Docker, React, Flask, LLM
+    • Developed a retrieval augmented generation (RAG) system leveraging LLMs to find related fashion pieces
+
+    • Integrated LangChain with ChromaDB to build a scalable retrieval pipeline, achieving 86%+ response relevance
+
+    • Utilized MongoDB to manage user authentication and enable context-aware chat interactions for 50+ users
+
+ Sharded KV Storage | Go (Golang), Paxos, RPC, Distributed Systems
+    • Built a linearizable sharded key-value store in Go over 5 replica groups, sustaining 1000 ops/sec with shard rebalancing
+
+    • Implemented multi-Paxos replication across 15 servers, preserving consistency through failures and partitions
+
+    • Debugged concurrent workflows involving races, deadlocks, retries, and asynchronous RPC communication
+
+ Otter - Social Trading Platform | TypeScript, React, Node, AI Agents, Supabase, GraphQL, AWS
+    • Won 1st Place on SUI Track at CalHacks (3000+ participants) by building a decentralized social trading platform
+
+    • Deployed Fetch.ai agents on AWS with React Query for 24/7 conversational support and portfolio management insights
+
+Skills
+ Languages: Go (Golang), Python, JavaScript, TypeScript, C++, C#, Rust, SQL
+ Technologies: React, Flask, Next.js, PostgreSQL, GraphQL, Git, Docker, Kubernetes, AWS, GCP, Unix, Claude Code
+ Interests: Content Creation, Rock Climbing, Investing, Guitar, Running, Karaoke, Music Festivals
+ Leadership: Head of Investments @ Michigan Blockchain, Zeta Pi Tech Frat, Tech Content Creator (2M+ views)

@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+                                                        EDUCATION
+
+University of Maryland |B.S in Computer Science & Arabic Minor | Expected Grad Date: May 2027
+Coursework: Object-Oriented Programming I & II, Introduction to Computer Systems, Algorithms, Organization of
+Programming Languages, Introduction to Data Science, Web Application Development with JavaScript, Computer Vision,
+Advanced Data Structures, Introduction to Parallel Computing
+
+                                                   TECHNICAL SKILLS
+
+Languages: JavaScript, Python, Java, SQL, C, C++, HTML5/CSS
+Technologies: Node.js, Express.js, MongoDB, Firebase, GraphQL, AWS, Docker, Git
+Developer Tools/Skills: Postman, JIRA, Figma, Eclipse, VS Code, CI/CD Pipelines
+                                             PROFESSIONAL EXPERIENCE
+
+Amazon, SDE Intern                                                                                  June 2026 – August 2026
+• Architected an AWS pipeline utilizing EventBridge, SQS, and Lambda to automatically intercept incoming requests and
+automate ticket triage for 30+ weekly oncall tickets, reducing the mean time to resolution from 21 days to 8 days.
+• Developed a multi-agent system using Amazon Bedrock and Strands SDK where a coordinator agent delegates SOPs to
+sub-agents, automating 15-30 minute manual investigations to output root-cause analyses and mitigation plans.
+• Integrated an Amazon Bedrock Knowledge Base of 100+ team resources, improving agent diagnostic accuracy by 80%.
+Amazon, SDE Intern                                                                                  May 2025 – August 2025
+• Engineered diagnostic tools on a cross-platform debugging framework using a C++ to JavaScript WebSocket pipeline,
+establishing live server-to-tool connections to actively monitor Kindle rendering, user interactions, and analytics, providing
+real-time visibility through a centralized, low-latency interface to unify testing workflows and accelerate bug isolation.
+• Constructed interactive tools to enable developers to observe ongoing events, capture structured event traces and live
+configurations, dispatch simulated inputs, and modify settings, reducing bug reproduction time by 95%.
+• Implemented a real-time performance dashboard using Chart.js to stream and plot Kindle application metrics, making it
+significantly easier to instantly spot visual rendering bugs and performance drops during development.
+• Automated the local server startup to save 2 minutes of setup per session, streamlining the team's core testing workflow.
+Amazon, SDE Intern                                                                                  May 2024 – August 2024
+• Enhanced cross-platform rendering in the Kindle C++ GUI framework for layout, drawing, and event handling, delivering a
+fluid, high-fidelity interface with low-latency and consistent visual output.
+• Built foundational UI primitives including multi-state checkboxes and dynamic drag-and-drop tabbed navigation, expanding
+the shared component library to accelerate downstream feature development.
+• Formulated a modular BorderProperties API translating CSS styling into C++ for dynamic border configuration, reducing
+layout rendering latency by 40%.
+• Designed keyboard event handling to unblock shortcuts and ensure accessible navigation on non-touch devices.
+Youth Activism Project, Intern                                                              November 2022 – August 2023
+• Spearheaded the overhaul of a 30+ page legacy website using WordPress, CMS, HTML, and CSS, refactoring buggy code
+to slash the page load time by 30 seconds, doubling monthly visitors from 100 visitors to 200+ visitors.
+• Automated operational workflows in Airtable to streamline internal communications, boosting team efficiency by 10%.
+• Overhauling a legacy database of 500+ resources into a clean, searchable directory.
+
+                                                         PROJECTS
+
+Badr CR | JavaScript, HTML5/CSS, SQL
+• Co-engineered a ticketing and scheduling web and mobile application for a high-profile conference of 2,000+ guests and
+international dignitaries, such as the Ethiopian PM, using HTML, CSS, and JavaScript.

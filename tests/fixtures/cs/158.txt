@@ -1,0 +1,45 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Maryland, College Park, MD                                          Aug 2023 - May 2026
+B.S. in Computer Science - Minor in Technological Entrepreneurship and Company Innovation.
+
+SOFTWARE ENGINEERING EXPERIENCE
+Caellum, Beltsville, MD                                                                   Jan 2026 - Present
+Head of Tech (Full-Stack Software Engineer)
+   - Engineered [URL REDACTED], a real-time multiplayer web game with authentication, schema, deployment,
+      Stripe integration, REST APIs, and scalable backend systems, serving 300+ unique players.
+   - Developed [URL REDACTED], a study platform for med students that utilizes scraping, machine learning
+      models, and LLMs to create study guides tailored for each student.
+   - Created [URL REDACTED], an agentic AI workflow SaaS app that generates entire branding through a
+      PWA, CLI, MCP (Model Context Protocol), and API.
+
+Onyx, Windsor Mill, MD                                                                      Oct 2022 - Jul 2023
+Software Engineering Intern & Business Analyst
+    - Developed and audited data ingestion pipelines containing medical records of tens of millions of
+       Americans using Azure Data Factory, Databricks, and PyTorch, ensuring compliance with FHIR.
+    - Performed data scraping and executed strategies to generate targeted leads.
+    - Collaborated with leadership in daily standups to align technical, strategic, and business goals.
+
+Howard Community College, Columbia, MD                                                 Oct 2021 - Oct 2022
+Java & Python Tutor
+   - Completed 500 hours of tutoring Python and Java, adapting to individual student needs.
+
+SKILLS
+Programming: Python, Java, C, C++, JavaScript, TypeScript, C#, SQL, Haskell, Dafny, OCaml, MATLAB.
+Frameworks / Web: React, Node.js, REST APIs, WebSockets, HTML/CSS, Stripe, three.js.
+Cloud / Data / Tools: Azure, Azure Data Factory, Databricks, Git, Postman, Linux, Docker, Tailscale, PyTorch.
+Concepts & Practices: Advanced Data Structures, Algorithms, OOP, Multithreading, Computer Architecture,
+Networking, Databases, Authentication, Deployment, API integration, Version Control, Containerization,
+Machine Learning, LLMs, CI/CD, Unit Testing, Property Testing.
+Languages: English (Fluent), Portuguese (Fluent), Spanish (Proficient).
+
+PERSONAL PROJECTS
+Home Server – Configured a multi-service home server with virtualization, local LLM hosting, secure remote
+access, and media/NAS integration.
+[URL REDACTED] – Deployed a personal review website with custom frontend development, three.js
+animations, and structured content management.
+Genesis – Open-source Claude plugin for Agentic workflows: [URL REDACTED]
+Contributions – Opened descriptive issues with solutions that got resolved in public repositories with tens of
+thousands of stars, including [URL REDACTED]
+Portfolio Website – Programmed a website showcasing my articles and projects.

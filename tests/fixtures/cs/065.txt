@@ -1,0 +1,49 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+
+ California State University, Long Beach                                                                             May 2026
+
+ Bachelor of Science in Computer Science                                                                              GPA: 3.9
+
+ Leadership: BeachHacks Director, Google Developer Student Club President
+
+Experience
+
+ Walmart Global Tech                                                                                       July 2026 – Present
+
+ Software Engineer                                                                                                Sunnyvale, CA
+    •   Led Cash alerting across 3 platforms, with customer-reported issues falling from roughly weekly to zero
+
+    •   Built automated tests for Walmart+ and Sam’s Club membership scenarios supporting a TypeScript-to-Rust migration
+
+ Walmart Global Tech                                                                                 June 2025 – August 2025
+
+ Software Engineer Intern                                                                                         Sunnyvale, CA
+    •   Shipped offer filtering and personalized categories in Walmart Cash, serving 8M+ monthly users
+
+    •   Reduced customer scroll depth by 40% and increased offers clipped per session by 15%
+
+ J3C                                                                                                 May 2024 – August 2024
+
+ Software Engineer Intern                                                                                               Remote
+    •   Led database design and built backend APIs for a client’s benefit-sharing marketplace MVP
+
+    •   Reduced average query response time from 4 seconds to 200ms through SQL query optimization and indexing
+
+Projects
+
+ Spidernet | Go, Redis, PostgreSQL
+
+    •   Built a web crawler with an HTTP API and Redis-backed workers for asynchronous page processing
+
+    •   Stored crawl jobs and link relationships in PostgreSQL and generated graphs through an API and CLI
+
+ boat | Content Creation
+
+    •   Grew a programming audience to 95K+ views and 1,500+ followers; built a 100+ member developer community
+
+Technical Skills
+  Languages: Python, Go, Rust, Java, TypeScript
+
+  Technologies: GraphQL, PostgreSQL, Azure, Kubernetes, Docker, Linux

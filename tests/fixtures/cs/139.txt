@@ -1,0 +1,56 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Bachelor of Science, Computer Science                                                                       August 2024
+Minor: Japanese
+Rose-Hulman Institute of Technology, Terre Haute, IN
+
+Study Abroad, Kanazawa Institute of Technology, Nonoichi, Japan                                June 2019 – August 2019
+SKILLS
+Software: Python, Java, SQL, CSS, JavaScript, React JS, RPA (Robotic Process Automation), Figma, Flutter, Swift
+Language: English, Japanese
+PROFESSIONAL EXPERIENCE
+Avanade, Chicago, IL                                                                                 June – August 2023
+Back-End Developer
+• Developed an automation system for client using RPA to eliminate redundant daily tasks and increase operational
+  efficiency by 37%
+• Conducted 6 client stakeholder meetings to gather software configuration and requirements from initial concept to final
+  product adhering to SCRUM methodology
+• Facilitated periodic sprint demos, showcasing automation progression to stakeholders ensuring product alignment within
+  the SCRUM framework
+• Conducted final presentation to present automation features and measurable impact of new automation system, which
+  demonstrated tangible improvements to end user workflow and productivity
+• Gained foundational knowledge of Azure Fundamentals (AZ-900)
+ID Tech Camps, Berkeley, CA                                                                          June – August 2020
+Instructor
+• Developed structured lesson plans to teach K-12 students fundamental coding concepts in Java and Python, fostering a
+  strong programming foundation
+• Designed and implemented interactive coding activities to enhance student engagement and reinforce key programming
+  principles
+• Provided personalized instruction, adapting lessons to accommodate diverse learning styles and skill levels, ensuring
+  effective knowledge retention
+PROJECT EXPERIENCE
+ Springroll App | Swift, SQLite                                                                February 2025 - Current
+• An intuitive recipe management app that allows users to manually add recipes or easily scrape recipes from their
+  favorite websites for quick access and storage
+• Designed and modeled the app's user interface (UI) using Figma, ensuring an intuitive and responsive design before
+  implementation
+• Utilized the MVVM pattern to organize code and separate business logic from the UI, ensuring maintainability and
+  scalability
+• Integrated SQLite3 database to store and retrieve recipe data, ensuring a seamless user experience with offline support
+ Web Design | ReactJS, Node.js, HTML, CSS                                                     September - October 2024
+• Developed personal website to showcase personal projects using React Javascript
+• Implemented a backend with Node.js to enable structured email functionality and enhance website interactivity
+ReThink Mobile App | Flutter, Figma, SQLite                                                     August 2023– May 2024
+• Conducted trimester meetings with company stakeholders to gather requirements, develop features, and demo
+  progress toward centralizing products and information
+• Led Figma model presentations to align project vision with client expectations, ensuring design accuracy and
+  stakeholder buy-in
+• Designed the high-level architecture to maintain application development within the client’s desired scope and technical
+  feasibility
+• Developed the application’s relational schema to optimize data retrieval efficiency and backend performance
+• Led the final presentation showcasing centralized client solutions, demonstrating cost-saving benefits and streamlined
+  operations
+Leadership: NCAA Rose-Hulman Basketball Manager (2023 – 2024)
+                 National Society of Black Engineers Membership Chair (2020 - 2022)
+                 National Society of Black Engineers Senator (2020 - 2021)

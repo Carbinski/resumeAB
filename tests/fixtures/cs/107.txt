@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary
+B.Tech CSE (Cybersecurity) student, graduating 2027, with hands-on SOC, forensics and AppSec experience. Completed
+a 6-week TGCSB program, built the open-source SOC platform ThreatLens, and placed 19th nationwide at Breach
+Point 2026 CTF.
+Education
+GITAM University, Hyderabad                                                                                                2023–2027
+B.Tech in Computer Science & Engineering, Cybersecurity Specialisation                                                    CGPA: 7.41
+Experience
+Information Security Associate Intern — Telangana Cyber Security Bureau (TGCSB), Telangana Police
+Jun 2026 – Jul 2026
+• Completed a 6-week program covering digital forensics and chain of custody, log analysis, SOC and EDR, threat
+  intelligence, dark web monitoring and red/blue teaming; worked on SOC tiered response and EDR telemetry at Vatins.
+• Built ThreatLens as the assigned practical and completed a manual OWASP Top 10 VAPT assessment, with final
+  reports submitted (see Projects).
+Software Developer — Boomerang                                                                         Jan 2026 – Present
+• Build intranet and platform features in Next.js, TypeScript and Go (SignalR, Discord API); CircleCI, Docker.
+Head of Technical Domain — HackOps GITAM                                                             Jan 2025 – Aug 2026
+• Led technical infrastructure and security initiatives; wrote bi-weekly security newsletters reaching 1,000+ students.
+• Co-organized a summer cybersecurity bootcamp and the Cyber Awareness & Sensitisation Workshop (SPARC) with
+  TGCSB, India Future Foundation and SCSC (planning, volunteer coordination).
+Head of Technical Innovation & Support — NSS, GITAM Hyderabad                                        Feb 2024 – Aug 2026
+• Led technical support and digital initiatives for a 200+ volunteer unit (NSS Day, a record 120+ unit blood donation
+  camp, campus events).
+Founder & Lead Developer — OneRiki, student-run community                                                   2023 – Present
+• Build and deploy web platforms with Next.js, TypeScript, Supabase and Better Auth, incl. a campus club platform.
+Projects
+ThreatLens: SOC, DFIR & OSINT Platform · [URL REDACTED]                                                2026
+Next.js, TypeScript, Supabase, Wazuh, Docker, Google Gemini
+• Open-source SOC workspace ingesting Wazuh and Windows agent events into a real-time dashboard, with a rule engine,
+  case management and MITRE ATT&CK mapping.
+• Drove response actions (host isolation, memory acquisition, quarantine) via Wazuh Active Response in a lab; validated
+  detections for Event ID 1102 (T1070.001), EICAR (T1105) and LSASS dumping (T1003.001).
+• Built an OSINT and threat-intel engine, an IOC database correlated against logs, and Gemini-assisted triage; secured
+  with row-level security, rate limiting and an SSRF guard.
+OWASP Top 10 Web App Security Assessment (TGCSB VAPT Project) (Burp Suite)                                            2026
+• Manually assessed OWASP Juice Shop in a controlled lab using Burp Suite; exploited IDOR/broken access control,
+  weak password recovery, exposed files and backups, and DOM and HTTP-header XSS, documenting steps, evidence
+  and impact in a report.
+[URL REDACTED]: Personal Portfolio & Interactive Labs (Next.js, TypeScript)                                   2023 – Present
+• Designed and maintain a portfolio of cybersecurity projects, CTF results and certifications, with interactive labs.
+Technical Skills
+Security: VAPT, OWASP Top 10, SOC, Incident Response, Digital Forensics, Threat Intel, MITRE ATT&CK
+Tools: Burp Suite, Nmap, Wireshark, Wazuh, Autopsy, FTK, Kali Linux
+CTF: web exploitation, binary exploitation, digital forensics
+Programming: Python, TypeScript/JavaScript, SQL
+Dev & Cloud: Next.js, React, Node.js, Supabase, Docker, Git/GitHub, CircleCI, Vercel, GCP
+Achievements
+19th Nationwide, Breach Point 2026 CTF — 3rd Place, HackOps GITAM CTF
+ACE Awards 2025–26, GITAM NSS: Outstanding Contribution to Student Life and Excellence in Community Impact
+Certifications
+Google Foundations of Cybersecurity        —    HTB Networking Foundations             —    TryHackMe Cyber Security 101
+Languages: English, Hindi, Telugu

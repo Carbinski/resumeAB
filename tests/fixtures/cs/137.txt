@@ -1,0 +1,71 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE                                                                           EDUCATION
+FLOPS AND FRIENDS, INC. | MEMBER OF TECHNICAL STAFF                                  NORTHEASTERN UNIVERSITY
+April 2026 - Present | San Francisco, CA                                             BACHELOR OF SCIENCE IN COMPUTER
+   • Building autonomous AI scientists                                               SCIENCE AND LINGUISTICS WITH A
+                                                                                     MINOR IN MATH
+NATURAL | ENGINEERING INTERN                                                         Expected April 2028 | Boston, MA
+Jan 2026 - March 2026 | San Francisco, CA
+                                                                                     Cum. GPA: 4.0 / 4.0
+   • Building payments for agents.
+                                                                                     SKILLS
+MOSAIC AI (YC W25) | ML ENGINEERING INTERN                                           PROGRAMMING
+May 2025 – August 2025 | San Francisco, CA                                           5+ years:
+                                                                                     Python • Zig • C
+   • Architected and built API for triggering video editing agents, including        3+ years:
+     reliability engineering for AI inference and video processing (also wrote the   Rust • Typescript • Go
+     docs: docs.mosaic.so)                                                           1+ years:
+   • Built scheduler service which handles social media post scheduling and          Bend
+     automatic agent runs triggered by new youtube videos on a channel
+   • Scaled platform to >3000 paying subscribers by managing the twitter account
+                                                                                     TECHNOLOGY
+                                                                                     Git • PostgreSQL • Linux
+     and building an automatic video pipeline for growth marketing.
+                                                                                     GPUI • NextJS • Langgraph
+MIT MEDIA LAB FLUID INTERFACES GROUP | RESEARCHER                                    Bash • Pytorch • HPC • MCP
+January 2025 – Present | Boston, MA                                                  Network protocols • Concurrency
+                                                                                     Shadcn • Vercel AI SDK • Typescript
+   • Training embedding models to create digital twins.
+                                                                                     FastAPI • NodeJS • AWS
+   • Building personal AI stacks (data pipelines, on-device inference, hardware
+                                                                                     CUDA • Triton • Tinygrad
+     integration) to empower users with full control over their own models.
+   • ML research on ﬁne-tuning and post-training optimization, with a focus on
+                                                                                     COURSEWORK
+     style and reasoning replication.
+   • Investigating novel approaches in information theory to reﬁne embeddings.       UNDERGRADUATE
+                                                                                     Data Structures and Algorithms
+TETRACORP | FOUNDER                                                                  Accelerated Discrete Math
+August 2025 – Present | Boston, MA                                                   Object-Oriented Design
+   • Founded student-led boutique engineering ﬁrm; secured $500k+ in project         Calculus III
+     contracts in ﬁrst 4 months from top AI startups. Website: [URL REDACTED]         Advanced Linear Algebra
+   • Building the Github/HuggingFace for AI benchmarks                               Graduate-Level Algorithms
+                                                                                     Matrix Methods and Machine Learning
+ROBOCUP | TEAM CAPTAIN                                                               Compilers
+Dec 2022 – July 2023 | Paris, France                                                 Real Analysis
+   • Led team to 1st place ﬁnish at Nationals; represented India at the Bordeaux     Machine Learning and Statistical Learning
+     International Round.                                                            Theory 1
+                                                                                     Fundamentals of Artiﬁcial Intelligence
+   • Engineered, programmed, and optimized four autonomous robots using
+                                                                                     Networks and Distributed Systems
+     Arduino and Raspberry Pi.
+                                                                                     SOCIETIES
+PROJECTS/AWARDS/PUBLICATIONS                                                         AeroNU Satellite Avionics
+REV | PRESIDENT                                                                      Rev Cohort 2; Cohort 4 President
+September 2024 – Present                                                             MIT Augmentation Lab
+   • Organizing and leading Northeastern and Boston’s top builder community          Founders, Inc. Offseason
+     with 20 members per cohort.
+   • Results: $150m+ ARR, >2m users, 12 YC startups, 50+ founding engineers @        LINKS
+     YC startups, 1 Shark Tank deal, partnerships with Anthropic, Genesis Fund,      [HANDLE REDACTED]
+     Modal, CRV, Upfront Ventures, Dorm Room Fund, and several dozen other           [HANDLE REDACTED]
+     companies.                                                                      Website (It’s got a lot more than just my
+                                                                                     projects): [URL REDACTED]
+HACKMIT 2025 1ST PLACE | POWER GRID EFFICIENCY + IRON-AIR
+BATTERIES
+October 2025
+   • Built a more efﬁcient power grid routing system using multi-integer linear
+     programming.
+   • Manufactured chemical batteries within the 24 hours and 3D-printed cases
+     for them.
+   • Demonstrated routing efﬁciency and blackout resiliency in real-time.

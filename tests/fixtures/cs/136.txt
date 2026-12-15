@@ -1,0 +1,65 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+ Profile Summary                                           solutions across multiple domains. The platform
+                                                           integrates full-stack development with DevOps
+ A motivated Computer Science & Engineering
+                                                           practices for continuous deployment, AI/ML for
+ student with hands-on experience in full-stack
+                                                           intelligent features. It showcases real-time data
+ development and DevOps. Skilled in MERN Stack,
+                                                           processing, scalable architecture, and modern
+ Next.js, Payload CMS, Java, and SQL. Proficient
+                                                           UI/UX.
+ with Git/GitHub, Docker, Linux, and Azure
+ DevOps for integration and deployment. Quick
+ learner with strong problem-solving and teamwork          Title: Job-Hunt
+ abilities, seeking opportunities to contribute to real-   Technology: MERN Stack,           0Auth, Redux, Persist.
+ world projects. Aspiring Full Stack & DevOps              Description: Job Hunt is a modern, full-featured job
+ Engineer passionate about building scalable and           portal designed to connect job seekers with potential
+ automated web systems.                                    Employers efficiently and seamlessly. The platform
+                                                           supports user registration, job postings, resume
+ Education                                                 uploads, company profiles, and job application
+ Sagar Institute of Science, Technology & Research,
+                                                           tracking.
+ Bhopal (MP)
+ Bachelor of Technology in Computer Science &              Title: White-Mantis
+ Engineering | CGPA: 6.80 | 2022 – 2026.                   Project Link: [URL REDACTED]
+                                                           Technology: Next.js & Payload CMS, Google console.
+ Excellence Higher Secondary School, Chhindwara            Description: White-Mantis is a delivery and logistics
+ Higher Secondary (Class 12), State Board, 65% |           platform like Zomato that connects warehouses, shops,
+ Secondary (Class 10), State Board, 86.25%.                delivery agents, and customers. It enables smooth
+                                                           product ordering, real-time tracking, and efficient
+                                                           delivery management through a unified digital system.
+ Key Technical Skills
+ •   MERN Stack
+                                                           Certifications & Trainings
+ •   Next.js & Payload CMS
+                                                           •     Earned the Introduction to Cybersecurity
+ •   Java & OOP
+                                                                 Certification from Cisco.
+ •   SQL
+                                                           •     Gained AI Builders Lab Certificate from Google.
+                                                           •     Obtained a Health Hackathon certification
+Experience
+                                                                 from Johns Hopkins University (USA) & VIT.
+ Full Stack Developer & DevOps Intern
+ Wyreflow Technologies | On-site | Jun 2025 – Aug          •     Achieved CCNA Certificate from Cisco.
+ 2025 (3 months)                                           •     Earned the GitHub Pull Shark badge for
+• Built MERN applications and implemented                        actively contributing to open-source projects
+   CI/CD with Azure DevOps.                                      through pull requests.
+                                                           •     Received a Letter of Recommendation (LOR)
+Software Engineering Intern – AI Agent                           from Wyreflow Technologies
+Deepiotics Pvt Ltd | Hybrid Mode | Sep 2025 - Oct
+2025 (2 months)
+                                                           Co-Curricular Activities
+• Built AI workflows with n8n and contributed to
+   web development.                                        •     Participant in SISTec Innovation Hackathon 2024.
+                                                           •     Participated in VIT Health-Hack.
+Projects                                                   •     Winner (1st Place) in an online gaming.
+Title: CRTD Technologies.
+Project Link: [URL REDACTED]
+                                                           Interpersonal Skills
+Technology: MERN Stack (MongoDB, Express.js,
+React.js, Node.js), DevOps, AI/ML.                             • Punctual.
+Description: CRTD Technologies is an advanced                  • Time Management.
+digital platform aimed at providing innovative                 • Teamwork & Leader ship.

@@ -1,0 +1,67 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ University of Waterloo                                                                                  Waterloo, ON
+ Bachelor of Software Engineering                                                               2025 - Present
+    • GPA: 3.98/4.00, President’s Scholarship of Distinction Recipient, 2026
+
+    • Coursework: Linear Algebra, Statistics, Software Engineering Methods, C/C++ Programming & Data Structures
+
+Experience
+ AI Engineer Intern                                                                             May 2026 – Aug. 2026
+ b(x) Theory                                                                                                  Toronto, ON
+    • Replaced a paid parsing service with an open source pipeline, saving $25K with $350K projected at scale
+
+    • Built a financial-RAG system on a PostgreSQL vector store, retrieving evidence across 250K+ documents
+
+    • Built an MCP server exposing vector and financial databases to Claude Code, replacing manual filing searches
+
+    • Built real-time distress alerts from filings and 20 insolvency trustees, saving analysts 5–10 hours weekly
+
+    • Built a custom survival model predicting one-year insolvency risk for public companies with 80% accuracy
+
+ Technical Project Manager                                                                         May 2026 – Present
+ WAT.ai - Design Team                                                                                   Waterloo, ON
+   • Led 8 ML researchers and engineers on imitation learning and RL for a two-arm cloth folding robot
+
+   • Trained diffusion policies with DAgger in PyTorch, folding cloth in 99% of unseen simulated trials
+
+   • Built a computer vision policy that folds cloth from camera and joint sensor input, at 94% success
+
+ Software Engineering Intern                                                                    May 2025 – Sep. 2025
+ Workbench                                                                                              Toronto, ON
+   • Improved natural-language endpoint routing accuracy 28% with multi-step vector search over text embeddings
+
+   • Developed FastAPI integrations for 30+ external services and Pytest cases covering 200+ integrated endpoints
+
+Publications
+ 1. Kamel et al. Emergent World Beliefs: Exploring Transformers in Stochastic Games. NeurIPS MechInterp & EMNLP
+    BlackboxNLP, 2025. arXiv:2512.23722
+      • Developed a Monte Carlo simulation pipeline generating 3M+ poker games to train a GPT-2-style LLM
+      • Probed the model’s internal state, recovering hand rank at 98% accuracy and winning chances at r = 0.59
+ 2. Kamel & Xu. RSCE: Training-Free Residual Stream Encoding for Persistent Context Amortization. ACL KnowFM,
+    2026. [URL REDACTED]
+      • Designed experiments for reusable long-document compression across 7B–70B language models
+      • Found the method retained 60–81% of full-context answer quality while using 99% fewer context tokens
+Projects
+ Minecraft Self-Play RL Combat Agent | C++, PyTorch, Reinforcement Learning 
+   • Trained a Minecraft combat agent entirely by self-play, beating human players in 99% of live duels
+
+   • Made the agent reliable under real network delay by training it across simulated latency from 20–300 ms
+
+   • Compared policies with and without memory, finding the memory-enabled GRU agent performed best
+
+ HyperFocus | Swift, Core ML, Python, On-Device ML, Inference Optimization, Knowledge Distillation 
+   • Built an on-device macOS app that infers your current task from on-screen activity and catches detours in <1.5 s
+
+   • Labeled 50K sites with an LLM to train an on-device classifier, cutting false positives from 27% to 3%
+
+ Pufferfish Chess Engine – ChessHacks 3rd Overall | Python, PyTorch, Huggingface 
+   • Designed and integrated a neural network evaluator for sub-second moves at tournament time controls
+
+   • Created 150M+ encoded training positions with a pipeline processing over 50K positions per second
+
+Technical Skills
+ Languages: Python, C/C++, Swift, SQL, TypeScript
+ AI/ML: PyTorch, LibTorch, LangChain, Scikit-Learn, NumPy, Pandas, RAG, MCP, embeddings, vector search
+ Infrastructure & Tools: FastAPI, Next.js, Azure, Google Cloud, AlloyDB, PostgreSQL, Docker, Git, Linux, Pytest

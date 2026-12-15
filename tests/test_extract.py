@@ -11,7 +11,7 @@ from resume_ab.load import load_resumes
 from resume_ab.prestige import canonical_employer
 
 ROOT = Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "tests" / "fixtures" / "reddit_cs"
+CORPUS = ROOT / "tests" / "fixtures" / "cs"
 
 
 def test_a_markdown_resume_keeps_the_latest_named_employer():
@@ -116,9 +116,68 @@ Helped with preparing meals.
     assert mcdonalds.canonical_company == "mcdonalds"
 
 
-def test_reddit_corpus_extracts_without_crashing():
+def test_spaced_headings_margin_cities_and_footnote_employers():
+    spaced = extract_resume(
+        """
+E XPERIENCE
+Software Engineer Intern                                                                         Jun 2026 – Jul 2026
+Tata Technologies Limited                                                                        Jamshedpur, Jharkhand
+
+E DUCATION
+Sikkim Manipal Institute of Technology                                                           Jul 2024 – Jul 2028
+Bachelor of Technology in Computer Science
+CGPA: 7.33/10
+"""
+    )
+    assert spaced.canonical_company == "tata technologies"
+    assert "Sikkim Manipal" in (spaced.school or "")
+    assert spaced.gpa == "7.33/10"
+
+    ruled = extract_resume(
+        """
+EXPERIENCE –––––––––––––––––––––––––––––––––––––––––––––––––
+Google – Software Engineering Intern                                           May 2025 – Aug 2025
+"""
+    )
+    assert ruled.canonical_company == "google"
+
+    team = extract_resume(
+        """
+PROFESSIONAL EXPERIENCE
+Google—Photos                                                                            Cambridge, MA
+Incoming Software Engineering Intern                                                  August 2026 – Present
+"""
+    )
+    assert team.canonical_company == "google"
+
+    noted = extract_resume(
+        """
+EXPERIENCE
+Software Engineering Intern — June 2026 - Sep 2026 — Bristol, UK                                                  Avon 2
+"""
+    )
+    assert noted.canonical_company == "avon"
+
+
+def test_apostrophe_years_and_a_college_gpa_beside_class_xii():
+    fact = extract_resume(
+        """
+Education
+Vellore Institute of Technology Sep’22 – Jun’26
+B.Tech. in Computer Science Engineering CGPA: 9.18
+Class XII: 98%
+Experience
+Software Developer Intern at Sooru.AI May’25 – Dec’25
+"""
+    )
+    assert fact.canonical_company == "sooru"
+    assert "Vellore" in (fact.school or "")
+    assert fact.gpa == "9.18/10"
+
+
+def test_cs_corpus_extracts_without_crashing():
     loaded = load_resumes(CORPUS)
-    assert len(loaded) == 58
+    assert len(loaded) == 168
     companies = 0
     schools = 0
     gpas = 0
@@ -133,9 +192,43 @@ def test_reddit_corpus_extracts_without_crashing():
         schools += bool(fact.school)
         gpas += bool(fact.gpa)
     # Floors, not a gold file. A parser that stops reading headings falls through.
-    assert companies >= 50
-    assert schools >= 35
-    assert gpas >= 25
+    assert companies >= 140
+    assert schools >= 120
+    assert gpas >= 80
+
+
+def test_most_recent_employers_usually_match_the_index():
+    loaded = {path.name: document for path, document in load_resumes(CORPUS)}
+    recent = 0
+    any_job = 0
+    listed = 0
+    with (CORPUS / "index.csv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 168
+    assert {row["source_type"] for row in rows} == {
+        "reddit",
+        "portfolio",
+        "github",
+        "hn",
+    }
+    for row in rows:
+        names = [
+            part.strip() for part in row["companies_listed"].split(";") if part.strip()
+        ]
+        if not names:
+            continue
+        listed += 1
+        known = {canonical_employer(name) for name in names}
+        known.discard("")
+        fact = extract_resume(loaded[f"{int(row['number']):03d}.txt"].text)
+        if fact.canonical_company in known:
+            recent += 1
+        if any(canonical_employer(job.company) in known for job in fact.jobs):
+            any_job += 1
+    # The index is not a complete job history. A later real employer can miss it.
+    assert listed >= 150
+    assert recent >= 120
+    assert any_job >= 140
 
 
 def test_example_chart_companies_come_from_the_corpus():

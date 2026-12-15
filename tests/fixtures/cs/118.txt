@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL SUMMARY
+Computer Science graduate (2026) from IIITDM Kancheepuram with hands-on experience building production-grade full-
+stack systems using Python, FastAPI, Vue 3, and React. Proven track record delivering scalable backend services, RESTful
+APIs, and data-intensive features in agile teams. Strong foundation in algorithms, distributed systems, and secure software
+engineering — aligned with Visa’s mission to build reliable, high-throughput payment infrastructure.
+EDUCATION
+B.Tech, Computer Science and Engineering                                                             2022 – 2026
+Indian Institute of Information Technology Design and Manufacturing, Kancheepuram                  CGPA: 8.2/10
+Coursework: Data Structures & Algorithms, Operating Systems, DBMS, Computer Networks, Machine Learning
+Senior Secondary (Mathematics, Physics, Chemistry)                                                   2020 – 2022
+Sri Chaitanya Junior College, Vijayawada               96.1% Secondary: Sri Chaitanya School             10.0/10
+EXPERIENCE
+Software Engineering Intern, Quantrium Tech                                                   October 2025 – Present
+ • Built a custom PDF rendering engine in Vue 3 using @tato30/vue-pdf (pdf.js), integrating multi-page rendering,
+   annotation layers, and zoom controls into the platform’s document viewer
+ • Engineered an end-to-end inline PDF commenting feature — annotation UI (Vue 3), FastAPI endpoints for comment
+   persistence, and MongoDB storage — enabling real-time collaborative document review
+ • Developed a custom video player component in Vue 3 with playback controls, timestamp bookmarking, and adaptive
+   rendering for instructional media
+ • Implemented RBAC using Casbin with OAuth 2.0/SSO for secure, fine-grained access control across multi-tenant work-
+   flows
+Web Developer Intern, Kraf Technologies                                                       May 2025 – July 2025
+• Built full-stack web applications using FastAPI (Python) and React with responsive UIs and RESTful APIs for the
+  PerformX project
+• Developed an Employee Management System (EMS) with FastAPI backend, streamlining HR workflows and reducing
+  overhead
+• Optimized API performance via query refactoring and database indexing, reducing endpoint response times by 25%;
+  participated in agile sprints and code reviews
+PROJECTS
+CrewMind.ai – AI-Powered Industrial Assistant
+React, TypeScript, FastAPI, Python, Three.js, Pinecone, Groq, Deepgram, PostgreSQL
+• Built AI-powered assistant for frontline workers with 3D digital twin visualization using Three.js and React
+• Implemented a full RAG pipeline: PDF/text ingestion, Gemini embeddings, Pinecone vector search, and Groq LLM
+  synthesis via FastAPI streaming endpoints
+• Developed multi-modal interface supporting text chat, voice commands, and mobile push-to-talk with QR connectivity;
+  TTS via Deepgram
+• Deployed production-ready system to Vercel (frontend) and Render (FastAPI backend) with environment hardening
+EmotiCare.ai – AI Emotional Support Companion
+FastAPI, Python, BERT, React, TypeScript, Deepgram, Shadcn/UI
+• Built a full-stack emotional support web app with a FastAPI backend serving real-time chat and voice analysis endpoints
+• Integrated BERT for sentiment/emotion classification, Deepgram for speech-to-text, and Google Gemini for conversational
+  AI responses
+• Designed for zero-cost, 24/7 availability with sub-second response latency on the critical sentiment analysis path
+TECHNICAL SKILLS
+• Languages: Python (Advanced), TypeScript/JavaScript (Advanced), C++ (Advanced), C (Intermediate), Java (Familiar)
+• Backend: FastAPI, Node.js, Express.js, RESTful APIs, OAuth 2.0/SSO, RBAC (Casbin), Unit Testing, CI/CD
+• Frontend: Vue 3 (Composition API), React.js, Three.js, TailwindCSS, HTML5/CSS3
+• AI/ML: RAG Systems, Pinecone, LLM Integration (Groq, Gemini, OpenAI), TensorFlow, PyTorch, TTS/STT
+• Data & Cloud: MongoDB, PostgreSQL, MySQL, GCP/GKE, Docker, Vercel, Render, Git
+ACHIEVEMENTS
+• 1st Place college-wide in Naukri’s Engineers Ring of Honor (2025), advancing from Round 1 among all CS students
+• Ranked 38th All India in Naukri’s Engineers Ring of Honor (2025), competing against the top 25% of Round 1 qualifiers
+  nationwide

@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Skills
+C++, Python, Rust, Java, TypeScript, Go, Scala, Terraform, x86 Assembly, SQL | AWS, Azure, .NET, React, Docker,
+Flutter, CI/CD, Datadog, Linux, Windows, Microservices, TCP/IP, FastAPI, Machine Learning, File Systems, RAID, RAG
+
+Education
+University of Cambridge                                                                                    Cambridge, UK
+MPhil in Advanced Computer Science                                                                             2026 - 2027
+King’s College London                                                                                        London, UK
+BSc (Hons) in Computer Science with a Year in Industry                                                         2022 - 2026
+   • First Class Degree (90% ) — Year 1: 93% | Year 2: 89% | Year 3: 88%
+
+Work Experience
+Meta                                                                                                         London, UK
+Production Engineering Intern                                                                   June 2026 – September 2026
+   • Built an anomaly detection system to surface performance regressions across large-scale server fleet telemetry, replacing
+     manually maintained static thresholds with adaptive detection
+   • Designed an agentic AI continuous feedback loop that tunes detection thresholds automatically, integrated with the
+     existing alerting and monitoring stack to reduce false positives and on-call triage load
+   • Owned the system end to end: from signal selection and detection logic through rollout, validation against historical
+     regressions, and production alerting integration
+The Walt Disney Company                                                                                      London, UK
+Platform Engineer Intern                                                                              June 2024 - June 2025
+   • Architected and deployed Terraform infrastructure across 10+ enterprise applications spanning AWS and Azure,
+     cutting provisioning time and ensuring consistent, repeatable rollouts across environments
+   • Led the AWS-to-Azure migration of 13+ microservices, provisioning secure landing zones, VNets, DNS zones, and
+     private endpoints to achieve 100% network isolation with zero downtime
+   • Rebuilt CI/CD across 20+ pipelines by integrating GitLab CI with Octopus Deploy, automating Terraform provision-
+     ing, Docker packaging, UI deployment, and DbUp migrations to turn multi-stage monolithic pipelines into modular,
+     one-click releases
+   • Engineered REST API integrations across GitLab CI, Octopus Deploy, and Datadog to created centralised observ-
+     ability over hybrid cloud and Windows Services with reusable .NET logging libraries and real-time incident alerting,
+     reducing mean time to respond (MTTR) from hours to minutes
+
+Projects
+WHILE Language Compiler                                                                                   Scala, LLVM IR
+   • Built a compiler frontend for a procedural language, translating source programs through lexical analysis and parsing
+     into executable LLVM IR
+   • Implemented a lexer from first principles using Brzozowski regex derivatives, supporting identifiers, literals, keywords,
+     operators, whitespace, and comments
+   • Implemented compiler optimisations including constant folding, dead-code elimination, and simplification of arith-
+     metic and control-flow expressions to reduce redundant instructions in the generated IR
+Indoor Positioning using WiFi                                      Python (FastAPI), JavaScript, Machine Learning
+   • Developed an indoor positioning system to estimate user location from WiFi signal strength data, addressing the
+     limitations of GPS in indoor environments and achieving up to 95% accuracy
+   • Collected, cleaned, and processed WiFi RSSI measurements, applying feature engineering techniques to improve model
+     reliability and positioning performance
+   • Evaluated machine learning and signal-based approaches for location prediction, comparing performance across dif-
+     ferent indoor areas and signal conditions
+InfOS Operating System                                                                                    C++, Assembly
+   • Enhanced system performance by implementing custom system calls and optimizing the ELF loader to enforce accurate
+     page permissions, including deferred page loading for efficient memory utilization
+   • Strengthened kernel security by validating user pointers in syscalls, preventing unauthorized memory access
+   • Improved debugging with a stack trace mechanism leveraging ELF string tables for detailed symbol resolution

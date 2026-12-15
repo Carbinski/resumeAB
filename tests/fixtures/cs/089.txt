@@ -1,0 +1,51 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EXPERIENCE
+
+Stripe — Software Engineer, Core Payments                                             June 2026 – Present | South San Francisco, CA
+▪   Lead zero-downtime migration of internal KV store for each payment, ensuring state machine correctness of $1.9T+ volume.
+▪   Integrated re-auth and cancel flows of 3P EU cards processor in Stripe’s unified payment network for expanding Orchestration.
+▪   Introducing VOID entries on Stripe’s payments ledger to better model off-Stripe transaction reporting for financial audit trails.
+xAI / X — Software Engineer Intern, Foundational Services                                     June 2025 – Sept 2025 | Palo Alto, CA
+▪   Deconstructed Vine for Grok pretraining, reconciling PB scale blobstore buckets, service clusters, and 5+ years old codebases.
+▪   Proposed baremetals capacity demand and forecasting framework for Colossus supercluster, exposing per-project GPU usage.
+▪   Orchestrated high-frequency power telemetry for 8K+ production hosts, visualizing minutely logs on Grafana for monitoring.
+University of Washington (UW) — AI Architect Intern                                            Nov 2024 – June 2025 | Seattle, WA
+▪   Executed versatile efforts to enhance AI infrastructure, integrate AI tools, promote responsible AI practices for 60K stakeholders.
+▪   Implemented RAG-based chatbots for UW-specific use cases with Elasticsearch and OpenAI model tool calling on Azure.
+X (fka Twitter) — Software Engineer Intern, Foundational Services                          June 2024 – Sept 2024 | San Francisco, CA
+▪   Overhauled datacenter energy consumption observability pipeline to use Kafka and Hadoop for 30% more predictive metrics.
+▪   Offloaded mTLS encryption to Nginx sidecar on Kubernetes, enhancing scalability for #Paris2024 Olympics real-time feed.
+▪   Streamlined feature releases for X Money by building multi-stage CI/CD to deploy A/B tested containers after EM approvals.
+▪   Revamped Terraform module for IAM auth on AWS EKS, adding K8s namespace granularity for higher FTC compliance.
+UW eScience Institute — Research Engineer Intern                                                Feb 2024 – June 2025 | Seattle, WA
+▪   Built an automated research reproducibility LLM agent to turn academic papers into deployable Docker containers.
+▪   Explored fault tolerance and fast recovery in the context of AI/ML distributed training systems for UW research needs.
+▪   Investigated software orchestration for research workloads to run on interruptible spot VMs for ~80% cloud cost reduction.
+▪   Prototyped model checkpointing via GCS buckets in PyTorch training loops (CIFAR, ResNet50) for seamless resumption.
+Google Open Source — Software Developer                                                            Oct 2018 – Jan 2019 | Remote
+▪   Invited to Google HQ as youngest winner (14 y.o., 3K+ participants) for technical contributions to environmental nonprofit.
+▪   Migrated Ruby-on-Rails production app to OAuth 2.0 and redesigned site-wide login UX with Google Material elements.
+EDUCATION
+
+University of Washington, Seattle                                                               Aug 2022 – June 2026
+Bachelor of Science in Electrical & Computer Engineering and Economics
+GPA: 3.53 (7x Dean’s List) | Minors: Data Science, Applied Mathematics
+Coursework: Algorithms, Database Systems, Linear Algebra, Regression, ARM Architecture, Computer Networks, Financial Derivatives
+TECHNICAL SKILLS
+
+Languages: Ruby, Golang, Python, Java, SQL, Bash, JavaScript/TypeScript, C, Scala
+Tools: Git, Docker, Kubernetes, Kafka, Redis, Hadoop, Grafana, PyTorch, PostgreSQL, Terraform
+Services: AWS (EKS, ECS, Fargate, RDS, SQS, VPC, Route53), MongoDB, Firebase
+Frameworks: FastAPI, Next.js, Node.js, React, Svelte, Flutter, React Native, Android
+PROJECTS & ACHIEVEMENTS
+
+Know Your Traveler — National Finalist at Microsoft Imagine Cup India
+▪   Conceptualized privacy-first digital health ID for post COVID travel and developed secure middleware REST API.
+▪   Implemented RT-PCR tests validation using Azure Cognitive Services & Health Analytics on a Node.js & Flutter product.
+▪   Formulated GTM strategy and pitched to 200+ frequent flyers, receiving a ~90% endorsement rate.
+Klear — Ideate for India Appreciation by Govt of India Ministry of Electronics & IT
+▪   Proposed mobile startup enabling in-house waste management via custom TensorFlow CNN on-device vision model.
+▪   Incentivized citizens by offering retail credits and personalized DIYs, leading to a ~15% waste reduction overall.
+VS Code DMs — Top 15 Products of the Day on Product Hunt (800+ installs)
+▪   Launched real-time socket.io direct messages & group chats VS Code plugin, augmenting code collaboration.

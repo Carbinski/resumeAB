@@ -1,0 +1,176 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL SUMMARY
+Graduating Computer Science student specializing in Application Development, expected to graduate in 2027,
+with hands-on experience in software development, system analysis, and project coordination. Experienced in
+developing web applications, integrating analytical algorithms, and implementing business workflows through
+internship and academic projects. Familiar with K-Means Clustering, Time-Series Analysis, and rule-augmented
+decision support, with experience utilizing AI-assisted development and agent-based coding workflows.
+Demonstrated leadership in software projects, research presentations, and stakeholder collaboration.
+
+TECHNICAL SKILLS
+Programming Languages: JavaScript, Python, C#, Java, PHP, SQL
+Web Development: HTML, CSS, React.js, Next.js, Node.js, Express.js, FastAPI, Tailwind CSS
+Databases: PostgreSQL, MySQL, MongoDB, Firebase, Supabase
+Development Tools: Git, GitHub, Vite, Visual Studio Code (VS Code), Cursor IDE
+AI Engineering: Claude, OpenAI Codex, Hermes, Agent-Based Coding Workflows, Agentic Development
+Workflows, Prompt Engineering, Context Engineering, Retrieval-Augmented Generation (RAG), AI Agent
+Orchestration, OpenAI API Integration
+Design Tools: Figma, Canva
+Software Engineering: Requirements Analysis, System Design, Business Logic Implementation, API
+Implementation, Role-Based Access Control, Functional Testing, Debugging, Agile Software Development,
+User Interface Design, Responsive Web Design
+Documentation and Productivity: Technical Documentation, Microsoft Office, Google Workspace, Obsidian
+
+PROFESSIONAL COMPETENCIES
+Leadership and Project Management: Project Leadership, Project Coordination, Task Delegation, Progress
+Monitoring
+Communication and Collaboration: Stakeholder Communication, Cross-Functional Collaboration, Team
+Coordination
+Analytical and Organizational Skills: Problem-Solving, Critical Thinking, Business Process Analysis,
+Requirements Traceability
+Research and Presentation: Research Communication, Technical Presentations, Academic Research,
+Research Documentation
+
+PROFESSIONAL EXPERIENCE
+Assistant Software Development Intern
+Appergence OPC | January 2025 – May 2025
+    ● Developed and enhanced application interfaces, dynamic forms, and business workflows to support
+       system functionality and usability.
+    ● Designed and maintained dynamic report templates incorporating data retrieval, conditional formatting,
+       and business reporting requirements.
+    ● Implemented data filtering, validation rules, and conditional logic to support application workflows and
+       report generation.
+    ● Configured data structures and queries to support application functionality and database operations.
+   ● Conducted functional testing, debugging, and interface refinements across development and staging
+      environments.
+Freelance AI Image Generation Specialist
+Freelance | April 2025 – June 2025
+   ● Generated and refined AI-assisted visual content using Midjourney and Photoroom according to client
+      specifications and creative requirements.
+   ● Collaborated directly with clients to clarify design expectations, incorporate feedback, and deliver
+      customized visual assets.
+Freelance Front-end Developer
+Freelance | November 2024 – December 2024
+   ● Developed responsive user and guest interfaces using React.js, HTML, and CSS.
+   ● Collaborated with another developer to implement interface components according to project
+      requirements.
+   ● Completed assigned front-end development deliverables within a 3–4-week project timeline.
+
+ACADEMIC AND TECHNICAL PROJECTS
+AURA – Adaptive User Reflection Assistant for Emotional Self-Awareness
+Undergraduate Thesis | Project Leader | Expected 2027
+Technologies: Next.js, Python, FastAPI, PostgreSQL, Node.js, Express.js
+Algorithms and Analytical Methods: K-Means Clustering, Time-Series Analysis, Rule-Augmented Decision
+Tree
+   ● Led project planning, task delegation, technical coordination, and progress monitoring across research
+      and software development activities.
+   ● Collaborated with the University of Makati Center for Guidance and Counseling Services (CGCS),
+      academic advisers, psychology professionals, and university offices to gather requirements and
+      validate system decisions.
+   ● Integrated K-Means Clustering, Time-Series Analysis, and a Rule-Augmented Decision Tree to support
+      the system's analytical and decision-support functionality.
+   ● Oversaw system architecture and implementation using Next.js, Python, FastAPI, PostgreSQL,
+      Node.js, and Express.js, including user account management, role-based access control, and web
+      interface development.
+   ● Utilized AI-assisted development, agent harnessing, and orchestration workflows to support code
+      generation, integration, debugging, and iterative development.
+   ● Maintained alignment between research documentation, functional requirements, system design, and
+      software implementation.
+YANA Support – Web-Based Mental Health Support Platform
+Academic Special Project | 2025
+Technologies: MongoDB, Express.js, React.js, Node.js
+   ● Collaborated in developing a web-based mental health support platform using the MERN stack.
+   ● Designed and implemented features including anonymous chat, user management, and daily diaries.
+   ● Conducted functional testing and system refinements to improve usability and application functionality.
+   ● Incorporated authentication and data privacy considerations into the development process.
+ComSnap – Interactive Event Photobooth System
+Organizational Software Project | 2025
+Technologies: Firebase, OpenAI Codex
+   ● Collaborated in developing ComSnap, an interactive photobooth system for the University of Makati
+      Computer Society.
+   ● Used Firebase for database management and storage of simplified image representations within the
+      photobooth system.
+   ● Leveraged AI-assisted development tools, including OpenAI Codex and Claude, for implementation,
+      debugging, and iterative improvements.
+   ● Deployed the system during the CCISitio 2025 General Assembly and the University of Makati
+      Organization Festival, where it received an award.
+
+EDUCATION
+University of Makati
+Bachelor of Science in Computer Science – Application Development Elective Track
+2025 – Present | Expected Graduation: 2027
+Relevant Coursework: Software Engineering, Information Assurance and Security, Project Management,
+Computer Architecture and Organization
+University of Makati
+Diploma in Application Development
+2022 – 2025
+Relevant Coursework: Data Structures and Algorithms, Object-Oriented Programming, Web Application
+Development, Systems Analysis and Design
+Pateros Catholic School – Senior High School
+Arts and Design – Visual Arts | 2019 – 2021
+
+RESEARCH PRESENTATIONS & ACHIEVEMENTS
+Diploma Program Research Conference
+University of Makati | March 19, 2025
+   ● Presented the research project and received recognition for research excellence.
+   ● Served as Event Chair, coordinating preparations and event responsibilities.
+Research Presenter — YANA Support
+12th ICT Research Congress | 2025
+   ● Presented the system's functionality, user workflows, and technical implementation alongside its
+      research objectives, methodology, results, and discussion following the IMRAD structure.
+Research Presenter — YANA Support
+CCIS Research Forum | 2025
+   ● Delivered an IMRAD-structured research presentation emphasizing the study's methodology, findings,
+      and conclusions, with a supporting overview of the developed application.
+
+LEADERSHIP AND ORGANIZATIONAL EXPERIENCE
+Computer Science Representative
+University of Makati Computer Society & PICSPRO Jr. – UMak Chapter | A.Y. 2025–2026
+   ● Coordinated organizational and institutional events, including Human Firewall, IT Skills Olympics, CCIS
+      General Assembly, and CCIS Recognition.
+   ● Developed an experimental event attendance management system with automated report generation.
+   ● Served on registration committees for A Film Showing on Disinformation (October 2025) and Human
+      Firewall 2.0 (April 2026).
+   ● Collaborated with student officers and university stakeholders to coordinate event preparations,
+      delegate responsibilities, and monitor deliverables.
+Diploma Program Representative
+University of Makati Computer Society | A.Y. 2024–2025
+
+   ● Assisted as a Java Programming Student Auxiliary during the 14th IT Skills Olympics in 2025.
+   ● Supported organizational events, including IT Skills Olympics, Erovoutika Robotics Competition, and
+       the CCIS General Assembly.
+   ● Facilitated communication among students, faculty members, and organization officers.
+
+Block President – A-APDEV and IV-CCSAD
+University of Makati | 2022 – Present
+   ● Served as Event Chair for Into the Unknown: Building Resilience in the IT Industry, a student
+      development seminar held on March 15, 2025.
+   ● Represented students and coordinated with faculty, university administration, and relevant offices
+      regarding academic and institutional concerns.
+   ● Collaborated with the Center for Linkages and Placement and certification personnel to monitor
+      internship, certification, and academic requirements.
+   ● Disseminated university announcements, memoranda, and administrative requirements while
+      addressing student inquiries.
+
+CERTIFICATIONS AND TRAINING
+   ● IT Specialist – Databases — Certiport, a Pearson VUE Business | October 2026 (Expires October
+      2031)
+   ● Intermediate SQL — DataCamp | August 2026
+   ● Intermediate Git — DataCamp | October 2026
+   ● Introduction to GitHub Concepts — DataCamp | October 2026
+   ● Data Literacy — DataCamp | October 2026
+   ● Introduction to Generative AI — Google Cloud | December 2024
+
+PROFESSIONAL DEVELOPMENT & CONFERENCES
+ASEAN Inclusive Growth Summit
+Attendee | November 11, 2026
+Respect and Resolve: Building Positive Interactions in Tech Environments
+Student Development Seminar | Participant | February 19, 2025
+
+HONORS AND AWARDS
+   ● Best Research Project Award — Diploma Program Research Conference | March 2025
+   ● Most Innovative Research Award — Diploma Program Research Conference | March 2025
+   ● Dean's Lister (Four Consecutive Academic Years) — University of Makati | A.Y. 2022–2023 to
+      2025–2026
+   ● Graduated with High Honors — Pateros Catholic School | 2021

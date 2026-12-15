@@ -1,0 +1,88 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Professional Summary
+
+AI/ML Engineering Intern with hands-on experience building enterprise-scale HR-Tech solutions and real-time computer
+vision applications. Proven expertise in object-oriented programming (Python, C/C++), cloud architecture (AWS), and
+workflow automation. Developed production systems processing 100+ concurrent documents with advanced filtering and
+analytics capabilities. AWS Certified Cloud Practitioner with strong fundamentals in data structures, algorithms, and
+software engineering best practices.
+
+Education
+
+Parul University                                                                                        Expected 2027
+Bachelor of Science in Information Technology — Honours: AI & ML   —   Gujarat, India
+
+• Relevant Coursework: Data Structures & Algorithms, Cloud Computing, Artificial Intelligence, Machine Learning,
+  Database Management Systems, Software Engineering
+• Active member of technical clubs and hackathon participant
+
+Experience
+
+AI/ML Engineering Intern                                                                        January 2026 – Present
+NexoraOneSolutions · Surat, India
+
+• Engineered enterprise-scale HR-Tech platform enabling bulk resume processing (100+ concurrent uploads) with
+  intelligent parsing of domain, skills, experience, education, location, and languages.
+• Architected multi-dimensional applicant tracking system with advanced filtering by role, domain, ATS score, age, and
+  geographic location, improving HR workflow efficiency by 60%.
+• Implemented automated workflow engine triggering notifications, status updates, and pipeline management, reducing
+  manual HR operations by 40%.
+• Designed scalable database schema optimising query performance for large-scale candidate analytics and reporting
+  dashboards.
+• Applied engineering best practices including unit testing, CI/CD pipelines, and code reviews in a cooperative Agile
+  team environment.
+
+Projects
+
+ATS Resume Analyzer — Next.js, Python, FastAPI, AI/ML, PyMuPDF                                     Oct 2024 – Jan 2025
+
+• Built full-stack AI platform analysing resumes across 25+ industries with ATS compatibility scoring (0–100) based on
+  keyword relevance, formatting, and skill alignment.
+• Developed domain detection engine classifying resumes into Software, Data Science, Finance, and Healthcare sectors
+  with AI-powered improvement suggestions.
+• Implemented privacy-first architecture with in-memory processing and automated PDF report generation.
+
+AI Hand-Tracked 3D Object / Helmet — Computer Vision, Three.js, MediaPipe, WebGL                                 2025
+
+• Built real-time hand gesture control system using MediaPipe for webcam-based tracking with Three.js/WebGL 3D
+  rendering achieving 60 FPS in the browser.
+• Implemented LERP smoothing algorithms and mathematical interpolation for stable motion mapping and gesture
+  recognition.
+
+EmotiSound – Music Emotion DNA Analyzer — Python, Flask, ML, Audio Processing, Docker                            2024
+• Developed AI-based music analysis platform extracting acoustic features (tempo, energy, valence) using Librosa and
+  ensemble ML models (Random Forest, Gradient Boosting, SVM).
+• Created interactive visualisation dashboard with radar charts and deployed containerised application via Docker.
+
+LoveSave – Universal Media Downloader — React Native, Node.js, Docker, Redis                                   2026
+
+• Developed cross-platform mobile application using React Native/Expo with Node.js/Express backend and yt-dlp
+  integration.
+• Architected Redis caching layer, SQLite history storage, and Docker Compose orchestration for scalable media
+  processing.
+
+Technical Skills
+
+Languages:                Python (Advanced), C/C++, JavaScript, TypeScript, SQL, R, HTML/CSS
+Frameworks & Li-          React, Next.js, Node.js, Express, FastAPI, Flask, Three.js, MediaPipe
+braries:
+Cloud & DevOps:           AWS (Certified Cloud Practitioner), Linux, Docker, Git, CI/CD
+Databases:                PostgreSQL, SQLite, Redis, RDBMS Design, Query Optimisation
+AI/ML & Data:             Machine Learning, NLP, Computer Vision, Data Visualisation, scikit-learn, Pandas, Librosa
+Concepts:                 OOP, Data Structures & Algorithms, REST APIs, Microservices, Agile, Workflow Automation
+
+Certifications
+
+AWS Certified Cloud Practitioner                                                                     September 2024
+AWS Training and Certification
+Software Programmer – Python (FSP/2024/10/10184914)                                                    October 2024
+NASSCOM IT-ITeS Sector Skills Council, Government of India Approved
+RPA Developer Foundation                                                                               January 2025
+NASSCOM FutureSkills Prime
+Linux System Administration & PostgreSQL RDBMS                                                                 2024
+Spoken Tutorial Project, IIT Bombay
+
+Languages
+
+English: Fluent (Professional Working Proficiency)   Hindi: Native    Gujarati: Native   German: Basic

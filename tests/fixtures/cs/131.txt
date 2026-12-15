@@ -1,0 +1,98 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Professional Summary
+Applied AI and software engineer graduating Spring 2027 with end-to-end ownership of production software,
+generative AI applications, and machine learning (ML) evaluation infrastructure. Experienced in system design,
+backend development, multimodal AI pipelines, cloud computing, and full-stack web and mobile engineering
+using Python, Go, TypeScript, and React.
+Professional Experience
+AI/ML Engineer Intern | Owl AI, Boulder, CO                                                   2025 – Present
+Storyline (formerly Sidekick) | Live Multimodal AI Product
+• Built and owned Storyline end to end, a public-facing live on-air intelligence product for sports broadcasts,
+  spanning system design, software architecture, frontend, backend services, and AI integrations.
+• Developed real-time video and audio data ingestion and multimodal AI processing pipelines to deliver live
+  on-air intelligence from sports broadcast content.
+• Built a large language model (LLM)-powered deep research agent within Storyline, integrating agentic AI,
+  model inference, and research workflow orchestration into the product.
+• Developed across Go, React, Vue, Tailwind CSS, and Google Cloud Platform (GCP), including Google
+  Kubernetes Engine (GKE) and Spanner, to deliver the full-stack product.
+• Presented product demos, participated in client meetings, and translated customer requirements into
+  engineering improvements during the go-to-market rollout.
+AI Agent Evaluation | Python Backend and Testing Infrastructure
+• Built an automated Python evaluation harness around the agent runtime to execute repeatable test cases
+  and assess AI agent behavior across platform iterations.
+• Performed regression testing and comparative model behavior analysis to identify regressions, verify improve-
+  ments, and support engineering decisions about agent reliability.
+Parliament | Live Broadcast Ingestion and Full-Stack Engineering
+• Designed and implemented a near-real-time streaming data ingestion system routing live broadcasts over
+  Secure Reliable Transport (SRT) through MediaMTX into the production video platform; released as part of
+  Parliament.
+• Developed the Collections page and supporting full-stack features for playlists and video collections, imple-
+  menting backend data retrieval and grouping logic.
+• Updated the local development database to support Collections features and associated data workflows.
+Owl Edge | Cross-Platform Mobile Engineering
+• Developed and tested full-stack features for an iOS and Android pickleball line-calling application using
+  React Native and Expo, supporting live match operations.
+• Owned court interface workflows, including drag-and-drop phone positioning and a footage incident feed used
+  during testing and games.
+Client Audit Platform | Full-Stack Customer Application
+• Owned end-to-end development of a pickleball challenge audit platform used by Major League Pickleball
+  (MLP) and PPA to review internal challenge data.
+• Implemented customer-facing review workflows, access control, and domain-restricted authentication; inte-
+  grated Clerk authentication into applications.
+AI Speech Translation | GPU-Supported Multistage Pipeline
+• Built a speech translation pipeline integrating automatic speech recognition (ASR) with Microsoft VibeVoice,
+  LLM-based translation, and ElevenLabs text-to-speech (TTS).
+• Integrated model inference and service stages into an end-to-end AI workflow using GPU computing for
+  speech processing.
+Professional Experience (continued)
+AI/ML Engineer Intern | Owl AI
+Computer Vision | Model Fine-Tuning and Benchmarking
+• Fine-tuned and benchmarked computer vision models for sports video applications, including logo identification
+  in high-speed footage.
+• Evaluated EmbeddingGemma and Gemini Embedding 2 against labeled ground truth on an NVIDIA L4
+  GPU in a GCP virtual machine (VM) to benchmark model performance.
+Data Annotator | Owl AI, Boulder, CO                                                                   Started 2025
+• Earlier role in data annotation supporting AI/ML development at Owl AI.
+Co-Founder / Software Engineer | Planlli, Golden, CO                                         2025 – Present
+• Co-founded and built a full-stack web application using Next.js, React, TypeScript, and Supabase; designed
+  the application architecture and developed frontend and backend functionality.
+• Implemented user authentication, backend integrations, application logic, and SQL database-backed workflows
+  to support product development.
+Selected Engineering Projects
+Pac-Man AI Game | Python, NumPy, Reinforcement Learning
+• Co-developed game-playing agents using Q-learning and breadth-first search (BFS), applying reinforcement
+  learning and graph search to game navigation and decision-making.
+• Evaluated agent performance across 10,000 held-out test games, achieving a 66.91% Pac-Man win rate.
+Trip Buddy | Full-Stack Team Project
+Built Settings and Profile features, integrated frontend/backend APIs, and coordinated development and
+integration testing with the team.
+IMDb Movie Database | C++, Data Structures and Algorithms
+Developed a searchable movie database using hash tables and skip lists for record storage, lookup, and interactive
+browsing.
+KOR | Client Website Development
+Built and completed a client website as an independent web development project in 2026.
+Education
+University of Colorado Boulder | Boulder, CO                                        Expected Spring 2027
+B.A. in Computer Science, Minor in Business
+Relevant coursework: Data Structures and Algorithms, Artificial Intelligence, Data Science.
+CS fundamentals: object-oriented programming (OOP), algorithm design, complexity analysis, graph algorithms,
+dynamic programming, probability.
+Technical Skills
+Languages: Python, Go, TypeScript, JavaScript, C++, C, Java, SQL, HTML/CSS
+AI/ML: Generative AI, large language models (LLMs), vision-language models (VLMs), agentic AI, prompt engineering,
+retrieval-augmented generation (RAG), natural language processing (NLP), workflow orchestration, multimodal pipelines,
+model inference, automated evaluation, embeddings, computer vision, model fine-tuning, benchmarking, reinforcement
+learning, Q-learning, ASR, TTS
+ML Frameworks & Tools: PyTorch, TensorFlow, Scikit-learn, NumPy, Matplotlib, ElevenLabs, VibeVoice, Deepgram
+Nova-3, EmbeddingGemma, Gemini Embedding 2
+Web & Mobile: React, Next.js, Vue, Tailwind CSS, Node.js, React Native, Expo, iOS, Android, REST APIs, WebSockets,
+gRPC, Clerk
+Cloud & Data: Google Cloud Platform (GCP), Google Kubernetes Engine (GKE), Kubernetes, Docker, containerization,
+Terraform, infrastructure as code (IaC), load balancing, monitoring and observability, Spanner, NVIDIA L4 GPU, Supabase,
+PostgreSQL, MySQL, vector databases, data ingestion, SRT, MediaMTX
+Software Engineering: System design, distributed systems, microservices architecture, multithreading and concurrency,
+design patterns, performance optimization, full-stack development, backend services, software testing, unit testing,
+integration testing, regression testing, access control, version control, code reviews, Agile/Scrum, CI/CD pipelines
+(continuous integration and continuous delivery)
+Developer Tools: Linux/Unix, Git, GitHub, Postman, pytest, Claude Code, Codex, Grok Build, Cursor, Grok Bot

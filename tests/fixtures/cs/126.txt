@@ -1,0 +1,44 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL SUMMARY
+Software Developer with 1 year 5 months of experience building full-stack web applications using React.js, Angular, Node.js,
+Express.js and MongoDB. Currently developing features for an Amazon DSP application, covering REST API development and
+Amazon Ads API integration, BigQuery reporting, and creative and audience management. Previously built ERP, CRM, MES
+and Field Force Management systems, including an Ionic mobile application.
+
+TECHNICAL SKILLS
+Programming Languages: JavaScript, TypeScript, SQL
+Frontend Technologies: React.js, Angular, HTML, CSS, Ionic
+Backend Technologies: Node.js, Express.js, RESTful APIs, Mongoose
+Databases: MongoDB, BigQuery, SQL
+Development Tools: Git, GitHub, Postman, Claude, GitHub Copilot
+
+PROFESSIONAL EXPERIENCE
+Techsavvy AI Technologies | Software Developer                                                July 15, 2026 – Present
+Amazon DSP application: Campaign Management, Ads API Integration, Reporting, Smart Campaigns, Creative Management,
+Audience Management
+ • Developed and maintained full-stack features across campaign, ad group, smart campaign, creative and audience
+   management using React.js, JavaScript, Node.js, Express.js and MongoDB.
+ • Built and maintained REST API endpoints, services and request validation, and integrated Amazon DSP and Amazon Ads
+   API, including partial contribution to the backend Ads API v1 integration and migration.
+ • Implemented Audio Creative functionality in React.js as an additional creative type, preserving existing creative
+   workflows.
+ • Developed and optimized SQL reporting queries on BigQuery, with MongoDB models and data operations for reporting
+   and audience features.
+ • Debugged, tested and maintained existing application workflows, using Git, GitHub and Postman.
+COO24 Technologies, Chennai | Software Developer                                            July 1, 2025 – July 9, 2026
+ • ERP System: Designed and implemented inventory management, financial tracking and reporting modules for a scalable
+   ERP solution, enhancing operational efficiency.
+ • CRM System: Developed sales tracking, lead management and customer insight tools, supporting lead conversion and
+   customer satisfaction.
+ • MES System: Built features to monitor and optimize manufacturing workflows, supporting production efficiency and
+   reduced downtime.
+ • Field Force Management (Web and Mobile): Developed a platform to manage field teams, track their activities and
+   streamline communication, and created the Ionic mobile application for field force access and management.
+
+EDUCATION
+MCA, Krishnasamy College of Engineering & Technology, Cuddalore                                                   2022–2024
+First Class, CGPA 8.57/10
+BCA, Krishnasamy College of Science, Arts & Management for Women, Cuddalore                                       2019–2022
+First Class, CGPA 9.7/10
+Relevant Coursework: Java Full Stack Development
