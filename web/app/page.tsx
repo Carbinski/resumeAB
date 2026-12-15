@@ -21,7 +21,10 @@ export default async function Home() {
       <LadderProvider initialHistory={history} initialUser={user} offline={offline}>
         <SiteAnalytics />
         <Nav />
-        <main className="m-2 overflow-clip rounded-[28px] border border-bark/10 bg-cream md:m-3 md:rounded-[44px]">
+        <main
+          data-ladder-offline={offline}
+          className="m-2 overflow-clip rounded-[28px] border border-bark/10 bg-cream md:m-3 md:rounded-[44px]"
+        >
           <Hero />
           <Account />
           <Marquee />

@@ -338,6 +338,12 @@ def test_second_version_learns_categories_and_a_unique_company_is_visible(
     assert len(category_calls) == 1
     assert len(judge.calls) - calls_after_first <= MATCH_BUDGET * 2 + 1
 
+    first_id = first.json()["id"]
+    assert first_id in _store.played_with(OVERALL_POOL, body["id"])
+    lab = client.post("/compare", json={"aId": first_id, "bId": body["id"]})
+    assert lab.status_code == 200
+    assert {item["id"] for item in lab.json()["categories"]} == CATEGORIES
+
     other = TestClient(client.app)
     _signup(other, "grace@example.test", "Tiny Bank")
     peer = other.post(

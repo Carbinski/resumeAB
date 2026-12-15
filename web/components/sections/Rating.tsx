@@ -2,14 +2,14 @@
 
 import { useCallback, useState } from "react";
 import type { ResumeVersion } from "@/lib/types";
-import { viewScore, viewStanding, viewTitle, type ScoreView } from "@/lib/ratings";
+import { ratedDelta, roleStatus, viewScore, viewTitle, type ScoreView } from "@/lib/ratings";
 import { Anatomy } from "../Anatomy";
 import { EloChart } from "../EloChart";
 import { ResumeLibrary } from "../ResumeLibrary";
 import { ResumeNameForm } from "../ResumeNameForm";
 import { useLadder } from "../LadderProvider";
 import { Standing } from "./Standing";
-import { Button } from "../ui/Button";
+import { ScoreStatus } from "../ScoreStatus";
 import { DeltaChip } from "../ui/DeltaChip";
 import { Odometer } from "../ui/Odometer";
 import { Reveal } from "../ui/Reveal";
@@ -25,7 +25,7 @@ function scoreOptions(majorLabel: string) {
 }
 
 export function Rating() {
-  const { history, scoreView, setScoreView, major, retryScore, scoreRun, removeVersion, renameResume, demo } =
+  const { history, scoreView, setScoreView, major, removeVersion, renameResume, demo } =
     useLadder();
   const title = viewTitle(scoreView, major);
   const scoreOf = useCallback(
@@ -57,13 +57,11 @@ export function Rating() {
   const index = history.findIndex((v) => v.id === active.id);
   const before = index > 0 ? history[index - 1] : undefined;
   const activeScore = scoreOf(active);
-  const beforeScore = before ? scoreOf(before) : null;
-  const firstScore = scoreOf(history[0]);
-  const fieldDelta = activeScore != null && beforeScore != null ? activeScore - beforeScore : null;
-  const totalGain = activeScore != null && firstScore != null ? activeScore - firstScore : null;
-  const latest = history[history.length - 1];
-  const latestRun = viewStanding(latest, scoreView, major);
-  const running = scoreRun || latestRun.status === "placing";
+  const role = scoreView === "major" && major ? major : "overall";
+  const status = roleStatus(active, role);
+  const fieldDelta = ratedDelta(active, before, role);
+  const first = history.find((version) => roleStatus(version, role) === "rated");
+  const totalGain = ratedDelta(active, first, role);
   const renaming = !demo && renameFor === active.id;
 
   const saveName = async (label: string) => {
@@ -96,7 +94,7 @@ export function Rating() {
             <div className="min-w-0">
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                 <p className="min-w-0 truncate text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
-                  {title} · {active.label}
+                  {title} · {active.label}{status === "provisional" ? " · Provisional" : ""}
                 </p>
                 {demo || renaming ? null : (
                   <button
@@ -149,31 +147,33 @@ export function Rating() {
                   ) : null}
                 </div>
               </div>
+              {activeScore == null ? (
+                <ScoreStatus version={active} role={role} />
+              ) : null}
               <p className="mt-2 text-[0.9rem] text-olive">
-                {totalGain == null ? (
-                  "Not rated on this ladder yet."
-                ) : (
+                {totalGain != null ? (
                   <>
-                    {totalGain >= 0 ? "Up" : "Down"}{" "}
-                    <span className="font-mono text-ink">{Math.abs(totalGain)}</span> since your first rated upload.
+                    {totalGain === 0 ? "Unchanged" : `${totalGain > 0 ? "Up" : "Down"} ${Math.abs(totalGain)}`} since your first rated upload.{" "}
                   </>
-                )}{" "}
+                ) : null}
                 The ladder includes the calibration résumés.
               </p>
             </div>
           </div>
 
-          <div className="mt-6 min-w-0 max-w-full">
-            <Segmented
-              label="Score"
-              options={scoreOptions(viewTitle("major", major))}
-              value={scoreView}
-              onChange={(next: ScoreView) => {
-                setScoreView(next);
-                setActiveId(null);
-              }}
-            />
-          </div>
+          {major ? (
+            <div className="mt-6 min-w-0 max-w-full">
+              <Segmented
+                label="Score"
+                options={scoreOptions(viewTitle("major", major))}
+                value={scoreView}
+                onChange={(next: ScoreView) => {
+                  setScoreView(next);
+                  setActiveId(null);
+                }}
+              />
+            </div>
+          ) : null}
 
           <div className="mt-6 -mx-1">
             {chartVersions.length > 0 ? (
@@ -182,6 +182,7 @@ export function Rating() {
                 versions={chartVersions}
                 history={history}
                 scoreOf={scoreOf}
+                role={role}
                 seriesLabel={title}
                 activeId={chartVersions.some((version) => version.id === active.id) ? active.id : chartVersions[chartVersions.length - 1].id}
                 onActive={setActiveId}
@@ -189,14 +190,8 @@ export function Rating() {
             ) : (
               <div className="rounded-3xl border border-dashed border-bark/20 px-5 py-8">
                 <p className="text-[0.95rem] text-olive">
-                  {title} has not been rated yet.
-                  {demo ? " Sample history leaves it that way." : " Publishing starts this ladder."}
+                  {status === "placing" ? "Matchups are running." : `No ${title} scores to chart yet.`}
                 </p>
-                {demo ? null : (
-                  <Button className="mt-4" disabled={running} onClick={() => void retryScore()}>
-                    {running ? "Rating…" : `Rate latest for ${title}`}
-                  </Button>
-                )}
               </div>
             )}
           </div>

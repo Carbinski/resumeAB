@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { fieldLabel } from "@/lib/fields";
-import { viewStanding } from "@/lib/ratings";
+import { STATUS_LABELS, viewStanding } from "@/lib/ratings";
 import type { NeighborCard, ResumeVersion } from "@/lib/types";
 import { useLadder } from "../LadderProvider";
 
@@ -55,6 +55,7 @@ function uniqueNeighbors(cards: readonly NeighborCard[]): NeighborCard[] {
 export function Standing({ version }: { version: ResumeVersion }) {
   const { scoreView, major } = useLadder();
   const standing = viewStanding(version, scoreView, major);
+  const placed = standing.status === "rated" || standing.status === "provisional";
   const peak = Math.max(1, ...standing.histogram.map((band) => band.count));
   const percentile =
     standing.percentile == null ? null : Math.round(standing.percentile * 100);
@@ -65,8 +66,8 @@ export function Standing({ version }: { version: ResumeVersion }) {
   const lead =
     standing.status === "placing"
       ? `Placing this resume · ${standing.matchesPlayed} of ${standing.matchBudget} matchups.`
-      : standing.status === "unrated"
-        ? "Not rated on this ladder yet."
+      : !placed
+        ? "No standing on this ladder yet."
         : percentile == null
           ? "You're the first placed resume on this ladder."
           : `About the ${ordinal(percentile)} percentile of ${place}.`;
@@ -80,7 +81,7 @@ export function Standing({ version }: { version: ResumeVersion }) {
     if (!band || !scroller) return;
     const left = band.offsetLeft - (scroller.clientWidth - band.offsetWidth) / 2;
     scroller.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-  }, [standing.band]);
+  }, [standing.band, placed]);
 
   return (
     <div className="mt-5 rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-8">
@@ -89,7 +90,9 @@ export function Standing({ version }: { version: ResumeVersion }) {
           <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">
             Around you
           </p>
-          <h3 className="font-display mt-2 text-[1.8rem] leading-none text-ink">{standing.band}</h3>
+          <h3 className="font-display mt-2 text-[1.8rem] leading-none text-ink">
+            {placed ? standing.band : STATUS_LABELS[standing.status]}
+          </h3>
         </div>
         <p className="max-w-sm text-[0.88rem] leading-snug text-olive">
           {lead}
@@ -99,7 +102,7 @@ export function Standing({ version }: { version: ResumeVersion }) {
         </p>
       </div>
 
-      {standing.status === "unrated" ? null : (
+      {placed ? (
         <>
           <div ref={scrollerRef} className="mt-6 flex gap-1.5 overflow-x-auto pb-1">
             {standing.histogram.map((band) => {
@@ -138,11 +141,11 @@ export function Standing({ version }: { version: ResumeVersion }) {
                 </li>
               ))}
             </ul>
-          ) : standing.status !== "placing" ? (
+          ) : (
             <p className="mt-5 text-[0.86rem] text-olive">No other resumes in the neighboring bands yet.</p>
-          ) : null}
+          )}
         </>
-      )}
+      ) : null}
 
       {standing.status === "error" && standing.message ? (
         <p role="alert" className="mt-4 text-[0.86rem] text-clay">

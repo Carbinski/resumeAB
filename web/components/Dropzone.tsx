@@ -5,17 +5,16 @@ import { useLenis } from "lenis/react";
 import type { ReactNode } from "react";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { cn } from "@/lib/cn";
-import { formatDelta } from "@/lib/elo";
+import { publicationRoles } from "@/lib/ratings";
 import { useLadder } from "./LadderProvider";
 import { ResumeNameForm } from "./ResumeNameForm";
-import { DeltaChip } from "./ui/DeltaChip";
+import { ScoreStatus } from "./ScoreStatus";
 import { StepTicker } from "./ui/StepTicker";
 
 export const PROCESSING_STEPS = [
   "Reading the file",
   "Extracting the text",
-  "Running head-to-head matchups",
-  "Fitting your rating",
+  "Saving your resume",
 ];
 
 /**
@@ -39,7 +38,9 @@ function Slot({ active, children }: { active: boolean; children: ReactNode }) {
 }
 
 export function Dropzone({ dragging }: { dragging: boolean }) {
-  const { upload, pickFile, resetUpload, confirmName, cancelNaming } = useLadder();
+  const { upload, history, pickFile, resetUpload, confirmName, cancelNaming } = useLadder();
+  const index = upload.phase === "saved" ? history.findIndex((v) => v.id === upload.id) : -1;
+  const saved = history[index];
   const lenis = useLenis();
 
   const viewRating = () => {
@@ -127,21 +128,16 @@ export function Dropzone({ dragging }: { dragging: boolean }) {
           </div>
         </Slot>
 
-        <Slot active={upload.phase === "done"}>
-          {upload.phase === "done" ? (
+        <Slot active={!!saved}>
+          {saved ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-mono text-[0.72rem] text-olive">
-                  {upload.version.label} · {upload.version.fileName}
+              <div className="min-w-0 text-left" aria-live="polite">
+                <p className="truncate font-mono text-[0.72rem] text-olive">
+                  {saved.label} · {saved.fileName}
                 </p>
-                <p className="mt-0.5 flex items-center gap-2.5 text-[1.02rem] text-ink">
-                  Rated{" "}
-                  <span className="font-display text-[1.6rem] leading-none">
-                    {upload.version.ratings.overall}
-                  </span>
-                  <DeltaChip delta={upload.delta} />
-                  <span className="sr-only">{formatDelta(upload.delta)} vs previous version</span>
-                </p>
+                {publicationRoles(saved).map((role) => (
+                  <ScoreStatus key={role} version={saved} role={role} before={history[index - 1]} />
+                ))}
               </div>
               <div className="flex items-center gap-1">
                 <button

@@ -4,7 +4,7 @@ import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import { CATEGORIES } from "@/lib/categories";
 import { formatDelta } from "@/lib/elo";
-import { categoryElo } from "@/lib/ratings";
+import { categoryElo, needsPoll, ratedDelta } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
 import { CategoryGlyph } from "./ui/CategoryGlyph";
 import { EASE } from "./ui/Reveal";
@@ -23,9 +23,10 @@ export function Anatomy({
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
 
+  const comparable = ratedDelta(version, before, "overall") != null;
   const rows = CATEGORIES.map((def) => {
     const value = categoryElo(version, def.id);
-    const prior = before ? categoryElo(before, def.id) : null;
+    const prior = before && comparable ? categoryElo(before, def.id) : null;
     return {
       def,
       value,
@@ -34,7 +35,7 @@ export function Anatomy({
   });
   const scored = rows.filter((row): row is typeof row & { value: number } => row.value != null);
   if (scored.length === 0) {
-    const pending = version.standing.status === "placing" || version.standing.status === "provisional";
+    const pending = needsPoll(version);
     return (
       <div>
         <h3 className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">

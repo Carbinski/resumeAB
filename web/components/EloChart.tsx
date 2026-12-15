@@ -5,7 +5,7 @@ import { area, curveCatmullRom, line } from "d3-shape";
 import { motion, useInView } from "motion/react";
 import { useId, useMemo, useRef, useState } from "react";
 import { ELO_CENTER, formatDelta } from "@/lib/elo";
-import { formatDate } from "@/lib/ratings";
+import { formatDate, ratedDelta, roleStatus, type JudgeRole } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
 import { useElementWidth } from "@/lib/useElementWidth";
 import { EASE } from "./ui/Reveal";
@@ -17,6 +17,7 @@ interface Props {
   versions: ResumeVersion[];
   history: ResumeVersion[];
   scoreOf: (version: ResumeVersion) => number | null;
+  role: JudgeRole;
   seriesLabel: string;
   activeId: string;
   onActive: (id: string | null) => void;
@@ -53,7 +54,7 @@ function spacedXs(times: readonly number[], left: number, right: number): number
   return xs;
 }
 
-export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, onActive }: Props) {
+export function EloChart({ versions, history, scoreOf, role, seriesLabel, activeId, onActive }: Props) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(720);
   const inView = useInView(wrapRef, { once: true, margin: "0px 0px -15% 0px" });
   const gradId = useId().replace(/:/g, "");
@@ -116,8 +117,8 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
   const before = activeIndex > 0 ? history[activeIndex - 1] : undefined;
   const ax = px(active);
   const ay = y(activeScore);
-  const beforeScore = before ? scoreOf(before) : null;
-  const delta = beforeScore != null ? activeScore - beforeScore : null;
+  const delta = ratedDelta(active, before, role);
+  const provisional = roleStatus(active, role) === "provisional";
   const ticks = y.ticks(4);
   const showCenter = ELO_CENTER > y.domain()[0] && ELO_CENTER < y.domain()[1];
   const labelGap = compact ? 42 : 78;
@@ -188,7 +189,7 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${seriesLabel} ELO across ${plotted.length} resume versions. Currently ${activeScore} at ${active.label}.`}
+        aria-label={`${seriesLabel} ELO across ${plotted.length} resume versions. Currently ${activeScore}${provisional ? " provisional" : ""} at ${active.label}.`}
         tabIndex={0}
         className="touch-pan-y outline-offset-8"
         onPointerMove={(e) => {
@@ -364,6 +365,7 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
             </div>
             <p className="font-display mt-0.5 text-[1.9rem] leading-none text-ink">
               {activeScore}
+              {provisional ? <span className="ml-2 text-[0.8rem] text-olive">Provisional</span> : null}
             </p>
             <p className="mt-1.5 text-[0.74rem] leading-snug text-olive [overflow-wrap:anywhere]">{active.note}</p>
           </div>

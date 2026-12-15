@@ -130,13 +130,25 @@ export function ProfileFields({
 }
 
 export function Account() {
-  const { user } = useLadder();
+  const { user, offline, refresh } = useLadder();
+  if (offline) {
+    return (
+      <section id="account" className="mx-auto max-w-[720px] scroll-mt-28 px-5 pb-8 sm:px-8">
+        <p role="status" className="rounded-[32px] border border-bark/10 bg-white/40 p-5 text-clay">
+          Could not load your {user ? "resumes" : "account"}. Retrying automatically.{" "}
+          <button type="button" className="underline" onClick={() => void refresh()}>
+            Try now
+          </button>
+        </p>
+      </section>
+    );
+  }
   if (user) return null;
   return <SignupCard />;
 }
 
 function SignupCard() {
-  const { setUser, offline, refresh } = useLadder();
+  const { refresh } = useLadder();
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -166,12 +178,7 @@ function SignupCard() {
         mode === "login"
           ? await login(email, password)
           : await signup({ email, password, nameOnResume, company, discipline });
-      try {
-        await refresh();
-      } catch {
-        // The account is saved. An empty ladder is replaced once history loads.
-      }
-      setUser(account);
+      await refresh(account);
       setPassword("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save that account.");
@@ -185,12 +192,6 @@ function SignupCard() {
       <div className="rounded-[32px] border border-bark/10 bg-white/40 p-5 sm:p-7">
         <p className="text-[0.72rem] font-medium uppercase tracking-[0.18em] text-olive">Account</p>
         <h2 className="font-display mt-2 text-[2rem] leading-none text-ink">Create an account</h2>
-        {offline ? (
-          <p className="mt-3 text-[0.86rem] text-clay" role="status">
-            The rating service is not running.
-          </p>
-        ) : null}
-
         <form
           className="mt-1"
           onSubmit={(event) => {

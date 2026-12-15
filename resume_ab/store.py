@@ -16,12 +16,16 @@ import secrets
 import sqlite3
 import threading
 import uuid
+from collections.abc import Iterator
+from concurrent.futures import Future
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from resume_ab.analytics import summarize
+from resume_ab.analytics import measure_refit, summarize
 from resume_ab.anchors import all_anchors
+from resume_ab.cohort import FIELD_IDS, OVERALL_POOL, field_pool
 from resume_ab.load import SUPPORTED_SUFFIXES, content_sha256
 from resume_ab.rating import fit_elo
 from resume_ab.redact import redact
@@ -441,17 +445,52 @@ class Store:
         self._lock = threading.RLock()
         # One refit per pool at a time. The fit itself runs outside ``_lock``.
         self._refit_locks: dict[str, threading.Lock] = {}
+        self._comparisons_inflight: dict[tuple[str, str, str], Future[None]] = {}
         self._conn = sqlite3.connect(path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
         self._ensure_focus_column()
         self._ensure_matches_keyed_by_id()
         self._conn.executescript(INDEXES)
+        self._migrate()
         self._drop_original_files()
+
+    def _migrate(self) -> None:
+        """Additive migrations: the previous release can still read this file."""
+        version = self._conn.execute("PRAGMA user_version").fetchone()[0]
+        if version < 1:
+            self._conn.executescript("""
+                BEGIN;
+                CREATE TABLE placement_plans (
+                    resume_id TEXT NOT NULL,
+                    pool_id TEXT NOT NULL,
+                    opponents TEXT NOT NULL,
+                    PRIMARY KEY (resume_id, pool_id)
+                );
+                PRAGMA user_version = 1;
+                COMMIT;
+            """)
+        if version < 2:
+            # Only the upgrade uses cache writes as a proxy for earlier spend.
+            self._conn.executescript("""
+                BEGIN;
+                CREATE TABLE judge_attempts (at REAL NOT NULL);
+                CREATE INDEX judge_attempts_at ON judge_attempts (at);
+                INSERT INTO judge_attempts (at)
+                    SELECT (julianday(created_at) - 2440587.5) * 86400
+                    FROM comparisons WHERE julianday(created_at) > julianday('now', '-1 day');
+                PRAGMA user_version = 2;
+                COMMIT;
+            """)
 
     def close(self) -> None:
         with self._lock:
             self._conn.close()
+
+    def check_readable(self) -> None:
+        """Read an application table without requiring any accounts to exist."""
+        with self._lock:
+            self._conn.execute("SELECT 1 FROM users LIMIT 1").fetchone()
 
     def _ensure_focus_column(self) -> None:
         self._add_column("users", "focus", "TEXT NOT NULL DEFAULT ''")
@@ -959,7 +998,7 @@ class Store:
         provided = _clean_label(label)
         note = _clean_note(note)
         file_name = clean_file_name(file_name)
-        with self._lock:
+        with self._lock, self._conn:
             existing = self._conn.execute(
                 """
                 SELECT * FROM resumes
@@ -988,9 +1027,9 @@ class Store:
                         "UPDATE resumes SET published = 1, label = ?, note = ? WHERE id = ?",
                         (stored_label, note or resume.note, resume.id),
                     )
+                    self._publication_jobs(resume.id, resume.discipline)
                 elif not restored:
                     return resume, False
-                self._conn.commit()
                 return self._resume_by_id(resume.id), restored
 
             resume_id = uuid.uuid4().hex
@@ -1022,11 +1061,18 @@ class Store:
                 ),
             )
             self._purge_overflow(user.id)
-            self._conn.commit()
+            if published:
+                self._publication_jobs(resume_id, user.discipline)
             return self._resume_by_id(resume_id), True
 
+    def _publication_jobs(self, resume_id: str, discipline: str) -> None:
+        """The restart scan must see both jobs as soon as it can see the publication."""
+        self._insert_membership(resume_id, OVERALL_POOL, "placing")
+        if discipline in FIELD_IDS:
+            self._insert_membership(resume_id, field_pool(discipline), "placing")
+
     def publish(self, user_id: str, resume_id: str) -> Resume | None:
-        with self._lock:
+        with self._lock, self._conn:
             row = self._conn.execute(
                 """
                 SELECT * FROM resumes
@@ -1044,7 +1090,7 @@ class Store:
                 "UPDATE resumes SET published = 1, label = ? WHERE id = ?",
                 (label, resume_id),
             )
-            self._conn.commit()
+            self._publication_jobs(resume_id, resume.discipline)
             return self._resume_by_id(resume_id)
 
     def rename_resume(self, user_id: str, resume_id: str, label: str) -> Resume | None:
@@ -1175,14 +1221,34 @@ class Store:
     def set_status(
         self, resume_id: str, pool_id: str, status: str, error: str | None = None
     ) -> None:
-        with self._lock:
+        with self._lock, self._conn:
             self._conn.execute(
                 "UPDATE memberships SET status = ?, error = ? WHERE resume_id = ? AND pool_id = ?",
                 (status, error, resume_id, pool_id),
             )
-            self._conn.commit()
+            if status == "rated":
+                self._conn.execute(
+                    "DELETE FROM placement_plans WHERE resume_id = ? AND pool_id = ?",
+                    (resume_id, pool_id),
+                )
 
-    def candidates(self, pool_id: str) -> list[Candidate]:
+    def placement_plan(self, resume_id: str, pool_id: str) -> list[str] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT opponents FROM placement_plans WHERE resume_id = ? AND pool_id = ?",
+                (resume_id, pool_id),
+            ).fetchone()
+            return json.loads(row["opponents"]) if row else None
+
+    def save_plan(self, resume_id: str, pool_id: str, opponents: list[str]) -> None:
+        with self._lock, self._conn:
+            self._conn.execute(
+                """INSERT INTO placement_plans (resume_id, pool_id, opponents) VALUES (?, ?, ?)
+                   ON CONFLICT (resume_id, pool_id) DO UPDATE SET opponents = excluded.opponents""",
+                (resume_id, pool_id, json.dumps(opponents)),
+            )
+
+    def candidates(self, pool_id: str, *, exclude_sha: str = "") -> list[Candidate]:
         with self._lock:
             rows = self._conn.execute(
                 """
@@ -1192,8 +1258,10 @@ class Store:
                 WHERE memberships.pool_id = ?
                   AND resumes.tombstoned = 0
                   AND resumes.redacted_text IS NOT NULL
+                  AND resumes.content_sha256 != ?
+                ORDER BY memberships.rowid
                 """,
-                (pool_id,),
+                (pool_id, exclude_sha),
             ).fetchall()
             return [
                 Candidate(id=row["id"], elo=row["elo"], anchor_slot=row["anchor_slot"])
@@ -1225,6 +1293,7 @@ class Store:
                 """
                 SELECT left_id, right_id, p_left FROM matches
                 WHERE pool_id = ? AND (left_id = ? OR right_id = ?)
+                ORDER BY created_at, rowid
                 """,
                 (pool_id, resume_id, resume_id),
             ).fetchall()
@@ -1282,6 +1351,11 @@ class Store:
         request, and two refits of one pool cannot write stale ratings over a
         newer fit.
         """
+        # Include time waiting on the per-pool lock as well as the fit and commit.
+        with measure_refit():
+            self._refit(pool_id)
+
+    def _refit(self, pool_id: str) -> None:
         with self._lock:
             pool_lock = self._refit_locks.setdefault(pool_id, threading.Lock())
         with pool_lock:
@@ -1346,6 +1420,33 @@ class Store:
 
     def has_categories(self, resume_id: str) -> bool:
         return bool(self.category_scores(resume_id))
+
+    @contextmanager
+    def comparison_flight(
+        self, scope: str, left_sha: str, right_sha: str
+    ) -> Iterator[None]:
+        """Waiters read the saved result or share the failure, not a second paid attempt."""
+        a, b = sorted((left_sha, right_sha))
+        key = (scope, a, b)
+        with self._lock:
+            flight = self._comparisons_inflight.get(key)
+            leader = flight is None
+            if leader:
+                flight = self._comparisons_inflight[key] = Future()
+        if not leader:
+            flight.result()
+            yield
+            return
+        try:
+            yield
+        except BaseException as error:
+            flight.set_exception(error)
+            raise
+        else:
+            flight.set_result(None)
+        finally:
+            with self._lock:
+                del self._comparisons_inflight[key]
 
     def comparison_payload(
         self, pool_key: str, left_sha: str, right_sha: str
@@ -1421,14 +1522,18 @@ class Store:
                 (extra,),
             )
 
-    def comparison_times(self, since: datetime) -> list[float]:
-        """When each judge result stored after ``since`` was saved, as Unix times."""
+    def judge_attempts(self, since: float) -> list[float]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT created_at FROM comparisons WHERE created_at > ?",
-                (since.isoformat(),),
+                "SELECT at FROM judge_attempts WHERE at > ?", (since,)
             ).fetchall()
-        return [datetime.fromisoformat(row["created_at"]).timestamp() for row in rows]
+        return [row["at"] for row in rows]
+
+    def reserve_judgment(self, now: float, cutoff: float) -> None:
+        """Commit before contacting the judge: a timeout can still incur a charge."""
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM judge_attempts WHERE at <= ?", (cutoff,))
+            self._conn.execute("INSERT INTO judge_attempts (at) VALUES (?)", (now,))
 
     def pool_rows(self, pool_id: str) -> list[sqlite3.Row]:
         with self._lock:

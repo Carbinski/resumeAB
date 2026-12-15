@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { formatDate, viewScore, viewTitle } from "@/lib/ratings";
+import { formatDate, publicationRoles, roleStatus, type JudgeRole } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
 import { useLadder } from "./LadderProvider";
 import { ResumeNameForm } from "./ResumeNameForm";
+import { ScoreStatus } from "./ScoreStatus";
 
 export function ResumeLibrary({
   versions,
@@ -16,7 +17,7 @@ export function ResumeLibrary({
   onRename: (id: string, label: string) => Promise<void>;
 }) {
   const { scoreView, major } = useLadder();
-  const scoreName = viewTitle(scoreView, major);
+  const selected: JudgeRole = scoreView === "major" && major ? major : "overall";
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [renameId, setRenameId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -71,7 +72,10 @@ export function ResumeLibrary({
           const confirming = confirmId === version.id;
           const renaming = renameId === version.id;
           const busy = busyId === version.id;
-          const score = viewScore(version, scoreView, major);
+          const selectedRated = roleStatus(version, selected) === "rated";
+          const otherRuns = publicationRoles(version).filter(
+            (role) => role !== selected && (!selectedRated || roleStatus(version, role) !== "rated"),
+          );
           return (
             <li key={version.id} id={`resume-${version.id}`} className="py-4">
               {renaming ? (
@@ -92,8 +96,10 @@ export function ResumeLibrary({
                     <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[0.72rem] text-olive">
                       <span className="max-w-full truncate">{version.fileName}</span>
                       <span>{formatDate(version.uploadedAt, "long")}</span>
-                      <span>{score == null ? `${scoreName} not rated` : `${scoreName} ${score}`}</span>
                     </p>
+                    {[selected, ...otherRuns].map((role) => (
+                      <ScoreStatus key={role} version={version} role={role} />
+                    ))}
                   </div>
                   {confirming ? (
                     <div className="flex flex-wrap items-center gap-2">
