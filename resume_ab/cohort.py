@@ -93,7 +93,7 @@ def company_key(company: str | None) -> str:
     if not company or not company.strip():
         return ""
     words = "".join(char.lower() if char.isalnum() else " " for char in company).split()
-    while words and words[-1] in _COMPANY_SUFFIXES:
+    while len(words) > 1 and words[-1] in _COMPANY_SUFFIXES:
         words.pop()
     return " ".join(words)
 

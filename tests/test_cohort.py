@@ -73,6 +73,15 @@ def test_histogram_skips_synthetics_and_unplaced():
     assert band_index(950) == band_index(999)
 
 
+def test_company_key_keeps_a_one_word_name():
+    from resume_ab.cohort import company_key
+
+    assert company_key("Inc") == "inc"
+    assert company_key("Solo Co") == "solo"
+    assert company_key("Solo Co Inc") == "solo"
+    assert company_key(None) == ""
+
+
 def test_neighbors_show_unique_companies():
     me = _person("me", 1050, "Northwind")
     people = [

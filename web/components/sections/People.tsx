@@ -462,15 +462,16 @@ function PeopleChart({
     if (point) points.push(point);
   }
   if (self) points.push(self);
-  const [extraPrestige, setExtraPrestige] = useState<Record<string, number>>(() => ({
-    ...(seedPrestige ?? {}),
-  }));
+  const [extraPrestige, setExtraPrestige] = useState<Record<string, number>>({});
   const [attemptedPrestige, setAttemptedPrestige] = useState<ReadonlySet<string>>(() => new Set());
   const missing: { company: string; major: string; key: string }[] = [];
   const seenMissing = new Set<string>();
   for (const point of points) {
     const company = point.company?.trim();
-    if (!company || jobPrestige(company, point.major, extraPrestige) != null) continue;
+    const known = point.example
+      ? { ...(seedPrestige ?? {}), ...extraPrestige }
+      : extraPrestige;
+    if (!company || jobPrestige(company, point.major, known) != null) continue;
     const key = prestigeKey(company, point.major);
     if (key == null || attemptedPrestige.has(key) || seenMissing.has(key)) continue;
     seenMissing.add(key);
@@ -510,6 +511,7 @@ function PeopleChart({
       empty={empty}
       eloCaption={eloCaption}
       extraPrestige={extraPrestige}
+      examplePrestige={seedPrestige}
       sample={sample}
     />
   );
@@ -633,7 +635,7 @@ export function People() {
 
   const mine = user && current ? selfPlotPoint(user, current, view) : null;
   const examplesOnly = listsState === "ready" && lists.connected.length === 0;
-  const examplePeople = matchingExamples(connectionQuery);
+  const examplePeople = examplesOnly ? matchingExamples(connectionQuery) : [...SAMPLE_FRIENDS];
   const exampleListed =
     view === "overall" ? examplePeople : examplePeople.filter((person) => majorScore(person, view));
   const chartPeople = examplesOnly ? exampleListed : [...connected, ...exampleListed];
@@ -674,7 +676,7 @@ export function People() {
             onQuery={setConnectionQuery}
             view={view}
             onView={setView}
-            people={examplesOnly ? SAMPLE_FRIENDS : [...lists.connected, ...SAMPLE_FRIENDS]}
+            people={examplesOnly ? SAMPLE_FRIENDS : lists.connected}
             userMajor={user.discipline}
             searchLabel={examplesOnly ? "Search examples" : "Search connections"}
             placeholder={examplesOnly ? "Example or company" : "Name on their résumé"}

@@ -164,6 +164,17 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
     onActive(next.id);
   };
 
+  const labeledIds = new Set<string>();
+  let lastLabeled = Number.NEGATIVE_INFINITY;
+  for (const [index, version] of plotted.entries()) {
+    const x = px(version);
+    const endpoint = index === 0 || index === plotted.length - 1;
+    if (version.id === active.id || endpoint || x - lastLabeled >= labelGap) {
+      labeledIds.add(version.id);
+      lastLabeled = x;
+    }
+  }
+
   const tipW = Math.min(220, Math.max(140, width - 16));
   const tipHalf = tipW / 2;
   const tooltipLeft = Math.min(Math.max(ax, tipHalf + 4), Math.max(tipHalf + 4, width - tipHalf - 4));
@@ -276,8 +287,7 @@ export function EloChart({ versions, history, scoreOf, seriesLabel, activeId, on
           const isActive = version.id === active.id;
           const score = scoreOf(version) as number;
           const x = px(version);
-          const previousX = i > 0 ? px(plotted[i - 1]) : -Infinity;
-          const showLabel = isActive || i === 0 || i === plotted.length - 1 || x - previousX >= labelGap;
+          const showLabel = labeledIds.has(version.id);
           return (
             <g key={version.id}>
               <motion.circle

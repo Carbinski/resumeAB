@@ -50,12 +50,16 @@ export function FriendsPlot({
   empty,
   eloCaption,
   extraPrestige = {},
+  examplePrestige = {},
   sample = false,
 }: {
   points: readonly PlotPoint[];
   empty: string;
   eloCaption: string;
+  /** Scores fetched for real people. Example numbers are not in this map. */
   extraPrestige?: Readonly<Record<string, number>>;
+  /** Example-only prestige. Real friends do not read this map. */
+  examplePrestige?: Readonly<Record<string, number>>;
   /** Stand-in points. Real friends are not on this chart. */
   sample?: boolean;
 }) {
@@ -82,7 +86,11 @@ export function FriendsPlot({
         blank += 1;
         continue;
       }
-      const prestige = jobPrestige(point.company, point.major, extraPrestige);
+      const prestige = jobPrestige(
+        point.company,
+        point.major,
+        point.example ? { ...examplePrestige, ...extraPrestige } : extraPrestige,
+      );
       if (prestige == null) {
         waiting += 1;
         continue;
@@ -132,6 +140,7 @@ export function FriendsPlot({
   }, [
     points,
     extraPrestige,
+    examplePrestige,
     width,
     height,
     margin.left,
