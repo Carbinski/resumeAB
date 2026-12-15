@@ -1,0 +1,53 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY
+
+Mechanical engineering student with hands-on experience in prototyping, manufacturing, and CAD, seeking a full time
+position with an engineering/technology company. Three summers’ experience as Engineering Intern, plus ten years
+FIRST Robotics experience. Organized, analytical, detail-oriented, independent, strong communication/teamwork skills.
+
+EDUCATION
+B.S.E. Mechanical Engineering, Minor in Computer Science (GPA 3.847) Anticipated May 2027
+University of Michigan, Ann Arbor, MI
+Member of Tau Beta Pi, National Engineering Honors Society and Fall 2025 Officer
+Programming Data Structures & Algorithms ¢ Electronic Circuits ¢ Design & Manufacturing |, II, Ill ¢ Controls
+Solid Mechanics ¢ Heat Transfer * Fluid Mechanics ¢ Behaviors of Materials * Thermodynamics ¢ Dynamics & Vibrations
+
+WORK EXPERIENCE
+Mechanical Engineering Design Intern in Interiors/Overheads at Tesla (Fremont, CA) Summer 2026
+e Leda safety improvement design project, including prototyping, part sourcing investigation, and assembly
+feasibility checks with injection molded and casted parts
+e@ Launched investigation on design changes for cost saving and quality improvements, resulting in $385k in annual
+savings with potential for additional savings
+
+Engineering Intern at Carpenter Technology (Reading, PA) Summer 2025
+e Brought 11 ergonomics/safety engineering design projects for operators from ideation to completion
+e Learned basic Siemens TIA Portal PLC programming and troubleshooting, including digital |/O and Siemens HMI
+
+Product Engineering Intern in Seating Division at Yanfeng Automotive (Novi, MI) Summer 2024
+e@ Spearheaded development of hardware & software solution with HMI to control showroom seat, using C++,
+Onshape, Arduino, 3D printers, while maintaining documentation (Lean Six Sigma A3, tactical timelines)
+e Analyzed unexpected headrest motion using Fishbone root cause analysis, testing, and teardown
+
+Intern/Shop Hand at Valence Innovation & Fabrication (Redford, MI) Summers 2021-2023
+e Assisted with measurement/assembly/install of custom engineering solutions, including food truck retrofit
+e ldeated potential shop layout plans and moved machinery across shops (i.e. end mill, lathe, etc.)
+
+ACADEMIC PROJECTS
+
+Radiation Device Development, Radiological Health Engineering Laboratory at UM Ann Arbor Fall 2024
+e Designed and 3D printed customized radiation-absorption devices (collimators, radiation pigs, etc.)
+e@ Optimized design tolerances for novel specialized materials (Tungsten-infused PETG)
+
+Computational Fluid Dynamics Analysis, MRacing Formula SAE Team Fall 2023
+e Performed CFD analysis on prototype accumulator cooling plate design for electric racing vehicle
+e Used Ansys Fluent results to optimize cooling by adjusting tortuous path versus flow rate balance
+
+SKILLS AND ABILITIES
+e Highly experienced: project management, hand tools, mfg. processes, rapid prototyping, FDM/SLA 3D printing
+e Proficient: MATLAB, SolidWorks (earned CSWP), Autodesk Inventor/Fusion 360, CATIA/3DX, C++, Java, Python
+e Familiar with: AutoCAD, Revit, Onshape, Ansys Fluent, DraftSight, Siemens TIA Portal, HTML, CSS, JavaScript
+
+HONORS
+e Recognized for academic excellence (2025 & 2026 James B. Angell Scholar, 2024 Branstrom Freshman Prize)
+e@ University of Michigan Dean’s Honor List (Multiple Semesters)

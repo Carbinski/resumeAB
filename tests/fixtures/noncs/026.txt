@@ -1,0 +1,47 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+ EDUCATION
+ University of California, Berkeley                                                       Expected Graduation: May 2029
+ B.S. in Business Administration | Haas School of Business                                        Cumulative GPA: 3.9/4.0
+ B.A in Data Science | College of Computing, Data Science, & Society                       SAT: 1560 (780M, 780EBRW)
+   •   Relevant Coursework: Introduction to Business, Computational Structures, Calculus, Linear Algebra, Physics
+   •   Awards: National Finalist, Constellation Stock Pitch; Finalist, UC Irvine Stock Pitch; 2nd Place, Leerink Partners
+       Case Competition; 1st Place, SuperYou Case Competition; 3rd place, Venture Capital Investment Competition
+WORK EXPERIENCE
+Deloitte                                                                                                Mumbai, India
+Investment Banking Summer Analyst                                                                 June 2026 – July 2026
+  •   Executed market research and precedent transaction analysis for $40M+ transaction in the technology sector
+  •   Crafted strategy and materials for Confidential Information Memorandum, supporting $35M+ sell-side transaction
+  •   Evaluated 50+ prospects to identify 3 acquisition targets via comparable companies analysis with industry metrics
+Impact Justice (in partnership with McKinsey & Co.)                                                       Berkeley, CA
+Strategy Consultant (Contract)                                                               January 2026 – May 2026
+  •   1/15 undergraduate students selected for consulting project with Haas MBAs and mentors from McKinsey & Co.
+  •   Conducted research and 10+ stakeholder interviews to design rehabilitation program impacting 90,000+ inmates
+Bombay Shaving Company                                                                                  Gurgaon, India
+Strategy Intern                                                                               June 2025 – August 2025
+  •   Developed demand forecasting model with ML, increasing accuracy by 33% estimated to save $100,000/year
+  •   Created data-driven pitch-deck and go-to-market strategy to generate buy-in from $130M industry-leading client
+ YourNest Venture Capital                                                                                Gurgaon, India
+ Analyst Intern                                                                                   June 2024 – July 2024
+  •   Proposed an AI-led automation strategy, estimated to create savings of $10,000/year in operating expenditure
+  •   Built a fine-tuned GPT-based assistant to support analysis of inbound pitches; enhanced analyst efficiency by 30%
+LEADERSHIP
+ Capital Investments at Berkeley                                                                             Berkeley, CA
+ External Vice President; L/S Equities & Macro Analyst                                          September 2025 – Present
+   •   Completed rigorous education program, 20+ hours/week, learned fundamentals of accounting & business valuation
+   •   Created and delivered weekly market updates, spanning macroeconomics, sector-wise updates and M&A trends
+   •   Pitched L/S equity positions (ALAB, CRM) using deep qualitative research and models (DCF, Comparables)
+ Free Ventures                                                                                               Berkeley, CA
+ Associate                                                                                       December 2025 – Present
+   •   Analyzed 50+ startup pitches and created market sizing models to select 5 startups for the accelerator program
+   •   Created and scaled high school entrepreneurship bootcamp across 5 countries, reaching $10K MRR in <14 days
+ LaunchPad (launchpad.[URL REDACTED])                                                                             Gurgaon, India
+ Founder                                                                                            August 2023 – Present
+   •   Developed digital learning platform to help students build passion projects; reached 200+ monthly active users
+   •   Scaled physical chapters by recruiting from 15+ schools across 5 countries (India, US, UK, Indonesia, Bangladesh)
+ ADDITIONAL INFORMATION
+ Awards:                 Top 10 in Asia-Pacific, World Economics Cup; Rank 9, National Finance Olympiad
+ Economics Publications: Journal of Emerging Investigators, Commendations: Harvard Essay Contest, John Locke
+ Skills:                 Financial Modeling, MS Office (Excel, PowerPoint), Python, Capital IQ, Pitchbook
+ Interests:              Behavioral Economics, Geopolitics, Philosophy, House Music, Cricket
+ Featured:               TEDx Youth, The Better India, India Today

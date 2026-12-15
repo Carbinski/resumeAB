@@ -35,6 +35,8 @@ FIELD_IDS = (
     "civil",
     "chemical",
     "computer",
+    "finance",
+    "consulting",
 )
 FIELD_LABELS = {
     "software": "Software engineering",
@@ -45,6 +47,8 @@ FIELD_LABELS = {
     "civil": "Civil engineering",
     "chemical": "Chemical engineering",
     "computer": "Computer engineering",
+    "finance": "Finance",
+    "consulting": "Consulting",
 }
 
 

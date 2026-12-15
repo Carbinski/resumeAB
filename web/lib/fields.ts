@@ -7,6 +7,8 @@ export const FIELD_IDS = [
   "civil",
   "chemical",
   "computer",
+  "finance",
+  "consulting",
 ] as const;
 
 export type FieldId = (typeof FIELD_IDS)[number];
@@ -67,6 +69,18 @@ export const FIELDS: readonly FieldDef[] = [
     label: "Computer engineering",
     blurb: "Hardware, embedded systems, and architecture.",
     color: "#8C4A3A",
+  },
+  {
+    id: "finance",
+    label: "Finance",
+    blurb: "Markets, accounting, banking, and analysis.",
+    color: "#1F6B5A",
+  },
+  {
+    id: "consulting",
+    label: "Consulting",
+    blurb: "Client work, strategy, and structured problem solving.",
+    color: "#5C4D8A",
   },
 ] as const;
 

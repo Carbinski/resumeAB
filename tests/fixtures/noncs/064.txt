@@ -1,0 +1,53 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+University of Michigan, College of Engineering August 2023 - December 2026
+Bachelor of Science in Chemical Engineering, December 2026 Graduation
+e GPA: 3.84
+e Notable coursework: Calculus Ill and IV, Organic Chemistry | and II, Thermodynamics, Fluid Mechanics, Mass
+and Heat Transfer, Separations, Reaction Engineering Design
+Dean’s Honor List all semesters
+Member of Society of Women Engineers
+e Tau Beta Pi Michigan Gamma chapter Fall 2025 Distinguished Active, Winter 2026 Prestigious Active; Leadership
+Roles: philanthropy committee, 2026 Treasurer
+
+Work Experience
+Product Development Engineering Intern for Southwire Company May 2026 - August 2026
+e Operated a high voltage setup to facilitate the in-lab growth of water trees in cable insulation, utilizing ultraviolet
+dye to improve the growth process by allowing for real-time measurements that reduce the rate of growth failure
+e Ran experiments to improve the dye solution used to visualize water trees, decreasing process time and material
+waste while increasing sample clarity
+e Measured the length of water trees using a microscope to quantify the effects of various injection fluid
+candidates, helping Southwire refine their formula
+
+Academic Support Leader for the Comprehensive Studies Program March 2024 - present
+e Work one-on-one with students in 1-hour sessions to provide academic support in Spanish and calculus courses
+to help boost their confidence in course material and raise their grades
+e Emphasize an independent thinking approach, guiding students through the process of solving problems rather
+than just giving them the answer so they are eventually capable of doing them on their own
+
+Learning Assistant for Physics 140: Studio August 2024 - December 2025
+e Conduct office hours to provide one-on-one support and tutoring to students, encourage active participation and
+guide them to understand course material and solve complex problems
+e Assist instructors during studio sessions by guiding students through interactive, hands-on learning activities
+
+Grader for Chemical Engineering Department - 200 and 300 level courses August 2025 - present
+e Accurately and efficiently grade the weekly assignments of 150 students
+e Maintain consistent grading criteria throughout each problem, leaving clear comments to indicate specific issues
+
+Research Experience
+Research Assistant at Department of Nuclear Engineering and Radiological Sciences August 2024 - May 2025
+e Operated the Swordwell apparatus to collect and analyze spectra from various radioactive samples, managing
+and documenting experiment data to ensure integrity and accuracy for research purposes
+e Performed calibrations on the Swordwell apparatus to ensure accurate and precise data collection
+
+Research Assistant at Department of Middle East Studies August 2023 - April 2024
+e Created a map of Assyrian expansion during the 8th century BCE that accurately reflects the dynamics of the
+empire, using qGIS to visually represent the Assyrian Empire as a constantly changing web of alliances
+e Reconstructed ancient geographical features, such as marshes and the Babylonian coastline, by utilizing data
+from scholarly articles to create vector layers in qGIS that more accurately portray the ancient topography
+
+Volunteer Experience
+Mentor, Village Book Builders March 2021 - May 2026
+e Virtually mentored impoverished students in Kenya one-on-one to improve their skills in core subjects, with an
+emphasis on increasing their comfort speaking and reading English

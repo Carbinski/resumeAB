@@ -1,0 +1,52 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Texas A&M University                                                                                     College Station, Texas
+Master of Science in Finance                                                                                            May 2026
+Mays Business School                                                                                    Cumulative GPA: 4.00/4.00
+Texas A&M University                                                                                     College Station, Texas
+Bachelor of Science in Mechanical Engineering                                                                           May 2025
+College of Engineering                                                                                  Cumulative GPA: 3.61/4.00
+PROFESSIONAL EXPERIENCE
+Mizuho Securities USA                                                                                             Houston, Texas
+Investment Banking Summer Analyst – Energy Group                                                            May 2025 – August 2025
+●    Contributed to live, upstream buy-side mandate by maintaining client requests and delivering time-sensitive analysis, while
+     supporting 10+ pitch efforts through valuation work, equity research, and financial modeling
+●    Executed mock sell-side pitch for Silgan Holdings by leveraging multiple valuation methods (DCF, LBO, trading and
+     precedent comps) and analyzing potential strategic acquirers and financial sponsors, resulting in a 40+ page deck presented to
+     senior professionals
+ExxonMobil Corporation                                                                                             Houston, Texas
+Global Trading Summer Analyst – Natural Gas                                                                 May 2024 – August 2024
+●    Developed a dynamic PowerBI dashboard using API gas flow data and company electronic bulletin boards to analyze the
+     effects of pipeline maintenance on natural gas market prices, aiding traders in executing more profitable spreads
+●    Determined the $1.4 million profit and 150,000 MWh of clean energy generated monthly from two Renewable Power
+     Purchase Agreements by automating a process to compare the deals’ fixed prices with average market floating prices, resulting
+     in a business case that furthers ExxonMobil’s net-zero emissions goal
+Polyethylene Product Management Intern                                                                      May 2023 – August 2023
+●    Optimized the current polyethylene grade portfolio by analyzing over 150 products' profitability, costs, and manufacturing
+     time to ensure relevance to the current business strategy
+●    Synthesized data from various sources and interpreted trends to develop insights on competitor activity, resulting in
+     streamlined reaction to market changes; ensured sustainability of analyses for monthly updates and continued company use
+●    Formulated the business case for commercializing a new product that will earn an annual incremental profit of $770,000 by
+     calculating its market premium, exploring potential customers, and pitching it to the manufacturing site manager
+ALJ Lindsey Civil Engineering Firm                                                                                Houston, Texas
+Project Engineer Intern                                                      May 2022 – August 2022, December 2022 – January 2023
+●    Prepared commercial development site plans detailing proper directions for construction by utilizing Autodesk Civil 3D to
+     present to clients and project manager for consideration and approval
+●    Consulted with a team of three engineers to design dimension control plans, utility plans, storm sewer calculations, drainage
+     area maps, grading plans, pavement plans, and construction details suitable for client review
+LEADERSHIP & INVOLVEMENT
+Kappa Sigma Fraternity                                                                                 College Station, Texas
+External Vice President                                                                           January 2024 – December 2024
+•   Oversaw three committees with 220 total members and a comprehensive budget of $200,000 by training chairmen, mitigating
+    risks, and communicating with Kappa Sigma Headquarters, ensuring the effective execution of recruitment and social events
+Student Engineers’ Council                                                                                 College Station, Texas
+Career Fair Marketing Coordinator                                                                        September 2022 – May 2023
+●   Marketed the largest student-run career fair in the nation by creating informative social media graphics and an engaging
+    outreach video that resulted in over 10,000 student attendees; addressed and resolved unforeseen challenges during fair with a
+    team of 14 coordinators guaranteeing satisfaction of over 500 attending companies
+SKILLS, ACTIVITIES & INTERESTS
+Technical Skills: Bloomberg Terminal, Tableau Software, PowerBI, Python, SolidWorks CAD Software
+Certifications and Training: Wall Street Prep Excel and PowerPoint, CFA Investment Foundations, TTS DCF Valuation
+Activities: Titans of Investing, Dealmakers in M&A, Intramural Sand Volleyball, Grace Bible Church Children’s Ministry
+Interests: Weightlifting, Golf, Science Fiction, Strategy Video Games, Board Games, Visiting Historical Sites, World History

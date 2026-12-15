@@ -1,0 +1,47 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Profile
+          Dependable engineering student. Good communication and customer service skills. Great team
+          player and willing to listen to other opinions.
+Education
+Calvin University – Grand Rapids, MI
+       Bachelor of Science in Engineering, Civil/Environmental Engineering Concentration
+       Expected graduation date: May 2026
+Experience
+Colliers Engineering and Design – Grand Rapids, MI
+Civil/Site Engineer Intern                                                       May 2025 – August 2025
+          •
+          Created berms in AutoCAD Civil3D to move ~30,000 cubic yards of soil for a client
+          •
+          Performed detailed grading on parking lots and landscape to ensure proper stormwater
+          collection and ADA compliance
+       • Used HydroCAD to calculate stormwater runoff volumes for 25 and 100-year storm events
+          and to size detention basins for said events
+       • Assisted with the creation of plan sets for several projects in collaboration with my team
+Highway and Traffic Engineer Intern                                              May 2024 – August 2024
+       • Used Bentley’s OpenRoads Designer to create plan sets and model highways
+       • Performed detail grading on sidewalks to ensure ADA compliance
+       • Created typical road sections for projects in collaboration with the team
+Northwest Golf Course – Silver Spring, MD                                       June 2020 – August 2023
+Golf Course Cart Staff
+          •   Managed the usage of around 200 golf carts per day across the golf course
+          •   Supported financial operations by processing bank deposits and withdrawals on a weekly
+              basis
+          •   Taught 20 kids how to play golf through weekly summer camps
+          •   Demonstrated time management by assisting with the front register while overseeing golf cart
+              operations
+Activities
+Engineering Bridge Project                                                                November 2022
+          •
+          Constructed miniature bridge to withstand a certain force applied and break after a certain
+          amount of force
+      • Collaborated with other students and effectively communicated as a team
+      • Learned how to overcome restraints such as the budget and weight of bridge
+Engineering Automata                                                                   September 2022
+          •   Constructed Automata for local second graders by using simple mechanisms that we as a
+              team crafted out of wood
+          •   Learned how to work with a team and solve problems such as choosing the theme for our
+              project
+          •   Created a Gantt chart with Excel to assist the team with timeline management
+Skills
+Software: OpenRoads Designer, MicroStation, Excel, AutoCAD Civil3D, HydroCAD

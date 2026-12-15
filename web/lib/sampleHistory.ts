@@ -122,6 +122,8 @@ const JORDAN_DELTA = {
   civil: -168,
   chemical: -142,
   computer: -22,
+  finance: -88,
+  consulting: -104,
 } as const satisfies Record<FieldId, number>;
 
 function jordanFields(software: number): Record<FieldId, number> {
@@ -219,6 +221,8 @@ export const AI_ML_RESUME: ResumeVersion = sample({
     civil: 1018,
     chemical: 1128,
     computer: 1362,
+    finance: 1104,
+    consulting: 1040,
   },
   categories: { impact: 1202, depth: 1224, leadership: 1194, fit: 1210, trajectory: 1206, clarity: 1218 },
   ...LAB_STANDING,
@@ -240,6 +244,8 @@ export const CLOUD_OPS_RESUME: ResumeVersion = sample({
     civil: 1224,
     chemical: 1310,
     computer: 1074,
+    finance: 1180,
+    consulting: 1112,
   },
   categories: { impact: 1222, depth: 1208, leadership: 1214, fit: 1230, trajectory: 1214, clarity: 1226 },
   ...LAB_STANDING,

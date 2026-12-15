@@ -1,0 +1,84 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+
+University of Michigan, Ann Arbor Graduation Date: May 2027
+B.S.E Mechanical Engineering GPA: 3.914/4.00
+Standout Relevant Coursework: Japanese Language & Culture 3, Introduction to Probability
+
+Awards: James B. Angell Scholar, Engineering Dean’s List Fall ‘23/’24 & Winter ‘24/’25/’26; University Honors
+
+Experience
+
+Toyota Motor North America - York, MI
+
+R&D Vehicle Performance Development Engineering Co-Op- Frontal/Pedestrian Crash Safety May 2026- August 2026
+
+e Validated compact pick-up front end design to meet UN-R127 pedestrian safety regulation by first utilizing CAE (Primer, LS-Dyna,
+Animator) to make performance prediction and conducting physical evaluation to confirm injury results. Completed CAE-physical
+evaluation correlation study and developed risk management option.
+
+e Evaluated and validated headlamp/glue-track designs for future pedestrian safety compliance by performing CAE-based HIC (head
+injury) analysis. Incorporated manufacturing and assembly variation considerations (stack-up, fitment assessment and interference
+impacts) to confirm performance against FMVSS228 and GTR9 requirements.
+
+e Developed an understanding of steering column break-away design, testing and validation processes for FMVSS208 with Go and See
+opportunity.
+
+e Standardized TMNA evaluation process flow of non-US destination PAB OOP evaluation by incorporating and simplifying Toyota
+Standard occupant setting procedure. Compared injury severity of non-US and FMVSS208 procedure to set evaluation priority.
+
+R&D Vehicle & Mobility Engineering Co-Op- Advanced Crash Safety May 2025- August 2025
+
+e Completed CAE (Primer, LS-Dyna, Animator) analysis including seat belt modeling and model setup to predict new FMVSS 210
+performance of current production sedan, Kaizen the FAD modeling procedure to standardize and improve FAD model build
+efficiency, and validated CAE prediction with physical evaluation.
+
+e Completed pedestrian head impact analysis to study part variations and effect to head injury performance (HIC) with CAE and physical
+evaluation. Utilized ultrasound to measure 11 physical parts, analyzed HIC results, and correlated CAE results to physical data to
+establish model validity.
+
+e Researched and summarized Euro NCAP Virtual Testing Human Body Model (HBM) protocols to evaluate necessary future steps for
+crash safety assessment, and to set direction for advanced development.
+
+e Developed crash safety know-how through Genchi Genbutsu activity by assisting in vehicle preparation for crash, including
+accelerometer setup, FARO arm measurements, and vehicle interior parts assembly and disassembly.
+
+e Developed the 1 R&D newsletter for BPG (ToyotAbility) to improve overall communication within the organization.
+
+R&D SEAT Design Co-Op May 2024- August 2024
+
+e Worked collaboratively with mentor to assist in a physical study to demonstrate root cause of warranty claims, performed a CAD
+(CATIA) section study to visualize 2 counter-measures, and presented to the R&D Vice President.
+
+e = Analyzed warranty data in Excel to identify common trends and report out. Cataloged warranty parts, organized communication
+with 3 suppliers, and shipped parts out to perform a part breakdown and failure analysis at supplier.
+
+e Benchmarked 7 competitor sedan seat options in a decisive matrix to identify the top 3 attribute differences (customer usability,
+special features, and material) and reported to the Chief Engineer for upcoming model year value addition features.
+
+e Developed a 25mm wire harness length change recommendation through a CAD evaluation of a previous vehicle model to
+eliminate routing issues and reduce cost.
+
+Extracurriculars
+
+Tau Beta Pi Engineering Honor Society-Michigan Gamma K-12 Outreach Officer September 2025 - Present
+e Develop STEM outreach activities for K-12 students targeted towards introducing engineering topics and creating foundation for
+interest in the engineering field through fun, hands-on activities.
+e Lead a multi-disciplinary team of volunteers to guide activity direction, support student understanding, and direct event preparation.
+e — Invited to October 2026 National Convention in Arizona to collaborate with other chapters on improving outreach.
+
+Chem-E Car Project Team Treasurer and Stopping Sub Team January 2024 - Present
+e Coordinate project resources and external sponsorships, manage team budget and purchases, apply for funding, and maintain
+sponsorship communication.
+e Leverage team collaboration to effectively conduct chemical reaction trials, develop reaction-to-distance relationships, and iterate on
+vehicle design to improve packaging, integration, and weight efficiency.
+
+Skills
+
+Technical: Solidworks, Primer, LS-Dyna, Animator, CATIA, C++, Matlab, Mill, Lathe
+
+Soft Skills: Presentation, communication, time-management, problem-solving, adaptability
+
+Toyota-Specific: Standardized Work Development, TBP problem solving, Kaizen, Competitive Benchmarking, Toyota Way Principle, Quality
+First Mindset, Regulatory Compliance Verification, Root Cause Investigation

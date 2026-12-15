@@ -1,0 +1,46 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+University of California, Riverside                                                                       Riverside, CA
+B.S. Electrical Engineering [GPA 3.7/4.0]                                                                          2028
+
+EXPERIENCE
+
+Blue Origin                                                                                                   Kent, WA
+Electrical Systems Engineering Intern                                                        June 2027 – September 2027
+Steinmetz, Inc.                                                                                     San Francisco, CA
+Electrical Engineering Intern                                                              September 2026 – March 2027
+• Redesigned power, gate-drive & DC-link PCBAs and ﬂexes for a derivative HV inverter; passed dyno ﬁrst time
+• Designed & brought up a bidirectional ﬂyback driver (PCBA, MCU ﬁrmware, GUI) for a kV-class customer program
+• Took an HV consumer product to production: supply redesign, thermal root-cause, camera-based auto-calibration
+
+Rocket Lab Corp.                                                                                       Long Beach, CA
+Electrical Engineering Intern                                                                June 2026 – December 2026
+• Owned schematic-to-bring-up of various digital control PCBAs for next-gen battery systems
+• Built a full-stack automated test platform (PCBA, C++ ﬁrmware, C# GUI) that cut hardware validation by weeks
+• Executed SPICE worst-case analysis on isolated DC-DC converters, optimizing for strict space-grade compliance
+
+Planet Labs PBC                                                                                      San Francisco, CA
+Intern, Electrical Engineering                                                               June 2025 – September 2025
+• Designed & tested high-speed digital PCBs and compute hardware for Earth-imaging satellites
+• Performed signal integrity analysis and hardware-in-the-loop testing for 6Gbps+ SerDes links
+• Utilized Vivado and Altium to implement IBERT testing, streamlined bring-up and validation
+
+Highlander Space Program                                                                                 Riverside, CA
+Electrical Engineer, Payload Systems Engineer                                                        May 2025 – Present
+• Leading electrical architecture and mixed-signal PCB layout for CubeSat computational imaging platform
+• Directing hardware team to develop high-speed NIR imaging payloads for liquid rocketry
+
+PROJECTS
+
+Raspberry Pi 5 Hardware Acceleration HAT+
+• Designed a 8-layer PCB integrating a Xilinx Artix-7 FPGA (XC7A100T) for hardware-accelerated tasks
+• 512MB DDR3L memory interface, skew matching and signal integrity tuning for 800MT/s operation
+• Developing DMA-based data transfer over PCIe utilizing FPGA MGTs
+
+TECHNICAL SKILLS
+
+EDA & Instrumentation            Altium Designer, KiCad, LTspice, Vivado, HyperLynx, Oscilloscope, VNA, Logic Analyzer
+Languages & Software             C/C++, Python, STM32Cube, Unix, Bash/Shell, MATLAB, Git, Jira, Conﬂuence
+Protocols & Interfaces           PCIe, DDR, SpaceFibre/Wire, MIPI CSI-2, Ethernet, I²C, Q/SPI, UART, JTAG, SWD

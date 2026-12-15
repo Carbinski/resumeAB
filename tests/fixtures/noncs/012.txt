@@ -1,0 +1,98 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Bachelor of Science, Chemical Engineering, University of Wisconsin-Madison, USA                                            2024–2028
+GPA: 3.94/4.00
+AICE Diploma with Distinction, Cambridge (CAIE) A Levels, India                                                             2021–2023
+Points: 420/420, Grades: A* A* A* A* B B a
+Subjects: Mathematics, Physics, Chemistry, Biology, English Language, History, Global Perspectives & Research
+EXPERIENCE
+International Flavors & Fragrances (IFF), USA                                                                             Madison, WI
+Process Engineering Co-op                                                                                            Jun 2026–Jan 2027
+• Led engineering development of a $85K sanitary pump replacement, evaluating 10+ pump technologies using
+     NPSH, sanitary design, CIP/SIP compatibility, and reliability; performed NPV /Payback Period analysis for
+     cost justification
+• Supported evaluation of in-situ optical sensing for real-time Cleaning-In-Place (CIP) endpoint detection to
+     replace fixed-time cycles with data-driven process validation
+• Developed the experimental protocol, sampling technique, and titration procedure to calibrate conductivity
+     against chemical concentration for CIP cleaning agents, to enable data-driven setpoint validation
+• Performed root-cause failure analysis of recurring compressor failures using SAP maintenance history and
+     Snowflake analytics, identifying excessive return-air humidity as the underlying cause; located existing dew
+     point sensors and contributed to electrical panel design to integrate 4–20 mA sensors with a plant PLC for
+     continuous monitoring and predictive maintenance
+• Led 3+ capital improvement projects by developing User Requirement Specifications (URS), evaluating
+     vendors, generating cost estimates, and coordinating contractors from concept through design review
+• Led 3+ process safety initiatives involving PHAs, combustible dust hazard assessments, nitrogen exposure
+     risk mitigation, and relief valve sizing reviews to improve manufacturing safety and regulatory compliance
+University of Wisconsin-Madison, USA                                                                                       Madison, WI
+Department of Chemical and Biological Engineering, Avraamidou Research Group                                          Jul 2025–Present
+Undergraduate Researcher
+• Second-authored “Closing the Loop in Energy Planning: Integrating Decommissioning and End -of-
+    Life Management in Energy System Optimization.” SSRN Preprint, April 2026. DOI:
+    10.2139/ssrn.6852761
+• Extended a mixed-integer optimization model in Julia/Gurobi to evaluate energy-system investment
+    and decommissioning pathways under alternative carbon policies
+• Accepted for poster presentation at the 2026 AIChE Annual Student Conference: “How Do Net-
+    Zero Definitions Shape Energy Transition Planning? A Mixed-Integer Linear Optimization
+    Framework for Policy Evaluation”
+University of Wisconsin-Madison, USA                                                                                      Madison, WI
+Campus and Visitor Relations                                                                                        Apr 2025–May 2026
+Marketing Intern
+• Automated monthly demand forecasting using Excel modeling
+• Coordinated 5+ cross-functional marketing and data projects
+University of Wisconsin-Madison, USA                                                                                      Madison, WI
+Division of Continuous Education                                                                                    May 2025–Aug 2025
+Event & Analysis Assistant
+• Analyzed 400+ survey responses using Python (NumPy, pandas, Matplotlib) and Power BI
+• Executed end-to-end event management for 25+ events in 5 weeks
+                                                                                                                          Madison, WI
+University of Wisconsin-Madison, USA
+                                                                                                                    Sep 2024–May 2025
+School of Medicine and Public Health, Sheets Lab
+Undergraduate Research Scholar
+•   Quantified high-purity Bicaudal-C protein variants and conducted RNA-Protein binding assays to
+    compare binding affinity of wild-type and mutant proteins
+ Indian Institute of Technology Delhi, India                                                                              Delhi, India
+ Department of Biochemical Engineering and Biotechnology, Srivastava Lab                                           Nov 2023–Mar 2024
+ Research Intern
+ •    Isolated and characterized polypropylene-degrading bacterial strains through 16S rRNA sequencing
+      and phylogenetic analysis to evaluate plastic biodegradation potential
+ HONORS
+ Women in HVACR Scholarship, Women in HVACR                                                                                   Aug 2026
+ Tau Beta Pi Scholarship from the Harry Steenbock Trust Fund, College of Engineering, UW-Madison                              Aug 2026
+ Ellis C. Riplinger Scholarship, College of Engineering, UW-Madison                                                            Jul 2026
+ Freedom Scholarship, Alpha Omega Epsilon (AOE) National Foundation                                                            Jul 2026
+ Jerry Eaton and Richard Feustel Founders Scholarship, Wisconsin Association of Energy Engineers (WAEE)                       Oct 2025
+ John and JoAnn Bolender Engineering Scholarship, College of Engineering, UW-Madison                                           Jul 2025
+ Distinguished Scholar Award, Wisconsin International Scholars Program, UW-Madison                                            Apr 2025
+ Inductee, Tau Beta Pi Engineering Honor Society                                                                              Apr 2025
+ Alpha Chi Sigma Alumni Endowed Scholarship, Alpha Chi Sigma Fraternity                                                       Mar 2025
+ Highest Academic Achievement Award, Campion International School, India                                                      Jun 2023
+INDEPENDENT PROJECTS
+Predictive HVAC Control using IoT and User Interface for UW-Madison Libraries [link]                                 Jan 2025 – Present
+• Summer 2026: Designed a custom IoT sensor system using Raspberry PI and temperature sensors for
+    deployment, model training and data analysis to suggest HVAC improvements
+• Fall 2025: Piloted a full-stack thermal comfort user interface system across UW-Madison’s largest
+    undergraduate library, collecting 60+ responses and 13 data parameters in a one-week deployment
+Wisconsin Idea Fellowship, Morgridge Center for Public Service, UW-Madison [link]                                    Apr 2026–Present
+• Awarded $5000 in project funds to develop & deliver women’s health literacy workshop in Rural
+   Nepal in the native Maithili language
+
+ LEADERSHIPS
+ Associated Students of Madison (Student Government)                                                                Apr 2025 – Present
+ Sustainability Projects Co-Coordinator
+ • Coordinated campus-wide initiatives in energy efficiency and renewable energy adoption in
+      partnerships with 3+ campus departments and 10+ sustainability student organizations, engaging over
+      2,500+ students
+ SKILLS
+ Coursework           Thermodynamics, Process Modeling, Mass and Energy Balances, Analytical Chemistry, Organic Chemistry
+ Data Analysis        Python, SQL, Seeq, Snowflake, MATLAB, Julia, Git/GitHub, Excel, Power BI, LaTeX
+ Process              Lean Six Sigma, PFD/P&ID, Process Design, Equipment Specifications, DOE, Root-Cause Analysis, SPC
+ Trainings            OSHA Laboratory Standard (29CFR 1910.1450), American Red Cross CPR-AED
+ Language             English (fluent), Hindi (fluent), Nepali (fluent), Mandarin (classroom study, 4 semesters)
+
+ INTERESTS
+Automation, process control, continuous improvement, energy systems modeling, circular economy, policy-integrated techno-socio-
+economic systems analysis, mathematical optimization, machine learning, applied mathematics, sustainable supply chains, lifecycle
+assessment, language and cultural exchange, environmental storytelling, UX & graphics design, badminton, basketball, soft pastel painting,
+and travelling

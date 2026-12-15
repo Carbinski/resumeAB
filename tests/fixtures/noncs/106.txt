@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Expected 12/26 NEW YORK UNIVERSITY                                                                     New York, NY
+                The Courant Institute School of Mathematics, Computing, and Data Science
+                M.S. in Mathematics in Finance
+                 ● Expected Coursework: stochastic calculus, dynamic asset pricing, market microstructure, deep learning
+09/21 - 06/25   RENMIN UNIVERSITY OF CHINA                                                                   Beijing, China
+                 Dual B.S. Degrees in Mathematics and Finance
+                  ● Coursework: probability and statistics, numerical methods, optimization, real analysis, functional analysis,
+                     PDEs; portfolio theory, corporate finance, fixed income, derivatives; machine learning
+                  ● Honors: National Scholarship (Ranked 1st in Major)
+
+EXPERIENCE
+06/26 - 08/26   MORGAN STANLEY                                                                                New York, NY
+                 Summer Associate, Quantitative Research Team, Solutions & Multi-Asset (Python)
+                  ● Built EPS-revision, target-price-revision, and revision-breadth signals, adjusting earnings windows to isolate
+                     expectations and mitigate contamination
+                  ● Developed machine-learning frameworks to predict analyst forecast errors from fundamentals, constructing
+                     expectation gap factor for post-earnings alpha and achieving average information coefficient (IC) of 3%
+                  ● Investigated interactions among expectation gaps, analyst revisions, and style factors to develop
+                     earnings-surprise signals with predictive power over standalone factors, increasing IC by 20%
+                  ● Established conditional double-sort framework using sequential decile sorts to evaluate effectiveness and
+                     built sentiment long-short strategy across dynamic universes, achieving Sharpe ratio of 2.8
+11/24 - 04/25   ALLIANZ ASSET MANAGEMENT                                                                       Beijing, China
+                 Quantitative Research Intern (Python, R)
+                  ● Developed GRU-based stock long-short strategy through factor selection, hyperparameter and
+                     forecast-horizon tuning, and turnover, position, sector, and style constraints, achieving Sharpe ratio of 2.6
+                  ● Constructed live-updating library of 60 alpha factors for index futures and options timing, with IC above
+                     2%, based on macro fundamentals, cash, futures, and options price-volume data, and tick-level data
+                  ● Engineered modular, object-oriented (OOP) backtesting framework supporting multi-source data ingestion,
+                     signal generation, rebalancing simulation, and paper-trading PnL analytics
+07/24 - 11/24   REDWALL TAIHE FUND MANAGEMENT
+                 (A-share focused quantitative fund with more than $720M AUM)                                     Beijing, China
+                 Quantitative Research Intern (Python)
+                  ● Designed index-enhancement strategy by forecasting PM-session excess returns using LSTM and MLP
+                     models trained with custom loss function, achieving excess-return Sharpe ratio of 2.4
+                  ● Explored 40 high-frequency alpha factors from tick-level and order-book data, capturing order-flow
+                     imbalance, market depth and spread dynamics; accelerated computation using multiprocessing
+                  ● Built supply-chain weight matrix to propagate fundamentals across upstream and downstream firms,
+                     applying cross-sectional overlay to enhance alpha factors, increasing average IC by 15%
+
+PROJECT
+01/25 - 04/25   RENMIN UNIVERSITY OF CHINA                                                                   Beijing, China
+                 Dissertation: Deep Learning-Based Timing Strategy for Stock Index Futures (Python)
+                  ● Built systematic index futures timing strategy using hybrid deep-learning models; applied cross-validation,
+                     feature selection, and regularization to mitigate overfitting and improve out-of-sample forecast accuracy
+                  ● Tailored model architectures and factor sets to each index and market, customizing feature engineering to
+                     capture asset-specific dynamics and regime differences
+
+COMPUTATIONAL SKILLS / OTHER
+Programming Languages: Python, C, R, DolphinDB
+Languages: English (fluent), Mandarin (native)
+Activities: First Prize in National Math League; Top 0.3% (Province) in China’s National College Entrance Examination

@@ -1,0 +1,67 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Technical Skills
+ Hard Skills: Network administration, Automation, Cloud Computing, Programming
+ Languages: Java, JavaScript, Python, Go, C/C++, bash, PowerShell, Ansible
+ Tools and Software: Microsoft Office, Git, Docker, TravisCI, AWS, VS Code, IntelliJ, chef, puppet, vim, nano
+ Fluent in: English, Spanish
+
+Education
+ University of Massachusetts Lowell                                                                          Lowell, MA
+ Bachelor of Science in Computer Science                                                          Sep. 2022 – May 2024
+ North Shore Community College                                                                             Danvers, MA
+ Associate of Arts in Computer Science                                                            Sep. 2020 – May 2022
+Experience
+ Junior IT Admin                                                                                April 2018 – May 2020
+ Northeast Metropolitan Regional Vocational School                                                        Wakefield, MA
+    • Worked with the IT department to provide end-support to faculty (0365, Active Directory, Google Education Suite)
+
+      or aid in the installation of computing equipment, and perform routine maintenance of the school servers, provision
+      virtual machines in Hyper-V, set up domain controllers, worked with on premises Windows systems and cloud
+      systems in Microsoft Azure when required.
+    • Responded to and resolved IT support tickets for faculty, diagnosing and addressing issues related to Windows
+
+      systems, networking, and cloud services in a timely manner.
+ Information Technology Support (Seasonal)                                                June 2017 – September 2017
+ Chelsea Public Schools                                                                                 Chelsea MA
+    • Provided technical support and helped upgrade communications equipment for various schools and city hall
+
+    • Performed routine maintenance of Macbooks and PCs
+
+    • Utilized Apple Platform Deployment to provision school-issued Apple devices through MDM (Mobile Device
+
+      Management
+    • Aided in the deployment of SonicWall firewalls across multiple schools
+
+Projects and Personal Development
+ Orion - Homelab | Linux                                                                          March 2019 – Present
+   • Constantly manage a homelab, used as a remote code server, file backup server, media server, manage my
+
+     networking gear via SDN, run containerized environments to test Ansible playbooks, test CI/CD pipeline tools, do
+     network security/DevOps exercises
+   • Services are containerized and deployed through Docker
+
+   • Homelab metrics are displayed using Grafana
+
+   • Utilization of Reverse proxies for publicly facing services (primarily game servers) and tunneling for anything that I
+
+     would like to access privately, without having to make it open to the internet (i.e. code server, ssh)
+ OS1 – [URL REDACTED] | React, Git, AI, RAG, Transformers.js            March 2025 – April 2025
+   • Developed a local-only conversational AI using models hosted on Hugging Face inspired by the movie ’Her’ running
+
+     in the browser using Transformers.js, with a small package size of 2GB
+   • Local vector storage memory for Retrieval Augmented Generation (RAG), near real time interactions with voice or
+
+     text by leveraging multiple lightweight AI models
+   • Contributed this project in the HuggingFace webml-community space
+
+   • Received recognition from Hugging Face head of product on X
+
+ Silicon Meridian – [URL REDACTED] | JavaScript, Git, React, Express January 2025 – March 2025
+     • Developed a real time Reddit marketplace monitoring system that aggregates and analyzes posts across multiple
+
+       trading subreddits (10,000+ Posts) with each post being checked if someone is a scammer or not
+     • Developed a robust backend API with rate limiting, authentication, and efficient data caching to handle
+
+       high-volume subreddit data processing
+     • App is self hosted on my homelab alongside my CI/CD pipeline to deploy/roll back changes

@@ -1,0 +1,38 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Calvin University – Grand Rapids, MI                                         Graduation Date: May 2026
+           Bachelor of Science in Engineering, With a Concentration in Mechanical Engineering
+           GPA: 3.41/4.00
+EXPERIENCE
+Professional
+Product Design Engineer Intern, May 2024 – Current
+    Tommy Car Wash Systems – Holland MI
+    •      Reverse engineered current inventory to update and create new part files and documentation
+    •      Designed multiple production tools to improve manufacturing and assembly times
+    •      Redesigned outsourced products to be more applicable and manufactured in house to save money
+    •      Gained knowledge in sheet metal manufacturing processes by working with production and fabrication
+Commercial Bleacher Installer, May 2023 – May 2024
+           Patriot Construction and Remodeling – Hudsonville, MI
+     •      Constructed parts after comprehending blueprints and installed retractable bleaches in schools all
+            around Michigan.
+     •      Successfully worked with coworkers to complete each job efficiently and on schedule.
+Projects
+FLEX Conveyor Jig – Tommy Car Wash Systems
+    •      Developed a jig to safely pick up, move, level, and set heavy conveyor frames in the car wash pit.
+    •      Communicated and collaborated with instillation supervisors to create the desired product
+Scaling Down Equipment – Tommy Car Wash Systems
+    •      Broke down each section of the standard wash into total flow rates by accumulating specifications
+    •      Created a calculator that determined suggested flow rates for a different length wash in order to use
+           proportional amounts of water to the standard wash.
+SIC Cabinet Redesign – Tommy Car Wash Systems
+    •      Evaluated the total cost of the current SIC cabinet and redesigned to be made cheaper and in-house
+    •      Created a prototype that saves $1000 per unit with 40-50 units being bought/produced per year
+INVOLVEMENT & SKILLS
+Involvement
+Calvin Club Soccer, Fall 2022 – Present             Calvin Club Soccer Captain, Fall 2024 - Present
+    •      Weekly investing 5+ hours into leading, practicing, and striving to improve as a team.
+Skills
+    •      Proficient in Microsoft (Teams, Excel, Outlook, PowerPoint, Word)
+    •      Experience with AutoCAD 2D, SolidWorks 3D, Inventor
+    •      Excellent Communication

@@ -1,0 +1,83 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan Ann Arbor, MI
+B.S.E. Industrial and Operations Engineering | GPA: 3.5 Expected May 2028
+
+Relevant Coursework: Product Design, Human Factors Engineering, Operations Engineering & Analytics, Engineering Data Analytics,
+Probability & Statistics for Engineers, Optimization & Computation Methods
+Awards: Dean’s List (W126) | Kalamazoo Foundation Merit Scholar | Society of Women Engineers Outstanding Engineering Scholar
+
+EXPERIENCE
+LG Energy Solution Michigan Lansing, MI
+Manufacturing Intern (Product, Quality & Analytics) May 2026 — Present
+
+« Drove product discovery for LG Michigan’s outbound logistics process, interviewing 10+ operators to identify held pallets as the
+primary bottleneck causing 4-6 hour truck release delays and contractual penalty risk across JIT shipping commitments.
+
++ Built and deployed ShipmentAI (Python, Claude), an Al-assisted verification platform, from MVP to production across 6 truck bays
+tracking 336 pallets, reducing truck release delay by 35%, measured against pre-launch throughput logs.
+
+« Engineered automated BI dashboards inside ShipmentAI to track throughput, yield, and OEE (Overall Equipment Effectivene:
+saving 8 hours of manual weekly reporting and giving plant executives daily visibility into line bottlenecks.
+
+« Root-caused 50+ production quality issues across 6 lines, partnering with engineering to develop standardized training documents
+(Technical Instruction Sheets, One Point Lessons) that cut resolution time by up to 3 hours per issue.
+
+Carbon Saver Paris, France
+
+Marketing & Business Development Intern Jun. 2025 — Aug. 2025
+
+« Developed outreach strategy and pitch materials for 450+ prospect universities and architecture firms, producing 150+ pieces of
+branded content adopted into standard client-facing collateral.
+
+« Ran client-facing demos and meetings with senior stakeholders, converting prospect research into targeted pitches that sustained
+ongoing client relationships.
+
+University of Michigan Institute for Social Research Ann Arbor, MI
+
+Technical Consultant Aug. 2024 — Present
+
+« Led university-wide accessibility compliance initiative across 15+ departments, prioritizing and remediating 2,500+ high-traffic course
+materials to meet WCAG 2.1 requirements and improve access for students with visual and motor impairments.
+
+« Created PDF accessibility remediation workflows and delivered screen-reader training to 15+ stakeholders; presented findings to
+1,000+ UROP Symposium attendees, prompting department adoption and follow-up training requests.
+
+Life Magnetics Ann Arbor, MI
+
+Biotech Intern Jan. 2025 — Mar. 2026
+
+« Executed 75+ trials optimizing mRNA reprogramming via lipid nanoparticle delivery, reducing error rates by 25% across cycles.
+
+LEADERSHIP & PROJECTS
+Team PACT | Strategy & Operations Lead Jan. 2026 — Present
+
+« Directed cross-functional strategy for a 25+ member engineering team building a low-cost HPV screening platform, aligning technical
+development and clinical pilot testing with Korle-Bu Teaching Hospital to expand regional healthcare access in Ghana.
+
+« Translated clinical requirements from Korle-Bu into Agile sprint plans and program roadmaps (JIRA, Notion), keeping hospital-side,
+engineering, and operations teams aligned across 3+ prototype cycles.
+
+« Drove funding strategy, securing $140K in grants, sponsorships, and competition winnings and managing a $60K operating budget to
+keep program deployment on schedule.
+
+Bridge (Mental Health Platform) | Figma, UX Research, Product Strategy Jan. 2026 — May 2026
+
+« Shaped product strategy for a mobile mental health platform helping teens reduce emotional reliance on AI; performed competitive
+analysis across 10+ apps to define MVP features and formalized requirements into PRDs.
+
+« Conducted user research across neurodivergent and teen personas and designed a 20-screen Figma prototype, tested with a 10-person
+beta cohort to gather feedback on flow and usability.
+
+Alcohol Policy Economic Impact Modeling | PySpark, Data Visualization, Economic Modeling Feb. 2026
+
+« Modeled 10 years of multi-state licensing data (100K+ records, PySpark) to quantify $1.6M-+ in unrealized state revenue, presenting
+findings and policy recommendations to senior partners from Deloitte, PwC, and peer firms
+
+MHacks | Sponsorship Coordinator Jan. 2026 — Present
+« Independently secured $20K in signed sponsorship commitments for an 800-attendee hackathon, pursuing 60+ prospective sponsors.
+SKILLS
+
+Technical: Python, SQL, R, Excel, Tableau, Power BI, PySpark, Streamlit, Figma, JavaScript, C++, Claude
+Product: JIRA, Confluence, Roadmaps, PRDs, Agile/Scrum, OKRs, KPIs, Product Discovery, User Research, Stakeholder Management

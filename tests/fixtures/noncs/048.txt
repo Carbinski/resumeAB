@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION:
+Calvin University | Grand Rapids, MI
+Bachelor of Science in Engineering, Mechatronics Concentration
+Expected Graduation: May 2026
+Engineering Program GPA: 3.814
+6-Time Dean’s List Recipient
+EXPERIENCE (BY RELEVANCE):
+Manufacturing Engineering Internship, May 19th, 2025 – August 8th, 2025
+Plastipak Packaging, Inc.
+    ● Collaborated with a team of over 10 engineers to maintain, improve, and fix manufacturing equipment and facilities
+    ● Constructed a floor plan of a manufacturing warehouse in AutoCAD
+    ● Managed around 200 work orders, quotes, purchase requisitions, equipment changes, and utility bills
+    ● Programmed data entry websites for electric utility bills using both ASP and SQL
+    ● Developed a mathematical formula to solve the stability angles of bottles due to manufacturing tolerances
+    ● Utilized Excel to increase the efficiency of programming, databasing, and budgeting
+Medical Device Design Micro-Internship, March 2024 – April 2024
+Open Avenue Career Pathways
+   ● Created a detailed user needs and product specifications documents according to the FDA guidelines for a
+     proposed medical device
+   ● Designed a model stethoscope using Autodesk Inventor software
+   ● Displayed an understanding of the medical device design process by presenting the user needs document, product
+     specifications document, and CAD model of my stethoscope to the team leader
+Math Tutor, January 2023 – January 2024
+Varsity Tutors, Calvin University
+    ● Applied time management skills to schedule suitable online and offline appointments with numerous high school and
+       college students
+    ● Integrated problem solving skills to assist and assess over 10 students’ struggles in mathematics
+    ● Documented session meetings in a concise yet thorough manner for future parent or participant reference
+Machine Operator, May 2024 – August 2024
+RT London, Grand Rapids, MI
+    ● Performed at least 8 quality checks daily to guarantee high quality parts within the allowable tolerances
+    ● Managed various work orders through precise inventory keeping
+    ● Maintained and repaired machines when malfunctions occurred
+
+ACTIVITIES:
+International Experience, July 2023 – August 2023
+Technische Universität – Berlin, Germany
+     ● Studied physics and increased cultural awareness by communicating with locals and in-country travelers
+FIRST Robotics Participant, Team 4405, 2018 – 2022
+    ● Contributed to the design and assembly of robot by shaping metal and wiring electrical components
+Extracurriculars, 2022 – 2025
+    ● Intramural Volleyball, pickleball, ping pong, and Calvin Outdoor Rec. Rock Climbing Participant
+    ● Calvin Marching Band and Pep Band Participant (Sousaphone and Electric Guitar)
+
+TECHNICAL SKILLS:
+    Software: AutoCAD, Inventor, Excel, MATLAB, PSpice, SAP, EagleCAD, MS Report Builder
+    Programming Languages: Python, RStudio, ASP, SQL
+    Hardware: Soldering, Lathes, Table Saws, Drill Presses, Sanding Belts, Hand Tools, Power Tools
