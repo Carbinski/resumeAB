@@ -1,10 +1,13 @@
 from resume_ab.cohort import (
+    BANDS,
     Person,
+    band_index,
     band_label,
     histogram,
     neighbors_for,
     rounded_percentile,
 )
+from resume_ab.examples import EXAMPLE_ELOS
 
 
 def _person(person_id: str, elo: float, company: str | None = None) -> Person:
@@ -19,11 +22,14 @@ def test_percentile_rounds_to_five_percent():
 
 
 def test_bands():
-    assert band_label(899) == "Under 900"
-    assert band_label(900) == "900–1000"
-    assert band_label(1000) == "1000–1100"
-    assert band_label(1249) == "1100–1250"
-    assert band_label(1250) == "1250+"
+    assert band_label(849) == "Under 850"
+    assert band_label(850) == "850–900"
+    assert band_label(900) == "900–950"
+    assert band_label(1000) == "1000–1050"
+    assert band_label(1249) == "1200–1250"
+    assert band_label(1250) == "1250–1300"
+    assert band_label(1350) == "1350+"
+    assert len(BANDS) == 12
 
 
 def test_neighbors_are_everyone_nearby_in_the_discipline_pool():
@@ -45,7 +51,8 @@ def test_neighbors_are_everyone_nearby_in_the_discipline_pool():
 
     companies = {card.company for card in cards}
     assert companies == {"Solo Co", "Second Co", "Third Co", "Bank"}
-    assert all(card.relation == "same" for card in cards)
+    assert all(card.relation in {"same", "above", "below"} for card in cards)
+    assert any(card.relation == "same" for card in cards)
 
 
 def test_histogram_skips_synthetics_and_unplaced():
@@ -56,7 +63,40 @@ def test_histogram_skips_synthetics_and_unplaced():
         Person(id="d", elo=1120, level="newgrad"),
     ]
     counts = {row["label"]: row["count"] for row in histogram(people)}
-    assert counts["900–1000"] == 1
-    assert counts["1100–1250"] == 1
-    assert counts["1250+"] == 0
-    assert sum(counts.values()) == 2
+    baseline = {row["label"]: row["count"] for row in histogram([])}
+    assert counts["950–1000"] == baseline["950–1000"] + 1
+    assert counts["1100–1150"] == baseline["1100–1150"] + 1
+    assert counts["1300–1350"] == baseline["1300–1350"]
+    assert sum(counts.values()) == sum(baseline.values()) + 2
+    assert sum(baseline.values()) == len(EXAMPLE_ELOS)
+    assert len(histogram([])) == len(BANDS)
+    assert band_index(950) == band_index(999)
+
+
+def test_neighbors_show_unique_companies():
+    me = _person("me", 1050, "Northwind")
+    people = [
+        me,
+        _person("a", 1048, "Solo Co"),
+        _person("b", 1049, "Solo Co"),
+        _person("c", 1051, "solo co"),
+        _person("d", 1052, "Solo Co Inc"),
+        _person("e", 1060, "Second Co"),
+        _person("f", 1030, "Third Co"),
+        _person("g", 1055, None),
+        _person("h", 1056, None),
+    ]
+    cards = neighbors_for(me, people)
+    companies = [card.company for card in cards]
+    folded = [
+        " ".join(
+            word
+            for word in (company or "").lower().replace(".", "").split()
+            if word not in {"inc", "llc", "ltd"}
+        )
+        for company in companies
+    ]
+    assert folded.count("solo co") == 1
+    assert "Second Co" in companies
+    assert "Third Co" in companies
+    assert companies.count(None) == 1

@@ -86,7 +86,7 @@ describe("job prestige scale", () => {
   });
 
   test("example friends are labeled and carry example prestige", () => {
-    assert.ok(SAMPLE_FRIENDS.length >= 6 && SAMPLE_FRIENDS.length <= 12);
+    assert.ok(SAMPLE_FRIENDS.length >= 40);
     for (const person of SAMPLE_FRIENDS) {
       assert.match(person.name, /^Example · /);
       assert.equal(person.company?.includes("http"), false);

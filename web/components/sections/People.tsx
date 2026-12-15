@@ -12,7 +12,7 @@ import {
 } from "@/lib/api";
 import { jobPrestige, prestigeKey } from "@/lib/employers";
 import { FIELD_IDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
-import { SAMPLE_FRIENDS, SAMPLE_PRESTIGE } from "@/lib/sampleFriends";
+import { SAMPLE_FRIENDS, SAMPLE_PRESTIGE, isExamplePerson } from "@/lib/sampleFriends";
 import type { Account, ConnectionLists, DisciplineScore, PersonCard, ResumeVersion } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { useLadder } from "../LadderProvider";
@@ -417,6 +417,7 @@ function friendPoint(person: PersonCard, view: PeopleView): PlotPoint | null {
     provisional: score.status === "provisional",
     scoreLabel: score.label,
     major,
+    example: isExamplePerson(person.id),
   };
 }
 
@@ -631,10 +632,11 @@ export function People() {
         : "No connections with that name.";
 
   const mine = user && current ? selfPlotPoint(user, current, view) : null;
-  const showExamples = listsState === "ready" && lists.connected.length === 0;
+  const examplesOnly = listsState === "ready" && lists.connected.length === 0;
   const examplePeople = matchingExamples(connectionQuery);
   const exampleListed =
     view === "overall" ? examplePeople : examplePeople.filter((person) => majorScore(person, view));
+  const chartPeople = examplesOnly ? exampleListed : [...connected, ...exampleListed];
 
   const rowProps = {
     view,
@@ -672,47 +674,50 @@ export function People() {
             onQuery={setConnectionQuery}
             view={view}
             onView={setView}
-            people={showExamples ? SAMPLE_FRIENDS : lists.connected}
+            people={examplesOnly ? SAMPLE_FRIENDS : [...lists.connected, ...SAMPLE_FRIENDS]}
             userMajor={user.discipline}
-            searchLabel={showExamples ? "Search examples" : "Search connections"}
-            placeholder={showExamples ? "Example or company" : "Name on their résumé"}
+            searchLabel={examplesOnly ? "Search examples" : "Search connections"}
+            placeholder={examplesOnly ? "Example or company" : "Name on their résumé"}
           />
 
-          {showExamples ? <ExampleNote /> : null}
+          <ExampleNote onlyExamples={examplesOnly} />
 
           <PeopleChart
-            key={showExamples ? "examples" : "live"}
-            people={showExamples ? exampleListed : connected}
+            key={examplesOnly ? "examples" : "live"}
+            people={chartPeople}
             view={view}
             empty={
-              showExamples
+              examplesOnly
                 ? connectionNeedle
                   ? "No example with that name."
                   : `No example with ${indefinite(majorLabel(view))} score.`
-                : lists.connected.length === 0
-                  ? "Connect with someone to plot their Elo."
-                  : connectionNeedle
-                    ? "No connections with that name."
-                    : `No ${majorLabel(view)} scores to plot.`
+                : connectionNeedle
+                  ? "No connections with that name."
+                  : `No ${majorLabel(view)} scores to plot.`
             }
             self={mine}
-            live={!showExamples}
-            sample={showExamples}
-            seedPrestige={showExamples ? SAMPLE_PRESTIGE : undefined}
+            live={!examplesOnly}
+            sample={examplesOnly}
+            seedPrestige={SAMPLE_PRESTIGE}
           />
 
-          {showExamples ? (
-            <ExampleList people={exampleListed} view={view} />
-          ) : connected.length > 0 || mine ? (
-            <ConnectionGroup
-              key={`${view}:${connectionNeedle}`}
-              title="Connections"
-              people={connected}
-              empty={connectionEmpty}
-              pageSize={PAGE_SIZE}
-              {...rowProps}
-            />
-          ) : null}
+          {examplesOnly ? (
+            <ExampleList key={`${view}:${connectionNeedle}`} people={exampleListed} view={view} />
+          ) : (
+            <>
+              {connected.length > 0 || mine ? (
+                <ConnectionGroup
+                  key={`${view}:${connectionNeedle}`}
+                  title="Connections"
+                  people={connected}
+                  empty={connectionEmpty}
+                  pageSize={PAGE_SIZE}
+                  {...rowProps}
+                />
+              ) : null}
+              <ExampleList key={`examples:${view}:${connectionNeedle}`} people={exampleListed} view={view} />
+            </>
+          )}
 
           <div className="grid gap-8 border-t border-bark/10 pt-8">
             <label className="block text-[0.78rem] text-olive">
@@ -765,36 +770,61 @@ export function People() {
   );
 }
 
-function ExampleNote() {
+function ExampleNote({ onlyExamples = true }: { onlyExamples?: boolean }) {
   return (
     <p className="max-w-2xl text-[0.9rem] leading-relaxed text-olive">
       <span className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
         Example data.{" "}
       </span>
-      These profiles are stand-ins from public résumés, shown until you add a friend. They are
-      not people you know. The Elo and prestige numbers are examples, not ladder scores.
+      {onlyExamples
+        ? "These profiles are stand-ins from public résumés, shown until you add a friend. They are not people you know. The Elo and prestige numbers are examples, not ladder scores."
+        : "Hollow diamonds are example profiles from public résumés, shown beside you and your friends. They are not people you know. The Elo and prestige numbers are examples, not ladder scores."}
     </p>
   );
 }
 
 function ExampleList({ people, view }: { people: readonly PersonCard[]; view: PeopleView }) {
+  const [page, setPage] = useState(0);
   if (people.length === 0) return null;
+  const pages = Math.max(1, Math.ceil(people.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const shown = people.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
   return (
-    <ul className="grid gap-3">
-      {people.map((person) => (
-        <li
-          key={person.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream/70 px-4 py-3"
-        >
-          <div className="min-w-0">
-            <p className="text-[0.98rem] text-ink">{person.name}</p>
-            <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
-            <p className="mt-1 font-mono text-[0.78rem] text-taupe">{scoreLine(person, view)}</p>
-          </div>
-          <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">Example</p>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <ul className="grid gap-3">
+        {shown.map((person) => (
+          <li
+            key={person.id}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-bark/20 bg-cream/70 px-4 py-3"
+          >
+            <div className="min-w-0">
+              <p className="text-[0.98rem] text-ink">{person.name}</p>
+              <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
+              <p className="mt-1 font-mono text-[0.78rem] text-taupe">{scoreLine(person, view)}</p>
+            </div>
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">Example</p>
+          </li>
+        ))}
+      </ul>
+      {people.length > PAGE_SIZE ? (
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <Button type="button" variant="outline" disabled={current === 0} onClick={() => setPage(current - 1)}>
+            Previous
+          </Button>
+          <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+            {current + 1} / {pages}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={current >= pages - 1}
+            onClick={() => setPage(current + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -827,7 +857,7 @@ function SamplePeople() {
             : "No example with that name."
         }
       />
-      <ExampleList people={people} view={view} />
+      <ExampleList key={`${view}:${query}`} people={people} view={view} />
     </div>
   );
 }
