@@ -3,7 +3,7 @@
 import { motion, type Transition } from "motion/react";
 import { ELO_SCALE, clamp } from "@/lib/elo";
 import { cn } from "@/lib/cn";
-import { placedRoleScore, type JudgeRole } from "@/lib/ratings";
+import { placedRoleScore, roleStatus, STATUS_LABELS, type JudgeRole } from "@/lib/ratings";
 import type { ResumeVersion } from "@/lib/types";
 
 export type BalancePhase = "setup" | "running" | "result";
@@ -38,6 +38,7 @@ function tiltFor(left: number, right: number): number {
 function Pan({
   tag,
   version,
+  role,
   score,
   winner,
   pending,
@@ -47,6 +48,7 @@ function Pan({
 }: {
   tag: "A" | "B";
   version: ResumeVersion | null;
+  role: JudgeRole;
   score: number | null;
   winner: boolean;
   pending?: boolean;
@@ -99,12 +101,12 @@ function Pan({
             </p>
             {version ? (
               <p className="mt-1 w-full px-1 text-center text-[0.68rem] leading-tight text-olive [overflow-wrap:anywhere]">
-                {version.fileName}
+                {roleStatus(version, role) === "provisional" ? "Provisional" : version.fileName}
               </p>
             ) : null}
           </>
         ) : version ? (
-          <p className="mt-2 text-[0.78rem] leading-snug text-taupe">Not rated on this ladder</p>
+          <p className="mt-2 text-[0.78rem] leading-snug text-taupe">{STATUS_LABELS[roleStatus(version, role)]}</p>
         ) : (
           <p className="mt-1 max-w-[12ch] text-[0.76rem] leading-snug text-taupe">{empty}</p>
         )}
@@ -160,6 +162,7 @@ export function Balance({
         <div className="absolute left-0 top-1/2">
           <Pan
             tag="A"
+            role={role}
             version={a}
             score={scoreA}
             winner={winnerA}
@@ -171,6 +174,7 @@ export function Balance({
         <div className="absolute right-0 top-1/2">
           <Pan
             tag="B"
+            role={role}
             version={b}
             score={scoreB}
             winner={winnerB}

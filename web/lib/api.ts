@@ -2,15 +2,12 @@
  * The seam between the UI and the rating service.
  * Calls go to `/api/ladder`, which proxies the Python service.
  */
-import { ACCEPTED_FORMATS, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "./brand";
-import { LABEL_MAX } from "./labels";
+import { ACCEPTED_FORMATS, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "./brand.ts";
+import { LABEL_MAX } from "./labels.ts";
 import type { FieldId } from "./fields";
 import type { Account, CompareResult, ConnectionLists, PersonCard, ResumeVersion } from "./types";
 
 type RateTarget = FieldId | "overall";
-
-const WAIT_MS = 1500;
-const WAIT_LIMIT_MS = 10 * 60 * 1000;
 
 export function isSupportedResume(fileName: string): boolean {
   const lower = fileName.toLowerCase();
@@ -42,20 +39,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(detail);
   }
   return (await response.json()) as T;
-}
-
-export async function getHistory(): Promise<ResumeVersion[]> {
-  const response = await fetch("/api/ladder/versions", { credentials: "include", cache: "no-store" });
-  if (response.status === 401) return [];
-  if (!response.ok) throw new Error("Could not load your resumes.");
-  return (await response.json()) as ResumeVersion[];
-}
-
-export async function getMe(): Promise<Account | null> {
-  const response = await fetch("/api/ladder/me", { credentials: "include", cache: "no-store" });
-  if (response.status === 401) return null;
-  if (!response.ok) throw new Error("Could not load your account.");
-  return (await response.json()) as Account;
 }
 
 export interface SignupInput {
@@ -144,7 +127,7 @@ export interface UploadOptions {
   draft?: boolean;
 }
 
-/** Parses and rates one resume file. Drafts return before any pool matchups. */
+/** Mutations return their snapshot immediately. The provider follows placement. */
 export async function uploadResume(file: File, options: UploadOptions = {}): Promise<ResumeVersion> {
   if (!isSupportedResume(file.name)) {
     throw new Error(`Unsupported file type. Use ${ACCEPTED_FORMATS.join(", ")}.`);
@@ -156,38 +139,15 @@ export async function uploadResume(file: File, options: UploadOptions = {}): Pro
   body.append("draft", options.draft ? "true" : "false");
   const label = options.label?.trim().slice(0, LABEL_MAX) ?? "";
   if (label) body.append("label", label);
-  const created = await request<ResumeVersion>("/versions", { method: "POST", body });
-  if (options.draft) return created;
-  return waitForVersion(created.id, (version) => version.standing.status !== "placing");
+  return request<ResumeVersion>("/versions", { method: "POST", body });
 }
 
 export async function publishVersion(id: string): Promise<ResumeVersion> {
-  await request<ResumeVersion>(`/versions/${id}/publish`, { method: "POST" });
-  return waitForVersion(id, (version) => version.standing.status !== "placing");
+  return request<ResumeVersion>(`/versions/${id}/publish`, { method: "POST" });
 }
 
 export async function rateField(id: string, field: RateTarget): Promise<ResumeVersion> {
-  await request<ResumeVersion>(`/versions/${id}/fields/${field}`, { method: "POST" });
-  const version = await waitForVersion(
-    id,
-    (item) => {
-      if (field === "overall") return item.overallStanding.status !== "placing";
-      const run = item.fields[field];
-      return run != null && run.status !== "placing";
-    },
-    false,
-  );
-  if (field === "overall") {
-    if (version.overallStanding.status === "error") {
-      throw new Error(version.overallStanding.message || "The judge could not rate this resume.");
-    }
-    return version;
-  }
-  const run = version.fields[field];
-  if (run?.status === "error") {
-    throw new Error(run.message || "The judge could not rate this major.");
-  }
-  return version;
+  return request<ResumeVersion>(`/versions/${id}/fields/${field}`, { method: "POST" });
 }
 
 /** Head-to-head between two versions, overall or for one major, in both reading orders. */
@@ -201,27 +161,4 @@ export async function compareVersions(
     method: "POST",
     body: JSON.stringify({ aId: a.id, bId: b.id, role, jd: jd ?? null }),
   });
-}
-
-async function waitForVersion(
-  id: string,
-  ready: (version: ResumeVersion) => boolean,
-  standingError = true,
-): Promise<ResumeVersion> {
-  const deadline = Date.now() + WAIT_LIMIT_MS;
-  for (;;) {
-    const history = await getHistory();
-    const version = history.find((item) => item.id === id);
-    if (!version) throw new Error("That version was removed.");
-    if (ready(version)) {
-      if (standingError && version.standing.status === "error") {
-        throw new Error(version.standing.message || "The judge could not rate this resume.");
-      }
-      return version;
-    }
-    if (Date.now() > deadline) {
-      throw new Error("Rating is still running. It will finish in the background.");
-    }
-    await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
-  }
 }

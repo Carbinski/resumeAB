@@ -6,7 +6,7 @@ import { CATEGORY_BY_ID, OVERALL, type CategoryId } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatPercent, verdictFor } from "@/lib/elo";
 import { FIELD_BY_ID, isFieldId } from "@/lib/fields";
-import { placedFieldScore } from "@/lib/ratings";
+import { ratedDelta } from "@/lib/ratings";
 import type { CompareResult } from "@/lib/types";
 import { CategoryGlyph } from "./ui/CategoryGlyph";
 import { DeltaChip } from "./ui/DeltaChip";
@@ -50,14 +50,7 @@ export function Verdict({ result }: { result: CompareResult }) {
     verdict === "tie"
       ? `Split ${formatPercent(1 - result.pB)} to ${formatPercent(result.pB)}${forRole}.`
       : `${verdict === "b" ? "B" : "A"} comes out ahead in ${winPct} of head-to-head matchups${forRole}.`;
-  const leftScore = isFieldId(result.role) ? placedFieldScore(result.a, result.role) : null;
-  const rightScore = isFieldId(result.role) ? placedFieldScore(result.b, result.role) : null;
-  const eloDelta =
-    leftScore != null && rightScore != null
-      ? rightScore - leftScore
-      : result.eloA != null && result.eloB != null
-        ? result.eloB - result.eloA
-        : null;
+  const eloDelta = ratedDelta(result.b, result.a, result.role);
 
   return (
     <div className="text-center">

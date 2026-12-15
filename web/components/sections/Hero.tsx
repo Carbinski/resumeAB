@@ -14,7 +14,7 @@ import { BRAND } from "@/lib/brand";
 import { CATEGORIES, type CategoryDef } from "@/lib/categories";
 import { beatsAverage, formatPercent } from "@/lib/elo";
 import { fieldLabel } from "@/lib/fields";
-import { categoryElo, placedOverall, previous, viewScore, viewStanding, viewTitle } from "@/lib/ratings";
+import { categoryElo, placedOverall, previous, ratedDelta, roleStatus, STATUS_LABELS, viewScore, viewTitle } from "@/lib/ratings";
 import { LIVE_WINDOW, useLiveEdits, type TickDirection } from "@/lib/useLiveEdits";
 import { useWindowFileDrop } from "@/lib/useWindowFileDrop";
 import { cn } from "@/lib/cn";
@@ -183,17 +183,16 @@ function ScoreCard({
   tickMessage: string | null;
   trail: number[];
 }) {
-  const { history, current, user, demo, scoreView, major } = useLadder();
+  const { history, current, user, demo, offline, scoreView, major } = useLadder();
   const heroView = demo ? "overall" : scoreView;
   const score = current ? viewScore(current, heroView, major) : null;
   const heading = heroView === "overall" ? "Overall ELO" : `${viewTitle(heroView, major)} ELO`;
-  const run = current ? viewStanding(current, heroView, major) : null;
-  const rating = run?.status === "placing" || run?.status === "provisional";
+  const role = heroView === "major" && major ? major : "overall";
+  const status = current ? roleStatus(current, role) : "unrated";
   const prev = previous(history);
   const displayed = demo && score != null && tickValue != null ? tickValue : score;
   const ticking = demo && score != null && displayed !== score;
-  const previousScore = prev ? viewScore(prev, heroView, major) : null;
-  const settled = previousScore == null || score == null ? null : score - previousScore;
+  const settled = current ? ratedDelta(current, prev, role) : null;
   const delta = ticking && displayed != null && score != null ? displayed - score : settled;
   const since = prev?.label ?? "start";
   const readout = useAnimation();
@@ -211,13 +210,13 @@ function ScoreCard({
     });
   }, [demo, displayed, readout, score, tickMessage]);
   if (!current || score == null) {
-    const empty = !current
-      ? user
-        ? "Upload a resume. It is rated overall and on your major."
-        : "Create an account and upload a resume."
-      : rating
-        ? "Rating this ladder."
-        : "Not rated on this ladder yet.";
+    const empty = current
+      ? STATUS_LABELS[status]
+      : offline
+        ? "Could not load your rating. Retrying…"
+        : user
+          ? major ? "Upload a resume. It is rated overall and on your major." : "Upload a resume for an overall rating."
+          : "Create an account and upload a resume.";
     return (
       <motion.div
         className="glass relative z-20 w-[min(62vw,248px)] rounded-[30px] p-4 text-center sm:p-5"
@@ -284,8 +283,14 @@ function ScoreCard({
             className="flex flex-wrap items-center justify-center gap-2"
             style={{ transformOrigin: "center" }}
           >
-            {delta != null ? <DeltaChip delta={delta} /> : null}
-            <span className="text-[0.74rem] text-olive">since {since}</span>
+            {delta != null ? (
+              <>
+                <DeltaChip delta={delta} />
+                <span className="text-[0.74rem] text-olive">since {since}</span>
+              </>
+            ) : (
+              <span className="text-[0.74rem] text-olive">{STATUS_LABELS[status]}</span>
+            )}
           </motion.div>
         )}
       </div>
@@ -435,7 +440,7 @@ export function Hero() {
           className="mx-auto mt-7 max-w-[34rem] text-[1.05rem] leading-relaxed text-olive"
         >
           {signedIn && user
-            ? ladderSentence(current ?? user, fieldLabel(major), scoreView === "overall")
+            ? ladderSentence(current ?? user, major ? fieldLabel(major) : "Overall", scoreView === "overall")
             : `${BRAND.name} rates your resume the way a hiring panel would: against others, one matchup at a time. Watch your ELO move with every edit, then test the next change before you send it.`}
         </motion.p>
 
