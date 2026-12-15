@@ -21,18 +21,18 @@ export const versionPayload = {
   "uploadedAt": "2026-01-01T00:00:00+00:00",
   "note": "Added a metric",
   "ratings": {
-    "overall": 1021
+    "overall": 1026
   },
   "fields": {
     "software": {
-      "elo": 1021,
+      "elo": 1026,
       "status": "rated",
       "message": null,
       "standing": {
         "status": "rated",
         "message": null,
         "band": "1000–1050",
-        "percentile": 0.0,
+        "percentile": 1.0,
         "histogram": [
           {
             "id": "under-850",
@@ -142,18 +142,18 @@ export const versionPayload = {
     }
   },
   "categories": {
-    "clarity": 1021,
-    "depth": 1021,
-    "fit": 1021,
-    "impact": 1021,
-    "leadership": 1021,
-    "trajectory": 1021
+    "clarity": 1026,
+    "depth": 1026,
+    "fit": 1026,
+    "impact": 1026,
+    "leadership": 1026,
+    "trajectory": 1026
   },
   "overallStanding": {
     "status": "rated",
     "message": null,
     "band": "1000–1050",
-    "percentile": 0.0,
+    "percentile": 1.0,
     "histogram": [
       {
         "id": "under-850",
@@ -229,7 +229,7 @@ export const versionPayload = {
     "status": "rated",
     "message": null,
     "band": "1000–1050",
-    "percentile": 0.0,
+    "percentile": 1.0,
     "histogram": [
       {
         "id": "under-850",
@@ -313,11 +313,11 @@ export const comparePayload = {
     "uploadedAt": "2026-01-01T00:00:00+00:00",
     "note": "First version",
     "ratings": {
-      "overall": 1021
+      "overall": 1015
     },
     "fields": {
       "software": {
-        "elo": 1021,
+        "elo": 1015,
         "status": "rated",
         "message": null,
         "standing": {
@@ -393,7 +393,7 @@ export const comparePayload = {
               "relation": "same"
             }
           ],
-          "matchesPlayed": 4,
+          "matchesPlayed": 5,
           "matchBudget": 8
         }
       },
@@ -434,12 +434,12 @@ export const comparePayload = {
       }
     },
     "categories": {
-      "clarity": 1021,
-      "depth": 1021,
-      "fit": 1021,
-      "impact": 1021,
-      "leadership": 1021,
-      "trajectory": 1021
+      "clarity": 1015,
+      "depth": 1015,
+      "fit": 1015,
+      "impact": 1015,
+      "leadership": 1015,
+      "trajectory": 1015
     },
     "overallStanding": {
       "status": "rated",
@@ -514,7 +514,7 @@ export const comparePayload = {
           "relation": "same"
         }
       ],
-      "matchesPlayed": 4,
+      "matchesPlayed": 5,
       "matchBudget": 8
     },
     "standing": {
@@ -590,7 +590,7 @@ export const comparePayload = {
           "relation": "same"
         }
       ],
-      "matchesPlayed": 4,
+      "matchesPlayed": 5,
       "matchBudget": 8
     }
   },
@@ -603,18 +603,18 @@ export const comparePayload = {
     "uploadedAt": "2026-01-01T00:00:00+00:00",
     "note": "Added a metric",
     "ratings": {
-      "overall": 1021
+      "overall": 1026
     },
     "fields": {
       "software": {
-        "elo": 1021,
+        "elo": 1026,
         "status": "rated",
         "message": null,
         "standing": {
           "status": "rated",
           "message": null,
           "band": "1000–1050",
-          "percentile": 0.0,
+          "percentile": 1.0,
           "histogram": [
             {
               "id": "under-850",
@@ -724,18 +724,18 @@ export const comparePayload = {
       }
     },
     "categories": {
-      "clarity": 1021,
-      "depth": 1021,
-      "fit": 1021,
-      "impact": 1021,
-      "leadership": 1021,
-      "trajectory": 1021
+      "clarity": 1026,
+      "depth": 1026,
+      "fit": 1026,
+      "impact": 1026,
+      "leadership": 1026,
+      "trajectory": 1026
     },
     "overallStanding": {
       "status": "rated",
       "message": null,
       "band": "1000–1050",
-      "percentile": 0.0,
+      "percentile": 1.0,
       "histogram": [
         {
           "id": "under-850",
@@ -811,7 +811,7 @@ export const comparePayload = {
       "status": "rated",
       "message": null,
       "band": "1000–1050",
-      "percentile": 0.0,
+      "percentile": 1.0,
       "histogram": [
         {
           "id": "under-850",
@@ -886,8 +886,8 @@ export const comparePayload = {
   },
   "role": "software",
   "pB": 0.44999999999999996,
-  "eloA": 1021,
-  "eloB": 1021,
+  "eloA": 1015,
+  "eloB": 1026,
   "orders": [
     {
       "left": "a",
@@ -916,38 +916,38 @@ export const comparePayload = {
     {
       "id": "impact",
       "pB": 0.44999999999999996,
-      "eloA": 1021,
-      "eloB": 986
+      "eloA": 1015,
+      "eloB": 980
     },
     {
       "id": "depth",
       "pB": 0.44999999999999996,
-      "eloA": 1021,
-      "eloB": 986
+      "eloA": 1015,
+      "eloB": 980
     },
     {
       "id": "leadership",
       "pB": 0.44999999999999996,
-      "eloA": 1021,
-      "eloB": 986
+      "eloA": 1015,
+      "eloB": 980
     },
     {
       "id": "fit",
       "pB": 0.44999999999999996,
-      "eloA": 1021,
-      "eloB": 986
+      "eloA": 1015,
+      "eloB": 980
     },
     {
       "id": "trajectory",
       "pB": 0.44999999999999996,
-      "eloA": 1021,
-      "eloB": 986
+      "eloA": 1015,
+      "eloB": 980
     },
     {
       "id": "clarity",
       "pB": 0.44999999999999996,
-      "eloA": 1021,
-      "eloB": 986
+      "eloA": 1015,
+      "eloB": 980
     }
   ]
 } satisfies CompareResult;

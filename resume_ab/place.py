@@ -107,9 +107,7 @@ def score_categories(
         return
 
     previous = store.previous_published(resume.user_id, resume.created_at)
-    if previous is not None:
-        if previous.redacted_text is None:
-            return
+    if previous is not None and previous.redacted_text is not None:
         result, _ = run_compare(
             store,
             judge,
@@ -212,7 +210,7 @@ def _score_against_anchor(
     elo = membership.elo if membership is not None else 1000.0
     anchors = [
         candidate
-        for candidate in store.candidates(pool_id)
+        for candidate in store.candidates(pool_id, exclude_sha=resume.content_sha256)
         if candidate.anchor_slot is not None
     ]
     ordered = ordered_category_anchors(
@@ -350,6 +348,7 @@ def _play(
     """
     outcomes: list[float] = []
     attempted: set[str] = set()
+    scheduled: list[str] = []
 
     while True:
         # Deleting a version mid-placement must stop its text reaching the judge.
@@ -360,16 +359,19 @@ def _play(
         already = store.played_with(pool_id, resume_id)
         if len(already) >= MATCH_BUDGET:
             break
-        chosen = select_opponents(
-            self_id=resume_id,
-            self_elo=membership.elo,
-            candidates=store.candidates(pool_id),
-            already=already | attempted,
-            limit=MATCH_BUDGET - len(already),
-        )
-        if not chosen:
-            break
-        opponent_id = chosen[0]
+        if not scheduled:
+            scheduled = select_opponents(
+                self_id=resume_id,
+                self_elo=membership.elo,
+                candidates=store.candidates(pool_id, exclude_sha=resume.content_sha256),
+                already=already | attempted,
+                limit=MATCH_BUDGET - len(already),
+            )
+            if not scheduled:
+                break
+        opponent_id = scheduled.pop(0)
+        if opponent_id in already:
+            continue
         attempted.add(opponent_id)
         opponent = store.get_resume(opponent_id)
         if opponent is None or opponent.redacted_text is None:

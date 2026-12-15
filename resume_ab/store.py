@@ -1184,7 +1184,7 @@ class Store:
             )
             self._conn.commit()
 
-    def candidates(self, pool_id: str) -> list[Candidate]:
+    def candidates(self, pool_id: str, *, exclude_sha: str = "") -> list[Candidate]:
         with self._lock:
             rows = self._conn.execute(
                 """
@@ -1194,8 +1194,10 @@ class Store:
                 WHERE memberships.pool_id = ?
                   AND resumes.tombstoned = 0
                   AND resumes.redacted_text IS NOT NULL
+                  AND resumes.content_sha256 != ?
+                ORDER BY memberships.rowid
                 """,
-                (pool_id,),
+                (pool_id, exclude_sha),
             ).fetchall()
             return [
                 Candidate(id=row["id"], elo=row["elo"], anchor_slot=row["anchor_slot"])
