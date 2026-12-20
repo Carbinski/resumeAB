@@ -1,0 +1,57 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+University of Michigan College of Engineering                                                    August 2024 May 2028
+B.S.E. in Industrial Operations Engineering                                                         Major GPA: 3.96/4.00
+Concentration in Financial Engineering | Minor in Statistics                                     Cumulative GPA: 3.22/4.00
+Work Experience
+Procter & Gamble                                                                                          May 2026 - Present
+Supply Network Operations (SNO) Intern                                                                          Green Bay, WI
+        Conducted root-cause analysis of production material losses by shadowing rolls to identify dirt generation points;
+        developed & implemented 4 SOPs to ensure regulatory (FDA) compliance, reducing unusable roll output by 70%
+        Enabled reduction of total on-hand inventory at site by 10% by building and visualizing Power BI dashboards to
+        model inventory segmentation and identify supply-demand trends
+        Scaled dashboard into blueprint for P&G's company-wide STOIC platform, delivering projected inventory
+        visibility across $88.37MM in raw pack materials across 6 piloted sites
+        Identified $130K in yearly savings by modeling what-if buy-vs-lease sourcing scenarios (Excel) for propane and
+        electric fleet vehicles, partnering with logistics, finance, and vendor teams to brief senior stakeholders
+Canam Steel Corporation                                                                             May 2025 August 2025
+Manufacturing Engineering Intern                                                                              Jacksonville, FL
+        Directed breakdown analysis of 6 months of downtime data across prep processes and machine breakdowns,
+        directly contributing to a 10% reduction in jig-related downtime over 60 days
+        Boosted production output time by 20% by implementing an automated defect-tagging system utilizing PowerBI
+        Conducted time studies on Line 3 weld pit and critical bottleneck areas, translating findings into operational data
+        used to scope and inform the following year's major capital expenditure project
+Leadership and Involvement
+Barger Leadership Institute Leadership Certification                                               August 2025 - Present
+Cohort Five                                                                                                   Ann Arbor, MI
+         Selected for competitive Barger Leadership Institute Leadership Certification Program at the University of
+         Michigan as one of two engineering majors in the program
+         Engage in cross-industry workshops, professional coaching, and leadership development experiences designed to
+         build comfort leading through ambiguity, as part of Michigan's first undergraduate leadership certificate program
+Sanger Leadership Crisis Challenge by the Ross School of Business                             January 2025, January 2026
+Chief Operations Officer | Chief Developmental Officer                                                       Ann Arbor, MI
+         Constructed and presented comprehensive crisis-response strategies addressing operational, financial, and
+         stakeholder-management challenges in simulated executive leadership scenarios under tight time constraints
+         Delivered recommendations to a panel of industry executives; recognized as team's most valuable contributor by
+         both judges and peers
+Society of Women Engineers Career Fair                                                              March 2025 Present
+Logistics Chair                                                                                              Ann Arbor, MI
+         Spearheaded company outreach initiatives to strengthen employer partnerships and expanded participation to
+         300+ companies for second largest student-run career fair in the nation
+         Streamlined event logistics operations by managing inventory systems and designing line control workflows to
+         optimize attendee experience and operational efficiency for 4000+ attendees
+                     Project Team                                                                  August 2025 Present
+Water Sub Team | Technical Lead | CAD Sub Team Lead                                                          Ann Arbor, MI
+         Founded and led organization's first CAD Sub-Team, directing iterative design and field deployment of gutter and
+         housing systems; created CAD workshops adopted across multiple Michigan student organizations
+         Applied human factors and sustainability principles to design water collection systems for rural Guatemalan
+         communities, coordinating logistics across partner organizations including CasaSito
+The University of Michigan - OptiMize                                                              August 2025 Present
+Technical Operations Student Lead | Teaching Assistant, Critical Issues in Climate, in Education             Ann Arbor, MI
+         Evaluated course administration workflows and redesigned Gradecraft processes, reducing administrative
+         burden and improving scalability for future instructional teams
+         Built and maintained an AirTable database to centralize organization-wide logistics, improving accessibility and
+         process efficiency across the team
+Skills
+Technical Skills - Power BI, SQL, Python, Financial Modeling, Excel, C++, R, MATLAB, CAD, Process Improvement

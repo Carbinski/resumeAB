@@ -1,0 +1,72 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+ University of California, Berkeley                                                                                          May 2028
+ B.S. Chemical Engineering, Minor in Electrical Engineering and Computer Science
+
+Relevant Experience
+ UC Berkeley Solar Vehicle Team, CalSol                                                                         January 2025 – Present
+ Battery Team PM (April 2026-Present)                                                                                    Berkeley, CA
+ • Led design of module architecture and cell retention for a 5.2 kWh, 36s8p battery pack, partitioned into 2s8p modules with
+
+   3D-printed PC-FR spacers chosen for flame retardancy and manufacturability.
+ • Developed nickel-strip spot welding process and automated DC-IR characterization of 600 cells with an automated Python pipeline.
+
+ • Optimized fan control strategy with ANSYS Fluent CFD, developing a cooling profile that reduced power consumption by 20%.
+
+ • Wrote build SOPs and trained 15+ members through hands-on sessions, driving buildability and repeatability into module assembly.
+
+ Flex                                                                                                            May 2026 – Aug 2026
+ Process Engineering Intern                                                                                                 Austin, TX
+ • Qualified non-stick fixture coating materials with a DoE on dwell time, spray time, contact angle, and surface chemistry, and built a
+
+   Python contact-angle analyzer using a phone camera to measure wetting, resulting in a projected $50k in annual savings.
+ • Designed ESD-safe BMS conformal coating fixtures through multiple revisions, optimizing retention and downstream coating quality.
+
+ • Simulated a PCBA wash process with a 2D capillary model to model residual flux, ensuring coverage under BGA components.
+
+ Lawrence Berkeley National Laboratory                                                                       January 2026 – May 2026
+ Undergraduate Researcher, Weber Group                                                                                     Berkeley, CA
+ • Fabricated electrochemical test platforms with vapor-deposited gold electrodes and spin-coated Nafion thin films, characterizing
+
+   capacitance response and interfacial behavior across systematically varied film thickness and electrolyte environments.
+ • Analyzed proton transfer kinetics at metal oxide interfaces with CV and EIS (Bio-Logic SP-300) for oxidation catalysis modeling.
+
+ • Built Python pipeline automating CV/EIS data extraction, circuit fitting, and parameter visualization across 100+ experiments.
+
+ Ames Rubber Corporation (Aerospace Division)                                                                 July 2025 – August 2025
+ Process Engineering Intern                                                                                              Wantage, NJ
+ • Designed reusable masking fixtures in SolidWorks for polymer coatings on aerospace composite parts, iterating over 4 revisions to add
+
+   Poka-Yoke part retention and meet customer spray profile tolerances.
+ • Developed Arrhenius kinetic model with time studies to optimize elastomer stripping soak time, reducing solvent waste by 40%.
+
+ • Built a non-destructive thickness metrology pipeline with Python that reduced inspection time 50% and digitized measurements.
+
+Projects
+ CFD-Driven Battery Pack Volume Optimization (Siemens Solar Car Challenge | 1st Place, $10,000)
+ • Ran conjugate heat transfer simulations in Siemens CFD software to minimize internal enclosure volume for a 6-module 18650 based
+
+   solar vehicle battery pack, achieving a 130 in3 design while holding all cells under 140° F.
+ • Packed cell blocks in a staggered layout to reduce internal volume and break downstream wakes to distribute airflow efficiently.
+
+ • Optimized cooling configuration across various inlet/exhaust fan layouts to force turbulent flow within a 10W total cooling budget.
+
+ EV Battery Pack Failure Analysis (MathWorks Challenge | 2nd place, $500)
+ • Created an equivalent circuit model using MATLAB Simulink to test loads and analyze real-world thermal performance.
+
+ • Performed thermal runaway failure analysis in to characterize heat propagation, optimize thermistor placement, and establish BMS
+
+   warning/shutdown thresholds for early fault detection and pack safety.
+ Pocket Potentiostat ([URL REDACTED])
+ • Designed a potentiostat with 100 µV voltage and 40 nA current resolution, supporting CV/CA for field electrochemical testing.
+
+ • Implemented low-noise analog front-end with careful grounding and shielding, ESP32 C++ firmware for real-time DAC/ADC control,
+
+   and Python GUI for data acquisition; open-source hardware and software on GitHub.
+
+Technical Skills
+ Modeling & Simulation: SolidWorks, MATLAB, ANSYS Fluent, DFM, thermal and electrochemical modeling
+ Programming & Automation: Python (Pandas, SciPy, OpenCV), C++, ESP32/Arduino, Excel/VBA
+ Engineering Tools: SOP development, process optimization, 3D printing, hardware prototyping, Jira, Confluence
+ Process & Analytical Techniques: FTIR, MP-AES, GC-MS, HPLC, UV-Vis, NMR, Vapor Deposition, CV/EIS

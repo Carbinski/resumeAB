@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+University of Michigan, Ann Arbor, Ml
+
+Master of Science in Civil Engineering, Structural Engineering Expected May 2027
+e Honors: Distinguished Academic Achievement Undergraduate Award, James B. Angell Scholar
+e Relevant Courses: Prestressed Concrete, Dynamics, Finite Element Methods
+
+Bachelor of Science in Civil Engineering Aug. 2023 — May 2026
+e GPA: 3.95/4.00
+e Honors: Distinguished Academic Achievement Undergraduate Award, James B. Angell Scholar
+e Relevant Courses: Steel Design, Reinforced Concrete Design
+
+WORK EXPERIENCE
+
+SGH, Boston, MA
+
+Structural Engineering Intern May 2026 — Aug. 2026
+e Perform structural calculations, such as load takedowns, moment & shear demands, and deflection checks
+e Analyze and design concrete beams and slabs, accounting for flexural, shear, and required reinforcement
+e Develop as-built, detail, and construction drawings in Revit
+e Conduct condition assessments of existing structures and develop repair plans to address deficiencies
+
+Mead & Hunt, Raleigh, NC
+
+Transportation Engineering Intern May 2025 — July 2025
+e Conduct feasibility studies for upgrading intersections to roundabouts using OpenRoads
+e Create alternative cross sections in Microstation to present options to NCDOT
+e Redline plan sets in MicroStation to reflect current design
+
+PROJECT EXPERIENCE
+
+Steel Bridge Team Sept. 2024 — May 2025
+Design Team
+e Design a scale-model steel bridge to be load-tested, weighed, and judged on aesthetics at competition
+e Use computer-aided design softwares SAP2000 and SolidWorks to design a model bridge
+
+LEADERSHIP
+
+Tau Beta Pi (The Engineering Honor Society)
+
+Campus Outreach Officer April 2026 — Present
+e Organize service and social events to foster community among Michigan Engineering students
+e Develop and execute community outreach initiatives to increase organization brand recognition
+
+K-12 Outreach Officer April 2025 — April 2026
+e Manage chapter-wide events for students in K-12 education
+e Track background checks and certifications for prospective and active members
+e Plan and run a semesterly event for scouts with 90 student participants
+
+SKILLS
+Revit, Risa3D, SAP2000, MathCAD, OpenRoads, MicroStation

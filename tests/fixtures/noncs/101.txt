@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Gonzaga University, Spokane, WA                                                                        BS: August 2023 – May 2027
+Bachelor of Science in Biomedical Engineering. Division 1 Cross Country and Track.
+Merits: 3.88 GPA, President’s List, Engineering Honors Society, Student Athlete Leadership Institute, GRO-MECS award winner
+
+PROFESSIONAL EXPERIENCE
+Avista Utilities, Spokane, WA                                                                                     June 2026 – Present
+Innovation Lab Intern
+● Designing a forecaster model to predict load saturation on feeders – using Python, SQL, and Excel
+● Developing strategies for the utility to better prepare for heat events and considering customer-facing solutions
+● Filtering and analyzing data to build load study reports for energy efficiency
+● Presenting projects to managers and executives
+● Touring hydroelectric dams and control centers and participating in learning sessions surrounding technical aspects of the utility
+Gonzaga University, Spokane, WA                                                                         September 2024 – August 2026
+Biomechanical Design Lab
+● Designing, optimizing, and testing (using MATLAB, SolidWorks and ANSYS FEA) a low-cost novel compliant mechanism
+    suspension system that can integrate with existing wheelchairs to reduce vertical vibrations felt by the user
+● Leveraging both quantitative and qualitative feedback in developing biomechanical design solutions to enhance user comfort,
+    convenience, and affordability
+● Co-author of a published research paper
+● Working on necessary design alterations for use on different kinds of wheelchairs
+● Designing and printing supplementary attachments for data collection instruments such as an accelerometer
+● Writing testing procedures and consent forms for Institutional Review Board approval
+● Creating pitch decks for presentation to wheelchair companies and presenting posters at research showcases/conferences
+Gonzaga University, Spokane, WA                                                                                May 2025 – August 2025
+GRO-MECS Summer Research Intern
+● Designing, evaluating, and testing various spring materials and geometries, both 3D printed and steel materials
+● Manufacturing with steel in MTC Lab on campus and submitting drawings to be water-jet cut at a facility
+● Using ANSYS Finite Element Analysis to replicate load and displacement on a spring to finalize a spring constant
+● Monthly presentations on research progress to peers and faculty
+● Informing high schoolers on research ethics and specific research topics
+Gonzaga University, Spokane, WA                                                                                 January 2025 – Present
+TA and Grader for Design for the Human Body
+● Chosen to assist with the development of biomedical engineering at Gonzaga by attending panels and connecting with students
+    both in the program and interested in the program
+● Grading homework assignments during the semester
+Murrayhill Martial Arts, Portland, OR                                                                          June 2024 – August 2024
+Summer Camp Coach/Tutor
+● Organizing and leading camp for kids ages 6–12 such as soccer, arts and crafts, and educational activities
+● Tasked with choosing daily activities and tutoring math, reading, writing, and science
+
+PROJECTS AND PUBLICATIONS
+Analyzing the Influence of a Compliant Mechanism, Spring-Based Suspension System in Manual Wheelchair Use                   May 2026
+Published in the Proceedings of the ASME 2026 International Design Engineering Technical Conferences
+● Research Award: University of Washington/Gonzaga University Health Partnership Symposium — Outstanding
+    Achievement/Best Research Poster Award (awarded by UW School of Medicine Spokane)
+
+CERTIFICATIONS
+Manufacturing Certification — Manufacturing Technology Center, Gonzaga University — Issued July 2025
+Biomedical Research CITI Program — Issued Oct 2024 — Credential ID 65531131
+
+                                                                                               Gonzaga Senior Student Athlete Resume Book   117

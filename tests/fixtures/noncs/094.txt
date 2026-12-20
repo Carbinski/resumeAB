@@ -1,0 +1,49 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Central Michigan University, Mt. Pleasant, MI                                               Anticipated Graduation: May 2027
+Bachelor of Science in Business Administration
+Majors: Logistics Management | Purchasing and Supply Management | Information Systems
+GPA: 3.97
+PROFESSIONAL EXPERIENCE
+Steelcase, Grand Rapids, MI                                                                            May 2025 - August 2025
+Supply Management Intern
+•   Developed training materials and onboarded 60+ employees to Analysis for Office, supporting the transition to SAP
+    S4HANA reporting.
+•   Led selection and implementation of data migration strategy for SAP S4HANA, enabling efficient transfer of Info Records
+    and Source Lists to drive Business Transformation
+•   Designed and executed supplier exit strategy, conducting RFQs, cost analysis, and vendor selection, reducing costs by 23%
+    while improving supply chain stability.
+•   Standardized and created training materials for high volume processes leading to improved process clarity and knowledge
+    amongst employees.
+City of Mt. Pleasant, Mt. Pleasant, MI                                                                 May 2024 - August 2024
+Data Analysis Intern
+•   Analyzed aggregate mobility data (Placer.ai) to identify economic activity trends across the city.
+•   Translated complex data insights into actionable recommendations for city officials and private partners, influencing
+    business development strategies.
+•   Developed interactive dashboards and visualizations to track key economic indicators, enhancing data accessibility for
+    stakeholders.
+•   Delivered executive-level reports and presentations to the city commission and management staff, shaping decision-
+    making on urban planning initiatives.
+Benchley’s Amish Furniture and Gifts, Clare, MI                                                             May 2019 - Present
+Delivery Manager
+•   Lead and train members of the delivery branch, creating a more efficient and knowledgeable staff.
+•   Communicate with customers on their product needs, assisting with sales to generate more revenue and increase
+    customer satisfaction.
+•   Monitor inventory levels and assist in creating and carrying out efficient delivery routes from start to finish.
+CAMPUS INVOLVEMENT
+Logistics Management Council Honor Society                                                           September 2024 - Present
+•   Membership Coordinator- Oversee recruitment, retention, and communication efforts to support a growing member base
+    and boost engagement amongst current members.
+•   4-FLOW Consulting Case Competition - Developed data-driven supply chain optimization strategy in a competitive, team-
+    based environment; presented actionable recommendations to industry professionals and finished third amongst fifteen
+    teams.
+Supply Chain Management Association                                                                      August 2023 - Present
+•   Ambassador – Active participant in professional development through networking, industry speaker events, and career
+    workshops.
+SAP Student User Group                                                                                   August 2024 - Present
+•   Ambassador – Active participant in annual ERP SIM event, industry events, and skills workshops.
+SKILLS AND CERTIFICATIONS
+SAP (TS410 Certification, S/4HANA, BW, AFO, Fiori) | Lean Six Sigma Green Belt | Microsoft (Excel, Power BI, Azure,
+Teams, PowerPoint, Outlook, Visio) | AI & Cloud (AZ-900 Certification, Placer AI, Copilot Productivity Certification)
+|Programming (Python, SQL) | Tableau

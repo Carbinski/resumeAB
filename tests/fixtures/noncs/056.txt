@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Calvin University                                                                                             Grand Rapids, MI
+B. Sc Mechatronics Engineering                                                                           Graduation: May 2026
+GPA: 3.6/4.0
+Relevant Coursework: Controls Systems, Engineering Design, Circuit Analysis, Applied Computing, and Engineering Statistics
+
+SKILLS
+Technologies: Linux, ModelSim, AutoCAD, Python, PowerBI, Autodesk Eagle, Siemens NX, Quartus, Spice, VHDL, MATLAB, PLCs
+Hardware Skills: Production Systems, Hardware Troubleshooting, PCB debugging, Engineering Principles, Root Cause Analysis
+Soft Skills: Critical Thinking, Problem Solving, Communication, Leadership, Innovation, Time-management, Creativity, Data Analysis
+
+WORK EXPERIENCE
+Hardware & Product Engineering Intern                                                                                      Troy, MI
+Aptiv PLC                                                                                                    May 2025 – Aug 2025
+• Performed root cause analysis on 120+ engineering change requests from over 5 OEMs to troubleshoot inefficiencies in the
+    Engineering Change Management (ECM) process.
+• Reduced quote lead time and improved cycle time by categorizing and addressing bottlenecks in the engineering change process into
+    3 pain points that accounted for 23% of delays.
+• Improved FTQ by developing a Categorical Framework for ECM to enhance manufacturability processes and post-analysis results.
+
+Advanced Manufacturing Engineering (AME) Intern                                                                       Grand Rapids, MI
+Trane Technologies                                                                                              May 2024 – Aug. 2024
+• Developed 2D drawings to analyze material flow at workstations, improving HVAC chiller part production, resulting in an increase
+   to 2 units per day.
+• Performed validation testing and bring-up of equipment, tooling and technology to ensure compliance with DFM standards.
+• Collaborated with cross-functional teams (manufacturing, electrical, and validation) to deliver production ready solutions.
+
+Engineering Intern                                                                                                    Dumfries, VA
+Global Geotechnical Consultants LLC                                                                          Jun. 2023 – Aug. 2023
+• Led and managed two groups of interns in lab operations, overseeing Proctor compaction and California Bearing Ratio (CBR) tests,
+   which resulted in a 15% reduction in soil sample data collection time.
+• Composed and gave detailed reports on site operations, proposing personnel reassignment, which boosted field investigation
+   productivity by 30%.
+
+PROJECT EXPERIENCE
+Audio Amplifier System Design and Power Supply Integration                                                       Grand Rapids, MI
+Project                                                                                                                   Oct 2024
+• Designed, assembled, and brought up a custom PCB operational amplifier system, validating functionality under varying loads using
+    oscilloscopes, DMMs, and power supplies.
+• Created and optimized PCB layouts with Eagle CAD by generating Gerber files and applying DFM principles to ensure a production-
+    ready board design, achieving a consistent 12.7V DC power supply.
+• Performed debugging and signal integrity verification through diagnostics, voltage and load analysis, ensuring reliable system
+    performance.
+
+ACTIVITIES
+National Society of Black Engineers (NSBE), Treasurer                                                        Apr. 2024 – May 2025
+• Provide exact financial reports to the committee, enabling informed decision-making on behalf of club members.
+• Lead communications with companies and potential donors to secure funding, supporting both community and club goals.
+
+Calvin FSAE, Chassis Team Member                                                                                  Sep. 2023 – May 2024
+• Contributed to the design and analysis of the chassis structure for an F1-style vehicle, focusing on mechanical design principles.
+• Leveraged 3DCAD software SolidWorks to perform FEA on chassis framework to determine the torsional stiffness of chassis frame.

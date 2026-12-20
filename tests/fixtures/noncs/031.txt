@@ -1,0 +1,78 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Stanford University                                                                                    Expected June 2027
+B.S. Mathematics; B.S. Economics with Honors, advised by Prof. Paul Milgrom; Minor in Data Science       GPA: 3.949/4.00
+M.S. Statistics (admitted)
+● Coursework: Economic Analysis, Econometrics, Linear Algebra, Multivariable Calculus, Real Analysis, Probability Theory,
+     Statistical Inference, Stochastic Processes, PDEs
+● Honors: International Atlantic Economic Society Best Undergraduate Paper Finalist, Ronald I. McKinnon Fellow (Stanford
+     King Center), Schneider Fellow, Lunsford Award Nominee
+
+RESEARCH EXPERIENCE
+Federal Reserve Board of Governors                                                 June 2025–Dec 2025, June 2026–Sept 2026
+Economic Research Intern for Dr. Sai Ma and Dr. Juan Londono
+● First intern in team’s history to co-author paper; developed novel econometrics-based measure of trade flow uncertainty and
+    constructed uncertainty indices for 40 countries using reproducible Python/R/MATLAB workflows; extended analysis in a
+    FEDS Note
+● Estimated and extended VAR and threshold VAR specifications to test whether elevated trade flow uncertainty amplifies
+    macroeconomic effects of trade policy uncertainty shocks
+● First undergraduate to present at Stanford SITE alongside Dr. Ma; paper accepted to 6 conferences and submitted to Journal
+    of International Economics
+
+Senior Thesis in Economics                                                                                 Sep 2025–June 2026
+Advised by Prof. Nicholas Bloom
+● Constructed firm-level climate policy uncertainty index from earnings-calls and used panel regressions, heterogeneity analysis,
+    and tone decomposition to study effects on firm investment, innovation, and hiring
+● Selected as one of four finalists for the International Atlantic Economic Society Best Undergraduate Paper Award; published
+    in the Atlantic Economic Journal anthology
+● Awarded Ronald I. McKinnon Memorial Fellowship and Stanford Undergraduate Research Grant
+
+Hoover Institution, Stanford University
+Research Assistant for Prof. Valerie Ramey                                                                   Jan 2025–Present
+● Conducted COVID stimulus MPC analysis by extending Stata codebase to construct real spending measures and estimate
+    MPCs across intermediate consumer spending categories; uncovered data issues that led to empirical corrections
+● Replicated and extended empirical analyses on Alaska dividend payments and California test score gaps using household
+    survey, labor, and education data
+
+Columbia University
+Research Assistant for Prof. Douglas Almond                                                               May 2022–Dec 2024
+● Built Python workflow to scrape data, process firm-level carbon reports, and conduct analysis, supporting first empirical
+    evidence on China’s rate-based national emissions trading system (ETS)
+● Invited to attend conferences hosted by NBER, Asian Development Bank, Tsinghua University; acknowledged in two
+    forthcoming papers
+
+PROFESSIONAL EXPERIENCE
+Economics Department, Stanford University                                                                  Sept 2025–Dec 2025
+Teaching Assistant, Econ 50: Economic Analysis I
+● Taught weekly discussion sections for class of 150 students, hosted office hours, graded exams
+Graduate School of Business, Stanford University                                                      June 2026–Dec 2026
+Co-Author with Prof. Bill Barnett
+● Co-authored an MBA case study on Environmental Defense Fund’s market-based climate strategy for use in EBS 280:
+    Creating and Scaling Organizations for Environmental Sustainability
+● Interviewed EDF executives and co-hosted GSB podcast for Stanford Initiative on Business and Environmental Sustainability
+
+Climate AI                                                                                                 Oct 2023–June 2024
+Data Science Intern
+● Built interactive dashboard modeling water capacity of 7,246 reservoirs using remote-sensing data, GIS, and curve-fit models
+   to estimate surface area and volume, launching to 35 businesses in agricultural industry including Dole and Driscoll’s
+
+RESEARCH PAPERS AND CONFERENCES
+[1] Sai Ma, Juan M. Londono, and Sophia Qin. “Dissecting Trade Uncertainty.” Working Paper. Under review at the Journal of
+International Economics.
+[2] Londono, Juan M., Sai Ma, and Sophia Qin (2026). “Why Has Global Trade Remained Resilient Despite High Trade Policy
+Uncertainty?” FEDS Notes, Board of Governors of the Federal Reserve System.
+[3] Sophia Qin (2026). “The Cost of Climate Policy Uncertainty: Evidence from Firm-Level Earnings Calls.” Honors thesis,
+Stanford University. Advisor by Nicholas Bloom. Research summary published as “Climate Policy Uncertainty and Firm-Level
+Economic Activity,” Atlantic Economic Journal, BUPA Anthology.
+[4] Sophia Qin. “A Study of the Endowment Effect and Status Quo Bias in Phase II and Phase III of the European Union
+Emissions Trading System.” Advisor: Professor Edoardo Gallo, University of Cambridge.
+
+CONFERENCES
+[1] “Dissecting Trade Uncertainty.” Stanford Institute for Theoretical Economics (SITE), Stanford University, 2026.
+Co-presented with Dr. Sai Ma.
+
+SKILLS AND INTERESTS
+● Technical: Python, R, Stata, MATLAB, Java, C++, LaTeX, Excel, Git, SQL
+● Languages: English (fluent), Mandarin Chinese (fluent), Spanish (intermediate)
+● Selected Activities: TEDx speaker, published author, nonprofit founder

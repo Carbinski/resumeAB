@@ -1,0 +1,72 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan Aug 2024 - May 2028
+B.S. in Computer Science and B.A. in Art & Design GPA: 3.75 / 4.0
+
+Relevant Coursework: Data Structures & Algorithms, Discrete Mathematics, Theoretical Computer Science
+Honors: William J. Branstrom Prize for Academic Excellence, University Honors (2024, 2025)
+
+EXPERIENCE
+Mary Mercedes Swim Remote
+Web Development Intern Jun 2026 - Aug 2026
+
++ Increased organic traffic by 36% through SEO-focused front-end performance optimizations, improving
+
+site discoverability, responsiveness, and overall user experience.
+
+* Increased checkout completions by 18% by designing and optimizing conversion-focused user flows,
+
+strengthening navigation, visual hierarchy, mobile UX, and streamlined purchasing experiences.
+
++ Translated high-fidelity Figma designs into production-ready e-commerce interfaces, using JavaScript,
+
+HTML, and CSS, developing custom layouts, reusable components, and interactive experiences.
+University of Michigan Fall Engineering Career Fair Ann Arbor, MI
+Graphic Design Chair Mar 2026 - present
+
++ Lead visual design for the 2nd-largest student-run career fair in the nation, shaping branding and
+
+promotional campaigns for an event featuring 300+ companies and 4000+ engineering students.
+
++ Design and produce large-scale environmental graphics including 10-foot banners, campus-wide Diag
+
+posters, promotional merchandise, and digital advertisements across the career fair’s visual ecosystem.
+
++ Partner with Career Fair Website and Publicity Committees to translate event goals into scalable visual
+
+and digital experiences, maintaining brand consistency across high-volume event communications.
+
+PROJECTS
+Form — Full-Stack 3D Pottery Sculpting Web App Colorado Springs, CO
+Personal Project | React, Three.js, Node.js, Express, SQLite May 2026 - present
+
+[URL REDACTED]
+* Built interactive 3D clay-sculpting tool in Three.js using raycasting and quaternion-based rotation math to
+translate mouse drags into real-time vertex deformation on a rotating mesh.
++ Designed custom LatheGeometry-based clay model and undo/redo system using vertex-position
+snapshots, enabling non-destructive editing of the sculpted form.
++ Engineered full-stack save/load system with a Node/Express REST API and SQLite database, and
+deployed the app (Vercel frontend, Railway backend) with persistent storage.
+FEAST (Faculty Engineering/Arts Student Teams) - ArtsEngine Ann Arbor, MI
+Programmer, Research Assistant | Java, Python Jan 2026 - present
+* 1 of 3 students selected for interdisciplinary research team integrating computer science, art, sound, and
+interactive media through the SMART (Sound & Media Art) Lab.
+* Co-developed an interactive performance system in Processing translating real-time motion-sensor data
+into dynamic audiovisual interactions.
+* Contributed to performance piece presented at 2026 New Interfaces for Musical Expression conference.
+Google x U-M Tech 4 Social Good Hackathon Ann Arbor, MI
+Harvest Team Member | TypeScript, React, Next,js Apr 2026
+Pantry: [URL REDACTED] | Consumer: [URL REDACTED]
++ Won Best Social Impact Award for designing and developing Harvest, a civic-tech platform unifying
+real-time inventory across local food pantries into accessible, grocery-style food discovery experience.
++ Integrated OpenAI API to build Al-powered recipe recommendation engine, generating meal suggestions
+from live pantry inventory and prioritizing soon-to-expire items to reduce food waste.
+* Engineered rule-based fallback system to preserve functionality after API key expired post-hackathon.
+
++ Developed front-end features for pantry-side inventory and order management dashboard, with barcode
+scanning powered by OpenFoodFacts API.
+SKILLS
+
+Languages and Tools: C++, Python, Java, JavaScript, HTML/CSS, Swift, C, SQL, React, Three.js, Express
+Softwares: Figma, Adobe Illustrator, Adobe Photoshop, Rhinoceros, Blender

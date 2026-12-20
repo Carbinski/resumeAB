@@ -1,0 +1,47 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Expected 12/26 NEW YORK UNIVERSITY                                                                   New York, NY
+                The Courant Institute School of Mathematics, Computing, and Data Science
+                M.S. in Mathematics in Finance
+                 ● Competed Coursework: stochastic calculus and dynamic asset pricing, interest rates and FX
+                     models, scientific computing in finance, advanced risk management
+                 ● Expected Coursework: time series analysis, statistical arbitrage, and financial data science
+08/15 - 05/20   LA SALLE UNIVERSITY                                                              Bogotá, Colombia
+                 B.S. in Economics
+                   ● Coursework: capital markets, time series analysis, economic growth, financial mathematics
+                   ● Honors/Awards: Full scholarship (Ser Pilo Paga), ranked 2nd out of 42 in graduating class
+
+EXPERIENCE
+06/26 - 08/26   J.P. MORGAN ASSET MANAGEMENT                                                         New York, NY
+                 Summer Analyst - Equity Trading Analytics
+                   ● Designed and built aCVaR engine for US Equities desk, modeling probability and severity of
+                       tail-loss events as core of transaction-cost optimization problem
+                   ● Estimated tail-event probability using double ML for causal treatment-effect inference combined
+                       with bootstrapping, delivering average 4bps improvement per trade on holdout data
+06/21 - 08/25   DAVIVIENDA BANK
+                 (Leading Colombian financial institution, $47B AUM)                               Bogotá, Colombia
+04/23 - 08/25   Quantitative Research Lead - Financial Risk & AI Solutions (Python, Google Cloud Platform)
+                   ● Built multiprocessing, cloud-based IRRBB engine to forecast loan behavior and run stress-testing
+                      scenarios across policy variations for $1.7B portfolio
+                   ● Formulated long-term integration plan combining credit risk, market risk, and IRRBB into bank's
+                      enterprise risk framework
+                   ● Built real-time collections optimization engine using hyperparameter-tuned ML/DL models,
+                      generating $30M in savings from $60K investment (462x return)
+                   ● Led team of 4 across KYC automation, rule-based marketing engines, and OCR/LLM-based
+                      credit evaluation, presenting results to CRO
+07/22 - 04/23   Quantitative Research - Financial Risk & AI Solutions (Python, Google Cloud Platform)
+                  ● Designed knowledge database on GCP to structure and index unstructured documents, serving as
+                     retrieval backend for internal AI agents
+                  ● Standardized extraction and integration of public data sources into reusable data services,
+                     enabling scalable use across risk analytics teams
+12/21 - 07/22   Data Scientist - Model Validation (Dataiku)
+                  ● Evaluated and validated machine learning models for credit scoring, fraud detection, and
+                      business analytics applications as part of bank's model risk governance process
+                  ● Implemented ML explainability methodologies to support bank's evolving analytics strategy
+
+COMPUTATIONAL SKILLS / OTHER
+Programming Languages: Python (fluent), C++ (solid foundation), JavaScript, SQL
+Languages: English (fluent), Spanish (native)
+Affiliations/Certifications: C++ Programming for Financial Engineering from QUANTNET; Financial Market Analysis
+from IMF; Financial Management, Applied Data Science, and Machine Learning from Coursera

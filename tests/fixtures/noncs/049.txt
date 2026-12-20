@@ -1,0 +1,53 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+Calvin University - Grand Rapids, MI                                                                       May 2026
+Bachelor of Science in Mechanical Engineering, Minor in Mathematics and International Designations
+
+Technische Universität Berlin - Berlin, Germany                                                      July - Aug 2023
+Bachelor of Science in Engineering, Mechanical Concentration
+Statics and Dynamics and German Language and Culture Course
+
+Virginia Peninsula Community College - Hampton, VA                                              Aug 2021 - June 2022
+Automotive Technology
+
+Experience
+Boston Engineering, Waltham, MA                                                                    Jun - Aug 2025
+Mechanical/Research and Design Engineering Intern
+   ● Contributed to product development in the defense industry by independently managed engineering tasks
+       from concept to implementation, incorporating feedback to enhance CAD models and design outcomes
+   ● Led redesign efforts for unmanned vehicle components, performing thermal load testing and documenting
+       findings in formal technical reports to inform future design decisions
+   ● Engineered maritime profilers through hands-on assembly, disassembly, and CAD-driven iterations,
+       performing buoyancy and stability analyses that improved field performance
+   ● Designed and fabricated custom hardware attachments, anchored release mechanism, brackets for
+       hydrophones, magnetic key(s) through research, prototyping, connecting with manufacturers, & end-products
+
+Innotec, Zeeland, MI                                                                                 May - Aug 2024
+Mechanical Engineer Intern
+    ● Collaborated on four person team internship project to propose an alternative innovative design and
+        production approach, leading iterative test process and documentation
+    ● Exercised manufacturing learnings through vendor site visits regarding part standardization
+    ● Operated and maintained injection molding machines, multi-ton presses and assembly stations
+    ● Designed and built scrap containment plate for assembly line, considering size constraints, electrical routing
+        and adjacent moving components
+    ● Performed quality checks of parts created in manufacturing process, developing approaches to assembly line
+        updates
+
+Society of Automotive Engineers Formula Racing Team, Calvin University                         Jan 2023 - May 2025
+Co-Lead Powertrain Systems (Intake & Exhaust Systems)
+   ● Assistance in creation of a formula one style vehicle to compete in multi-university specification test and time
+        trial races across Michigan
+   ● Co-led design of air flow restrictor and plenum, performing calculations to maximize allowable power
+
+Projects
+Freshman Engineering Projects, Engineering 101                                                  Aug - Dec 2022
+    ● Built a handmade automata to teach elementary students simple mechanisms (gears and cams)
+    ● Designed and assembled a one material wooden bridge exceeding required load requirement twofold
+
+Computer & Machining Skills
+Applications: Creo, Inventor, AutoCAD, MS Office
+Programming: Engineering Equation Solver (EES), R (basic)
+
+Interests
+    ●   Automotive, design work, hands-on application, traveling, strategy trading card games

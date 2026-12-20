@@ -36,4 +36,6 @@ FIELD_DESCRIPTIONS = {
     "civil": "Civil engineer. Infrastructure, structures, transportation, and construction.",
     "chemical": "Chemical engineer. Process design, reactions, and production systems.",
     "computer": "Computer engineer. Hardware, embedded systems, and architecture.",
+    "finance": "Finance. Markets, accounting, banking, and analysis.",
+    "consulting": "Consulting. Client work, strategy, and structured problem solving.",
 }

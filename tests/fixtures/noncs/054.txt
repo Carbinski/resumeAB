@@ -1,0 +1,41 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+Calvin University – Grand Rapids, MI
+Bachelor of Science in Engineering – Electrical and Computer Concentration
+Minor: Computer Science | GPA: 3.6 | Expected Graduation: May 2026
+
+Experience
+Head Peer Tutor & Grader - Calvin University – Grand Rapids, MI
+September 2024 – Present
+
+    •    Grade biweekly homework assignments and quizzes for introductory electrical
+         engineering course of ~30 students.
+    •    Direct walk-in Calculus and Differential Equations study sessions as head tutor
+
+Electrical Engineering Intern – Carlson Design Group, Detroit, MI
+May 2025 – August 2025
+
+    •    Designed fire alarm systems and lighting systems in Revit for data centers and other
+         non-residential buildings and prepared them for 30% and 60% owner reviews.
+    •    Identified and resolved problems with one-line diagram breaker ratings, inaccurate
+         electrical schedule ratings, and snow melt equipment that wasn’t circuited for
+         manufacturing building construction documents in 90% review
+    •    Refined construction documents on large data center project before takeoff using
+         Bluebeam Revu for collaboration with large team/annotations and Revit for corrections.
+    •    Researched NFPA 72 guidelines to ensure fire alarm systems were compliant with fire
+         code regulations.
+Process Technician - American Soy Products, Saline, MI
+May 2024 – August 2024
+
+    •    Maximized uptime for four production lines that ran 8-16 batches a day.
+    •    Collaborated with process manager to refine factory airflow on 16-ton production line.
+
+Technical Skills and Proficiencies
+Engineering Skills: Analog and Digital Electronics, Power Systems, Lighting Systems and Fire
+Alarm Systems, Data Centers, PCB Design, FPGAs, Signal Processing, Semiconductor
+Technologies, Soldering
+Programming Languages & Computer Science Proficiencies: C++, MATLAB, VHDL, Assembly
+(Nios II), Python, Java, C, Operating Systems, Networking, Computer Hardware
+Software Tools: AutoCAD, Revit (2022/2024), Bluebeam Revu 21, PSpice/LTspice, Quartus,
+ModelSim, SolidWorks, Inventor, Microsoft Office, Wireshark

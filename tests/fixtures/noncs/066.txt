@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan                                                                             Ann Arbor, MI
+GPA: 4.00 / 4.00, Summa Cum Laude, Member of Tau Beta Pi Honor Society, Officer of Eta Kappa Nu Honor Society
+Bachelor of Science in Engineering, Computer Engineering                                                 May 2026
+University of Michigan                                                                             Ann Arbor, MI
+Master of Science in Engineering, Electrical and Computer Engineering                        Expected by May 2027
+Concentration: Integrated Circuits & VLSI
+SKILLS
+Hardware & EDA Tools: Cadence (Virtuoso, Innovus, Xcelium, JasperGold, Verisium, vManager, Liberate, Spectre
+AMS), Synopsys VCS, Calibre (DRC/LVS/PEX)
+Languages: SystemVerilog, Verilog, SVA, UVM, C/C++, Python, Tcl, Assembly (RISC-V, ARM)
+Core Competencies: Physical Design / Custom Layout, AMS, Formal/Dynamic Verification, CMOS Logic, DVFS
+WORK EXPERIENCE
+Apple, SEG PMU Digital Design Verification Intern                                             May 2026 August 2026
+   Scaled a block-level SystemVerilog UVM testbench to IP-level for a highly-configurable PMIC voltage control IP
+   Engineered scripts to generalize stimuli and develop a fully parameterized UVM testbench for dynamic logic
+   Executed coverage-driven UVM simulations via Cadence Xcelium to verify complex power management RTL
+   Debugged failures in Verisium, improving a highly complex block's regression pass rate from 95% to 98.8%
+PROJECT EXPERIENCE
+EECS 627: MUDSSOC (Multi-Unit Dynamic Systolic-array SOC)                                       Jan 2026 Apr 2026
+  Designed AMS blocks for a custom DVFS subsystem within an INT8 NPU SoC in IBM 130nm CMOS
+  Executed layout for a resistor-less Digital LDO, level shifters, and 12-level StrongARM Flash ADC in Virtuoso
+  Characterized power PMOS arrays, level shifters, and ADC via Cadence Liberate as digital macros
+  Executed top-level hierarchical Auto Place-and-Route physical design using Cadence Innovus
+  Validated mixed-signal timing and power across 6 DVFS operating points via Cadence Spectre AMS simulations
+ECE 598: Configurable FFT Accelerator Tapeout (TSMC 65nm)                                         Jan 2026 Apr 2026
+  Designed RTL SRAM wrapper merging four 256x64 macros into two 256x128 banks for a 65nm FFT chip
+  Executed flat APR in Cadence Innovus, optimizing manual placement of 8 macros in a dense 0.54mm^2 core
+  Resolved massive shift-register hold violations via RTL retiming and advanced Innovus early clock flow
+  Diagnosed complex router LEF conflicts, devising an M1 blockage ecoRoute patching flow adopted class-wide
+  Achieved successful tapeout signoff at 222 MHz with 95% utilization, passing all critical DRC, LVS, and STA checks
+EECS 470: Computer Architecture Team Project: R10K-style RISC-V CPU                             Aug 2025 Dec 2025
+  Designed a superscalar, out-of-order RISC-V processor in SystemVerilog w/ 1.98x speedup over an in-order baseline
+  Reduced critical path from 31ns to 15.28ns by adding pipeline stages with backpressure support
+  Implemented speculative execution including a tournament branch predictor and Early Branch Resolution (EBR)
+  Architected a memory hierarchy featuring a Victim Cache and a Load/StoreQueue supporting store to load forwarding
+  Validated design correctness via testbenches in Synopsys VCS and real programs compiled in RISC-V
+EECS 373: Embedded Systems Team Project: Wireless Robot Soccer                                     Aug 2025 Dec 2025
+  Engineered a wireless robot soccer system on an STM32 MCU, coordinating robot cars via XBee UART modules.
+  Developed C drivers for PS2 controllers via SPI, utilizing logic analyzers to validate signal timing and integrity.
+  Implemented DMA-based PWM for WS2812B LED effects and interfaced an I2C LCD to display match scores.
+  Integrated pressure sensors for goal detection and a DAC interface to synthesize audio for game events.
+EECS 427: Full-Custom RISC Processor (VLSI Design)                                                Jan 2025 Apr 2025
+  Designed custom CMOS circuits and optimized transistor sizing using logical effort for a 16-bit RISC processor
+  Engineered a Python-based RTL generator to procedurally build Verilog netlists for a custom Dadda multiplier
+  Executed full-custom physical layout in Cadence Virtuoso and validated setup/hold timing via SPICE simulations
+  Authored custom Tcl scripts to automate Innovus APR flows to facilitate top-level macro integration
+  Validated transistor-level timing and power using SPICE simulations with custom stimuli

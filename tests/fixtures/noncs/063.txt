@@ -1,0 +1,60 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan, College of Engineering GPA: 3.9/4.0 | University Honors | Dean’s List Ann Arbor, MI
+Bachelor of Science in Engineering in Biomedical Engineering, Minor in Entrepreneurship Expected May 2028
+
+Coursework: Biomechanics, Circuits & Systems, Biomedical Imaging, Biophysical Chemistry & Thermodynamics, Healthcare System
+Operations, Physics Electricity & Magnetism, Multivariable Calculus, Differential Equations, Linear Algebra, Introductory Programming
+
+PROFESSIONAL EXPERIENCE
+
+Bio-Techne Minneapolis, MN
+R&D Regenerative Medicine Intern May 2026 - August 2026
+e Leda new product initiative within the Cultrex portfolio through 5 iterative development cycles to create an advanced organoid
+harvesting solution for biopharma laboratories using iPSC-derived organoids for research and drug development; optimized
+product formulation and harvesting conditions through cross-functional collaboration with Product Management, Quality, and
+Manufacturing teams, resulting in a solution that reduced organoid harvesting time from 120 minutes to <10 minutes while
+maintaining organoid viability and regrowth for downstream applications, and demonstrating an 18% increase in organoid yield.
+e@ Generated technical and competitive evidence to advance the product through phase-gate development, including compatibility
+testing across multiple 3D hydrogel culture systems, strengthening portfolio positioning and competitive differentiation.
+University of Michigan Cartilage Healing & Regeneration Lab Ann Arbor, MI
+Research Assistant December 2025 - Present
+e Investigating RUNX2 suppression using engineered gene circuits and induced mechanical strain to promote chondrocyte
+regeneration as a treatment for osteoarthritis disease and alternative to surgical autologous cartilage implantation procedures.
+e Culturing primary human chondrocytes from patient-derived cartilage samples and assessing regenerative outcomes using PCR,
+histological staining, and microtome-based tissue sectioning to evaluate structural and molecular changes.
+University of Minnesota Bradley Lab, Stem Cell Institute Minneapolis, MN
+Research Assistant August 2024 - August 2025
+e Explored the PHLPP2 gene as a novel therapeutic target linking osteoporosis and lipid disorders by conducting osteoclast and
+cholesterol sensitivity assays, identifying its role as a lipid-responsive regulator of bone resorption and metabolic bone disease.
+e@ Applied advanced molecular and genetic techniques, including Cre-loxP mouse models, qRT-PCR, and TRAP histochemistry, to
+characterize lipid metabolism—osteoclast signaling pathways and quantify changes in bone remodeling dynamics.
+e Authored an academic paper forthcoming publication, co-authored a published review paper, presented research at Scholars Forum.
+SB Condo Rental Business Fort Myers, FL
+Co-Founder/Manager September 2021 - Present
+@ Managed marketing and end-to-end operations for Airbnb and VRBO properties, including listings, advertising, booking
+coordination, and guest communication, driving occupancy and revenue growth while maintaining a consistent 5-star rating.
+
+PROJECT EXPERIENCE
+
+Stride-Shield Medical Innovation Minneapolis, MN
+Product Designer & Creator September 2024 - Present
+e Designed a stress fracture injury prevention system integrating a shoe insole with motion and pressure sensors, a microneedle patch
+for biochemical monitoring, and predictive machine learning models leveraging electronic health record data to predict early risk,
+shifting care from reactive, imaging-driven interventions to proactive, cost-effective prevention.
+e@ Recognized as a Top 25 Finalist at the Health Occupations Students of America International Leadership Conference.
+M-HEAL Incubator Project Team Ann Arbor, MI
+Negative Pressure Wound Therapy Team Lead September 2025 - Present
+e Developing a low-cost, low-powered negative pressure wound therapy device using CAD for the Children’s University Hospital in
+Damascus, Syria, while expanding access to wound care through patient education materials in resource-limited settings.
+WearME Haptic Health Project Team Ann Arbor, MI
+Hardware & Electrical Subteam Member January 2026 - Present
+
+e Creating a wearable medical device that integrates continuous glucose monitoring systems to deliver real-time, vibration-based
+haptic alerts for rising or falling glucose levels in individuals with Type 1 and Type 2 diabetes within a cross-disciplinary team.
+
+ADDITIONAL INFORMATION
+
+Technical - MATLAB, C++, Python, SolidWorks, GraphPad Prism, Microsoft Office Suite, Statistical Modeling, and Wet-Lab Techniques
+Interests - Pickleball, Soccer, Trying New Cuisines, Traveling & Photography, Chris Nolan Movies, Hiking, Matcha, and the Show Suits

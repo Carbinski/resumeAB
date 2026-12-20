@@ -1,0 +1,53 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of California, Irvine                                                                   September 2023 – June 2027
+Bachelor of Science, Double Major: Mechanical Engineering and Aerospace Engineering                    Cumulative GPA: 3.92/4.0
+Minor in Information and Computer Science
+EXPERIENCE
+Aeronautical Engineer Intern, Soaring Aerospace – Orange, CA                                           June 2026 – September 2026
+• Sourced, tested, and selected COTS lifter and tractor motors, ESCs, and propellers for two lift-class multirotor UAVs and a
+   third in preliminary design using kV/max-power hand calcs, blade element and momentum theory, and thrust-stand tests.
+• Cut the heavier (50lb lift) UAV’s propulsion cost ~88% while meeting its performance targets, and sourced replacement
+   motors that kept the lighter (25lb lift) UAV at its targets after the originals could no longer be imported into the US.
+• Designed and FEA-checked custom blade hubs (FoS ≥ 1.5–3 under lift and pull-out loads) and a near-zero-cost adjustable
+   fixed-pitch test mount that fits virtually any candidate motor, unlike motor-specific variable-pitch assemblies.
+• Conducted a cooling-fan trade study on motor overheating in hover, designing and 3D printing two fan concepts and testing
+   them within the ABS prototypes’ temperature limit, lowering steady-state temperature ~20% at 50% throttle.
+• Updated a production UAV’s outdated CAD mass model from measured part masses to extract accurate CG and inertias.
+• Supported a yaw-instability root cause analysis (RCA) with flight-log scripts that surfaced a command-scaling mismatch.
+• Reverse-engineered a rotor blade from a 3D scan (EinScan, Solid Edge) into CAD to extract airfoil sections for CFD.
+PROJECTS
+30lb Combat Robot (Shear Force), Anteater Combat Engineering Robotics                                     January 2026 – Present
+• Led the three-person team to compete at Open Sauce 2026 while interning full time, managing its schedule, budget, and
+    sourcing, and currently lead the debugging, optimization, and redesign for its December 2026 competition.
+• Ran Ansys CFD simulations on an angular drisk weapon system, using a Rotating Reference Frame (RRF) to quantify
+    aerodynamic drag torque across an RPM range, informing a transient system model used to optimize blade geometry and
+    pulley ratios to achieve a predicted 240-mph top tip speed in under 4 seconds, exceeded in testing.
+• Built a modular C++ drivetrain simulator from the governing dynamics of a 4WD indirect-pulley system, iterating on torque-
+    speed curves and pulley ratios to meet performance targets.
+• Wrote ESP32 firmware (C++) that decodes AM32 ESC telemetry and streams it over Bluetooth to SF_Telem, a live-plot and
+    replay app I built on Cosmic, my AI-assisted C++ engine, to validate drivetrain predictions and diagnose ESC failures.
+• Own the electrical system, running a root cause analysis on three failed weapon ESCs, sourcing and verifying a replacement
+    ESC (no failures since), and debugging and improving the wiring and packaging.
+• Designed chassis components in SolidWorks, plasma-cut the Ti-6Al-4V parts, and assembled the robot.
+Single-Prop Active-Fin UAV (Eos-0), Independent Project                                                   October 2026 – Present
+• Designing a 4 kg, 18 in single-prop UAV steered by four fins in its prop wash, a test bed for my future Eos L1/L2 rockets.
+• Built a MATLAB/Simulink sizing model that flies each candidate design through every mission maneuver, sweeping props,
+    motors, batteries, and fin sizes to select a propulsion set with a thrust-to-weight of 2.0.
+• Ran first-pass Ansys Fluent CFD (SST k-omega, ~4M cells, actuator disk loaded from my blade-element model) to size the
+    anti-torque vanes and measure fin force in the prop wash, feeding a 14% thrust loss back into the sizing, and am building a
+    thrust stand to verify and fine-tune those results.
+• Solely responsible for all mechanical, electrical, and software design, prototyping, and debugging, including a servo-driven fin
+    linkage prototyped to +/-16 deg of travel, the 3D-printed structure, custom KiCad PCBs, wiring, and the controls models.
+ADDITIONAL PROJECTS
+Project Didymos, MATLAB mission analysis finding the optimal Earth-to-Didymos transfer             January 2026 – March 2026
+Cosmic, AI-assisted C++ engine I use for my own telemetry and simulation apps (SF_Telem)        December 2025 – August 2026
+to-9km-and-beyond, C++ aircraft MDA tool that beat a time-to-climb record in simulation      November 2025 – December 2025
+Pneumatic Autonomous Rover, Trench-course navigation using C++ feedback control                        April 2025 – June 2025
+Electric Formula SAE, Aerodynamics Engineer: nose cone, body panels, carbon-fiber layup          September 2024 – April 2025
+Rev 6, Autonomous line-following rover with a custom double rack-and-pinion claw                   January 2024 – March 2024
+SKILLS
+Analysis & Simulation: FEA (Ansys Mechanical, Onshape Simulation), CFD (Ansys Fluent) | CAD: SolidWorks, Onshape, Fusion 360
+Manufacturing: 3D Printing, Plasma & Laser Cutting, Soldering, Familiarity with Designing for CNC
+Programming: Proficient in C++ and embedded C++ (Arduino, ESP32); familiar with Python, MATLAB, and Git/GitHub

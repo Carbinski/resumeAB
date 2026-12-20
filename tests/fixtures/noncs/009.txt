@@ -1,0 +1,61 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+                                    EXPERIENCE
+SUMMARY                                                                                                May 2026 - July 2026
+                                     Field Engineer Intern
+
+Third-year Civil Engineering         PCL Construction - Orlando District
+student at Purdue University            Supported ride and facility steel erection, concrete, and masonry scopes
+with a structural engineering           through material/progress tracking, inspections, QA/QC, documentation, and
+focus. Experienced in                   field coordination.
+construction field engineering,         Managed RFIs and submittals while coordinating information between field
+manufacturing and automation,           teams, subcontractors, project management, and client representatives.
+photogrammetry research, and
+                                        Used Primavera P6, Touchplan, and Bluebeam Revu for scheduling, progress
+technical problem-solving
+through internships and                 tracking, quantity takeoffs, drawing review, and project documentation;
+academic research.                      completed daily safety audits and weekly safety walks.
+
+                                     Photogrammetry Reseach Assistant                                             Spring 2026
+                                     Digital Photogrammetry Research Group - Purdue University
+EDUCATION                               Acquired field data and generated point clouds to support research on automated
+                                        semantic segmentation and classification workflows.
+
+Civil Engineering                       Hand-segmented reference datasets and prepared quantitative and qualitative
+                                        analyses to validate and evaluate segmentation performance.
+Lyles School of Civil Engineering
+John Martinson Honors College        Manufacturing Engineer Intern                                May 2023 – January 2026
+                                     Burgess Norton Manufacturing - Amsted Automotive
+Purdue University,
+West Lafayette, IN                      Decreased piston pin cold forming tool spend by 80% through improved tool life
+                                        across multi-part family designs.
+2024-2028                               Planning, design, and implementation of material conveyance systems to aid in
+                                        cycle time reductions and process efficiencies.
+                                        Responsible for hydraulic fluid and oil testing for 750T and 2500T high tonnage
+PROFICIENCIES
+                                        cold forming presses.
+                                        Assisted Operational Excellence advancements via participation in daily Gemba and
+> Bluebeam
+                                        engineering responses to drive improvement and sustainability.
+> TouchPlan
+> ArcGIS Pro                        LEADERSHIP & INVOLVEMENT
+> CloudCompare                       Resident Assistant                                                  May 2026 - Present
+> SolidWorks                         Purdue University - University Residences
+
+> AutoCAD                               Foster a welcoming and inclusive community by supporting residents, resolving
+                                        concerns, and connecting students with campus resources.
+> OnShape
+                                        Plan and lead weekly community-building and educational programs that
+> Primavera P6
+                                        encourage resident engagement, academic success, and personal development.
+> ACC Build                             Serve as a peer leader and first point of contact for residents while enforcing
+> Pix4D                                 university policies, responding to incidents, and communicating with Residence
+> Python                                Life staff.
+
+> KiCad
+                                     Volunteer Big Brother Mentor                                September 2025 - Present
+> MATLAB                             Big Brother Big Sister
+> Java                                  Providing weekly, one-on-one support and positive role modeling to a child.
+                                        Built a trusting relationship through regular activities and consistent
+                                        conversation while offering guidance, encouragement, and emotional support
+                                        in a safe environment.

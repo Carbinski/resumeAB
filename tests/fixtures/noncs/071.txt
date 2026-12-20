@@ -1,0 +1,84 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan Ann Arbor College of Engineering Ann Arbor, MI
+B.S. Major in Materials Science and Engineering, Minor in Chemistry Expected Graduation: December 2027
+
+e Awards: College of Engineering Dean’s List, Clarence A. Siebert Memorial Scholarship, Hosford Endowed Scholarship
+
+e Relevant Coursework: Calculus I-IV, Introduction to Computers and Programming, Thermodynamics and Kinetics of Materials,
+Materials Lab | and II, Structures of Materials, Quantum Physics. Currently Enrolled: Organic Chemistry, Biomaterials,
+Mechanical Behaviour of Materials
+
+Experience
+Research Assistant Ann Arbor, MI
+Ma Lab November 2024—Present
+
+e Synthesize bioactive copolymers for scaffolds used in bone and vascular regeneration alongside a postdoctoral researcher.
+
+e Dissolve, formulate, and purify multiple polymers for use in preliminary trials.
+
+Product and Process Development Intern Bend, OR
+ATI Materials May 2026—August 2026
+e Led projects in failure analysis and process development of zirconium alloys for nuclear energy applications.
+
+e Collaborated with product engineers, operators, and quality teams to evaluate safety and product issues.
+
+Projects
+Analysis of Al-Mg-Zn-Si-Cu Alloy Ann Arbor, MI
+Materials Lab 1 October 2025—December 2025
+
+e Utilized techniques of SEM, OM, tensile and hardness testing, as well as heat treatment and casting, to investigate the material’s
+desirability for use in a protective layer for an armored vehicle.
+
+Identification of Recyclable Consumer Polymer Ann Arbor, MI
+
+Materials Lab 1 August 2025—October 2025
+
+e Collaborated with my team to identify the composition of a soup dumpling container using DSC, FTIR, and OM techniques,
+concluding the material was a PP5 blend with a HDPE resin protective film.
+
+Reverse Engineering or Drumsticks Ann Arbor, MI
+
+Materials Lab 1 March 2026—May 2026
+
+e Investigated acoustic and physical properties of hickory, aluminum hybrid, and nylon composite drumsticks.
+
+e Applied EDS, OM, FTIR, Knoop hardness testing, COMSOL simulations, and digital oscilloscope analysis.
+
+Activities and Leadership
+
+Michigan Materials Society (MMS) Ann Arbor, MI
+
+Internal Vice President September 2024—Present
+
+e Previously served as Outreach Chair, leading recruitment efforts for incoming materials science and engineering students, including
+speaking to Ist and 2nd year students, facilitating demonstrations at professional conferences, representing MSE at the Majors and
+Minors Fair, and creating promotional merchandise for department recruitment events.
+
+e Serve as Chief Operating Officer, responsible for conference planning and pursuing opportunities within professional societies.
+
+Society of Women Engineers (SWE) Ann Arbor, MI
+
+Marketing and Membership Officer September 2024—Present
+
+e Previously Internal Social Officer, where I planned organization-wide bonding events for the 400+ chapter members, including
+semestral new member picnics, a lego flower social, movie nights, and study breaks.
+
+e@ Managing budgets and supporting committee officers, leading committee meetings, and delegating responsibilities of the team.
+
+Fall Engineering Career Fair Publicity and Student Support Space Chair
+
+e Responsible for promoting and advertising the annual Engineering Career Fair, which hosts more than 300 companies.
+
+e Led operations during fair, delegated volunteers, and oversaw the guidance of the over 4000 student attendees.
+
+e Spearheaded a new team to provide a space for students to practice their elevator pitches and to provide support during the fair.
+
+Skills
+
+Technical: Scanning Electron Microscopy (SEM), Optical Microscopy (OM), Tensile Testing, Differential Scanning Calorimetry (DSC), Fourier
+Transform Infrared Spectroscopy (FTIR), ThermoCalc, Metal Casting, Chemistry, SpectIntact, MATLAB, CSS, Arduino, C++, NX Siemens,
+Python. Excel, Word
+
+Soft: Creativity, Leadership, Communication, Problem Solving, Strong Work Ethic

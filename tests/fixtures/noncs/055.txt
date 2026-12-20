@@ -1,0 +1,55 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+CALVIN UNIVERSITY Grand Rapids, MI
+
+Bachelor of Science in Engineering, Mechanical Concentration (ABET Accredited)
+e GPA: 3.98 | Graduation May 2026
+e Mathematics Minor
+
+EXPERIENCE
+
+APPLIED SCIENCE AND ENGINEERING INTERN, June 2024 - August 2025
+Gentex Corporation
+e Advanced process design and front-end innovation in an R&D environment by developing a high-yield lamination process
+for the dimmable visor product, prioritizing optical quality and minimizing distortion.
+e Designed and executed structured experiments, integrating theoretical expertise in material science, thermodynamics, and
+mechanics with hands-on machining and prototyping skills to deliver measurable, quantitative results.
+e Planned and executed prototype fabrication, testing, and analysis to generate data-driven insights that guided design
+decisions.
+e Applied a ‘fail fast, fail up’ philosophy to efficiently define a problem space, transform testing failures into actionable
+insights, and accelerate progress.
+e Earned company recognition for an invention disclosure and trade secret contribution.
+
+FSAE POWERTRAIN ENGINEER, 2023 - 2024, 2025 - present
+Calvin University FSAE
+e Applied mechanical engineering principles, thermodynamics, fluid mechanics, and CAD models to develop theoretical
+designs for an engine cooling system.
+e Conducted strategic analysis of prototype performance, incorporating lessons from both successes and failures to inform
+purchasing decisions.
+e Communicated complex technical concepts clearly and aligned design goals in collaboration with mechanical and electrical
+engineers as well as business and marketing personnel.
+
+HONDA PILOT HITCH DESIGN ANALYSIS, 2025
+Calvin University Engineering Program
+e Defined evaluation criteria based on use-case scenarios and analyzed design parameters to assess hitch safety and durability.
+e Planned and managed project timelines, balancing workloads across concurrent academic and engineering projects.
+e Integrated ethical reasoning into technical evaluation, ensuring design decisions reflected both safety and professional
+responsibility.
+
+DECIBEL METER INSTRUMENTATION DESIGN, 2025
+Calvin University Engineering Program
+e Designed and programmed a portable decibel meter, integrating sensors, electronics, and microcontroller logic for accurate
+sound-level measurement.
+e Defined the research question, structured the project plan, and directed execution of the experimental approach.
+e Led the project team by establishing timelines, delegating tasks, and coordinating efforts to guide the project from concept to
+completion.
+
+ADDITIONAL
+
+Technical Skills: Process Development and Optimization, CAD Software (SolidWorks, Inventor, Autocad), Woodworking,
+Metalworking, Mathematics and Statistics, Finite Element Analysis, Prototyping and Fabrication, Thermodynamics & Heat Transfer,
+Material Science, Machine Design, and Vibrational Analysis, Glass Lamination
+
+Personal Interests: FSAE Student Formula Team, 3D printing, Writing, Woodworking, Trumpet, Automotive, and Hiking.

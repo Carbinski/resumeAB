@@ -1,0 +1,106 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Bachelor of Engineering (B.E.), Biomedical Engineering                                      Aug. 2022 – May 2026
+The City College of New York, CUNY | Grove School of Engineering                                   New York, NY
+ • Magna Cum Laude (GPA 3.56/4.00), Dean’s List, Tau Beta Pi (top eighth of juniors, 2025).
+
+PUBLICATIONS
+Osorio Jurado, S., Skorpil, M., Svenningsson, P., Moreno, R., & Olsson, C. (2026). Anisotropic conductivity
+   modeling for tDCS in Parkinson’s disease using multidimensional diffusion MRI. Frontiers in Human
+   Neuroscience, 20, Article 1972676. [URL REDACTED] REDACTED]
+Donnery, K., FallahRad, M., Osorio, S., Belali Koochesfahani, M., Khadka, N., Saw, M., Mo, J., Babaev, B., Bhuiyan,
+   R., Elwassif, J. M., & Bikson, M. (2026). High-capacity transcranial direct current stimulation (HC-tDCS). Brain
+   Stimulation, 19(6), Article 103233. [URL REDACTED] REDACTED]
+Mo, J.†, Abdalla, Y.†, FallahRad, M., Belali Koochesfahani, M., Donnery, K., Osorio Jurado, S., & Bikson, M.
+   (2026). Hemodynamic responses measured with fNIRS scale with transcranial direct current stimulation intensity
+   up to 6 mA. Submitted to Brain Stimulation. †Equal contribution. bioRxiv preprint.
+   [URL REDACTED] REDACTED]
+Huh, Y. E.†, Oh, S.†, Ahn, J., You, S.-H., Osorio Jurado, S., Belali Koochesfahani, M., Bikson, M., Park, H., Youn,
+   J., & Cho, J. W. (2026). Home-based cerebellar transcranial direct current stimulation for cerebellar variant of
+   multiple system atrophy. Submitted to npj Parkinson’s Disease. †Equal contribution.
+Osorio Jurado, S., Wang, B., & Bikson, M. (in preparation). Transverse polarization in neuromodulation.
+RESEARCH EXPERIENCE
+CCNY Neural Engineering Group | PI: Prof. Marom Bikson                                                     New York, NY
+Research Engineer                                                                                    Aug. 2026 – Present
+ • Built patient-specific finite-element head models (SimNIBS, Simpleware, COMSOL) for a randomized, sham-
+    controlled trial of home-based cerebellar tDCS in multiple system atrophy. Stronger vermis E-fields in the models
+    were associated with greater posture and gait improvement (ρ = −0.58).
+ • Modeled brain E-fields at 2, 4, and 6 mA for an fNIRS study of how hemodynamic responses scale with tDCS
+    intensity.
+ • Preparing a first-author review with Dr. Boshuo Wang and Prof. Marom Bikson on transverse polarization in
+    neuromodulation, which conventional cable models omit.
+Undergraduate Researcher                                                                           Jan. 2025 – May 2026
+ • Engineered multilayer Zn/AgCl hydrogel electrodes (≤ 600 Ω·cm) tolerated at 6 mA, triple the conventional 2 mA
+    dose, and characterized them with EIS, overpotential sweeps, and SEM. Collaborators at the Medical University of
+    South Carolina used them in an open-label depression pilot (NCT07226011).
+ • Conducted a single-blind, IRB-approved study in healthy volunteers at 1–6 mA (VAS pain, PANAS, Draize
+    erythema, thermal imaging). Pain at 6 mA was comparable to standard sponge electrodes at 2 mA.
+ • Developed MRI-derived COMSOL E-field models (peak 2.25–3.26 V/m at 6 mA) and quantified dose-response
+    using linear mixed-effects models in R.
+Visiting Researcher (IRES Fellowship)                                                                    Jun. – Aug. 2026
+KTH Royal Institute of Technology | PI: Prof. Rodrigo Moreno                                          Stockholm, Sweden
+ • Built, to our knowledge, the first tDCS head-model pipeline that derives brain conductivity from multidimensional
+    diffusion MRI.
+ • Compared it with standard diffusion (DTI) and isotropic models across four electrode montages in Parkinson’s
+    disease patients and controls. The two diffusion models’ E-fields differed by 6.6% or less, so individual anatomy
+    shapes the dose more than the choice of diffusion model.
+ • Proposed the study and carried it from design through modeling to journal submission in one summer.
+Machine Learning Research Intern (SUPERB Fellowship)                                                     Jun. – Aug. 2025
+Computational Imaging Lab, UC Berkeley | PI: Prof. Laura Waller                                             Berkeley, CA
+ • Benchmarked SID (U-Net) against SNR-Aware (CNN-transformer hybrid) for low-SNR darkfield microscopy
+    denoising, identifying SID as stronger by PSNR, SSIM, and error maps on simulated and experimental targets.
+ • Trained both models from scratch on identical splits of 768 simulated pairs (high-SNR cells, gamma correction,
+    Poisson-Gaussian noise) and 720 experimental pairs acquired on USAF phase targets.
+Medical Imaging Research Intern (IRES Fellowship)                                                      May – Sep. 2024
+KTH Royal Institute of Technology | PI: Prof. Mats Persson                                          Stockholm, Sweden
+ • Identified optimal photon-counting CT settings for iodine contrast visibility (90 kVp, 40 keV) to guide radiologists
+   without training in scanner physics.
+SELECTED PRESENTATIONS & POSTERS
+Donnery, K., FallahRad, M., Osorio, S., Belali Koochesfahani, M., Khadka, N., Saw, M., Mo, J., Babaev, B., Bhuiyan,
+   R., Elwassif, J. M., & Bikson, M. (2026, September). High-capacity transcranial direct current stimulation (HC-
+   tDCS) [Poster]. Bioelectronic Medicine Summit, The Lighthouse at Chelsea Piers, New York, NY.
+Osorio Jurado, S., Moreno, R., & Olsson, C. (2026, August). Anisotropic conductivity modeling for tDCS in
+   Parkinson’s disease using multidimensional diffusion MRI [Poster]. NYC Neuromodulation Conference, New
+   York, NY.
+Osorio, S., Donnery, K., FallahRad, M., Belali Koochesfahani, M., Elwassif, J. M., Saw, M., Babaev, B., Bhuiyan, R.,
+   Khadka, N., & Bikson, M. (2025, November). High-capacity transcranial direct current stimulation (HC-tDCS)
+   [Poster]. Annual Biomedical Research Conference for Minoritized Scientists (ABRCMS), San Antonio, TX.
+Osorio, S., Khodabakhshi Fard, Z., & Waller, L. (2025, August). Benchmarking deep learning for short-exposure
+   darkfield microscopy [Talk]. SUPERB Summer Research Symposium, UC Berkeley, Berkeley, CA.
+Osorio, S., Sabater, M., & Persson, M. (2024, August). Optimizing tube voltage in photon-counting CT: Iodine
+   phantoms CNR evaluation [Poster]. IRES Research Symposium, KTH, Stockholm, Sweden.
+HONORS, AWARDS & FELLOWSHIPS
+NIH U-RISE Scholar (NIGMS T34), National Institutes of Health                                             2025 – 2026
+Rukin Award for Academic and Professional Perseverance in BME, CCNY                                              2026
+Wallace H. Coulter Award for Academic Service in BME, CCNY                                                 2025, 2026
+BMES Student Chapter Executive Board Award, CCNY                                                           2025, 2026
+Endowed Scholarship to Support the Pursuit of Engineering Careers, CCNY                                          2025
+America Needs You Fellowship                                                                              2023 – 2024
+SELECTED PROJECTS
+Thermal Stimulator for Automated Rodent Pain Testing (Senior Design Capstone)                   Aug. 2025 – May 2026
+CCNY Biomedical Engineering | Sponsor: Dr. Justin Burdge, Tactorum                                     New York, NY
+ • Designed and validated temperature-control software maintaining ±0.5 °C and 1 °C/s ramps across four stages
+   (cool, preheat, ramp, hold), adjustable over a serial connection during operation.
+ • Diagnosed and resolved a recurring ramp undershoot by identifying a control-logic reset at the constant-to-ramp
+   transition and retuning the PID controller.
+ • Built and validated plug-in Arduino power electronics for Tactorum’s ARM rodent-testing platform. With the
+   team’s Peltier cooling stage, inter-test cool-down fell from 417 to 66 seconds.
+LEADERSHIP, MENTORING & SERVICE
+Chapter Officer (Secretary), Biomedical Engineering Society (BMES)                                        2024 – 2026
+CCNY Chapter                                                                                            New York, NY
+ • Co-organized the Biodesign Challenge, a medical-device prototyping competition, for two years (106 students,
+   $7,000 in prizes), securing sponsor funding, recruiting judges, and teaching soldering, CAD, and pitching
+   workshops.
+ • Led ResearchConnect, which helps students find labs and approach professors, placing eight undergraduates in
+   their first lab positions.
+Chapter Officer (Secretary), Tau Beta Pi Engineering Honor Society                                        2025 – 2026
+CCNY Chapter (New York Eta)                                                                             New York, NY
+TECHNICAL SKILLS
+Computational modeling: finite-element modeling (COMSOL, SimNIBS, ROAST, Simpleware), FreeSurfer,
+NEURON.
+Programming & statistics: Python, MATLAB, R, C/C++ (Arduino), Git, mixed-effects models, FDR correction.
+Machine learning: PyTorch (U-Net, CNN).
+Devices & experiments: EIS, SEM, Arduino, PID control, SolidWorks, electrode fabrication for clinical trials, IRB
+human-subjects testing.
+Languages: Spanish (native), English (fluent).

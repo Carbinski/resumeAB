@@ -1,0 +1,51 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+Georgia Institute of Technology | Scheller College of Business                                     Atlanta, Georgia
+Bachelor of Science in Business Administration | Finance & FinTech | Honors Program | GPA: 3.8/4.0        May 2028
+ • Relevant Coursework: Investments, Financial Management, Financial Accounting, Managerial Accounting, Strategy
+
+EXPERIENCE
+JPMorganChase & Co.                                                                                       Newark, Delaware
+Global Finance & Business Management (FP&A) Intern (CIB)                                                June 2026 - July 2026
+ • Analyzed 30,000+ CIB workforce records to identify financial variances, supporting planning and decision making
+ • Developed an agentic AI tool to automate hierarchy restructuring, reducing processing time from 5+ hours to minutes
+ • Established client billing and staffing rate cards using internal employee data, presenting key recommendations to seniors
+Lockheed Martin - Rotary and Mission Systems                                                     Moorestown, New Jersey
+Supply Chain Intern - Delivery Management                                                          May 2025 - August 2025
+ • Coordinated logistics across procurement, buyers, and suppliers to prevent disruptions across 10,000+ part numbers
+ • Managed 100+ cross-functional tasks across multiple concurrent projects, aligning stakeholders across matrixed teams
+ • Analyzed lead-time and capacity data across 5,000+ part numbers using SQL to identify trends and operational risks
+
+LEADERSHIP EXPERIENCE & PROJECTS
+Scheller Business Ambassadors                                                                            Atlanta, Georgia
+Business Ambassador                                                                                 January 2026 - Present
+ • Represented Scheller’s 1,500+ undergraduate students to prospective families through presentations and relationships
+ • Partnered closely with the Dean to gather stakeholder feedback and communicate insights supporting recruiting initiatives
+ • Coordinated 10+ recruiting events with finance and consulting firms, strengthening external stakeholder relationships
+GT Investments Committee                                                                                  Atlanta, Georgia
+Investments Mentee                                                                            August 2025 - December 2025
+ • Conducted fundamental equity research on Nike, analyzing financials, key industry trends, and competitive positioning
+ • Built DCF and relative valuation models to evaluate strategic investment opportunities, identifying 15% upside potential
+ • Presented 5 investment recommendations to the full committee, communicating financial concepts, catalysts, and risks
+GT Vertically Integrated Projects - Energy Efficiency Team                                               Atlanta, Georgia
+Undergraduate Researcher                                                                     August 2025 - December 2025
+ • Reviewed complex operational data across 3 campus buildings using Python, identifying 1.3M kWh and $118K in savings
+ • Built DCF and NPV models to evaluate 20-year investments, forecasting detailed cash flows, performance, and returns
+ • Authored a comprehensive 15-page report translating financial and technical data into strategic recommendations
+Boston Consulting Group (BCG)                                                                          Atlanta, Georgia
+Pro-Bono Student Consultant                                                               August 2025 - December 2025
+ • Structured ambiguous client problems into growth recommendations through detailed competitive and industry analysis
+ • Conducted primary and secondary research across 15+ organizations, identifying key industry trends and market insights
+ • Increased user engagement by 45% across client apps by analyzing customer data and supporting go-to-market strategy
+Scheller Mentor Program - MGT 1100                                                                       Atlanta, Georgia
+Head Teaching Assistant                                                                    August 2025 - December 2025
+ • Created comprehensive training materials and led weekly sessions to support academic transition of 30 first-year students
+ • Provided individualized career guidance through weekly sessions, improving average student resume scorecards by 25%
+ • Designed & facilitated 5 weekly mock interviews and case studies, developing problem-solving and communication skills
+
+SKILLS & INTERESTS
+Languages: English (Native), Telugu (Full Working Proficiency), Spanish (Limited Working Proficiency)
+Tools: Excel (Advanced - PivotTables, VLOOKUP/XLOOKUP), SQL, Python, VBA, Generative AI
+Affiliations: Alpha Kappa Psi (Professional Fraternity), Undergraduate Consulting Club, Scheller Business Ambassadors
+Interests: Marathons, Investing, Indian Fusion Choreography, Streetwear Fashion, Cooking, Photography, Travel

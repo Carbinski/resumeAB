@@ -1,0 +1,66 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+San Diego Community College                                                                                San Diego, CA
+B.A. in Computer Science; B.A in Japanese Language                                                            June 2026
+● Relevant Coursework: Calculus I–II, Physics, Java Programming, Python Programming, Data Structures, Discrete
+   Mathematics, Japanese Language I–IV. Technical Focus: Software Development, IT Analyst/design, Systems &
+   Networking
+● Study Abroad: Japan – Completed multiple immersive Japanese language/work programs. Developed cross-cultural
+   communication and professional networking skills
+● Activities and Leadership: Maths-Engineering-Science-Advancement (MESA) Program ;Vietnamese American Youth
+   Alliance (VAYA) Co-chair Volunteer, Social Media Content Creator, TAV Coordinator; Vietnamese Eucahristic Youth
+   Movement Youth Leader
+
+PROFESSIONAL EXPERIENCE
+
+Franchisee Little Caesar’s Pizza & Jungle Tea                                                               San Diego, CA
+Assistant Manager                                                                                 July 2022-August 2026
+● Manage store operations, maintain product displays, ensure compliance with sanitation and food safety standards
+● Provide training to 10+ new hires on customer service standards and enforce store to maintain high cleanliness
+● Continue to work with managers to create ways to boost sales and identify solutions to customer issues
+● Maintain both stores, Little Caesar and Jungle Tea, to its highest standard
+
+LokaLingo Tech AI Startup
+Web Developer & Administrative Intern                                                           May 2024– December 2024
+● Developed the company’s front end using HTML, CSS, and Bootstrap, ensuring a responsive and visually experience
+● Managed a team of interns, assigning projects that enhanced their technical skills while delivering business value
+● Led the successful launch on Product Hunt, garnering early user engagement and valuable market feedback.
+● Attended daily strategy meetings to brainstorm and implement growth initiatives to expand LokaLingo's reach
+
+Future Lens Marketing LLC | San Diego, CA
+Founder & Managing Member                                                                            July 2026– Presenet
+● Founded and run a San Diego video marketing agency that delivers short-form content, social strategy and lead funnels
+   for clients in law, real estate and mortgage lending
+● Produce 12 to 15 short-form videos a month for a mortgage and real estate team, covering scripting, filming, drone
+   listing footage, DaVinci Resolve editing and publishing through Meta Business Suite
+● Grew a personal injury attorney’s reach through media and brand collaborations, including a news-outlet collab with
+   95K+ interactions and 47K+ shares and a brand collab reel with 40K+ views
+● Built a self-hosted n8n workflow on a TrueNAS server that pulls post metrics from the Instagram Graph API into a
+   Notion database for monthly client reports
+● Run operations end to end: proposals, client contracts, onboarding, a 52-page production SOP, and a team of contract
+   editors and a social media intern
+PROJECTS
+
+Counter Program in Visual Studio Code (JavaScript,HTML,CSS):
+Developed a dynamic and interactive counter application using Visual Studio Code with JavaScript, HTML, and CSS.
+● Designed with HTML and CSS to create a clean and intuitive layout. Utilised JavaScript to implement increment,
+   decrement, and reset functions, ensuring smooth and responsive user interactions.
+● Ensured compatibility across various devices and screen sizes, enhancing user experience.
+● Employed best practices in coding standards and organised structure, making the code easy to read and maintain
+
+Homelab Infrastructure & Self-hosted Services (TrueNas | Docker | Networking):
+Designed and deployed a home server environment using AMD Ryzen 7 hardware with 64GB RAM and multi-drive storage
+array:
+● Built a TrueNAS Scale NAS system for network storage, SMB file sharing, and containerized applications
+● Configured Docker containers to run self-hosted services including media servers, cloud storage, and network utilities.
+● Configured Tailscale VPN and Pi-hole DNS filtering for secure network access and monitoring
+● Designed a private cloud environment using self-hosted infrastructure and containerized services
+
+ADDITIONAL
+
+Skills:Digital Marketing, Media Campaign Management, Project Management, Strategic Planning, Effective
+Communication, Organization & Time Management Skills,Collaborative Teamwork, Community Outreach and Engagement,
+Visual Studio Code, Eclipse Editor
+Languages and Tools: English, Native Vietnamese, Conversational Japanese, Intermediate Python, Microsoft Excel,
+Canvas, Java, JavaScript, CSS, and HTML

@@ -1,0 +1,67 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan Ann Arbor, MI
+Bachelor of Science in Engineering in Computer Engineering Apr. 2027
+
+¢ GPA: 3.9/4.0
+* Coursework: Analog Circuits, Digital Integrated Circuits, VLSI Design I (Fall 2026), Embedded Systems Design
+
+TECHNICAL SKILLS
+
+Programming: Verilog, C/C++, MATLAB, Python, HTML
+Software: Cadence Virtuoso, LT spice, EasyEDA, Eagle, SolidWorks, Onshape, ModelSim, Quartus, Git, LaTeX
+Test & Validation: ETS-88, J750HD, IG-XL, Wafer Probing, Oscilloscope, Logic Analyzer, Waveform Generator
+
+EXPERIENCE
+Texas Instruments, LOGIC Team Dallas, TX
+Test Intern May 2026 —- Aug. 2026
+
+* Created and validated IG-XL test scripts for 7 discrete logic devices on J750HD ATE with probe yield evaluation.
+
+« Analyzed and visualized data collected on 7 split lots across temperatures using ETS-88 ATE and Thermostream.
+University of Michigan Ann Arbor, MI
+Introduction to Logic Design Instructor’s Aide Jan. 2025 — Present
+
+¢ Leading weekly lab sessions and office hours, reinforcing lecture concepts and guiding students through Verilog
+
+debugging for FPGA synthesis and Quartus Simulation.
+
+¢ Developing dynamic self-assessment material on PrairieLearn via HTML and Python.
+
+Zoetic Robotics Lab Research Assistant Mar. 2025 — Dec. 2025
+¢ Developed a custom PCB Bluetooth micro-controller and motor driver for an amphibious robot.
+
+¢ Won second place at the University of Michigan Robotics Research Symposium for performing a design of
+
+experiments to optimize 3D printed combustion-driven, soft jumping micro-robots.
+
+PROJECTS
+
+8-Bit Ripple-Carry Adder (EECS 312) | Cadence Virtuoso Jan. 2026 — Jun. 2026
+¢ Designed an 8-bit dual-mode ripple-carry adder in 60nm static CMOS on Cadence Virtuoso.
+¢ Optimized critical path sizing of a mirror adder topology with alternating inversion carry chain to achieve a 183.64
+LW power consumption at a maximum operating frequency of 1.5 GHz.
+
+3-Stage BJT Amplifier (EECS 311) | Cadence Virtuoso, LTspice, Bench Equipment Jan. 2026 — Jun. 2026
+¢ Designed a three-stage BJT amplifier using hand calculations and Cadence, followed by breadboard verification.
+« Achieved 900 V/V gain, 100 Hz — 30 kHz passband, and 75 mW power design requirements.
+¢ Selected common-emitter and common-collector topologies to meet gain and impedance criteria.
+« Added AC coupling and Miller capacitors to isolate DC bias points and to meet frequency requirements.
+
+Volumetric Display (EECS 373) | C, Onshape, Bench Equipment Jan. 2026 — Jun. 2026
+¢ Designed 3D-printed structure on Onshape to withstand rotational speeds of 400+ RPM.
+¢ Created variable-speed brushless motor control program on STM microcontroller using C.
+« Debugged motor break-beam sensor PID control and custom 576-LED matrix PCB, implementing Bluetooth and SPI.
+
+LEADERSHIP
+
+IEEE-HKN (EECS Honor Society) | Advisor, President, Projects Officer Sept. 2024 — Present
+¢ Organized the HKN Student Leadership Conference which brought in over 450 members from around the world.
+¢ More than doubled membership, revenue, and events year-over-year as President.
+¢ Led initiatives to bring assisted living service events, Student-Faculty Mixer, and Tutoring program to members.
+
+TBP (Engineering Honor Society) | External Vice President, Service Coordinator Sept. 2024 — Present
++ Directing the Fall Engineering Career Fair Hosted by SWE and TBP with over 200 companies and 4000 students.
+* Selected awardees and organized committees and ceremony for the Student Leaders & Honors Awards.
+¢ Running the Order of the Engineering Ceremony twice for over 300 total inductees.

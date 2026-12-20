@@ -1,0 +1,60 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+
+University of Michigan College of Engineering Ann Arbor, MI | May 2028
+Bachelor of Science in Engineering | Mechanical Engineering
+
+e@ Energy Concentration
+
+e@ Cumulative GPA: 3.48/4.00
+
+e Relevant Coursework: Mechanics of Materials, Dynamics & Vibration, Design & Manufacturing, Fluid Dynamics
+
+e Study Abroad: Prague, Czech Republic at CEA Capa
+
+EXPERIENCE
+
+Product Quality Engineering Intern | True Fitness, MO May 2026 - August 2026
+e Redesigned 20+ mechanical components in SolidWorks to resolve quality defects across 8 commercial exercise
+machines, ensuring 100% backward compatibility with existing field inventory
+e Fabricated and validated rapid prototypes using 3D printing to evaluate fit and form, accelerating design verification
+prior to sample production
+e@ Communicated with 2 overseas manufacturers to specify and source functional metal prototypes, conducting physical
+test evaluations to approve final tooling for production implementation
+Society of Women Engineers | Receptions Board Member March 2026 - Present
+e Served as Student Relations Liaison for Fall Engineering Career Fair Receptions, led campus-wide outreach and
+advertising strategies to drive student turnout
+e Designed promotional posters in collaboration with Publicity team and built RSVP registration workflows to streamline
+attendee tracking
+e Partnered across joint SWE and Tau Beta Pi planning committees, attending weekly execution meetings and monthly
+all-committee alignments to coordinate event logistics
+e Co-organized two flagship networking events hosting over 790 students and 120 recruiters across 40+ companies,
+facilitating direct recruitment opportunities prior to main fair
+Field Engineering Volunteer | Blue Missions, Dominican Republic August 2025
+e@ Collaborated with local community members to construct an aqueduct and water storage system serving 55+ families,
+while raising $2,500 in self-directed fundraising to support sustainable water access projects across Latin America
+e@ Navigated rural field conditions while fostering cross-cultural teamwork
+Sales Associate | Rally House, MI Fall 2024 - Present
+e Provided fast customer service and issue resolution in a high-volume retail setting during game days
+
+PROJECTS
+
+ME 250: Design & Manufacturing | Frontier Frenzy Project Ann Arbor, MI | Jan 2026 - April 2026
+Mechanical Design Lead
+e Led CAD development using SolidWorks for a remotely operated robot designed to compete against other squads
+e Engineered a drivetrain capable of climbing a 35° incline and an arm mechanism to secure and position 3 rings up to 10"
+in height alongside a 4-person team
+e Coordinated with 3 cross-functional teams within squad to manage a $200 budget and ensure design compatibility
+ENGR 100: Underwater Vehicle Design | Remotely Operated Vehicle Project Ann Arbor, MI | Fall 2024
+Team Coordinator
+e Co-designed with 5-person team an ROV pressure vessel with a 4 thruster system utilizing SolidWorks for CAD modeling
+e Fabricated and assembled a prototype and a custom electronic controller using CNC machining and PVC materials
+e Satisfied client expectations by adhering to a comprehensive design brief from a simulated executive team requiring 4
+presentations and 4 design update memos throughout project
+e Facilitated team meetings and maintained project timelines to ensure all deliverables were met on schedule
+
+ADDITIONAL
+
+Technical Skills: solidworks, Onshape, MATLAB, Python, C++, Excel, Google Sheets
+Fabrication: Lathe, mill, Water Jet, 3D Printing, CNC Machining
