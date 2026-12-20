@@ -13,7 +13,6 @@ import {
 import { BRAND } from "@/lib/brand";
 import { CATEGORIES, type CategoryDef } from "@/lib/categories";
 import { beatsAverage, formatPercent } from "@/lib/elo";
-import { fieldLabel } from "@/lib/fields";
 import { categoryElo, placedOverall, previous, ratedDelta, roleStatus, STATUS_LABELS, viewScore, viewTitle } from "@/lib/ratings";
 import { LIVE_WINDOW, useLiveEdits, type TickDirection } from "@/lib/useLiveEdits";
 import { useWindowFileDrop } from "@/lib/useWindowFileDrop";
@@ -32,13 +31,6 @@ const INNER = { rx: 31, ry: 37 };
 const OUTER = { rx: 43, ry: 44 };
 const CATEGORY_ANGLES = [-150, -90, -30, 30, 90, 150];
 const TABLET_SIDE_COS = Math.cos((30 * Math.PI) / 180);
-
-function ladderSentence(source: { company: string | null }, majorLabel: string, overall: boolean): string {
-  const lead = source.company ? `${majorLabel} · ${source.company}` : majorLabel;
-  return overall
-    ? `${lead}. This number is the shared ladder, with no major in the comparison.`
-    : `${lead}. This number is against everyone in ${majorLabel.toLowerCase()}.`;
-}
 
 function polar(ring: { rx: number; ry: number }, deg: number) {
   const a = (deg * Math.PI) / 180;
@@ -403,7 +395,7 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
 }
 
 export function Hero() {
-  const { proposeFile, pickFile, user, hasLiveVersion, current, scoreView, major } = useLadder();
+  const { proposeFile, pickFile, user, hasLiveVersion } = useLadder();
   const dragging = useWindowFileDrop((file) => proposeFile(file));
   const signedIn = !!user;
   const showRating = signedIn && hasLiveVersion;
@@ -439,9 +431,7 @@ export function Hero() {
           transition={{ duration: 0.9, ease: EASE, delay: 0.7 }}
           className="mx-auto mt-7 max-w-[34rem] text-[1.05rem] leading-relaxed text-olive"
         >
-          {signedIn && user
-            ? ladderSentence(current ?? user, major ? fieldLabel(major) : "Overall", scoreView === "overall")
-            : `${BRAND.name} rates your resume the way a hiring panel would: against others, one matchup at a time. Watch your ELO move with every edit, then test the next change before you send it.`}
+          {BRAND.name} rates your resume the way a hiring panel would: against others, one matchup at a time. Watch your ELO move with every edit, then test the next change before you send it.
         </motion.p>
 
         <motion.div
