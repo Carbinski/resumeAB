@@ -124,7 +124,33 @@ describe("job prestige scale", () => {
       prestigeSquare += prestigeDelta * prestigeDelta;
     }
     const correlation = numerator / Math.sqrt(eloSquare * prestigeSquare);
-    assert.ok(correlation < 0.6, `correlation ${correlation}`);
+    assert.ok(correlation < 0.42, `correlation ${correlation}`);
     assert.ok(correlation > 0.2, `correlation ${correlation}`);
+    const software = EXAMPLE_RESUMES.filter((row) => row.company && row.discipline === "software");
+    const softwareElo = software.map((row) => row.elo);
+    const softwarePrestige = software.map((row) => row.prestige);
+    const softwareEloMean = mean(softwareElo);
+    const softwarePrestigeMean = mean(softwarePrestige);
+    let softwareNumerator = 0;
+    let softwareEloSquare = 0;
+    let softwarePrestigeSquare = 0;
+    for (let index = 0; index < software.length; index += 1) {
+      const eloDelta = softwareElo[index] - softwareEloMean;
+      const prestigeDelta = softwarePrestige[index] - softwarePrestigeMean;
+      softwareNumerator += eloDelta * prestigeDelta;
+      softwareEloSquare += eloDelta * eloDelta;
+      softwarePrestigeSquare += prestigeDelta * prestigeDelta;
+    }
+    const softwareCorrelation =
+      softwareNumerator / Math.sqrt(softwareEloSquare * softwarePrestigeSquare);
+    assert.ok(softwareCorrelation < 0.45, `software correlation ${softwareCorrelation}`);
+    assert.ok(
+      EXAMPLE_RESUMES.some((row) => row.elo >= 1200 && row.prestige <= 40),
+      "a high Elo example sits at a lower prestige",
+    );
+    assert.ok(
+      EXAMPLE_RESUMES.some((row) => row.elo <= 1050 && row.prestige >= 70),
+      "a lower Elo example sits at a higher prestige",
+    );
   });
 });
