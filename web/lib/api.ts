@@ -46,6 +46,7 @@ export interface SignupInput {
   password: string;
   nameOnResume: string;
   company: string;
+  school: string;
   discipline: string;
 }
 

@@ -120,6 +120,7 @@ function example(row: ExampleResume): PersonCard {
     id: row.id,
     name: who ? `Example · ${who}` : "Example · Resume",
     company: row.company,
+    school: row.school,
     discipline: row.discipline,
     connection: "none",
     scoresPublic: true,
@@ -135,7 +136,9 @@ function example(row: ExampleResume): PersonCard {
   };
 }
 
-export const SAMPLE_FRIENDS: readonly PersonCard[] = EXAMPLE_RESUMES.filter((row) => row.company).map(example);
+export const SAMPLE_FRIENDS: readonly PersonCard[] = EXAMPLE_RESUMES.filter(
+  (row) => row.company || row.school,
+).map(example);
 
 export function isExamplePerson(id: string): boolean {
   return id.startsWith("example-");

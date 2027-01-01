@@ -11,12 +11,14 @@ import { Button } from "./ui/Button";
 function profileFrom(user: Account | null): {
   nameOnResume: string;
   company: string;
+  school: string;
   discipline: FieldId | "";
   scoresPublic: boolean;
 } {
   return {
     nameOnResume: user?.nameOnResume ?? "",
     company: user?.company ?? "",
+    school: user?.school ?? "",
     discipline: isFieldId(user?.discipline) ? user.discipline : "",
     scoresPublic: user?.scoresPublic ?? false,
   };
@@ -27,6 +29,7 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
   const initial = profileFrom(user);
   const [nameOnResume, setNameOnResume] = useState(initial.nameOnResume);
   const [company, setCompany] = useState(initial.company);
+  const [school, setSchool] = useState(initial.school);
   const [discipline, setDiscipline] = useState<FieldId | "">(initial.discipline);
   const [scoresPublic, setScoresPublicState] = useState(initial.scoresPublic);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +42,7 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
     setLoadedUser(user);
     setNameOnResume(next.nameOnResume);
     setCompany(next.company);
+    setSchool(next.school);
     setDiscipline(next.discipline);
     setScoresPublicState(next.scoresPublic);
     setConfirmDelete(false);
@@ -65,7 +69,7 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
       return;
     }
     await run(async () => {
-      setUser(await updateProfile({ nameOnResume, company, discipline }));
+      setUser(await updateProfile({ nameOnResume, company, school, discipline }));
     }, "Could not update your profile.");
   };
 
@@ -111,7 +115,7 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
       <h2 className="font-display mt-2 text-[1.8rem] leading-none text-ink">{user.nameOnResume}</h2>
       <p className="mt-2 font-mono text-[0.72rem] text-taupe">{user.email}</p>
       <p className="mt-3 text-[0.86rem] leading-relaxed text-olive">
-        Company and major are copied onto the next upload. A résumé already stored keeps the
+        Company, school, and major are copied onto the next upload. A résumé already stored keeps the
         major it was placed with.
       </p>
       <form
@@ -126,6 +130,8 @@ export function ProfileMenu({ id, onClose }: { id: string; onClose: () => void }
           setNameOnResume={setNameOnResume}
           company={company}
           setCompany={setCompany}
+          school={school}
+          setSchool={setSchool}
           discipline={discipline}
           setDiscipline={setDiscipline}
         />
