@@ -11,7 +11,7 @@ import {
   prestigeDomain,
   prestigeKey,
 } from "../web/lib/employers.ts";
-import { EXAMPLE_RESUMES, SAMPLE_FRIENDS, SAMPLE_PRESTIGE } from "../web/lib/sampleFriends.ts";
+import { EXAMPLE_RESUMES, SAMPLE_FRIENDS } from "../web/lib/sampleFriends.ts";
 
 describe("job prestige scale", () => {
   test("the scale is the integers from 1 to 100", () => {
@@ -88,7 +88,7 @@ describe("job prestige scale", () => {
     assert.equal(normalizeEmployer("C-DOT"), "cdot");
   });
 
-  test("example friends are labeled and carry example prestige", () => {
+  test("example friends are labeled and carry a cached prestige score", () => {
     assert.ok(SAMPLE_FRIENDS.length >= 40);
     for (const person of SAMPLE_FRIENDS) {
       assert.match(person.name, /^Example · /);
@@ -96,7 +96,7 @@ describe("job prestige scale", () => {
       if (person.company) {
         const key = prestigeKey(person.company, person.discipline);
         assert.ok(key);
-        assert.equal(typeof SAMPLE_PRESTIGE[key], "number");
+        assert.equal(typeof jobPrestige(person.company, person.discipline), "number");
       } else {
         assert.ok(person.school);
       }
@@ -106,28 +106,11 @@ describe("job prestige scale", () => {
     assert.equal(blob.includes("@"), false);
   });
 
-  test("example elo stays loosely tied to prestige", () => {
+  test("example elo is the stored ladder score", () => {
+    assert.ok(EXAMPLE_RESUMES.length >= 40);
     for (const row of EXAMPLE_RESUMES) {
-      assert.ok(row.elo >= 900 && row.elo <= 1350, row.id);
-      assert.ok(row.prestige >= 10 && row.prestige <= 90, row.id);
+      assert.equal(Number.isInteger(row.overall), true, row.id);
+      assert.equal(Number.isInteger(row.elo), true, row.id);
     }
-    const elo = EXAMPLE_RESUMES.map((row) => row.elo);
-    const prestige = EXAMPLE_RESUMES.map((row) => row.prestige);
-    const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
-    const eloMean = mean(elo);
-    const prestigeMean = mean(prestige);
-    let numerator = 0;
-    let eloSquare = 0;
-    let prestigeSquare = 0;
-    for (let index = 0; index < elo.length; index += 1) {
-      const eloDelta = elo[index] - eloMean;
-      const prestigeDelta = prestige[index] - prestigeMean;
-      numerator += eloDelta * prestigeDelta;
-      eloSquare += eloDelta * eloDelta;
-      prestigeSquare += prestigeDelta * prestigeDelta;
-    }
-    const correlation = numerator / Math.sqrt(eloSquare * prestigeSquare);
-    assert.ok(correlation < 0.6, `correlation ${correlation}`);
-    assert.ok(correlation > 0.2, `correlation ${correlation}`);
   });
 });

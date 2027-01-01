@@ -12,7 +12,7 @@ import {
 } from "@/lib/api";
 import { jobPrestige, prestigeKey } from "@/lib/employers";
 import { FIELD_IDS, fieldLabel, isFieldId, type FieldId } from "@/lib/fields";
-import { SAMPLE_FRIENDS, SAMPLE_PRESTIGE, isExamplePerson } from "@/lib/sampleFriends";
+import { SAMPLE_FRIENDS, isExamplePerson } from "@/lib/sampleFriends";
 import type { Account, ConnectionLists, DisciplineScore, PersonCard, ResumeVersion } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { useLadder } from "../LadderProvider";
@@ -452,7 +452,6 @@ function PeopleChart({
   self = null,
   live = false,
   sample = false,
-  seedPrestige,
 }: {
   people: readonly PersonCard[];
   view: PeopleView;
@@ -460,7 +459,6 @@ function PeopleChart({
   self?: PlotPoint | null;
   live?: boolean;
   sample?: boolean;
-  seedPrestige?: Readonly<Record<string, number>>;
 }) {
   const points: PlotPoint[] = [];
   for (const person of people) {
@@ -474,10 +472,7 @@ function PeopleChart({
   const seenMissing = new Set<string>();
   for (const point of points) {
     const company = point.company?.trim();
-    const known = point.example
-      ? { ...(seedPrestige ?? {}), ...extraPrestige }
-      : extraPrestige;
-    if (!company || jobPrestige(company, point.major, known) != null) continue;
+    if (!company || jobPrestige(company, point.major, extraPrestige) != null) continue;
     const key = prestigeKey(company, point.major);
     if (key == null || attemptedPrestige.has(key) || seenMissing.has(key)) continue;
     seenMissing.add(key);
@@ -517,7 +512,6 @@ function PeopleChart({
       empty={empty}
       eloCaption={eloCaption}
       extraPrestige={extraPrestige}
-      examplePrestige={seedPrestige}
       sample={sample}
     />
   );
@@ -707,7 +701,6 @@ export function People() {
             self={mine}
             live={!examplesOnly}
             sample={examplesOnly}
-            seedPrestige={SAMPLE_PRESTIGE}
           />
 
           {examplesOnly ? (
@@ -786,8 +779,8 @@ function ExampleNote({ onlyExamples = true }: { onlyExamples?: boolean }) {
         Example data.{" "}
       </span>
       {onlyExamples
-        ? "These profiles are stand-ins from public résumés, shown until you add a friend. They are not people you know. The Elo and prestige numbers are examples, not ladder scores. College ranking uses the school on the résumé."
-        : "Hollow diamonds are example profiles from public résumés, shown beside you and your friends. They are not people you know. The Elo and prestige numbers are examples, not ladder scores. College ranking uses the school on the résumé."}
+        ? "These profiles are stand-ins from public résumés, shown until you add a friend. They are not people you know. Elo is the ladder score for that résumé. Prestige is the cached score for the company and major. College ranking uses the school on the résumé."
+        : "Hollow diamonds are example profiles from public résumés, shown beside you and your friends. They are not people you know. Elo is the ladder score for that résumé. Prestige is the cached score for the company and major. College ranking uses the school on the résumé."}
     </p>
   );
 }
@@ -860,7 +853,6 @@ function SamplePeople() {
         people={people}
         view={view}
         sample
-        seedPrestige={SAMPLE_PRESTIGE}
         empty={
           named.length > 0
             ? `No example with ${indefinite(majorLabel(view))} score.`
