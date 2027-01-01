@@ -1,0 +1,82 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+The Pennsylvania State University, College of Engineering State College, PA
+Bachelor of Science, Chemical Engineering Aug 2022 – Dec 2026
+• GPA: 3.4 | Dean’s List: Spring 2026, 2025 | Coursework: Statistics for Engineers, Process Control, Reaction Engineering, Separations
+
+TECHNICAL SKILLS
+Data Science & ML: Python (Pandas, NumPy, scikit-learn, Matplotlib), SQL, regression, Spearman rank correlation, held-out
+validation, model benchmarking, Latin-hypercube uncertainty analysis
+AI & Software: LLM agents and MCP tool servers (Claude, Gemini API), REST APIs, pytest, Git/GitHub, GitHub Actions
+Process Modeling: Aspen Plus, DWSIM, BioSTEAM, MATLAB; NRTL, UNIQUAC, Peng-Robinson; distillation design and
+column sequencing; techno-economic analysis (CapEx, OpEx, NPV)
+Manufacturing Data: SPC (X-bar/R), batch record analytics in Excel, root-cause analysis, GMP, deviation management
+RESEARCH EXPERIENCE
+Undergraduate Research Assistant, Separation Process Synthesis June 2026 – Present
+The Pennsylvania State University | Prof. Rui Shi State College, PA
+• Built an open-source tool that finds the best distillation column sequence, cutting a 10-component search from 43,758 designs to 165.
+• Showed where quick design shortcuts go wrong, under-estimating cooling duty by 70% on a four-component column.
+
+• Confirmed the tool’s predictions with rigorous DWSIM column simulations, backed by 544 automated tests.
+
+Undergraduate Research Assistant, Data Science (Protein Modeling) Sep 2025 – Mar 2026
+The Pennsylvania State University | Prof. Costas Maranas State College, PA
+• Raised mutation-effect prediction from Spearman ρ 0.43 to 0.67 by benchmarking 5 ESM2 embeddings for Km and kcat.
+
+• Built the featurization, training, and evaluation stack in Python (scikit-learn), selecting the final model on held-out validation splits.
+
+• Steered enzyme design decisions by translating model outputs into visualizations and weekly technical briefings for the team.
+
+INDUSTRY EXPERIENCE
+R&D Process Engineering Intern May 2025 – Aug 2025
+Aavis Pharmaceuticals | Oral solid dosage manufacturing Atlanta, GA
+• Lifted batch yield 11% on a 150 L granulator and fluid bed dryer by analyzing 50+ runs across 8 products, tracing losses to 4 root causes
+
+(over-granulation, filter-bag fines, bowl sticking, press startup), and backing a power-consumption granulation endpoint.
+• Cut projected utility consumption 10% by modeling the granulation/coating process-air system in Aspen Plus across 5 scenarios.
+
+Manufacturing & Quality Analytics Intern June 2024 – Aug 2024
+Ratnatris Pharmaceuticals | WHO-GMP generics, 5 product lines Ahmedabad, India
+• Cut batch rejection 15% with X-bar and R charts for tablet weight and hardness that caught press drift before tablets failed.
+
+• Cut QA batch-record review 38% (8 to 5 hr/batch over 32 batches) by consolidating 20+ in-process checks into one log.
+
+• Investigated 10+ weight and hardness deviations, tracing one to fines starving press feed, fixed by tighter sieving before blending.
+
+PROJECTS
+AI-Driven Process Simulation: Claude MCP Servers for DWSIM & Aspen Plus | Python, MCP State College, PA
+• Cut design iteration from minutes to seconds by building a 26-tool MCP server over DWSIM’s .NET automation API.
+
+• Validated the toolchain to 0.0095% mass-balance closure by simulating a 46-unit maleic anhydride plant at 80% conversion.
+• Cut water carryover 4.8 to 0.7 mol/s by tracing a converged-but-wrong Peng-Robinson result and switching to UNIQUAC.
+
+• Rebuilt an open-source Claude–Aspen Plus MCP server for V14 (9 block types); fixed a false-success bug, 62 tests pass.
+• Presented the work as a lecture to the CHE 470 senior design class, applying it to two of the course’s design problems.
+
+Automated Job Search & Screening Pipeline | Python, SQL, Gemini API, GitHub Actions State College, PA
+• Extended a forked Python pipeline that collects postings daily from 53 career sites, Indeed and YC into SQLite (13,700+ jobs).
+• Cut Gemini scoring cost about 50% by filtering out ineligible or off-topic postings, scoring duplicates once and lowering model effort.
+
+• Automated it to run daily on GitHub Actions, sending top-scoring matches with tailored resumes to a Notion tracker.
+
+Penicillin V Production: Cost Model with Uncertainty Analysis | BioSTEAM, Python State College, PA
+• Estimated a $26.18/kg minimum selling price at 2,055 t/yr by modeling fed-batch fermentation and recovery in BioSTEAM.
+
+• Bounded selling price at $22.86–34.50/kg (p5–p95) by running 100 Latin-hypercube samples across 8 uncertain inputs.
+
+• Ranked glucose-to-product conversion as the top cost lever (Spearman ρ = −0.675), about twice extraction recovery.
+
+HDPE Plant Modular Cooling Retrofit (CHE 470 Senior Design, team) | Aspen Plus, TEA State College, PA
+• Cut capital 49% ($4.49M to $2.28M) and operating cost 38% by switching the condensing agent from n-hexane to isopentane.
+
+• Projected a $58.94M 15-year NPV and 4-month payback in Aspen Plus and a DCF model, rejecting an air-cooled option on cost.
+
+LEADERSHIP & ACTIVITIES
+Team Lead, Integrated Process Design (CHE 410) Spring 2026
+The Pennsylvania State University State College, PA
+• Led a 3-person team to 85% lithium recovery from Marcellus shale water via an adsorption-extraction flowsheet.
+
+• Concentrated lithium 54x from 1,480 to 80,100 mg/L by combining Hx TiO3 adsorption, TBP extraction, and water stripping.
+
+• Projected $5.0M/yr potential on 1,056 kg/day Li2 CO3 by modeling process economics, flagging adsorbent lifetime as the top risk.

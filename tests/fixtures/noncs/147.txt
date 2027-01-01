@@ -1,0 +1,56 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+E DUCATION
+University of Waterloo Waterloo, ON
+Candidate of BASc. Electrical Engineering Sept 2022 - April 2027
+
+T ECHNICAL S KILLS
+Hardware: PCB Design, SMD and THT Soldering, Oscilloscope, Signal Generator, Multimeter, JLink
+Software: Cadence Allegro, Altium, KiCad, LTSpice, Fusion360, Solidworks, Microsoft Office Suite
+Programming: C, C++, Python, MATLAB, VHDL, ARM, Embedded Firmware (STM32, ESP32, nordic)
+
+E XPERIENCE
+Hardware Engineering Intern January 2026 – Aug 2026
+Apple Austin, Texas
+• Designed two 6-layer interposers to relocate the touch subsystem off a shipping tablet mainboard, sizing power pins from worst-case DCR and
+return path on a 3/3 mil stackup; cut 1.8 V rail droop from 160 to 60 mV (-62%) and brought both up error-free at first assembly.
+• Engineered two 4-layer flex circuits from schematic to fab release using Cadence Allegro, routing 85 ohm differential display pairs through a
+dynamic bend region; cut supply-rail droop from 40% to 1.5% within a 304 um Z-height budget by restacking layers and widening the flex.
+• Quantified lithium-ion pack protection for two packs in parallel on a single-cell battery management unit; derived the trip-current equation from
+pack topology, measured 35 A without a trip, and set FET-open cutoff at 2.35 to 2.45 V for current and future programs.
+• Built a touch-to-physical-display-change latency rig using a transimpedance amplifier circuit with a photodiode, validating its own 200 us
+rise-and-settle against a function-generator-driven LED; measured 16 to 120 ms across four display paths, cross-checked three ways.
+• Qualified four alternate-source components forming the sequencing and protection chain on one display power rail, testing switching, load
+transients, and shutdown; escalated a finding that the rail’s over-voltage protection was never implemented against a 6.8 V panel limit.
+Hardware Engineering Intern May 2025 – Aug 2025
+Livanu Toronto, Ontario
+• Designed 4-layer PCBA for a wearable health-tracker in KiCad (schematic + PCB), integrated heart-rate, SpO2, gyroscope, and skin-temperature
+sensors; added a low-pass filter on the analog rail with tight decoupling to suppress ripple and verified attenuation on an oscilloscope.
+• Integrated a 2.4 GHz ceramic chip antenna (edge placement, ground clearance) and tuned a pi-match; verified S11 on a VNA and confirmed
+BLE link budget under 2 M PHY/GATT throughput testing
+• Architected a dual-rail power tree (1.8V and 3.3V) for a single-cell Li-ion system with charger, protection, and ESD/TVS; lowered standby
+quiescent current to <8 uA and reduced full-charge time by 22%.
+• Developed a bed-of-nails test jig with a J-Link and I2C harness to automate sensor tests, reducing test time per unit from 9 to 5 min (-44%).
+
+• Shipped C firmware on nRF52840: I2C sensor bring-up (test-only), fixed-point preprocessing, packetization, and BLE GATT tuning (MTU 247,
+DLE, 2M PHY); increased throughput 2x and reduced radio energy/kB by 20% with <0.1% packet loss.
+Hardware Engineering Intern Sept 2024 – Dec 2024
+Teledyne FLIR Waterloo, Ontario
+• Designed a 6-layer PCBA in Altium for drone power and MIPI communication to a camera system; clasp sensing with a hall effect sensor.
+• Developed a 2-layer data logger PCBA, featuring an ADC081C021 ADC for 189kSPS voltage capture, STM32 MCU, and 5.5V crowbar over
+voltage protection circuit. Achieved over 24 hours of logging capacity, < 50g weight, and <$50/unit total cost.
+• Manufactured enclosure with AutoCAD hand soldered 0201 components & wire tapped 36 AWG to existing USB-C cables for camera signals.
+
+• Assembled a 12-layer PCBA with a QRB5165 SoC, multi-camera system for long wave infared and thermal imaging with 24/7 operation. Tested
+RF interference via carrier to noise density to improve noise from 24dB to 40dB through shielding, maintaining payload weight constraints.
+• Validated 6+ unique PCBAs using a power analyzer, oscilloscope, and signal generator to test independent rails while maintaining proper
+power-on sequencing, preventing damage and voltage transients.
+
+P ROJECTS
+Automated Reservoir System | STM32, Proteus Tools, C
+• Wrote bare-metal C firmware on STM32 using HAL with a cooperative scheduler and timer ISRs; implemented non-blocking UART console
+with a small command parser for calibration, status, and diagnostics.
+• Developed sensor interfaces: USART driver for US-100 ultrasonic sensor with time-of-flight conversion, sanity checks; I2C driver for external
+ADC with DMA-based sampling; added median and EWMA filters, unit normalization, and thresholding to derive stable level readings.
+• Controlled actuators and timekeeping: PWM generation for servo/valves, RTC alarms for scheduled irrigation, safety interlocks and watchdog
+reset on fault; validated firmware-in-the-loop using Proteus before deploying to the 2-layer PCB.

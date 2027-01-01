@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+PROFESSIONAL EXPERIENCE
+Siemens USA Grand Prairie, TX
+Mechanical Engineering, Product Development Jul 2026 – Present
+• Designed and assembled highly custom switchboards for Data Center customers using CREO
+• Automated all panelboard BOM generation using Copilot, reducing time from 30 to ~5 mins per job.
+• Developing an automated Switchboard checker with 10+ years of rules, data to flag BOM and catch CAD
+based design errors early with AI.
+System Engineering Intern May 2025 – Aug 2025
+• Streamlined 100+ switchboard assembly configurations, resolving edge cases to reduce design cycle time.
+• Automated basic BOM generation via Python, reducing time taken to ~15 mins for 5+ daily orders.
+Purdue School of Aeronautics and Astronautics West Lafayette, IN
+Undergraduate Teaching Assistant – Aerospace System Design Jan 2026 – May 2026
+• Helped teach systems-of-systems level concepts, industry adjacent design principles and intuition.
+• Graded industry-mimicked SDRs/SRRs for 7 teams, delivering critical feedback on technical strategy.
+Maurice J. Zucrow Laboratories West Lafayette, IN
+Undergraduate Research Assistant Aug 2025 – Dec 2025
+• Modeled a fan rig inlet duct for distortion studies, prioritizing manufacturability and lower cost.
+• Calibrated the fan test cell and conducted operational checks ahead of inlet distortion experiments.
+Resilient Extraterrestrial Habitat Engineering West Lafayette, IN
+Undergraduate Research Assistant - Systems Engineer May 2024 – May 2025
+• Modeled 18 potential disruptions scenarios via Simulink to enhance habitat resilience and risk mitigation.
+• Executed trade studies using Equivalent System Mass analysis to optimize safety-cost ratios for systems.
+PROJECTS AND INVOLVEMENTS
+SAE Aero Design West Lafayette, IN
+Chief Engineer / Project Manager May 2025 – May 2026
+• Spearheaded a wind-tunnel test campaign to analyze control surface authorities and drag prediction.
+• Developed a conceptual-phase MDO tool on MATLAB to choose from 3 aircraft configurations simultaneously.
+• Authored a 75-page design guide and created a standardize onboarding to reduce training time for members.
+Purdue Aerial Robotics Team West Lafayette, IN
+Competition Airframe Aerodynamics/ Mechanisms Oct 2023 – May 2024
+• Engineered UAV airframe components using NX and Teamcenter for the AUVSI SUAS competition.
+• Resolved manufacturing issues involving molds, carbon fiber, and internal structures through newer methods.
+Purdue Space Program – A SEDS Chapter West Lafayette, IN
+Satellites Deputy Systems Director Feb 2024 – Nov 2024
+• Improved 3U CubeSat design with ~8 engineering leads and sub-teams ensuring alignment with project goals.
+• Formulated, reviewed, refined 200+ project and system-level requirements for Boiler Bus (~$100K budget).
+• Manufactured the satellite frame end plates using CAM and 4 wall types through laser cutting.
+EDUCATION
+Purdue University West Lafayette, IN
+Bachelor of Science in Aeronautical and Astronautical Engineering (GPA: 3.73/4.0) Aug 2023 – May 2026
+Specialization in Systems Design and Aerodynamics
+Honors: Warren G. Koerner Scholar, Dean’s List and Semester Honors for every semester, AAE Ambassador
+SKILLS
+Core Tools: MDO, System Integration, Technical Writing, CAD, CREO, NX, GD&T, Teamcenter, AutoDesk, Ansys, JIRA
+Programming & Analysis: Trade Studies, GenAI Prompting, MS Office, Wind Tunnel Testing, Python, MATLAB, Git,
+CFD, FEA, Simulink
+RESEARCH PUBLICATIONS
+•
+
+• Authored “DEP: A Novel Method for Noise Reduction and Thermal Management in AAM” for AAE 339
+• Authored “Characterizing Risk from Propulsion System Failures in Terminal Operations in UAMs” for AAE 571
+• Co-authoring an MDO-based Inlet Distortion paper for AIAA Aviation Forum 2027

@@ -1,0 +1,61 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+University of California, San Diego Expected Graduation: June 2027
+Bachelor of Science, Electrical Engineering
+
+Work Experience
+Toyota Research Institute | Robotics Intern | Los Altos, CA June 2026 — December 2026
+• Designed and built a small-scale UX research robot from the ground up, modeled after a full-scale factory robot, to
+enable onsite human-robot interaction studies that shaped how the full-scale robot communicates with factory workers.
+• Engineered the robot’s mechanical systems in Onshape, including a pitch/yaw servo head, linear-actuated arms, a re­
+mote-controlled mobile base, and designed custom housing to match the full-scale robot’s functionality and appearance.
+• Designed a custom PCB in KiCAD from schematic to layout, including power distribution and custom symbols and foot­
+prints; selected the electronics, sourced and soldered the components, and debugged and validated the finished board.
+• Programmed a state-based control system with each state triggering its own combination of lights, sound, and motion.
+
+Walt Disney Imagineering | Show Control Hardware Intern | Glendale, CA January 2026 — June 2026
+• Collaborated with multi-disciplinary teams to build animatronic test benches, wiring Beckhoff PLC hardware, E-stop
+circuitry, motor drives, and I/O to replicate the attraction’s control system and validate motion profiles for park installation.
+• Resolved motion issues in animated props during factory testing by comparing its animation profile against actual motor
+data to identify restrictive velocity limits, and retune the motors to achieve smooth, show-ready motion actuation.
+• Developed cable, interconnect, and main show rack drawings in AutoCAD for various upcoming show control systems.
+
+Advanced Robotics and Controls Lab | Research Engineer Intern | San Diego, CA June 2025 — December 2025
+• Collaborated with medical robotic researchers to develop the N2D Haptic Glove, a multi-finger wearable that renders 2D
+fingertip forces for teleoperation and VR, to conduct axial and transverse probing tasks, as well as real-world sensing.
+• Publication: The N2D Haptic Glove: A Multi-Finger Glove for 2D Directional Force Feedback, IEEE ICRA (Submitted 2026)
+
+Northrop Grumman | Systems Engineer Intern | San Diego, CA June 2024 — Sept 2024
+• Developed an automated System Integration Checkout script in Bash to streamline hardware validation processes for an
+airborne communications gateway program, achieving a projected annual cost savings of $25,920.
+
+Project Experience
+Star Wars: Pinball Machine | Circuit Design & Analysis, 3D Modeling, Prototyping Pinball Machine Link
+• Fabricated a fully functional Star Wars–themed pinball machine with synchronized A/V effects and real-time scorekeeping.
+• Control Logic: Developed a finite state machine–based control architecture to manage game states, scoring logic, player
+lives, interrupt events, while coordinating mechanical, visual, and auditory effects within the interactive experience.
+• Themed Interaction: Integrated solenoid-actuated AT-AT pop bumpers, motorized spinning R2-D2, switch-activated Death
+Star, and synced OLED display through structured I/O mapping to ensure deterministic, responsive system behavior.
+
+Face Recognition Study Cat Robot | Machine Learning, Python, Real-Time Interaction Study Cat Robot Link
+• Developed and designed a 3D-printed interactive cat robot using a supervised learning algorithm, trained to recognize
+people vs. phones, outputting expressive facial animations via OLED and tail movements to reduce student distractions.
+• Response Logic: Deployed real-time object recognition, reliably classifying people vs. phones to control robot states.
+• Human Interaction: Implemented interactive logic where the cat grew angry at phone presence, sad when students left,
+and happy when students entered or petted the robot via a motion sensor to activate a servo-actuated tail wag.
+
+Dynamic Spider-Man Mask | Sensor Integration, 3D Modeling Spider-Man Mask Link
+• Fabricated a 3D-printed Spider-Man mask with servo-driven mechanical lenses that widened or squinted in real time
+based on user input from dual infrared sensors embedded within the mask.
+• Micro Expressions: Developed a running average sensor-feedback system to accurately trigger the mask’s lens actuation.
+• Interactive Design: Designed internal and robust hardware housing, eliminating external switches to activate the mask.
+
+Motorized Iron-Man Helmet | Circuit Design & Analysis, Soldering, Electronic Debugging Iron-Man Helmet Link
+• Developed an analog control system for a 3D-printed Iron Man helmet, using an external switch to actuate the faceplate,
+and hidden internal limit switches to switch the LED eyes on and off depending on the faceplate’s open or closed position.
+• Circuit Analysis: Calculated the optimal component values for LED eyes, achieving a 25% increase in brightness.
+• Circuit Design: Developed a switch-operated control system to open and close the helmet’s servo-driven faceplate.
+
+Skills
+Technical Skills: C/C++, Git, PCB Design, Circuit Debugging and Simulation, 3D Modeling, Laser Cutting, Rapid Prototyping
