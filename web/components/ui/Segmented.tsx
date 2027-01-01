@@ -1,12 +1,33 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useId } from "react";
+import { useId, useRef, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 
 export interface SegmentedOption<T extends string> {
   id: T;
   label: string;
+}
+
+function moveRadio<T extends string>(
+  event: KeyboardEvent<HTMLButtonElement>,
+  options: readonly { id: T }[],
+  index: number,
+  onChange: (id: T) => void,
+  buttons: Array<HTMLButtonElement | null>,
+) {
+  const last = options.length - 1;
+  let next = index;
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") next = index === last ? 0 : index + 1;
+  else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = index === 0 ? last : index - 1;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = last;
+  else return;
+  event.preventDefault();
+  const option = options[next];
+  if (!option) return;
+  onChange(option.id);
+  buttons[next]?.focus();
 }
 
 /** Pill toggle with a sliding highlight. */
@@ -26,6 +47,7 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   const group = useId();
+  const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   return (
     <div
       role="radiogroup"
@@ -35,15 +57,20 @@ export function Segmented<T extends string>({
         className,
       )}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = option.id === value;
         return (
           <button
             key={option.id}
+            ref={(node) => {
+              buttons.current[index] = node;
+            }}
             type="button"
             role="radio"
             aria-checked={selected}
+            tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.id)}
+            onKeyDown={(event) => moveRadio(event, options, index, onChange, buttons.current)}
             className={cn(
               "relative inline-flex min-h-11 shrink-0 items-center rounded-full font-medium transition-colors duration-300",
               size === "md" ? "px-4 text-[0.85rem]" : "px-3 text-[0.78rem]",

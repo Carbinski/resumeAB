@@ -3,7 +3,7 @@
 import { scaleLinear } from "d3-scale";
 import { useId, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
-import { collegeAxisScore, collegeRanking } from "@/lib/colleges";
+import { COLLEGE_AXIS_TICKS, collegeAxisScore, collegeRanking } from "@/lib/colleges";
 import { jobPrestige, prestigeDomain } from "@/lib/employers";
 import { FIELD_BY_ID, FIELD_IDS, type FieldId } from "@/lib/fields";
 import { useElementWidth } from "@/lib/useElementWidth";
@@ -162,7 +162,16 @@ export function FriendsPlot({
       x,
       y,
       ticks: x.ticks(compact ? 4 : 5),
-      scoreTicks: y.ticks(compact ? 4 : 5).map((tick) => Math.round(tick)),
+      scoreTicks:
+        axis === "college"
+          ? COLLEGE_AXIS_TICKS.filter((tick) => {
+              const [scoreLo, scoreHi] = y.domain();
+              return tick.score >= scoreLo && tick.score <= scoreHi;
+            })
+          : y.ticks(compact ? 4 : 5).map((tick) => {
+              const value = Math.round(tick);
+              return { score: value, label: String(value) };
+            }),
       blank,
       waiting,
     };
@@ -299,9 +308,9 @@ export function FriendsPlot({
             className="absolute inset-0"
           >
             {geometry.scoreTicks.map((tick) => {
-              const row = geometry.y(tick);
+              const row = geometry.y(tick.score);
               return (
-                <g key={tick}>
+                <g key={`${tick.label}-${tick.score}`}>
                   <line
                     x1={margin.left}
                     x2={width - margin.right}
@@ -317,7 +326,7 @@ export function FriendsPlot({
                     textAnchor="end"
                     className="fill-olive font-mono text-[10px]"
                   >
-                    {tick}
+                    {tick.label}
                   </text>
                 </g>
               );

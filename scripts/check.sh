@@ -39,6 +39,7 @@ fi
 echo "== Site =="
 (
   cd "$root/web"
+  node --test ../scripts/address-gate.test.mjs
   node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test ../scripts/*.test.ts
   npm run lint
   npm run build

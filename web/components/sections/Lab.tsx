@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { compareVersions, isSupportedResume, loadDrafts, uploadResume } from "@/lib/api";
 import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { compareSampleVersions, compareStoredScores, tiedComparison } from "@/lib/sampleHistory";
@@ -122,13 +122,32 @@ function VersionList({
   draftIds?: ReadonlySet<string>;
 }) {
   const rows = [...versions].reverse();
+  const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectedIndex = Math.max(
+    0,
+    rows.findIndex((version) => version.id === selectedId),
+  );
+  const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = rows.length - 1;
+    let next = index;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = index === last ? 0 : index + 1;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = last;
+    else return;
+    event.preventDefault();
+    const version = rows[next];
+    if (!version) return;
+    onSelect(version);
+    buttons.current[next]?.focus();
+  };
   return (
     <div
       role="radiogroup"
       aria-label={label}
       className="max-h-64 overflow-y-auto rounded-2xl border border-bark/15 bg-cream/40"
     >
-      {rows.map((version) => {
+      {rows.map((version, index) => {
         const selected = version.id === selectedId;
         const draft = draftIds?.has(version.id) ?? false;
         const score = placedRoleScore(version, role);
@@ -136,10 +155,15 @@ function VersionList({
         return (
           <button
             key={version.id}
+            ref={(node) => {
+              buttons.current[index] = node;
+            }}
             type="button"
             role="radio"
             aria-checked={selected}
+            tabIndex={index === selectedIndex ? 0 : -1}
             onClick={() => onSelect(version)}
+            onKeyDown={(event) => move(event, index)}
             className={cn(
               "flex w-full items-center justify-between gap-3 border-b border-bark/10 px-3.5 py-2.5 text-left last:border-b-0",
               selected ? "bg-ink text-cream" : "text-ink hover:bg-white/70",
