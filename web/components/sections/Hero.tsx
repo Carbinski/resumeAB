@@ -218,7 +218,7 @@ function ScoreCard({
         transition={{ duration: 1, ease: EASE, delay: 0.55 }}
       >
         <p className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-olive">
-          {heading}
+          {demo ? "Example ELO" : heading}
         </p>
         <p
           className={cn(
@@ -249,7 +249,7 @@ function ScoreCard({
       transition={{ duration: 1, ease: EASE, delay: 0.55 }}
     >
       <p className="text-[0.66rem] font-medium uppercase tracking-[0.2em] text-olive">
-        {heading}
+        {demo ? "Example ELO" : heading}
       </p>
       <div className="mt-1 flex items-center justify-center gap-1.5">
         <Odometer
@@ -357,8 +357,7 @@ function OrbitStage({ dragging }: { dragging: boolean }) {
       {dragging ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-clay/60"
-          style={{ animation: "pulse-ring 1.4s ease-out infinite" }}
+          className="pulse-ring pointer-events-none absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-clay/60"
         />
       ) : null}
 

@@ -92,11 +92,14 @@ describe("job prestige scale", () => {
     assert.ok(SAMPLE_FRIENDS.length >= 40);
     for (const person of SAMPLE_FRIENDS) {
       assert.match(person.name, /^Example · /);
-      assert.equal(person.company?.includes("http"), false);
-      assert.ok(person.company);
-      const key = prestigeKey(person.company, person.discipline);
-      assert.ok(key);
-      assert.equal(typeof jobPrestige(person.company, person.discipline), "number");
+      assert.equal(person.company?.includes("http") ?? false, false);
+      if (person.company) {
+        const key = prestigeKey(person.company, person.discipline);
+        assert.ok(key);
+        assert.equal(typeof jobPrestige(person.company, person.discipline), "number");
+      } else {
+        assert.ok(person.school);
+      }
     }
     const blob = JSON.stringify(SAMPLE_FRIENDS);
     assert.equal(blob.includes("reddit.com"), false);

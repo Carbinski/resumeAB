@@ -66,6 +66,8 @@ export function ProfileFields({
   setNameOnResume,
   company,
   setCompany,
+  school,
+  setSchool,
   discipline,
   setDiscipline,
   idPrefix = "",
@@ -74,6 +76,8 @@ export function ProfileFields({
   setNameOnResume: (value: string) => void;
   company: string;
   setCompany: (value: string) => void;
+  school: string;
+  setSchool: (value: string) => void;
   discipline: FieldId | "";
   setDiscipline: (value: FieldId | "") => void;
   idPrefix?: string;
@@ -125,6 +129,16 @@ export function ProfileFields({
           onChange={(event) => setCompany(event.target.value)}
         />
       </label>
+      <label className="grid gap-1.5 text-[0.78rem] text-olive">
+        School
+        <input
+          className={fieldClass}
+          name="school"
+          value={school}
+          placeholder="Optional"
+          onChange={(event) => setSchool(event.target.value)}
+        />
+      </label>
     </div>
   );
 }
@@ -154,6 +168,7 @@ function SignupCard() {
   const [password, setPassword] = useState("");
   const [nameOnResume, setNameOnResume] = useState("");
   const [company, setCompany] = useState("");
+  const [school, setSchool] = useState("");
   const [discipline, setDiscipline] = useState<FieldId | "">("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -177,7 +192,7 @@ function SignupCard() {
       const account =
         mode === "login"
           ? await login(email, password)
-          : await signup({ email, password, nameOnResume, company, discipline });
+          : await signup({ email, password, nameOnResume, company, school, discipline });
       await refresh(account);
       setPassword("");
     } catch (caught) {
@@ -214,24 +229,28 @@ function SignupCard() {
             ))}
           </div>
           <div className="mt-4 grid gap-3">
-            <input
-              className={fieldClass}
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="Email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <input
-              className={fieldClass}
-              type="password"
-              name="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              placeholder="Password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
+            <label className="grid gap-1.5 text-[0.78rem] text-olive">
+              Email
+              <input
+                className={fieldClass}
+                type="email"
+                name="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+            <label className="grid gap-1.5 text-[0.78rem] text-olive">
+              Password
+              <input
+                className={fieldClass}
+                type="password"
+                name="password"
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </label>
           </div>
           {mode === "signup" ? (
             <ProfileFields
@@ -239,6 +258,8 @@ function SignupCard() {
               setNameOnResume={setNameOnResume}
               company={company}
               setCompany={setCompany}
+              school={school}
+              setSchool={setSchool}
               discipline={discipline}
               setDiscipline={setDiscipline}
             />

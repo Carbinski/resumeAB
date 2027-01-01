@@ -310,7 +310,7 @@ def test_most_recent_employers_usually_match_the_index():
 def test_noncs_corpus_extracts_without_crashing():
     corpus = ROOT / "tests" / "fixtures" / "noncs"
     loaded = load_resumes(corpus)
-    assert len(loaded) == 124
+    assert len(loaded) == 158
     companies = 0
     schools = 0
     clean = 0
@@ -327,7 +327,7 @@ def test_noncs_corpus_extracts_without_crashing():
         gpas += bool(fact.gpa)
     with (corpus / "index.csv").open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    assert len(rows) == 124
+    assert len(rows) == 158
     assert {"field", "major", "why_noise"} <= set(rows[0])
     recent = 0
     any_job = 0

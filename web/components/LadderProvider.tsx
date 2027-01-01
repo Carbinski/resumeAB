@@ -383,6 +383,7 @@ export function LadderProvider({
         type="file"
         name="resume"
         hidden
+        aria-label="Resume file"
         accept={ACCEPTED_FORMATS.join(",")}
         onChange={(e) => {
           const file = e.target.files?.[0];

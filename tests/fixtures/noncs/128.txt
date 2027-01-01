@@ -1,0 +1,48 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+UNIVERSITY OF SOUTHERN CALIFORNIA, VITERBI SCHOOL OF ENGINEERING
+M.S. in Aerospace Engineering Expected May 2027
+B.S. in Aerospace Engineering Expected December 2026
+Director’s Scholarship Recipient | Dean’s List (2022)
+TECHNICAL SKILLS
+• CAD & Drawings: CATIA, Siemens NX, SolidWorks, Fusion 360, GD&T, FT&A, drawing packages, technical documentation
+• Simulation & Test: Siemens NX FEA, SolidWorks Simulation, MATLAB, LabVIEW, Python, Ansys (basic), JetSizer-II
+• Fabrication: Carbon fiber layups, shop fabrication and assembly, stock cutting, press fits, deburring
+ENGINEERING EXPERIENCE & RESEARCH
+Structures Engineering Intern | Boeing, Core Structures Design Team May 2026-Aug 2026
+Long Beach, CA
+• Applied GD&T using FT&A and checked sizing, finishes and coatings on B-52 parts; first modeled a training
+part in CATIA and reviewed its design decisions with my lead.
+• Met with engineers on 4 aircraft program teams to build a project-summary poster; presented internship work to leadership.
+Undergraduate Research Lead | USC Combustion Propulsion Lab Aug 2023-Present
+• Conducted 100+ turbulent-flow and algae-growth experiments over 6+ months for NSF-funded biofuel research under Dr. Paul
+Ronney; analyzed data in MATLAB and Python.
+• Operated and maintained a Taylor-Couette apparatus for turbulent-flow and algae-growth experiments.
+
+ENGINEERING PROJECTS & TECHNICAL TEAMS
+SPUR | Thermoelectric Energy Recovery | USC Senior Capstone Aug 2025 - Dec 2025
+• Led a 3-person team in rig design, build and test; refined designs with the school machinist and assessed material and cost
+trade-offs.
+• Fabricated and assembled nearly all of the test rig (a teammate designed the cover) through stock cutting, press fits, deburring,
+and finishing; produced the school machinist's drawing package.
+• Built LabVIEW data acquisition with mentor guidance to log thermocouple temperatures and voltage (converted to power);
+plotted test results in MATLAB.
+Centrifugal Governor FEA | USC AME 408 Spring 2026
+• Ran SolidWorks Simulation stress and deflection trade studies across governor geometry variables; supported a final design at
+1,738 MPa max stress (2,200 MPa limit) and 1.017 mm deflection (1.25 mm limit) at 7,000 rad/s.
+Aerodesign Team | USC Formula Electric Racing Jan 2023 - Aug 2024
+• Helped fabricate carbon fiber aero body panels by hand lamination and vacuum bagging; ran Siemens NX FEA on vehicle
+structures for performance and manufacturability.
+• Resolved a body-panel mounting mismatch that prevented bolt installation, allowing the panels to be installed without
+scrapping them.
+Avionics & Composites Teams | USC Rocket Propulsion Laboratory Aug 2022 - Dec 2022
+• Helped fabricate solid rocket fuel grain for the Fireball static fire and prepared the layup mandrel for avionics enclosures on
+Firebiter, a 6-inch-diameter, 64-inch-long P-class solid rocket motor.
+ADDITIONAL WORK EXPERIENCE
+Engineering Intern | Unconventionals Natural Gas, Dallas, TX Summers 2023 & 2025
+• Built Python tools converting 7,000+ well PDFs to CSV and mapped 254 well paths in ArcGIS, recovering $30K+ in revenue and
+saving 3 hours per township across 20 townships.
+LEADERSHIP & HONORS
+Leadership and honors: Co-founded Sharp Education, a $100K+ college consulting startup (sold my stake); President and VP Finance,
+USC Family Business Society; Eagle Scout. Certifications: ISCET Electronic Systems Associate (Level 1); OSHA Safety Certification.

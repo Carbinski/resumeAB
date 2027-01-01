@@ -1,0 +1,43 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Illinois Urbana-Champaign Expected May 2026
+Bachelor of Science in Aerospace Engineering | Minor in Computer Science
+GPA: 3.6/4.0
+WORK EXPERIENCE
+Aurora Flight Sciences | Manassas, VA
+Mechanical Systems Engineering Intern May 2025 – Aug. 2025
+• Rapidly prototyped missing mounting components for test stands using CATIA and 3D printing
+• Designed and built a user-friendly control system using an Arduino and relays to convert incremental numerical inputs
+into binary output that interfaced with an existing harness for battery cycle testing.
+• Modified designs for data acquisition boxes and helped assemble them using my engineering drawings and hand tools
+Grainger College of Engineering | Urbana, IL
+Course Assistant Aug. 2024 – Dec. 2025
+• Guided students through designing, building, and testing model rockets and gliders
+• Graded both technical assignments and reports for Intro to Aerospace, Dynamical Systems, and Control Systems
+Align Production Systems | Decatur, IL
+Mechanical Engineer Intern Jun. 2024 – Jul. 2024
+• Worked on a team to generate process maps from engineering release through assembly and identified areas for
+improvement, including switching from paper releases packages to digital release packages
+• Designed sheet metal covers in Solidworks to cover potential pinch points on a school bus manufacturing line
+PROJECTS
+Backyard Model Ski Chairlift Jan. 2026 – Present
+• Designed, prototyped, and built a functional model chairlift base station using Fusion360 and 3D printing
+• Implemented an ESP32 microcontroller to interface with Apple HomeKit to allow the motor to be controlled over WIFI
+Precision Landing Quadcopter Sept. 2025 – Dec. 2025
+• Designed a custom PID controller and tracking algorithm that enabled a quadcopter to land on a moving platform
+RC Flying Wing Design and Fabrication Project Jan. 2025 – May 2025
+• Designed and built an RC flying wing on a team of 5 according to requirements given by our professor
+• Drafted CAD part files and technical drawings in Siemens NX that were used for fabrication by the team and vendors
+• Calculated expected performance characteristics and compiled design and analysis work into a project report
+TECHNICAL SKILLS
+• Software: CATIA V5, Siemens NX, Solidworks, Fusion360, Microsoft Office, VS Code, XFLR5, FreeFlyer, Bambu Studio
+• Programming Languages: C++, Java, Python, HTML, CSS, JavaScript
+• Tools/Misc: Breadboarding, Arduino, Soldering, Knee Mill, 3D Printing, Drill Press, Dremel, Band Saw
+EXTRACURRICULAR ACTIVITIES & LEADERSHIP
+AIAA Space Mission Design Competition Team | Champaign, IL
+Systems Engineer | Deputy Team Lead Jan. 2026 – Present
+• Wrote mission requirements and worked with each subsystem lead on integration and trades
+Marching Illini | Champaign, IL
+Cymbal Section Leader May 2022 – Present
+• Created video instructional materials for new members and ran weekly instructional rehearsals

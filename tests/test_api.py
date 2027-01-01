@@ -1409,6 +1409,197 @@ def test_unsupported_files_are_refused_before_anything_is_written(tmp_path: Path
     assert judge.calls == []
 
 
+def test_school_is_on_the_profile_and_falls_back_to_the_resume(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    created = client.post(
+        "/auth/signup",
+        json={
+            "email": "ada@example.test",
+            "password": "correct-horse",
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "University of Michigan",
+            "discipline": "software",
+        },
+    )
+    assert created.status_code == 200, created.text
+    assert created.json()["school"] == "University of Michigan"
+
+    moved = client.patch(
+        "/me",
+        json={
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "Cornell University",
+            "discipline": "software",
+        },
+    )
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["school"] == "Cornell University"
+
+    cleared = client.patch(
+        "/me",
+        json={
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "",
+            "discipline": "software",
+        },
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["school"] is None
+
+    uploaded = client.post(
+        "/versions",
+        files={
+            "file": (
+                "resume.txt",
+                b"Ada Lovelace\nEducation\nUniversity of California, San Diego\n"
+                b"B.S. Computer Science\nExperience\nIntern at Northwind Labs.\n",
+                "text/plain",
+            )
+        },
+        data={"note": "School on the resume", "draft": "false"},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    assert client.get("/me").json()["school"] == "University of California, San Diego"
+
+    grace = TestClient(client.app)
+    _signup(grace, "grace@example.test", "Harbor")
+    card = grace.get("/people", params={"q": "Ada"}).json()[0]
+    assert card["school"] == "University of California, San Diego"
+    assert "email" not in card
+
+    too_long = client.patch(
+        "/me",
+        json={
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "S" * 121,
+            "discipline": "software",
+        },
+    )
+    assert too_long.status_code == 400
+
+
+def test_drafts_stay_off_the_ladder_until_kept(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    assert client.get("/drafts").status_code == 401
+    _signup(client, "ada@example.test", "Northwind")
+    published = client.post(
+        "/versions",
+        files={"file": ("resume.txt", RESUME.encode(), "text/plain")},
+        data={"label": "Current", "draft": "false"},
+    )
+    assert published.status_code == 200, published.text
+    published_id = published.json()["id"]
+
+    draft = client.post(
+        "/versions",
+        files={"file": ("rewrite.txt", SECOND.encode(), "text/plain")},
+        data={"label": "Lab rewrite", "draft": "true"},
+    )
+    assert draft.status_code == 200, draft.text
+    draft_id = draft.json()["id"]
+    assert draft.json()["label"] == "Lab rewrite"
+    assert [item["id"] for item in client.get("/versions").json()] == [published_id]
+    listed = client.get("/drafts")
+    assert listed.status_code == 200, listed.text
+    assert [item["id"] for item in listed.json()] == [draft_id]
+    stored = store.get_resume(draft_id)
+    assert stored is not None and stored.published is False
+
+    compared = client.post(
+        "/compare",
+        json={"aId": published_id, "bId": draft_id, "role": "overall"},
+    )
+    assert compared.status_code == 200, compared.text
+    assert compared.json()["a"]["id"] == published_id
+    assert compared.json()["b"]["id"] == draft_id
+
+    kept = client.post(f"/versions/{draft_id}/publish")
+    assert kept.status_code == 200, kept.text
+    assert client.get("/drafts").json() == []
+    assert {item["id"] for item in client.get("/versions").json()} == {
+        published_id,
+        draft_id,
+    }
+
+
+def test_the_lab_keeps_five_drafts(tmp_path: Path):
+    client, _judge, _store = _client(tmp_path)
+    _signup(client, "ada@example.test", "Northwind")
+    first = client.post(
+        "/versions",
+        files={"file": ("resume.txt", RESUME.encode(), "text/plain")},
+        data={"draft": "false"},
+    )
+    assert first.status_code == 200, first.text
+
+    draft_ids = []
+    for index in range(5):
+        text = RESUME.replace(
+            "Cut p95 latency from 900ms to 240ms",
+            f"Cut p95 latency from 900ms to {230 - index}ms",
+        )
+        response = client.post(
+            "/versions",
+            files={"file": (f"draft-{index}.txt", text.encode(), "text/plain")},
+            data={"label": f"Draft {index}", "draft": "true"},
+        )
+        assert response.status_code == 200, response.text
+        draft_ids.append(response.json()["id"])
+    assert [item["id"] for item in client.get("/drafts").json()] == draft_ids
+
+    blocked = client.post(
+        "/versions",
+        files={
+            "file": (
+                "draft-5.txt",
+                RESUME.replace("900ms", "800ms").encode(),
+                "text/plain",
+            )
+        },
+        data={"label": "Draft 5", "draft": "true"},
+    )
+    assert blocked.status_code == 400, blocked.text
+    assert "five drafts" in blocked.json()["detail"]
+
+    again = client.post(
+        "/versions",
+        files={
+            "file": (
+                "draft-0-again.txt",
+                RESUME.replace(
+                    "Cut p95 latency from 900ms to 240ms",
+                    "Cut p95 latency from 900ms to 230ms",
+                ).encode(),
+                "text/plain",
+            )
+        },
+        data={"label": "Draft 0", "draft": "true"},
+    )
+    assert again.status_code == 200, again.text
+    assert again.json()["id"] == draft_ids[0]
+
+    discarded = client.delete(f"/versions/{draft_ids[0]}")
+    assert discarded.status_code == 200, discarded.text
+    assert draft_ids[0] not in {item["id"] for item in client.get("/drafts").json()}
+    freed = client.post(
+        "/versions",
+        files={
+            "file": (
+                "draft-5.txt",
+                RESUME.replace("900ms", "800ms").encode(),
+                "text/plain",
+            )
+        },
+        data={"label": "Draft 5", "draft": "true"},
+    )
+    assert freed.status_code == 200, freed.text
+    assert len(client.get("/drafts").json()) == 5
+
+
 def test_a_malformed_pdf_is_a_clean_400(tmp_path: Path):
     client, _judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")

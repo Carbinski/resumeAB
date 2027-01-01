@@ -1,0 +1,92 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Summary of Skills
+Hardware: STM32, ESP32, nRF5340, Arduino, Multimeters, Oscilloscopes, Hand Soldering
+Software: C/C++, Python, MATLAB, RTOS, nRF Connect SDK, Git, BLE, Wi-Fi, SPI, UART, CAN
+CAD: Altium, KiCAD, LTspice, Falstad, RapidHarness, SolidWorks, Fusion360, Onshape, Abaqus
+PM: Jira, Miro, GSuite, Microsoft Office, Slack, Technical Report Writing
+Regulatory: ISO 13485, 510(k), Equipment Validation, RCA, GMP & GDP, FMEA, PHA, Change Control
+
+Experience
+Neuroscience Robotics Research Intern | PCIGITI x SickKids May 2025 - August 2025
+● Independently developed a proof-of-concept prototype for a minimally-invasive electromechanical neurovascular device.
+● Prepared surgical protocols and ethical approval documentation for acute, pre-clinical testing (n=6, porcine, Fall 2025).
+● Defined engineering constraints and user requirements in alignment with ISO 14708 and ISO 25539; collaborated with
+leading radiologists, neurosurgeons, and researchers to assess product feasibility and direction.
+● Conducted material selection for chronic implantation and sourced suppliers; performed in-house fabrication of the
+subcentimeter device using laser stent cutting and laser welding machines.
+● Performed simulation testing with open-source libraries and benchtop verification of temperature, material and
+performance using a custom brain phantom to validate theoretical results prior to pre-clinical testing.
+Hardware Quality Intern | WHOOP January 2025 - April 2025
+● Conducted mechanical and electrical failure analysis on 20+ field returns to identify failure modes and mechanisms,
+supporting continuous improvement across engineering, manufacturing, and customer support teams.
+● In preparation for the 5th-generation wearable health tracker launch, developed a structured failure analysis system for
+defining failure severity and diagnosing failure modes and/or mechanisms.
+● Designed experiments to characterize PPG signal degradation caused by analog front-end screen damage, quantifying
+degradation via SNR with benchtop testing, which led to a company-wide cosmetic standards update will salvage 5% of
+devices from being scrapped.
+Quality Assurance Engineering Intern | Covalon Technologies May 2024 - August 2024
+● Conducted data analysis and created validation reports for 510(k) submission of antimicrobial collagen-infused dressings.
+● Led company-wide redesign of the product UDI in response to over 4,000 individual deviations. Managed change control
+to update product specifications, reprogram UDI printing machines, and revise SOPs to ensure continued compliance with
+FDA UDI requirements.
+● Trained over 50 production staff members the basics of ISO 13485, QMS, GMP/GDP, Root Cause Analysis and change
+control procedures to support CAPA improvement efforts.
+Product Development Intern | Inertia PD September 2023 - December 2023
+● Collaborated with fellow co-op students to lead the verification and assembly of 17 full-fidelity gut biome DNA extraction
+and storage devices; troubleshot and resolved electro-mechanical issues, supervised temporary workers, and liaised with
+clients. Achieved on-time delivery with 100% functionality.
+● Developed and deployed 30+ wire harnesses with complementary schematics created using RapidHarness.
+● Modified and tested a Rollator friction hinge using SolidWorks, validated through a 100,000 cycle test using a robot arm.
+Demonstrated minimal wear over time, leading to its incorporation into the final design.
+● Employed project management tools within Jira and Miro to oversee and coordinate daily task distribution for two
+temporary workers. Provided technical training and mentorship, enabling them to achieve independent proficiency.
+Biomedical Engineering Intern | Myant Inc. January 2023 - April 2023
+● Used RCA and signal analysis techniques to investigate and resolve anomalies in smart pressure-sensing insoles by
+analyzing material and electrical properties during controlled scenarios against user data, leading to a comprehensive
+60-page report.
+● Prepared weekly presentations to communicate technical issues and project status to R&D, electrical, mechanical, textile,
+operations, and finance leads.
+● Enhanced nRF5340 firmware for smart insoles, doubling BLE throughput by optimizing data buffer usage during the
+transmission of raw and differential data, resulting in a 20% increase in ADC sampling rate.
+● Suppressed 60Hz noise created by USB-C charging by conducting signal processing via FFTs and PSDs to test the
+effectiveness of DC-DC converters resulting in a 70% decrease in noise amplitude.
+Research and Development Intern | VN Instruments Ltd. May 2022 - August 2022
+● Designed and characterized saltation and anemometer sensors for Mars Rovers commissioned by NASA.
+● Conducted rapid prototyping to develop a 4 layer PCB for speed detection of 125um sized particles using KiCAD,
+photodiodes, and VGA. Simultaneously modified Python and C firmware for STM32 interfacing.
+● Developed and performed test protocols to validate particle detection and debug noise variables. 3D printed a testbed
+and applied python peak-detection software, achieving accurate speed calculation for 80% of particles.
+Pharmacy Assistant | Shoppers Drug Mart July 2018 - August 2021
+● Worked alongside pharmacists, doctors and pharmacy technicians to help as many as 500 patients in a single day get their
+crucial medication by learning to effectively communicate in a professional, medical setting.
+● Multi-tasked in a high stress environment alongside people with strong personalities by staying organized and not being
+afraid to ask questions.
+● Took on extra roles, such as organizing shelves and counting narcotics once a month.
+
+Projects
+Froggy: IoT Pool Thermometer Personal Project
+● Designed a 4 layer PCB to interface NTC thermistor with onboard ESP32 to transmit pool temperature over wifi,
+equipped with USB and solar cell Li-Po charging.
+● Currently writing ESP32 firmware and developing a web dashboard for current and past pool temperature recordings.
+Myoelectric Prosthetic for Handwriting Lab Project
+● Designed and built a medium-fidelity hand prosthetic using Arduino UNO to process EMG signals from the forearm,
+enabling the end-effector to pick up a pencil for handwriting.
+● Designed comfortable, compact, 3D printed housing for ambidextrous users using SolidWorks.
+Pulse Oximeter from Scratch Personal Project
+● Developed C++ algorithm and custom circuit for Blood Oxygen Saturation and Heart Rate measurements through the
+finger displayed via LCD screen.
+● Designed 3D printed finger housing to minimize ambient light absorbance and enhance user comfort using Fusion360.
+Talk on The Under-representation of Women in the Medical Device Industry Personal Project
+● In pursuit of one of my passions: making the medical device industry safer for women; I developed a 30 minute
+informational presentation highlighting common misconceptions and biases, and areas of public/private improvement.
+● Presented to a group of 25 during a previous internship, with plans for additional talks in the future.
+Self-Capacitive Transparent Fingerprint Sensor Design Lab Project
+● Designed weatherproof, biocompatible, self-capacitive, transparent, 504 PPI fingerprint sensor capable of detecting
+variations in surface geometry as small as 100µm.
+● Simulations of sensor showed noise suppression aligning with or surpassing currently available sensor options.
+
+Education
+BASc in Biomedical Engineering, University of Waterloo | 3.8 CGPA Graduation April 2026
+
+Interests Crochet, Bullet Journaling, Vintage Plates, Cats and Dogs, Hiking/Running, Thrifting

@@ -56,6 +56,8 @@ export interface Account {
   email: string;
   nameOnResume: string;
   company: string | null;
+  /** Profile school, or the school read from the latest published résumé. */
+  school: string | null;
   /** Required for new accounts. Empty only on a profile that predates disciplines. */
   discipline: FieldId | "";
   scoresPublic: boolean;
@@ -74,6 +76,8 @@ export interface PersonCard {
   id: string;
   name: string;
   company: string | null;
+  /** Profile school, or the school read from the latest published résumé. */
+  school?: string | null;
   /** The major on that account. Empty only for a profile that predates majors. */
   discipline: FieldId | "";
   connection: ConnectionState;

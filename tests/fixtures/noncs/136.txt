@@ -1,0 +1,54 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+EDUCATION
+University of Michigan, Ann Arbor August 2023 May 2027
+Bachelor of Science in Biomedical Engineering
+Relevant Coursework: Computation/Data Analysis, Electronics, Quantitative Physiology, Biomechanics, Biomaterials,
+Tissue Engineering, Engineering Design
+
+SKILLS AND CERTIFICATIONS
+Certifications Microsoft Office Specialist, OSHA-10, SolidWorks (CSWA), Microsoft Java Certification (MTA)
+Development JavaScript, Java, C++, SQL, MATLAB, Python
+Written Languages English, Spanish, Catalan, Japanese (Conversational and Written)
+
+WORK EXPERIENCE
+Association Membership & Resource Analytics Intern, MichBio - Ann Arbor, MI May 2026 Present
+Analyze and maintain membership and organizational data to improve database accuracy, consistency, and usability across
+member and stakeholder database.
+Collaborate with MichBio leadership on data-driven initiatives supporting member services, industry outreach, and strategic
+decision-making.
+Residential Advisor (RA), University of Michigan Housing - Ann Arbor, MI August 2025 Present
+Support 30 first- and second-year residents through conflict resolution, resource referral, and inclusive programming to foster
+community and student success in a university residence.
+BIOMEDE 241 Grader, University of Michigan Biomedical Engineering - Ann Arbor, MI August 2025 May 2026
+Assessed Python-based assignments and statistical analyses for 120+ students, providing feedback to support learning an
+understanding of computational and biomedical concepts.
+Bioinformatics Scientist Intern, Bio-Rad Laboratories - Ann Arbor, MI June 2025 August 2025
+Developed and implemented Python-based QC tools to improve detection for single-cell RNA-seq data, automating knee-plot
+assessments with a 96.12% accuracy model.
+Analyzed 200+ single-cell datasets to develop and validate machine-learning methods for classifying knee-plots and identifying
+poor quality samples.
+2X Quality Assurance Summer Intern, SPR Packaging - Rockwall, TX June 2023 August 2024
+Developed document control system, streamlining SOP/OPL approvals across departments.
+Facilitated procedural updates toward FSSC22000 certification, ensuring compliance with ISO standards.
+Implemented company-wide calibration procedure, reducing equipment errors and improving data reliability.
+Improved packaging instructions and GMP compliance, reducing production errors and audit findings.
+Created record-tracking methods still used for official audits, enhancing traceability and quality oversight
+
+PROJECT EXPERIENCE
+Michigan Health Engineered for All Lives (MHEAL) The Initiative Ann Arbor, M September 2023 Present
+Lead the design and iteration of a low-cost neonatal bassinet to reduce hypothermia-related mortality in low-resource settings,
+contributing to multiple prototype versions (V3 V5).
+Collaborate and explain technical concepts to members of a multidisciplinary team (business, electrical, clinical partners)
+to integrate user needs into engineering design decisions.
+
+RESEARCH EXPERIENCE
+Undergraduate Research Assistant, Ma Lab UM School of Dentistry August 2023 May 2024
+Conducted research on biodegradable and bioactive polymers for 3D functional tissue regeneration that focuses on optimizing
+the size and surface morphology of bioactive polymer scaffolds.
+Presented research findings in a poster at the Annual MRADS Research Symposium.
+
+EXTRACURRICULAR ACTIVITIES
+Michigan Research and Discovery Scholars (MRADS), The Society of Women Engineers Professional Excellence Co-
+Officer, The Biomedical Engineering Society at the University of Michigan, Recreational Tennis Club, TBP/SWE Fall
+Engineering Career Fair Operations Committee Chair (2025), Logistics Committee Chair (2026).

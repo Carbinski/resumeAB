@@ -146,6 +146,18 @@ def test_example_elos_match_the_site():
     assert 'from "./example-scores.ts"' in source
 
 
+def test_college_ranking_is_a_numeric_scale():
+    source = _source("colleges.ts")
+    assert _export_number(source, "COLLEGE_MIN") == 1
+    assert _export_number(source, "COLLEGE_MAX") == 100
+    assert _export_number(source, "COLLEGE_OTHER") == 12
+    for alias in _array_objects(source, "COLLEGE_ALIASES"):
+        src = _quoted(alias, "from")
+        dst = _quoted(alias, "to")
+        assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", src), src
+        assert re.fullmatch(r"[a-z0-9]+(?: [a-z0-9]+)*", dst), dst
+
+
 def test_job_prestige_is_a_numeric_scale():
     source = _source("employers.ts")
     assert _export_number(source, "PRESTIGE_MIN") == 1

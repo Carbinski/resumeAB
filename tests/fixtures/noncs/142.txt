@@ -1,0 +1,63 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Education
+University of Toronto Expected May 2027
+BASc, Computer Engineering; PEY Co-op Toronto, Ontario
+• GPA: 3.78/4.00; Dean’s Honour List (5 terms). Minors in progress: Artificial Intelligence Engineering; Robotics and
+
+Mechatronics.
+• Completed coursework: Operating Systems (90%), Computer Organization (90%), Algorithms and Data Structures,
+
+Computer Hardware, Applied Linear Algebra, Machine Learning, Applied Fundamentals of Deep Learning.
+
+Experience
+AI & DSP Applications Engineering Intern Jun. 2025 – Aug. 2026
+Qualcomm Markham, Ontario
+• Optimized a video-processing algorithm in assembly using HVX vector instructions, reducing execution from
+
+200,000 to 50,000 cycles (75% fewer cycles) through memory optimization.
+• Evaluated and optimized AI applications deployed on Snapdragon processors, identifying system constraints and
+
+performance tradeoffs across GPU and AI accelerators.
+• Built profiling tools for the team to visualize hardware and algorithm behavior, supporting runtime performance
+
+analysis and optimization.
+• Developed a code-generation agent that translates C code into assembly, now heavily used by the team.
+
+3D Object Detection Lead Sep. 2024 – Jun. 2026
+University of Toronto AutoDrive Team (aUToronto) Toronto, Ontario
+• Led development of deep learning perception systems using camera, LiDAR, and radar data for autonomous-vehicle
+
+object detection.
+• Trained and validated neural networks on self-driving datasets; defined system requirements and evaluated
+
+multimodal model performance to guide architecture improvements.
+• Collaborated across the vehicle team, contributing to a first-place finish in the SAE AutoDrive Challenge.
+
+Undergraduate Researcher and Software Developer May 2023 – Jan. 2025
+University of Toronto Toronto, Ontario
+• Built Falcon, a VS Code extension integrating OpenAI APIs to help engineering students diagnose syntax, logic,
+
+Valgrind, and cppcheck errors.
+• Designed automated workflows to analyze compiler output and generate debugging suggestions; collaborated with
+
+Professor Salma Emara on human-subject experiments evaluating the extension.
+
+Projects
+Discrete FFT Visualizer | C, DE1-SoC, VGA Apr. 2024
+• Developed embedded C software on a DE1-SoC board to analyze audio inputs and generated waveforms and display
+
+their frequency spectra.
+• Implemented a graph-rendering algorithm and integrated microphone, speaker, and VGA display peripherals.
+
+DermAI: Skin Cancer Classification | Python, Deep Learning Jul. 2024
+• Improved classification accuracy by 20% using transfer learning with ResNet18 and model optimization.
+
+• Designed a custom convolutional neural network incorporating Convolutional Block Attention Modules (CBAM)
+
+and batch normalization to enhance feature extraction.
+
+Technical Skills
+Languages: C, C++, Python, Assembly, Verilog, MATLAB, Bash, JavaScript/TypeScript
+ML & Development: PyTorch, TensorFlow, NumPy, Git, Docker, VS Code, ROS
+Hardware & Performance: HVX vector programming, memory optimization, profiling tools, DE1-SoC, Nios II

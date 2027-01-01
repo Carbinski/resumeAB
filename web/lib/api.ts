@@ -46,6 +46,7 @@ export interface SignupInput {
   password: string;
   nameOnResume: string;
   company: string;
+  school: string;
   discipline: string;
 }
 
@@ -113,6 +114,10 @@ export function removeConnection(id: string): Promise<PersonCard> {
 
 export function deleteVersion(id: string): Promise<{ ok: boolean }> {
   return request(`/versions/${id}`, { method: "DELETE" });
+}
+
+export function loadDrafts(): Promise<ResumeVersion[]> {
+  return request("/drafts");
 }
 
 export function renameVersion(id: string, label: string): Promise<ResumeVersion> {

@@ -28,7 +28,10 @@ function matchingExamples(query: string): PersonCard[] {
   if (!needle) return [...SAMPLE_FRIENDS];
   return SAMPLE_FRIENDS.filter((person) => {
     const company = person.company?.toLowerCase() ?? "";
-    return person.name.toLowerCase().includes(needle) || company.includes(needle);
+    const school = person.school?.toLowerCase() ?? "";
+    return (
+      person.name.toLowerCase().includes(needle) || company.includes(needle) || school.includes(needle)
+    );
   });
 }
 
@@ -358,6 +361,7 @@ function PersonRow({
       <div className="min-w-0">
         <p className="text-[0.98rem] text-ink">{person.name}</p>
         <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
+        {person.school ? <p className="mt-1 text-[0.8rem] text-olive">{person.school}</p> : null}
         <p className="mt-1 font-mono text-[0.78rem] text-taupe">
           {scoreLine(person, view)}
         </p>
@@ -413,6 +417,7 @@ function friendPoint(person: PersonCard, view: PeopleView): PlotPoint | null {
     id: person.id,
     name: person.name,
     company: person.company,
+    school: person.school ?? null,
     elo: score.elo,
     provisional: score.status === "provisional",
     scoreLabel: score.label,
@@ -431,6 +436,7 @@ function selfPlotPoint(user: Account, version: ResumeVersion, view: PeopleView):
     id: "you",
     name: user.nameOnResume || "You",
     company: user.company,
+    school: user.school,
     elo: entry.elo,
     provisional: entry.status === "provisional",
     scoreLabel: fieldLabel(field),
@@ -655,7 +661,8 @@ export function People() {
         }
       >
         Each connection shows the Elo for the major on their account. The chart places
-        that Elo against the job prestige of their company in that major, from 1 to 100.
+        that Elo against a y-axis you can switch: job prestige of their company in that
+        major, from 1 to 100, or a hardcoded college ranking with T5, T20, and T50 bands.
         Color is the major. The major menu narrows both. To add someone, search under
         requests and waiting. A private account still appears, so you can connect, and
         their scores stay hidden. Quality scores stay private.
@@ -772,8 +779,8 @@ function ExampleNote({ onlyExamples = true }: { onlyExamples?: boolean }) {
         Example data.{" "}
       </span>
       {onlyExamples
-        ? "These profiles are stand-ins from public résumés, shown until you add a friend. They are not people you know. Elo is the ladder score for that résumé. Prestige is the cached score for the company and major."
-        : "Hollow diamonds are example profiles from public résumés, shown beside you and your friends. They are not people you know. Elo is the ladder score for that résumé. Prestige is the cached score for the company and major."}
+        ? "These profiles are stand-ins from public résumés, shown until you add a friend. They are not people you know. Elo is the ladder score for that résumé. Prestige is the cached score for the company and major. College ranking uses the school on the résumé."
+        : "Hollow diamonds are example profiles from public résumés, shown beside you and your friends. They are not people you know. Elo is the ladder score for that résumé. Prestige is the cached score for the company and major. College ranking uses the school on the résumé."}
     </p>
   );
 }
@@ -795,6 +802,7 @@ function ExampleList({ people, view }: { people: readonly PersonCard[]; view: Pe
             <div className="min-w-0">
               <p className="text-[0.98rem] text-ink">{person.name}</p>
               <p className="mt-1 text-[0.8rem] text-olive">{person.company || "No company listed"}</p>
+              {person.school ? <p className="mt-1 text-[0.8rem] text-olive">{person.school}</p> : null}
               <p className="mt-1 font-mono text-[0.78rem] text-taupe">{scoreLine(person, view)}</p>
             </div>
             <p className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">Example</p>

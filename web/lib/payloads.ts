@@ -8,6 +8,7 @@ export const accountPayload = {
   "email": "ada@example.test",
   "nameOnResume": "Ada Lovelace",
   "company": "Northwind",
+  "school": null,
   "discipline": "software",
   "scoresPublic": false
 } satisfies Account;
@@ -37,42 +38,42 @@ export const versionPayload = {
           {
             "id": "under-850",
             "label": "Under 850",
-            "count": 8
+            "count": 14
           },
           {
             "id": "850–900",
             "label": "850–900",
-            "count": 6
+            "count": 12
           },
           {
             "id": "900–950",
             "label": "900–950",
-            "count": 9
+            "count": 13
           },
           {
             "id": "950–1000",
             "label": "950–1000",
-            "count": 6
+            "count": 17
           },
           {
             "id": "1000–1050",
             "label": "1000–1050",
-            "count": 9
+            "count": 23
           },
           {
             "id": "1050–1100",
             "label": "1050–1100",
-            "count": 9
+            "count": 19
           },
           {
             "id": "1100–1150",
             "label": "1100–1150",
-            "count": 11
+            "count": 25
           },
           {
             "id": "1150–1200",
             "label": "1150–1200",
-            "count": 12
+            "count": 15
           },
           {
             "id": "1200–1250",
@@ -168,42 +169,42 @@ export const versionPayload = {
       {
         "id": "under-850",
         "label": "Under 850",
-        "count": 8
+        "count": 14
       },
       {
         "id": "850–900",
         "label": "850–900",
-        "count": 6
+        "count": 12
       },
       {
         "id": "900–950",
         "label": "900–950",
-        "count": 9
+        "count": 13
       },
       {
         "id": "950–1000",
         "label": "950–1000",
-        "count": 6
+        "count": 17
       },
       {
         "id": "1000–1050",
         "label": "1000–1050",
-        "count": 9
+        "count": 23
       },
       {
         "id": "1050–1100",
         "label": "1050–1100",
-        "count": 9
+        "count": 19
       },
       {
         "id": "1100–1150",
         "label": "1100–1150",
-        "count": 11
+        "count": 25
       },
       {
         "id": "1150–1200",
         "label": "1150–1200",
-        "count": 12
+        "count": 15
       },
       {
         "id": "1200–1250",
@@ -244,42 +245,42 @@ export const versionPayload = {
       {
         "id": "under-850",
         "label": "Under 850",
-        "count": 8
+        "count": 14
       },
       {
         "id": "850–900",
         "label": "850–900",
-        "count": 6
+        "count": 12
       },
       {
         "id": "900–950",
         "label": "900–950",
-        "count": 9
+        "count": 13
       },
       {
         "id": "950–1000",
         "label": "950–1000",
-        "count": 6
+        "count": 17
       },
       {
         "id": "1000–1050",
         "label": "1000–1050",
-        "count": 9
+        "count": 23
       },
       {
         "id": "1050–1100",
         "label": "1050–1100",
-        "count": 9
+        "count": 19
       },
       {
         "id": "1100–1150",
         "label": "1100–1150",
-        "count": 11
+        "count": 25
       },
       {
         "id": "1150–1200",
         "label": "1150–1200",
-        "count": 12
+        "count": 15
       },
       {
         "id": "1200–1250",
@@ -339,42 +340,42 @@ export const comparePayload = {
             {
               "id": "under-850",
               "label": "Under 850",
-              "count": 8
+              "count": 14
             },
             {
               "id": "850–900",
               "label": "850–900",
-              "count": 6
+              "count": 12
             },
             {
               "id": "900–950",
               "label": "900–950",
-              "count": 9
+              "count": 13
             },
             {
               "id": "950–1000",
               "label": "950–1000",
-              "count": 6
+              "count": 17
             },
             {
               "id": "1000–1050",
               "label": "1000–1050",
-              "count": 9
+              "count": 23
             },
             {
               "id": "1050–1100",
               "label": "1050–1100",
-              "count": 9
+              "count": 19
             },
             {
               "id": "1100–1150",
               "label": "1100–1150",
-              "count": 11
+              "count": 25
             },
             {
               "id": "1150–1200",
               "label": "1150–1200",
-              "count": 12
+              "count": 15
             },
             {
               "id": "1200–1250",
@@ -470,42 +471,42 @@ export const comparePayload = {
         {
           "id": "under-850",
           "label": "Under 850",
-          "count": 8
+          "count": 14
         },
         {
           "id": "850–900",
           "label": "850–900",
-          "count": 6
+          "count": 12
         },
         {
           "id": "900–950",
           "label": "900–950",
-          "count": 9
+          "count": 13
         },
         {
           "id": "950–1000",
           "label": "950–1000",
-          "count": 6
+          "count": 17
         },
         {
           "id": "1000–1050",
           "label": "1000–1050",
-          "count": 9
+          "count": 23
         },
         {
           "id": "1050–1100",
           "label": "1050–1100",
-          "count": 9
+          "count": 19
         },
         {
           "id": "1100–1150",
           "label": "1100–1150",
-          "count": 11
+          "count": 25
         },
         {
           "id": "1150–1200",
           "label": "1150–1200",
-          "count": 12
+          "count": 15
         },
         {
           "id": "1200–1250",
@@ -546,42 +547,42 @@ export const comparePayload = {
         {
           "id": "under-850",
           "label": "Under 850",
-          "count": 8
+          "count": 14
         },
         {
           "id": "850–900",
           "label": "850–900",
-          "count": 6
+          "count": 12
         },
         {
           "id": "900–950",
           "label": "900–950",
-          "count": 9
+          "count": 13
         },
         {
           "id": "950–1000",
           "label": "950–1000",
-          "count": 6
+          "count": 17
         },
         {
           "id": "1000–1050",
           "label": "1000–1050",
-          "count": 9
+          "count": 23
         },
         {
           "id": "1050–1100",
           "label": "1050–1100",
-          "count": 9
+          "count": 19
         },
         {
           "id": "1100–1150",
           "label": "1100–1150",
-          "count": 11
+          "count": 25
         },
         {
           "id": "1150–1200",
           "label": "1150–1200",
-          "count": 12
+          "count": 15
         },
         {
           "id": "1200–1250",
@@ -639,42 +640,42 @@ export const comparePayload = {
             {
               "id": "under-850",
               "label": "Under 850",
-              "count": 8
+              "count": 14
             },
             {
               "id": "850–900",
               "label": "850–900",
-              "count": 6
+              "count": 12
             },
             {
               "id": "900–950",
               "label": "900–950",
-              "count": 9
+              "count": 13
             },
             {
               "id": "950–1000",
               "label": "950–1000",
-              "count": 6
+              "count": 17
             },
             {
               "id": "1000–1050",
               "label": "1000–1050",
-              "count": 9
+              "count": 23
             },
             {
               "id": "1050–1100",
               "label": "1050–1100",
-              "count": 9
+              "count": 19
             },
             {
               "id": "1100–1150",
               "label": "1100–1150",
-              "count": 11
+              "count": 25
             },
             {
               "id": "1150–1200",
               "label": "1150–1200",
-              "count": 12
+              "count": 15
             },
             {
               "id": "1200–1250",
@@ -770,42 +771,42 @@ export const comparePayload = {
         {
           "id": "under-850",
           "label": "Under 850",
-          "count": 8
+          "count": 14
         },
         {
           "id": "850–900",
           "label": "850–900",
-          "count": 6
+          "count": 12
         },
         {
           "id": "900–950",
           "label": "900–950",
-          "count": 9
+          "count": 13
         },
         {
           "id": "950–1000",
           "label": "950–1000",
-          "count": 6
+          "count": 17
         },
         {
           "id": "1000–1050",
           "label": "1000–1050",
-          "count": 9
+          "count": 23
         },
         {
           "id": "1050–1100",
           "label": "1050–1100",
-          "count": 9
+          "count": 19
         },
         {
           "id": "1100–1150",
           "label": "1100–1150",
-          "count": 11
+          "count": 25
         },
         {
           "id": "1150–1200",
           "label": "1150–1200",
-          "count": 12
+          "count": 15
         },
         {
           "id": "1200–1250",
@@ -846,42 +847,42 @@ export const comparePayload = {
         {
           "id": "under-850",
           "label": "Under 850",
-          "count": 8
+          "count": 14
         },
         {
           "id": "850–900",
           "label": "850–900",
-          "count": 6
+          "count": 12
         },
         {
           "id": "900–950",
           "label": "900–950",
-          "count": 9
+          "count": 13
         },
         {
           "id": "950–1000",
           "label": "950–1000",
-          "count": 6
+          "count": 17
         },
         {
           "id": "1000–1050",
           "label": "1000–1050",
-          "count": 9
+          "count": 23
         },
         {
           "id": "1050–1100",
           "label": "1050–1100",
-          "count": 9
+          "count": 19
         },
         {
           "id": "1100–1150",
           "label": "1100–1150",
-          "count": 11
+          "count": 25
         },
         {
           "id": "1150–1200",
           "label": "1150–1200",
-          "count": 12
+          "count": 15
         },
         {
           "id": "1200–1250",

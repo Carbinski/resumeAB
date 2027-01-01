@@ -1,0 +1,61 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Experience
+
+Figure AI – Sunnyvale, CA
+Electrical Engineering Intern Sept - Dec 2025
+● Designed PCBs for the robot’s hands. Includes FPC boards, rigid-flex boards, and very space-constrained boards.
+
+● Designed a 300W GaN FET synchronous buck using TI’s new LMG708B5 chip for the main robot controller. Extensively
+
+tested the buck by gathering Bode plots, efficiency maps, and transient responses.
+● Extensively tested, tuned, and validated wireless power charging. Includes efficiency mapping of all system stages, testing
+
+synchronous rectifier behaviour, and the bring-up of multiple versions of the wireless charging stands.
+● Designed boards for communicating with the robot through multiple interfaces, including Ethernet and RS422.
+
+Blue Robotics – Victoria, BC
+Electronics Design Co-op Jan - Apr 2025
+● Designed the Gigaboard. This board bridges G.hn data over the tether to multiple Ethernet PHYs and also acts as a flight
+
+controller. The design includes a G.hn processor and two AFEs, four Ethernet PHYs, two Ethernet switch controllers, an
+STM32H5 MCU, four buck converters, and all necessary sensors and outputs for a flight controller.
+● Designed the Switch Test Board, used to successfully test the interfacing of G.hn from the tether to the ROV. The design
+
+includes an Ethernet switch controller, an Ethernet PHY, and connections to an external G.hn source.
+● Tested using oscilloscopes, Raspberry Pis, and Arduinos. Soldered PCBs.
+
+Solace Power – St. John’s, NL
+Hardware Design, Integration, and Testing Co-op May - Aug 2024
+● Designed a current sense PCB that successfully provides overcurrent protection for systems. This PCB successfully shuts
+
+down the system in 13μs.
+● Designed, populated, tested, and debugged PCBs for wireless power transfer systems.
+
+● Tested using oscilloscopes, EMI analyzers, VNAs, and impedance analyzers.
+
+MUNStar-1 CSA Student Team - St. John’s, NL
+CubeSat Electrical Power System Designer Sept 2023 - Dec 2025
+● Designed an inhibitor PCB to delay CubeSat power-up for the first 30 minutes postlaunch, supplying DC power to all
+
+other subsystems after the 30 minutes.
+● Creating a sea-ice monitoring satellite to understand the effects of climate change on the ocean environment.
+
+Paradigm Engineering Design Team - St. John’s, NL
+Team Lead and Electrical Hardware Designer Jan 2023 - Dec 2025
+● Designed multiple PCBs for power management containing buck converters, hot-swap ICs, and necessary protections to
+
+safely distribute power from batteries to all motors and sensors on the vehicle.
+● Designed a control board interfacing a Pixhawk flight controller to an ESP32 for autonomous motor control. This board
+
+included a USB-to-UART bridge, connections to various motors, a barrel jack connection, and multiple voltage converters.
+● Led the team in creating an autonomous go-kart for the Autonomous Karting Series. Placed second internationally.
+
+Skills
+● Electronics: Digital & Analog Circuit Design, PCB Design, Oscilloscopes, Board Bring-Up, Debugging & Testing, Soldering
+
+● Software: Altium Designer, KiCAD, Schematic Capture & Layout, LTSpice, MATLAB, Python, C++
+
+Education
+Memorial University of Newfoundland – B.Eng, Electrical Engineering Class of 2026
+3.8/4.0 GPA, Dean’s List Recipient
