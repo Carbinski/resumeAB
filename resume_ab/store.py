@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS users (
     level TEXT NOT NULL,
     industry TEXT NOT NULL,
     company TEXT,
+    school TEXT,
     focus TEXT NOT NULL DEFAULT '',
     discipline TEXT NOT NULL DEFAULT '',
     scores_public INTEGER NOT NULL DEFAULT 0,
@@ -350,6 +351,7 @@ class User:
     level: str
     industry: str
     company: str | None
+    school: str | None
     focus: str
     discipline: str
     scores_public: bool
@@ -396,6 +398,7 @@ def _user(row: sqlite3.Row) -> User:
         level=row["level"],
         industry=row["industry"],
         company=row["company"],
+        school=row["school"],
         focus=row["focus"] or "",
         discipline=row["discipline"] or "",
         scores_public=bool(row["scores_public"]),
@@ -496,6 +499,7 @@ class Store:
         self._add_column("users", "focus", "TEXT NOT NULL DEFAULT ''")
         self._add_column("users", "discipline", "TEXT NOT NULL DEFAULT ''")
         self._add_column("users", "scores_public", "INTEGER NOT NULL DEFAULT 0")
+        self._add_column("users", "school", "TEXT")
         self._add_column("resumes", "discipline", "TEXT")
 
     def _add_column(self, table: str, name: str, ddl: str) -> None:
@@ -615,6 +619,7 @@ class Store:
         company: str | None,
         focus: str = "",
         discipline: str = "",
+        school: str | None = None,
     ) -> User:
         """Raises ``sqlite3.IntegrityError`` when the email is taken."""
         # scrypt takes tens of milliseconds. Holding the store lock for it would
@@ -625,9 +630,9 @@ class Store:
             self._conn.execute(
                 """
                 INSERT INTO users (
-                    id, email, password_hash, name_on_resume, level, industry, company, focus,
+                    id, email, password_hash, name_on_resume, level, industry, company, school, focus,
                     discipline, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     user_id,
@@ -637,6 +642,7 @@ class Store:
                     level,
                     industry,
                     company,
+                    school,
                     focus,
                     discipline,
                     _now(),
@@ -686,15 +692,16 @@ class Store:
         name_on_resume: str,
         company: str | None,
         discipline: str,
+        school: str | None = None,
     ) -> User:
         with self._lock:
             self._conn.execute(
                 """
                 UPDATE users
-                SET name_on_resume = ?, company = ?, discipline = ?
+                SET name_on_resume = ?, company = ?, school = ?, discipline = ?
                 WHERE id = ? AND deleted_at IS NULL
                 """,
-                (name_on_resume, company, discipline, user_id),
+                (name_on_resume, company, school, discipline, user_id),
             )
             self._conn.commit()
             return self.get_user(user_id)  # type: ignore[return-value]
@@ -967,7 +974,7 @@ class Store:
             self._conn.execute(
                 """
                 UPDATE users
-                SET email = ?, name_on_resume = '', company = NULL, deleted_at = ?, password_hash = ?
+                SET email = ?, name_on_resume = '', company = NULL, school = NULL, deleted_at = ?, password_hash = ?
                 WHERE id = ?
                 """,
                 (f"deleted-{user_id}@invalid", _now(), "scrypt$deleted", user_id),

@@ -3,14 +3,19 @@
 import { scaleLinear } from "d3-scale";
 import { useId, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
+import { collegeAxisScore, collegeRanking } from "@/lib/colleges";
 import { jobPrestige, prestigeDomain } from "@/lib/employers";
 import { FIELD_BY_ID, FIELD_IDS, type FieldId } from "@/lib/fields";
 import { useElementWidth } from "@/lib/useElementWidth";
+import { Segmented } from "../ui/Segmented";
+
+export type PlotAxis = "prestige" | "college";
 
 export interface PlotPoint {
   id: string;
   name: string;
   company: string | null;
+  school: string | null;
   elo: number;
   provisional: boolean;
   scoreLabel: string;
@@ -39,8 +44,15 @@ function shownCompany(company: string | null): string | null {
   return trimmed ? trimmed : null;
 }
 
+function shownSchool(school: string | null): string | null {
+  const trimmed = school?.trim() ?? "";
+  return trimmed ? trimmed : null;
+}
+
 interface Placed extends PlotPoint {
-  prestige: number;
+  score: number;
+  band: string | null;
+  rank: number | null;
   x: number;
   y: number;
 }
@@ -64,6 +76,7 @@ export function FriendsPlot({
   sample?: boolean;
 }) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>(720);
+  const [axis, setAxis] = useState<PlotAxis>("prestige");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
   const baseId = useId();
@@ -78,10 +91,24 @@ export function FriendsPlot({
 
   const geometry = useMemo(() => {
     if (width < 40) return null;
-    const scored: { point: PlotPoint; prestige: number }[] = [];
+    const scored: { point: PlotPoint; score: number; band: string | null; rank: number | null }[] = [];
     let blank = 0;
     let waiting = 0;
     for (const point of points) {
+      if (axis === "college") {
+        const school = shownSchool(point.school);
+        if (!school) {
+          blank += 1;
+          continue;
+        }
+        const place = collegeRanking(school);
+        if (!place) {
+          blank += 1;
+          continue;
+        }
+        scored.push({ point, score: place.score, band: place.band, rank: place.rank });
+        continue;
+      }
       if (!shownCompany(point.company)) {
         blank += 1;
         continue;
@@ -95,27 +122,29 @@ export function FriendsPlot({
         waiting += 1;
         continue;
       }
-      scored.push({ point, prestige });
+      scored.push({ point, score: prestige, band: null, rank: null });
     }
     const [lo, hi] = eloDomain(scored.map((item) => item.point.elo));
-    const [prestigeLo, prestigeHi] = prestigeDomain(scored.map((item) => item.prestige));
+    const [scoreLo, scoreHi] = prestigeDomain(scored.map((item) => item.score));
     const x = scaleLinear()
       .domain([lo, hi])
       .range([margin.left, width - margin.right]);
     const y = scaleLinear()
-      .domain([prestigeLo, prestigeHi])
+      .domain([scoreLo, scoreHi])
       .range([height - margin.bottom, margin.top]);
     const innerLeft = margin.left;
     const innerRight = width - margin.right;
-    const placed: Placed[] = scored.map(({ point, prestige }) => ({
+    const placed: Placed[] = scored.map(({ point, score, band, rank }) => ({
       ...point,
-      prestige,
+      score,
+      band,
+      rank,
       x: x(point.elo),
-      y: y(prestige),
+      y: y(score),
     }));
     const groups = new Map<string, Placed[]>();
     for (const point of placed) {
-      const key = `${point.prestige}:${Math.round(point.x)}`;
+      const key = `${point.score}:${Math.round(point.x)}`;
       const group = groups.get(key);
       if (group) group.push(point);
       else groups.set(key, [point]);
@@ -133,7 +162,7 @@ export function FriendsPlot({
       x,
       y,
       ticks: x.ticks(compact ? 4 : 5),
-      prestigeTicks: y.ticks(compact ? 4 : 5).map((tick) => Math.round(tick)),
+      scoreTicks: y.ticks(compact ? 4 : 5).map((tick) => Math.round(tick)),
       blank,
       waiting,
     };
@@ -148,6 +177,7 @@ export function FriendsPlot({
     margin.top,
     margin.bottom,
     compact,
+    axis,
   ]);
 
   const placed = geometry?.placed ?? [];
@@ -182,7 +212,7 @@ export function FriendsPlot({
     const ordered =
       dx !== 0
         ? placed
-        : [...placed].sort((a, b) => b.prestige - a.prestige || b.elo - a.elo);
+        : [...placed].sort((a, b) => b.score - a.score || b.elo - a.elo);
     const index = ordered.findIndex((point) => point.id === from.id);
     const step = dx !== 0 ? dx : -dy;
     const next = ordered[Math.min(ordered.length - 1, Math.max(0, index + step))];
@@ -226,6 +256,22 @@ export function FriendsPlot({
         </figcaption>
         <p className="text-[0.78rem] text-olive">{eloCaption}</p>
       </div>
+      <div className="mt-3">
+        <Segmented
+          size="sm"
+          label="Y-axis"
+          value={axis}
+          onChange={(next) => {
+            setAxis(next);
+            setActiveId(null);
+            setPinned(false);
+          }}
+          options={[
+            { id: "prestige", label: "Job prestige" },
+            { id: "college", label: "College ranking" },
+          ]}
+        />
+      </div>
 
       <div
         ref={wrapRef}
@@ -252,7 +298,7 @@ export function FriendsPlot({
             aria-hidden="true"
             className="absolute inset-0"
           >
-            {geometry.prestigeTicks.map((tick) => {
+            {geometry.scoreTicks.map((tick) => {
               const row = geometry.y(tick);
               return (
                 <g key={tick}>
@@ -276,6 +322,43 @@ export function FriendsPlot({
                 </g>
               );
             })}
+            {axis === "college"
+              ? (
+                  [
+                    { score: collegeAxisScore(5), label: "T5" },
+                    { score: collegeAxisScore(20), label: "T20" },
+                    { score: collegeAxisScore(50), label: "T50" },
+                  ] as const
+                )
+                  .filter((band) => {
+                    const [lo, hi] = geometry.y.domain();
+                    return band.score >= lo && band.score <= hi;
+                  })
+                  .map((band) => {
+                    const row = geometry.y(band.score);
+                    return (
+                      <g key={band.label}>
+                        <line
+                          x1={margin.left}
+                          x2={width - margin.right}
+                          y1={row}
+                          y2={row}
+                          stroke="#403926"
+                          strokeOpacity={0.28}
+                          strokeDasharray="2 5"
+                        />
+                        <text
+                          x={width - margin.right}
+                          y={row - 4}
+                          textAnchor="end"
+                          className="fill-taupe font-mono text-[10px]"
+                        >
+                          {band.label}
+                        </text>
+                      </g>
+                    );
+                  })
+              : null}
             {showCenter ? (
               <line
                 x1={geometry.x(1000)}
@@ -324,7 +407,7 @@ export function FriendsPlot({
               textAnchor="start"
               className="fill-taupe font-mono text-[10px]"
             >
-              Job prestige
+              {axis === "college" ? "College ranking" : "Job prestige"}
             </text>
           </svg>
         ) : null}
@@ -332,8 +415,15 @@ export function FriendsPlot({
         <div role="group" aria-label={`${title}. ${eloCaption}. ${placed.length} plotted.`}>
           {placed.map((point) => {
             const company = shownCompany(point.company);
+            const school = shownSchool(point.school);
             const selected = active?.id === point.id;
             const color = FIELD_BY_ID[point.major].color;
+            const axisLabel =
+              axis === "college"
+                ? `${school ?? "no school listed"}, ${point.band ?? "Other"}${
+                    point.rank != null ? `, rank ${point.rank}` : ""
+                  }`
+                : `${company ?? "no company listed"}, prestige ${point.score}`;
             return (
               <button
                 key={point.id}
@@ -344,7 +434,7 @@ export function FriendsPlot({
                 aria-pressed={pinned && selected}
                 aria-label={`${point.self ? "You, " : ""}${point.example ? "Example, " : ""}${point.name}, ${point.scoreLabel} ${point.elo}${
                   point.provisional ? ", provisional" : ""
-                }, ${company ?? "no company listed"}, prestige ${point.prestige}`}
+                }, ${axisLabel}`}
                 onMouseEnter={() => {
                   if (!pinned) setActiveId(point.id);
                 }}
@@ -417,28 +507,36 @@ export function FriendsPlot({
 
       <div aria-live="polite" className="mt-3 min-h-28">
         {active ? (
-          <PlotDetail point={active} nearby={nearby} onPick={pin} />
+          <PlotDetail point={active} nearby={nearby} onPick={pin} axis={axis} />
         ) : (
           <p className="text-[0.9rem] text-olive">
             {points.length === 0
               ? empty
               : placed.length === 0
-                ? "Nothing here has a company with a cached prestige score."
-                : "Select a point to see the Elo, the company they listed, and the prestige number."}
+                ? axis === "college"
+                  ? "Nothing here has a school to place on the ranking."
+                  : "Nothing here has a company with a cached prestige score."
+                : axis === "college"
+                  ? "Select a point to see the Elo, the school, and the college ranking."
+                  : "Select a point to see the Elo, the company they listed, and the prestige number."}
           </p>
         )}
       </div>
 
-      {geometry?.waiting ? (
+      {axis === "prestige" && geometry?.waiting ? (
         <p className="mt-2 text-[0.82rem] text-olive">
           A company with no cached score stays off the axis until it is scored.
         </p>
       ) : null}
 
       <p className="mt-3 max-w-2xl text-[0.82rem] leading-relaxed text-olive">
-        {sample
-          ? "Example profiles stand in until you add a friend. Elo runs left to right. The prestige numbers are examples, not scored jobs. Hollow diamonds are the pre-populated example resumes."
-          : "Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top. The axis is fitted to the scores on this chart. Color is the major. Hollow diamonds are pre-populated example resumes. A company with no cached score stays off the axis until it is scored. The card shows the company they typed and the prestige number."}
+        {axis === "college"
+          ? sample
+            ? "Example profiles stand in until you add a friend. Elo runs left to right. College ranking is a hardcoded table: T5, T20, T50, then the rest. Hollow diamonds are the pre-populated example resumes."
+            : "Elo runs left to right. College ranking uses a hardcoded table, with T5 toward the top. A school that is not in the table still plots, in Other. The axis is fitted to the schools on this chart. Color is the major. Hollow diamonds are pre-populated example resumes."
+          : sample
+            ? "Example profiles stand in until you add a friend. Elo runs left to right. The prestige numbers are examples, not scored jobs. Hollow diamonds are the pre-populated example resumes."
+            : "Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top. The axis is fitted to the scores on this chart. Color is the major. Hollow diamonds are pre-populated example resumes. A company with no cached score stays off the axis until it is scored. The card shows the company they typed and the prestige number."}
       </p>
     </figure>
   );
@@ -448,12 +546,15 @@ function PlotDetail({
   point,
   nearby,
   onPick,
+  axis,
 }: {
   point: Placed;
   nearby: readonly Placed[];
   onPick: (id: string) => void;
+  axis: PlotAxis;
 }) {
   const company = shownCompany(point.company);
+  const school = shownSchool(point.school);
   return (
     <div className="rounded-2xl bg-cream/70 px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -485,10 +586,22 @@ function PlotDetail({
           </span>
         ) : null}
       </p>
-      <p className="mt-2 text-[0.9rem] text-olive">{company ?? "No company listed"}</p>
-      <p className="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
-        Prestige {point.prestige}
-      </p>
+      {axis === "college" ? (
+        <>
+          <p className="mt-2 text-[0.9rem] text-olive">{school ?? "No school listed"}</p>
+          <p className="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+            {point.band ?? "Other"}
+            {point.rank != null ? ` · #${point.rank}` : ""}
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="mt-2 text-[0.9rem] text-olive">{company ?? "No company listed"}</p>
+          <p className="mt-1 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-taupe">
+            Prestige {point.score}
+          </p>
+        </>
+      )}
       {nearby.length > 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <p className="text-[0.78rem] text-olive">Also here</p>

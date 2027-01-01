@@ -1409,6 +1409,79 @@ def test_unsupported_files_are_refused_before_anything_is_written(tmp_path: Path
     assert judge.calls == []
 
 
+def test_school_is_on_the_profile_and_falls_back_to_the_resume(tmp_path: Path):
+    client, _judge, store = _client(tmp_path)
+    created = client.post(
+        "/auth/signup",
+        json={
+            "email": "ada@example.test",
+            "password": "correct-horse",
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "University of Michigan",
+            "discipline": "software",
+        },
+    )
+    assert created.status_code == 200, created.text
+    assert created.json()["school"] == "University of Michigan"
+
+    moved = client.patch(
+        "/me",
+        json={
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "Cornell University",
+            "discipline": "software",
+        },
+    )
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["school"] == "Cornell University"
+
+    cleared = client.patch(
+        "/me",
+        json={
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "",
+            "discipline": "software",
+        },
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["school"] is None
+
+    uploaded = client.post(
+        "/versions",
+        files={
+            "file": (
+                "resume.txt",
+                b"Ada Lovelace\nEducation\nUniversity of California, San Diego\n"
+                b"B.S. Computer Science\nExperience\nIntern at Northwind Labs.\n",
+                "text/plain",
+            )
+        },
+        data={"note": "School on the resume", "draft": "false"},
+    )
+    assert uploaded.status_code == 200, uploaded.text
+    assert client.get("/me").json()["school"] == "University of California, San Diego"
+
+    grace = TestClient(client.app)
+    _signup(grace, "grace@example.test", "Harbor")
+    card = grace.get("/people", params={"q": "Ada"}).json()[0]
+    assert card["school"] == "University of California, San Diego"
+    assert "email" not in card
+
+    too_long = client.patch(
+        "/me",
+        json={
+            "nameOnResume": "Ada Lovelace",
+            "company": "Northwind",
+            "school": "S" * 121,
+            "discipline": "software",
+        },
+    )
+    assert too_long.status_code == 400
+
+
 def test_a_malformed_pdf_is_a_clean_400(tmp_path: Path):
     client, _judge, store = _client(tmp_path)
     _signup(client, "ada@example.test", "Northwind")

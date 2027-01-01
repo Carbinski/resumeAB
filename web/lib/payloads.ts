@@ -8,6 +8,7 @@ export const accountPayload = {
   "email": "ada@example.test",
   "nameOnResume": "Ada Lovelace",
   "company": "Northwind",
+  "school": null,
   "discipline": "software",
   "scoresPublic": false
 } satisfies Account;
