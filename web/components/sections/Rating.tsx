@@ -82,10 +82,12 @@ export function Rating() {
     <section id="rating" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 md:py-28">
       <SectionHeader
         index={sectionIndex}
-        label="Your rating"
+        label={demo ? "Example rating" : "Your rating"}
         title={<em className="text-clay">{title}</em>}
       >
-        {ladderCopy}
+        {demo
+          ? "These scores are from an example résumé, not yours. Create an account and upload a resume to see your own rating."
+          : ladderCopy}
       </SectionHeader>
 
       <div className="mt-12 grid min-w-0 gap-5 md:mt-16 lg:grid-cols-12">

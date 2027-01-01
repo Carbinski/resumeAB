@@ -6,6 +6,7 @@ import {
   COLLEGE_MAX,
   COLLEGE_MIN,
   COLLEGE_OTHER,
+  COLLEGE_AXIS_TICKS,
   collegeAxisScore,
   collegeBand,
   collegeRanking,
@@ -23,6 +24,12 @@ describe("college ranking scale", () => {
     assert.ok(collegeAxisScore(20) > collegeAxisScore(50));
     assert.ok(collegeAxisScore(50) > collegeAxisScore(100));
     assert.ok(collegeAxisScore(100) > COLLEGE_OTHER);
+    assert.deepEqual(
+      COLLEGE_AXIS_TICKS.map((tick) => tick.label),
+      ["1", "20", "50", "100", "Other"],
+    );
+    assert.ok(COLLEGE_AXIS_TICKS[0].score > COLLEGE_AXIS_TICKS[3].score);
+    assert.equal(COLLEGE_AXIS_TICKS[4].score, COLLEGE_OTHER);
   });
 
   test("bands follow T5, T20, and T50", () => {

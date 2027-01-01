@@ -229,24 +229,28 @@ function SignupCard() {
             ))}
           </div>
           <div className="mt-4 grid gap-3">
-            <input
-              className={fieldClass}
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="Email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <input
-              className={fieldClass}
-              type="password"
-              name="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              placeholder="Password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
+            <label className="grid gap-1.5 text-[0.78rem] text-olive">
+              Email
+              <input
+                className={fieldClass}
+                type="email"
+                name="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+            <label className="grid gap-1.5 text-[0.78rem] text-olive">
+              Password
+              <input
+                className={fieldClass}
+                type="password"
+                name="password"
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </label>
           </div>
           {mode === "signup" ? (
             <ProfileFields

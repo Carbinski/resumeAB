@@ -135,15 +135,17 @@ body {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
+.marquee { animation: marquee 38s linear infinite; }
 
 @keyframes pulse-ring {
   0% { transform: scale(0.9); opacity: 0.55; }
   100% { transform: scale(1.5); opacity: 0; }
 }
+.pulse-ring { animation: pulse-ring 1.4s ease-out infinite; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .blob-a, .blob-b { animation: none; }
+  .blob-a, .blob-b, .marquee, .pulse-ring { animation: none; }
 }

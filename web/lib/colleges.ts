@@ -402,6 +402,15 @@ export function collegeAxisScore(rank: number | null): number {
   return Math.round(100 - ((capped - 1) / 199) * 80);
 }
 
+/** Left-axis ticks for the college chart. Labels are ranks, not the inverted score. */
+export const COLLEGE_AXIS_TICKS: readonly { score: number; label: string }[] = [
+  { score: collegeAxisScore(1), label: "1" },
+  { score: collegeAxisScore(20), label: "20" },
+  { score: collegeAxisScore(50), label: "50" },
+  { score: collegeAxisScore(100), label: "100" },
+  { score: COLLEGE_OTHER, label: "Other" },
+];
+
 /** Hardcoded place for this school. A blank name stays off the axis. */
 export function collegeRanking(school: string | null | undefined): CollegePlace | null {
   const raw = (school ?? "").trim();

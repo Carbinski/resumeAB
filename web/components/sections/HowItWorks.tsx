@@ -16,10 +16,7 @@ export function Marquee() {
       aria-hidden
       className="hairline-t hairline-b overflow-hidden bg-peach/40 py-5"
     >
-      <div
-        className="flex w-max gap-10 whitespace-nowrap"
-        style={{ animation: "marquee 38s linear infinite" }}
-      >
+      <div className="marquee flex w-max gap-10 whitespace-nowrap">
         {[0, 1].map((n) => (
           <div key={n} className="flex gap-10">
             {row.map((label, i) => (

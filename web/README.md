@@ -4,8 +4,9 @@ Frontend for the resume ELO tool in the parent repo. One editorial page covering
 
 1. Upload a resume (drag anywhere, or browse) and see its overall ELO.
 2. ELO over time, scrubbable, with a per-quality breakdown.
-3. Role lens: Overall, AI & ML, Cloud Ops and Full-stack ratings.
+3. Score lens: Overall, plus the major on the account (software, aerospace, biomedical, mechanical, electrical, civil, chemical, or computer).
 4. A/B lab: compare two versions on a balance scale, with a verdict, six quality duels and a left/right position check.
+5. People: friends chart with job prestige or college ranking on the y-axis.
 
 Ratings come from the Python service in the parent package (`python -m resume_ab.api` on port 8000). The browser calls `/api/ladder`, which proxies that service and forwards the session cookie.
 
