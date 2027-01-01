@@ -38,3 +38,17 @@ def test_example_sources_are_distinct_corpus_resumes():
         text = path.read_text(encoding="utf-8")
         if source.company:
             assert _company_on_resume(source.company, text), source.id
+
+
+def test_example_scores_cover_every_source():
+    import json
+
+    payload = json.loads(
+        (ROOT / "web" / "lib" / "example-scores.json").read_text(encoding="utf-8")
+    )
+    scores = payload["scores"]
+    assert tuple(scores) == tuple(source.id for source in EXAMPLE_SOURCES)
+    for example_id, row in scores.items():
+        assert set(row) == {"overall", "major"}, example_id
+        assert isinstance(row["overall"], int), example_id
+        assert isinstance(row["major"], int), example_id

@@ -52,16 +52,13 @@ export function FriendsPlot({
   empty,
   eloCaption,
   extraPrestige = {},
-  examplePrestige = {},
   sample = false,
 }: {
   points: readonly PlotPoint[];
   empty: string;
   eloCaption: string;
-  /** Scores fetched for real people. Example numbers are not in this map. */
+  /** Scores fetched for companies that are not in the bundled cache. */
   extraPrestige?: Readonly<Record<string, number>>;
-  /** Example-only prestige. Real friends do not read this map. */
-  examplePrestige?: Readonly<Record<string, number>>;
   /** Stand-in points. Real friends are not on this chart. */
   sample?: boolean;
 }) {
@@ -91,11 +88,7 @@ export function FriendsPlot({
         blank += 1;
         continue;
       }
-      const prestige = jobPrestige(
-        point.company,
-        point.major,
-        point.example ? { ...examplePrestige, ...extraPrestige } : extraPrestige,
-      );
+      const prestige = jobPrestige(point.company, point.major, extraPrestige);
       if (prestige == null) {
         waiting += 1;
         continue;
@@ -162,7 +155,6 @@ export function FriendsPlot({
   }, [
     points,
     extraPrestige,
-    examplePrestige,
     width,
     height,
     margin.left,
@@ -497,7 +489,7 @@ export function FriendsPlot({
 
       <p className="mt-3 max-w-2xl text-[0.82rem] leading-relaxed text-olive">
         {sample
-          ? "Example profiles stand in until you add a friend. Elo runs left to right. The prestige numbers are examples, not scored jobs. Hollow diamonds are the pre-populated example resumes. Hover or select a point to see its card. Search companies to pick out those dots."
+          ? "Example profiles stand in until you add a friend. Elo runs left to right and is the ladder score for that public résumé. Job prestige runs from 1 to 100 and is the cached score for the company and major. Hollow diamonds are the pre-populated example resumes. Hover or select a point to see its card. Search companies to pick out those dots."
           : "Elo runs left to right. Job prestige runs from 1 to 100, higher toward the top. The axis is fitted to the scores on this chart. Color is the major. Hollow diamonds are pre-populated example resumes. A company with no cached score stays off the axis until it is scored. Hover or select a point to see the company they typed and the prestige number. Search companies to pick out those dots."}
       </p>
     </figure>

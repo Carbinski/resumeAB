@@ -126,11 +126,24 @@ def test_judge_prompts_match_the_api():
 
 
 def test_example_elos_match_the_site():
+    import json
+
+    from resume_ab.example_sources import EXAMPLE_SOURCES
     from resume_ab.examples import EXAMPLE_ELOS
 
+    payload = json.loads((WEB / "example-scores.json").read_text(encoding="utf-8"))
+    scores = payload["scores"]
+    assert tuple(scores) == tuple(source.id for source in EXAMPLE_SOURCES)
+    assert EXAMPLE_ELOS == tuple(int(row["overall"]) for row in scores.values())
+    cache = (WEB / "example-scores.ts").read_text(encoding="utf-8")
+    for example_id, row in scores.items():
+        assert (
+            f'"{example_id}": {{ overall: {int(row["overall"])}, major: {int(row["major"])} }},'
+            in cache
+        )
     source = _source("sampleFriends.ts")
-    site = tuple(int(value) for value in re.findall(r"\belo: (\d+)", source))
-    assert site == EXAMPLE_ELOS
+    assert "EXAMPLE_SCORES" in source
+    assert 'from "./example-scores.ts"' in source
 
 
 def test_job_prestige_is_a_numeric_scale():

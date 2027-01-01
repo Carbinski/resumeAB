@@ -1,93 +1,21 @@
 """Example scores from the public résumé corpus.
 
 These fill the around-you histogram so a small ladder still has a shape.
-They are not ladder results and they do not change a percentile.
+They are the overall ladder scores from placing those example résumés.
+They do not change a percentile.
 """
 
 from __future__ import annotations
 
-# Placeholder scores for the example friends chart, in the same order as
-# web/lib/sampleFriends.ts. They are not one résumé per file.
-EXAMPLE_ELOS: tuple[int, ...] = (
-    1332,
-    1336,
-    1292,
-    1218,
-    1310,
-    1330,
-    1012,
-    1175,
-    1285,
-    1244,
-    1146,
-    1215,
-    988,
-    1234,
-    1164,
-    1282,
-    1303,
-    1169,
-    1128,
-    1226,
-    1185,
-    1051,
-    1078,
-    1163,
-    1084,
-    1007,
-    1112,
-    1175,
-    1065,
-    1035,
-    1148,
-    1134,
-    1003,
-    1019,
-    1107,
-    1030,
-    921,
-    992,
-    1057,
-    950,
-    921,
-    1030,
-    1186,
-    946,
-    1104,
-    1087,
-    1044,
-    933,
-    976,
-    1045,
-    938,
-    944,
-    972,
-    1002,
-    955,
-    966,
-    1029,
-    1172,
-    1216,
-    1052,
-    1292,
-    1134,
-    1026,
-    1088,
-    968,
-    1264,
-    924,
-    1108,
-    1326,
-    938,
-    1310,
-    1198,
-    1224,
-    1270,
-    956,
-    1252,
-    1232,
-    996,
-    1176,
-    948,
-    1142,
+import json
+from pathlib import Path
+
+_SCORES = json.loads(
+    (
+        Path(__file__).resolve().parents[1] / "web" / "lib" / "example-scores.json"
+    ).read_text(encoding="utf-8")
+)
+
+EXAMPLE_ELOS: tuple[int, ...] = tuple(
+    int(row["overall"]) for row in _SCORES["scores"].values()
 )

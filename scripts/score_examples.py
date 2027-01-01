@@ -33,6 +33,7 @@ from resume_ab.store import Store  # noqa: E402
 from typesafe_sdk import TypeSafeAuthenticationError  # noqa: E402
 
 SCORES_PATH = ROOT / "web" / "lib" / "example-scores.json"
+SCORES_TS_PATH = ROOT / "web" / "lib" / "example-scores.ts"
 DATA_DIR = ROOT / "data" / "example-scores"
 
 
@@ -99,7 +100,7 @@ def _resume_id(store: Store, source: ExampleSource) -> str:
     return resume.id
 
 
-def place_examples() -> dict[str, int]:
+def place_examples() -> dict[str, dict[str, int]]:
     store = _open_store()
     judge = JevJudge()
     resume_ids: dict[str, str] = {}
@@ -118,22 +119,38 @@ def place_examples() -> dict[str, int]:
             raise RuntimeError(f"{source.id} major ladder is not rated")
 
     # Later matches refit the pool, so read every Elo after the last placement.
-    scores: dict[str, int] = {}
+    scores: dict[str, dict[str, int]] = {}
     for source in EXAMPLE_SOURCES:
-        field = store.memberships_for(resume_ids[source.id])[
-            field_pool(source.discipline)
-        ]
-        scores[source.id] = round(field.elo)
-        print(f"{source.id}\t{scores[source.id]}", flush=True)
+        memberships = store.memberships_for(resume_ids[source.id])
+        overall = memberships[OVERALL_POOL]
+        field = memberships[field_pool(source.discipline)]
+        scores[source.id] = {
+            "overall": round(overall.elo),
+            "major": round(field.elo),
+        }
+        print(
+            f"{source.id}\t{scores[source.id]['overall']}\t{scores[source.id]['major']}",
+            flush=True,
+        )
     return scores
 
 
-def write_scores(scores: dict[str, int]) -> None:
-    payload = {
-        "pool": "major",
-        "scores": {source.id: scores[source.id] for source in EXAMPLE_SOURCES},
-    }
-    SCORES_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+def write_scores(scores: dict[str, dict[str, int]]) -> None:
+    ordered = {source.id: scores[source.id] for source in EXAMPLE_SOURCES}
+    SCORES_PATH.write_text(
+        json.dumps({"scores": ordered}, indent=2) + "\n", encoding="utf-8"
+    )
+    lines = [
+        "/** Ladder Elo for each example résumé. Overall fills the histogram. Major is the chart. */",
+        "export const EXAMPLE_SCORES: Record<string, { overall: number; major: number }> = {",
+    ]
+    for example_id, score in ordered.items():
+        lines.append(
+            f'  "{example_id}": {{ overall: {score["overall"]}, major: {score["major"]} }},'
+        )
+    lines.append("};")
+    lines.append("")
+    SCORES_TS_PATH.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> int:
