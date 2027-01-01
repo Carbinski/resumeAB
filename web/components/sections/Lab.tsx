@@ -2,14 +2,17 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
-import { useRef, useState } from "react";
-import { compareVersions } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { compareVersions, isSupportedResume, loadDrafts, uploadResume } from "@/lib/api";
+import { ACCEPTED_FORMATS } from "@/lib/brand";
 import { compareSampleVersions, compareStoredScores, tiedComparison } from "@/lib/sampleHistory";
 import { cn } from "@/lib/cn";
+import { labelFromFileName } from "@/lib/labels";
 import { formatDate, placedRoleScore, roleStatus, STATUS_LABELS, viewTitle, type JudgeRole } from "@/lib/ratings";
 import type { CompareResult, ResumeVersion } from "@/lib/types";
 import { Balance } from "../Balance";
 import { useLadder } from "../LadderProvider";
+import { ResumeNameForm } from "../ResumeNameForm";
 import { Duels, Verdict } from "../Results";
 import { Button, Magnetic } from "../ui/Button";
 import { EASE, Reveal } from "../ui/Reveal";
@@ -62,16 +65,27 @@ function labHint(input: {
   challenger: ResumeVersion | null;
   demo: boolean;
   scoreUnrated: boolean;
+  draft: boolean;
 }): string {
-  if (!input.challenger) return "Upload another résumé from the top of the page, then pick it here.";
+  if (!input.challenger) {
+    return input.demo
+      ? "Upload another résumé from the top of the page, then pick it here."
+      : "Upload a draft rewrite, then pick it here.";
+  }
   if (input.scoreUnrated && input.demo) return UNRATED_SCORE;
   if (input.demo) return "Ready. This uses the saved scores, not a live rating.";
+  if (input.draft) return "Ready. This draft stays off the ladder until you keep it.";
   return "Ready. Weigh A against B.";
 }
 
-/** A is the older of the two newest résumés. One résumé leaves B empty. */
-function defaultPair(history: ResumeVersion[]): { a: ResumeVersion | null; b: ResumeVersion | null } {
+/** A is the current ladder résumé. B is the newest draft, or the previous published version. */
+function defaultPair(
+  history: ResumeVersion[],
+  drafts: ResumeVersion[],
+): { a: ResumeVersion | null; b: ResumeVersion | null } {
   const newest = history[history.length - 1] ?? null;
+  const latestDraft = drafts[drafts.length - 1] ?? null;
+  if (latestDraft) return { a: newest, b: latestDraft };
   const earlier = history.length > 1 ? history[history.length - 2] : null;
   return { a: earlier ?? newest, b: earlier ? newest : null };
 }
@@ -98,12 +112,14 @@ function VersionList({
   onSelect,
   label,
   role,
+  draftIds,
 }: {
   versions: ResumeVersion[];
   selectedId?: string;
   onSelect: (v: ResumeVersion) => void;
   label: string;
   role: JudgeRole;
+  draftIds?: ReadonlySet<string>;
 }) {
   const rows = [...versions].reverse();
   return (
@@ -114,6 +130,7 @@ function VersionList({
     >
       {rows.map((version) => {
         const selected = version.id === selectedId;
+        const draft = draftIds?.has(version.id) ?? false;
         const score = placedRoleScore(version, role);
         const status = roleStatus(version, role);
         return (
@@ -131,12 +148,12 @@ function VersionList({
             <span className="min-w-0">
               <span className="block truncate text-[0.92rem]">{version.label}</span>
               <span className={cn("font-mono text-[0.72rem]", selected ? "text-rose" : "text-taupe")}>
-                {formatDate(version.uploadedAt, "long")}
+                {draft ? "Draft · off the ladder" : formatDate(version.uploadedAt, "long")}
               </span>
             </span>
             <span className={cn("shrink-0 font-mono text-[0.78rem]", selected ? "text-rose" : "text-olive")}>
-              {score ?? STATUS_LABELS[status]}
-              {status === "provisional" ? " · Provisional" : null}
+              {draft ? "Draft" : (score ?? STATUS_LABELS[status])}
+              {!draft && status === "provisional" ? " · Provisional" : null}
             </span>
           </button>
         );
@@ -162,8 +179,96 @@ function Slot({ active, children }: { active: boolean; children: React.ReactNode
   );
 }
 
+function DraftUpload({
+  busy,
+  onDraft,
+}: {
+  busy: boolean;
+  onDraft: (version: ResumeVersion) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ file: File; suggested: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const choose = (file: File | undefined) => {
+    if (!file || busy || saving) return;
+    if (!isSupportedResume(file.name)) {
+      setMessage(`Unsupported file type. Use ${ACCEPTED_FORMATS.join(", ")}.`);
+      return;
+    }
+    setMessage(null);
+    setPending({ file, suggested: labelFromFileName(file.name) });
+  };
+
+  const save = async (label: string) => {
+    if (!pending || saving) return;
+    setSaving(true);
+    setMessage(null);
+    try {
+      const version = await uploadResume(pending.file, { label, draft: true });
+      setPending(null);
+      onDraft(version);
+    } catch (caught) {
+      setMessage(caught instanceof Error ? caught.message : "Could not save that draft.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mt-3" data-local-drop>
+      <input
+        ref={inputRef}
+        type="file"
+        name="draft"
+        hidden
+        accept={ACCEPTED_FORMATS.join(",")}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          choose(file);
+        }}
+      />
+      {pending ? (
+        <ResumeNameForm
+          key={`${pending.file.name}:${pending.suggested}`}
+          fileName={pending.file.name}
+          suggested={pending.suggested}
+          heading="Name this draft"
+          submitLabel={saving ? "Saving…" : "Save draft"}
+          busy={saving}
+          onConfirm={(label) => void save(label)}
+          onCancel={() => {
+            if (!saving) setPending(null);
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex min-h-11 items-center rounded-full border border-bark/20 px-4 text-[0.85rem] text-ink transition-colors hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Upload a draft
+        </button>
+      )}
+      {message ? (
+        <p role="alert" className="mt-2 text-[0.82rem] text-clay">
+          {message}
+        </p>
+      ) : (
+        <p className="mt-2 text-[0.78rem] leading-snug text-olive">
+          A draft is judged here and stays off the ladder until you keep it. The lab holds five drafts.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Lab() {
-  const { history, current, scoreView, setScoreView, major, demo } = useLadder();
+  const { history, current, scoreView, setScoreView, major, demo, user, addVersion, removeVersion } =
+    useLadder();
   const role: JudgeRole = scoreView === "major" && major ? major : "overall";
   const lenis = useLenis();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -173,15 +278,44 @@ export function Lab() {
   const [phase, setPhase] = useState<Phase>("setup");
   const [result, setResult] = useState<CompareResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<ResumeVersion[]>([]);
+  const [draftBusy, setDraftBusy] = useState(false);
   const sectionIndex = useSectionIndex("lab");
+  const account = user?.email ?? "";
+  const [draftAccount, setDraftAccount] = useState(account);
+  if (draftAccount !== account) {
+    setDraftAccount(account);
+    setDrafts([]);
+  }
+
+  useEffect(() => {
+    if (!account || demo) return;
+    let cancelled = false;
+    loadDrafts()
+      .then((next) => {
+        if (!cancelled) setDrafts(next);
+      })
+      .catch((caught: unknown) => {
+        if (!cancelled) {
+          setError(caught instanceof Error ? caught.message : "Could not load drafts.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [account, demo]);
 
   if (!current) return null;
 
   const labVersions = history;
+  const draftIds = new Set(drafts.map((version) => version.id));
+  const challengers = [...labVersions, ...drafts];
   const libraryIds = new Set(labVersions.map((version) => version.id));
-  const fallback = defaultPair(labVersions);
+  const fallback = defaultPair(labVersions, drafts);
   const a = labVersions.find((version) => version.id === aId) ?? fallback.a ?? current;
-  const challenger = labVersions.find((version) => version.id === bId) ?? fallback.b;
+  const challenger =
+    challengers.find((version) => version.id === bId) ?? fallback.b;
+  const draftChallenger = !!challenger && draftIds.has(challenger.id);
   const sameVersion = !!challenger && challenger.id === a.id;
   const ready = !!challenger && !sameVersion;
   const scoreUnrated = !!challenger && !sameVersion && scoreMissing(a, challenger, role);
@@ -241,14 +375,57 @@ export function Lab() {
     reset();
   };
 
-  const hint = labHint({ challenger, demo, scoreUnrated });
+  const hint = labHint({ challenger, demo, scoreUnrated, draft: draftChallenger });
+
+  const rememberDraft = (version: ResumeVersion) => {
+    if (labVersions.some((item) => item.id === version.id)) {
+      setBId(version.id);
+      reset();
+      return;
+    }
+    setDrafts((items) => (items.some((item) => item.id === version.id) ? items : [...items, version]));
+    setBId(version.id);
+    reset();
+  };
+
+  const keepDraft = async () => {
+    if (!challenger || !draftChallenger || draftBusy) return;
+    setDraftBusy(true);
+    setError(null);
+    try {
+      const published = await addVersion(challenger);
+      if (!published) return;
+      setDrafts((items) => items.filter((item) => item.id !== challenger.id));
+      setBId(published.id);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not keep that draft.");
+    } finally {
+      setDraftBusy(false);
+    }
+  };
+
+  const discardDraft = async () => {
+    if (!challenger || !draftChallenger || draftBusy) return;
+    setDraftBusy(true);
+    setError(null);
+    try {
+      await removeVersion(challenger.id);
+      setDrafts((items) => items.filter((item) => item.id !== challenger.id));
+      setBId(null);
+      reset();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not discard that draft.");
+    } finally {
+      setDraftBusy(false);
+    }
+  };
 
   return (
     <section id="lab" className={SECTION}>
       <LabHeader index={sectionIndex}>
         {demo
           ? "Put your current resume on one side and the edited version on the other. Ladder weighs them head to head, on six qualities."
-          : "A run judges this pair overall or for your major, without moving the ladder. Upload a new résumé from the top of the page."}
+          : "Try a rewrite as a draft. A run judges this pair overall or for your major, without moving the ladder. Keep the draft to place it."}
       </LabHeader>
 
       <Reveal className="relative mt-12 overflow-hidden rounded-[36px] border border-bark/10 bg-gradient-to-b from-white/60 to-peach/40 p-5 sm:p-8 md:mt-16 md:p-10">
@@ -274,14 +451,16 @@ export function Lab() {
             </p>
             <VersionList
               label="Challenger version"
-              versions={labVersions}
+              versions={challengers}
               role={role}
               selectedId={challenger?.id}
+              draftIds={draftIds}
               onSelect={(v) => {
                 setBId(v.id);
                 reset();
               }}
             />
+            {demo ? null : <DraftUpload busy={draftBusy || phase === "running"} onDraft={rememberDraft} />}
           </div>
         </div>
 
@@ -337,6 +516,26 @@ export function Lab() {
             {demo ? (
               <p className="max-w-md text-center text-[0.85rem] leading-snug text-olive">
                 Sample history. Scored from the Elo gap on this page, not a live rating.
+              </p>
+            ) : null}
+            {!demo && draftChallenger ? (
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button type="button" disabled={draftBusy || shownPhase === "running"} onClick={() => void keepDraft()}>
+                  {draftBusy ? "Saving…" : "Keep this draft"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={draftBusy || shownPhase === "running"}
+                  onClick={() => void discardDraft()}
+                >
+                  Discard draft
+                </Button>
+              </div>
+            ) : null}
+            {error && shownPhase !== "setup" ? (
+              <p role="alert" className="max-w-md text-center text-[0.85rem] text-clay">
+                {error}
               </p>
             ) : null}
             {major ? (
