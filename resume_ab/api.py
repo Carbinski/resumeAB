@@ -92,6 +92,7 @@ from resume_ab.present import (
 )
 from resume_ab.redact import redact
 from resume_ab.store import (
+    DRAFTS_PER_USER,
     Store,
     User,
     clean_file_name,
@@ -457,6 +458,10 @@ def create_app(
             return []
         return versions_payload(store, store.list_published(user.id))
 
+    @app.get("/drafts")
+    def drafts(user: User = Depends(current_user)) -> list:
+        return versions_payload(store, store.list_drafts(user.id))
+
     # A plain ``def`` runs in the thread pool. Parsing a PDF or waiting on the
     # store lock must not stall every other request on the event loop.
     @app.post("/versions")
@@ -505,6 +510,11 @@ def create_app(
                 detail="No résumé text left after removing contact details.",
             )
         is_draft = draft.strip().lower() in {"1", "true", "yes"}
+        if is_draft:
+            digest = content_sha256(redacted)
+            existing = store.find_owned_text(user.id, digest)
+            if existing is None and len(store.list_drafts(user.id)) >= DRAFTS_PER_USER:
+                raise HTTPException(status_code=400, detail=_DRAFT_LIMIT)
         try:
             resume, stored = store.add_resume(
                 user=user,
@@ -1025,6 +1035,7 @@ def _start_ladders(store: Store, spawn, resume) -> None:
 
 _UNSUPPORTED = "Use a .pdf, .docx, .tex, or .txt résumé."
 _TOO_LONG = "That résumé is too long to score."
+_DRAFT_LIMIT = "Discard a draft before uploading another. The lab keeps five drafts."
 _TOO_BIG = f"Résumé files need to be under {MAX_UPLOAD_MB} MB."
 _TOO_MANY_PAGES = f"PDF résumés can be at most {MAX_PDF_PAGES} pages."
 
