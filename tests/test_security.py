@@ -200,6 +200,7 @@ def test_deleted_account_cannot_be_recovered_and_drops_the_name(tmp_path: Path):
     assert row["deleted_at"]
     assert row["name_on_resume"] == ""
     assert row["company"] is None
+    assert row["school"] is None
     assert not verify_password("correct-horse", row["password_hash"])
     again = client.post(
         "/auth/login", json={"email": "ada@example.test", "password": "correct-horse"}

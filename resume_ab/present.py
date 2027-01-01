@@ -16,8 +16,9 @@ from resume_ab.cohort import (
     rounded_percentile,
 )
 from resume_ab.compare import CompareResult, aggregate_categories, aggregate_result
+from resume_ab.extract import extract_resume
 from resume_ab.rating import category_center, elo_after, shown_category_scores
-from resume_ab.store import Membership, Resume, Store
+from resume_ab.store import Membership, Resume, Store, User
 
 _PLACED = frozenset({"provisional", "rated"})
 
@@ -106,11 +107,23 @@ def comparison_payload(
     }
 
 
-def user_payload(user) -> dict:
+def shown_school(store: Store, user: User) -> str | None:
+    """The school on the profile, or the one read from the latest published résumé."""
+    if user.school:
+        return user.school
+    resume = store.latest_published(user.id)
+    text = resume.redacted_text if resume else None
+    if not text:
+        return None
+    return extract_resume(text).school
+
+
+def user_payload(store: Store, user: User) -> dict:
     return {
         "email": user.email,
         "nameOnResume": user.name_on_resume,
         "company": user.company,
+        "school": shown_school(store, user),
         "discipline": user.discipline or "",
         "scoresPublic": bool(user.scores_public),
     }
@@ -131,6 +144,7 @@ def person_card(store: Store, viewer, other) -> dict:
         "id": other.id,
         "name": other.name_on_resume,
         "company": other.company,
+        "school": shown_school(store, other),
         "discipline": other.discipline or "",
         "connection": state,
         "scoresPublic": bool(other.scores_public),

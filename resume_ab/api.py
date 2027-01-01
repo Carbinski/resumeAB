@@ -170,6 +170,7 @@ class SignupBody(BaseModel):
     password: str = Field(min_length=8, max_length=200)
     nameOnResume: str = Field(min_length=2, max_length=120)
     company: str | None = Field(default=None, max_length=200)
+    school: str | None = Field(default=None, max_length=200)
     discipline: str = Field(max_length=32)
 
 
@@ -181,6 +182,7 @@ class LoginBody(BaseModel):
 class ProfileBody(BaseModel):
     nameOnResume: str = Field(min_length=2, max_length=120)
     company: str | None = Field(default=None, max_length=200)
+    school: str | None = Field(default=None, max_length=200)
     discipline: str = Field(max_length=32)
 
 
@@ -363,6 +365,7 @@ def create_app(
         if strip_controls(email) != email or not _EMAIL.match(email):
             raise HTTPException(status_code=400, detail="Enter a valid email.")
         company = _company(body.company)
+        school = _school(body.school)
         name = _resume_name(body.nameOnResume)
         discipline = _clean_discipline(body.discipline)
         enforce(SIGNUP_PER_ADDRESS, visitor_address(request))
@@ -374,6 +377,7 @@ def create_app(
                 level="",
                 industry="",
                 company=company,
+                school=school,
                 focus="",
                 discipline=discipline,
             )
@@ -383,7 +387,7 @@ def create_app(
             ) from error
         set_session(request, response, user)
         track(store, "auth.signup", user_id=user.id, discipline=discipline)
-        return user_payload(user)
+        return user_payload(store, user)
 
     @app.post("/auth/login")
     def login(body: LoginBody, request: Request, response: Response) -> dict:
@@ -399,7 +403,7 @@ def create_app(
             raise HTTPException(status_code=401, detail="Email or password is wrong.")
         set_session(request, response, user)
         track(store, "auth.login", user_id=user.id)
-        return user_payload(user)
+        return user_payload(store, user)
 
     @app.post("/auth/logout")
     def logout(request: Request, response: Response) -> dict:
@@ -414,7 +418,7 @@ def create_app(
 
     @app.get("/me")
     def me(user: User = Depends(current_user)) -> dict:
-        return user_payload(user)
+        return user_payload(store, user)
 
     @app.patch("/me")
     def update_me(body: ProfileBody, user: User = Depends(current_user)) -> dict:
@@ -423,16 +427,17 @@ def create_app(
             user.id,
             name_on_resume=_resume_name(body.nameOnResume),
             company=_company(body.company),
+            school=_school(body.school),
             discipline=discipline,
         )
         track(store, "account.update", user_id=user.id, discipline=discipline)
-        return user_payload(updated)
+        return user_payload(store, updated)
 
     @app.patch("/me/scores")
     def update_scores(body: ScoresBody, user: User = Depends(current_user)) -> dict:
         updated = store.set_scores_public(user.id, body.public)
         track(store, "scores.visibility", user_id=user.id, public=body.public)
-        return user_payload(updated)
+        return user_payload(store, updated)
 
     @app.delete("/me")
     def delete_me(response: Response, user: User = Depends(current_user)) -> dict:
@@ -964,6 +969,15 @@ def _company(company: str | None) -> str | None:
     if len(cleaned) > 80:
         raise HTTPException(
             status_code=400, detail="Company names need to be under 80 characters."
+        )
+    return cleaned or None
+
+
+def _school(school: str | None) -> str | None:
+    cleaned = strip_controls(school or "")
+    if len(cleaned) > 120:
+        raise HTTPException(
+            status_code=400, detail="School names need to be under 120 characters."
         )
     return cleaned or None
 
