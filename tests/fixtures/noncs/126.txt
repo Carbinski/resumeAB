@@ -1,0 +1,53 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+SUMMARY OF QUALIFICATIONS
+I am an honors aerospace engineering student with flight hardware on orbit and experience in sUAS and high-power
+rocketry. I own systems end to end, from first-principles analysis through CAD, FEA, fabrication, assembly, and
+environmental qualification testing. I build what I design, including a 30,000 ft altitude competition rocket and a CNC
+mill from scratch, which taught me to think about manufacturing and assembly from the first sketch.
+
+EDUCATION
+University of Maryland, A. James Clark School of Engineering College Park, MD
+Bachelor of Science in Aerospace Engineering May 2027
+Academic Honors & Aerospace Honors Program Cumulative GPA: 3.91/4.00
+Sigma Gamma Tau Aerospace Honors Society
+
+SKILLS
+CAD & Simulation: Ansys (Fluent, HFSS, Mechanical), NX & Teamcenter, SolidWorks, GD&T, Simulink, KiCad
+Programming: Python, MATLAB, C++, C#, Rust, SQL, JavaScript, ROS 2, Linux, Microsoft Office
+Electronics: FPGAs, Arduino, ESP32, STM32, Raspberry Pi, Soldering, VNA
+Mechanical Prototyping: FDM/SLA additive manufacturing, CNC machining & lathe work
+Certifications: Tripoli L3 High Power, Part 107 UAV Pilot, Student Private Pilot, Ham Radio General Class (KQ4TCN)
+
+WORK EXPERIENCE
+Varda Space Industries El Segundo, CA
+Payload & Mechanisms Intern May 2026 – August 2026
+• Designed microgravity sensor mount for an on-orbit pharmaceutical payload (W-series), optimizing in NX/Ansys
+for random vibration, chute-deploy shock, heat dissipation, and PCB integration
+• Redesigned a thermally throttling payload flight computer enclosure, cutting SSD temperatures by 50 °C and
+CPU/GPU by 20 °C; benchmarked thermal pads and selected one now standard across payload hardware
+• Rebuilt vendor DAQ TVAC qualification with a TC simulator and automated temperature sweeps, cutting setup
+time by 3 hours and enabling new error-vs-temperature testing; qualified 2 flight DAQs now operating on orbit
+Army Research Laboratory Adelphi, MD
+sUAS Intern & Part-Time Engineer May 2025 – May 2026
+• Rapidly prototyped sUAS composite frame utilizing DFM principles, SolidWorks, and custom FEA solver
+• Implemented OpenCV computer vision system for optical flow wire-tracking and self-localization
+Georgia Tech Research Institute Atlanta, GA
+Engineering Research Intern May 2024 – August 2024
+• Developed electrical and mechanical testing hardware to validate a novel quantum dot infrared sensor
+
+PROJECT EXPERIENCE
+University of Maryland X-Lab College Park, MD
+Autonomous Systems Researcher May 2024 – Present
+• Optimized composite airframe for autonomous racing sUAS using SolidWorks and Ansys CFD & FEA
+• Integrated NVIDIA Jetson with PX4 flight computer allowing for real-time edge inference of RL vision models
+Terrapin Rocket Team College Park, MD
+Chief Engineer June 2025 – Present
+• Coordinated end-to-end development of sounding rocket subsystems for IREC 30,000 ft altitude competition
+• Integrated aerostructures, propulsion, avionics, recovery, payload, and active aerobraking systems while targeting
+major team milestones and maintaining rapid iteration utilizing an agile development framework
+• Simulated rocket dynamics using Ansys Fluent and MATLAB Simulink and conducted sub and full-scale test
+flights while gathering barometer, IMU, and GPS data to validate models and inform decisions
+Payload Team Lead August 2023 – June 2025
+• Led design, fabrication, and testing of structural and electrical systems for a robotic, rocket-deployed glider
+capable of autonomous navigation resulting in reliable landing at waypoint from a 1,000 ft deployment altitude

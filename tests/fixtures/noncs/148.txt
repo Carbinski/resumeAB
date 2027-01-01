@@ -1,0 +1,50 @@
+[Header block (name, contact details, links) omitted/redacted]
+
+Skills
+Design & Simulation: Altium, KiCad, MATLAB, LTspice, KLayout, Fusion 360
+Programming: C, C++, Python, CMake, Git, PLC
+Interfaces: I2C, SPI, UART, Ethernet, Bluetooth Low Energy, RF
+Engineering Skills: Firmware, PCB Design, Flex-PCB Design, Circuit Design, 24-bit ADC, Oscilloscope, DAQ, Soldering
+
+Experience
+Engineering Intern, Software & Avionics Test – SpaceX May 2026 – Aug 2026
+• Owned schematic and layout for a 16" x 8", 12-layer, 5000+ component PCB, coordinating multi-team requirements
+• Designed a high-density PCBA in Altium that validates 20+ avionics sensors in parallel on a single test fixture
+• Automated a 15-step engine test procedure in Python, saving 2 hours of technician time on every engine test
+• Cut an hour of engineering time per engine with an automatic review of pressure and mass spectrometer telemetry
+• Designed test systems for avionics sensors, flight computers, and flight software on Falcon, Dragon, and Starship
+• Diagnosed and restored 2 out-of-service flight computer test systems, bringing both back into production
+Research Assistant – University of North Carolina at Charlotte Oct 2025 – Present
+• Laid out custom MEMS thermocouple device geometries in KLayout, featuring a 40-micron needle structure
+• Fabricated the biomedical MEMS thermocouples in-house on 4-inch SOI wafers with photolithography and DRIE
+• Designed 2 Flex-PCBs, a 22x7mm Bluetooth streamer and a 15x7mm logger, to 0.05°C precision on a 24-bit ADC
+• Wrote the C firmware for both, an nRF52 BLE streamer and an STM32 logger storing a sample a minute for 2 weeks
+• Presented the wearable wireless sensor as a poster at the UNC Charlotte Undergraduate Research Conference
+Teaching Assistant – University of North Carolina at Charlotte Aug 2025 – Dec 2025
+• Mentored 60 students in an introductory Python course through debugging and testing of their class projects
+• Taught MicroPython data management and file I/O to enable persistent storage of physical sensor readings
+Electrical Engineer Intern – Bitar Machine Design Sept 2024 – Sept 2025
+• Designed a 24V/10A STM32 motor driver PCB and wrote its C firmware, decoding a 433MHz RF link to set speed
+• Built an ATtiny85 board and programmed it in C for 110°C thermal monitoring and ADC battery management
+• Delivered a pogo-pin charger PCB for a medical device, from schematic capture through to fabricated hardware
+• Prototyped a 3.7V/1A thermoelectric cooler driver PCB and wrote the bang-bang firmware holding it to ±0.5°C
+
+Projects
+Payload Avionics Board – UNCC Rocketry
+• Owned the electrical design of a 4-layer, 2.5" x 5" flight computer, finishing its schematic and starting layout
+• Selected an STM32F405, 5 sensors including a ±400g accelerometer for boost, GPS, and flash to log flight data
+• Added a 1W 915MHz LoRa link to a live ground dashboard and UART control of 2 payload cameras for in-flight video
+Digital Guitar Pedal
+• Architected a real-time C++17 DSP audio engine using a one-pole IIR tone filter and a tanh soft-clip drive
+• Implemented multithreading and lock-free concurrency on the audio thread, with round-trip latency measured at startup
+Automated Bearing Packaging Line – Schaeffler
+• Developed the PLC logic on a 7-engineer team automating a bearing packaging line that is run by hand today
+• Integrated photoelectric sensors and S-type load cells so the line counts and weighs bearings with no operator
+• Designed the sequence to cut the operator from constant hand packing to 1 step an hour, refilling a box hopper
+Crunch for Canvas
+• Built a Cloudflare Worker MCP server giving LLMs read-only Canvas access to grades and files, with OAuth 2.1 login
+• Published a Manifest V3 Chrome extension that shows due, missing, and graded Canvas work in the browser toolbar
+
+Education
+University of North Carolina at Charlotte Expected: May 2027
+Bachelor of Science in Electrical and Computer Engineering
