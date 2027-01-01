@@ -185,6 +185,9 @@ _SCRYPT_P = 5
 _SCRYPT_ACCEPTED = {(_SCRYPT_N, _SCRYPT_R, _SCRYPT_P), (2**14, 8, 1)}
 _SESSIONS_PER_USER = 20
 _TEXTS_PER_USER = 20
+# Lab drafts stay off the ladder. Five is enough to try rewrites without
+# pushing rated text out of the per-user text cap.
+DRAFTS_PER_USER = 5
 # Analytics rows are small, and a public beacon must not grow the database without a bound.
 _EVENT_KEEP_DAYS = 90
 _EVENT_KEEP_ROWS = 100_000
@@ -1167,6 +1170,32 @@ class Store:
                 (user_id,),
             ).fetchall()
             return [_resume(row) for row in rows]
+
+    def list_drafts(self, user_id: str) -> list[Resume]:
+        """Unpublished résumés that still have text, oldest first."""
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT * FROM resumes
+                WHERE user_id = ? AND published = 0 AND tombstoned = 0
+                  AND redacted_text IS NOT NULL
+                ORDER BY created_at
+                """,
+                (user_id,),
+            ).fetchall()
+            return [_resume(row) for row in rows]
+
+    def find_owned_text(self, user_id: str, digest: str) -> Resume | None:
+        """The live résumé with this text hash, published or draft."""
+        with self._lock:
+            row = self._conn.execute(
+                """
+                SELECT * FROM resumes
+                WHERE user_id = ? AND content_sha256 = ? AND tombstoned = 0
+                """,
+                (user_id, digest),
+            ).fetchone()
+            return None if row is None else _resume(row)
 
     def published_owner_ids(self) -> list[str]:
         with self._lock:
